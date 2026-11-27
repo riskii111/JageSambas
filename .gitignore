@@ -1,0 +1,41 @@
+# Dokumen internal & desain (tetap lokal, tidak di-push ke repo publik)
+design/
+*.docx
+*.pdf
+~$*
+
+# Environment & secrets
+web/.env
+web/.env.*
+!web/.env.example
+web/auth.json
+web/storage/*.key
+
+# Dependencies & build artifacts
+web/vendor/
+web/node_modules/
+web/public/storage
+web/public/build
+web/public/hot
+
+# Local SQLite database & test caches
+web/database/*.sqlite
+web/database/*.sqlite-journal
+web/.phpunit.cache/
+web/.phpunit.result.cache
+
+# Logs & runtime framework files
+web/storage/logs/*.log
+web/storage/framework/cache/*
+!web/storage/framework/cache/.gitignore
+web/storage/framework/sessions/*
+!web/storage/framework/sessions/.gitignore
+web/storage/framework/views/*
+!web/storage/framework/views/.gitignore
+web/storage/pail/
+
+# IDE & OS temporary files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
