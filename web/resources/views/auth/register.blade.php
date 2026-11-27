@@ -5,7 +5,8 @@
 @section('content')
 <div class="max-w-md mx-auto px-4 py-10">
     <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
-        <div>
+        <div class="text-center">
+            <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-14 h-14 mx-auto mb-2 object-contain">
             <h1 class="text-xl font-extrabold text-slate-900">Daftar Warga Sambas</h1>
             <p class="text-xs text-slate-500 mt-1">Untuk mengirim laporan banjir &amp; memantau desa tempat tinggal</p>
         </div>

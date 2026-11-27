@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'JageSambas — Kewaspadaan Banjir Kab. Sambas')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     @stack('head')
 </head>
@@ -11,7 +12,7 @@
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
             <a href="{{ route('public.map') }}" class="flex items-center gap-2.5 font-extrabold text-lg text-slate-900">
-                <span class="w-9 h-9 rounded-xl bg-[#1B6B3A] text-white flex items-center justify-center text-sm shadow-sm">JS</span>
+                <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-9 h-9 object-contain rounded-md shadow-xs">
                 <span>JageSambas</span>
             </a>
 
