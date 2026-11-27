@@ -9,11 +9,11 @@
     @stack('head')
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-            <a href="{{ route('public.map') }}" class="flex items-center gap-2.5 font-extrabold text-lg text-slate-900">
-                <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-9 h-9 object-contain rounded-md shadow-xs">
-                <span>JageSambas</span>
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between gap-4">
+            <a href="{{ route('public.map') }}" class="flex items-center gap-3 font-extrabold text-xl text-slate-900 group">
+                <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="h-14 w-14 object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-sm">
+                <span class="tracking-tight">JageSambas</span>
             </a>
 
             <nav class="hidden md:flex items-center gap-5 text-sm font-semibold text-slate-600">

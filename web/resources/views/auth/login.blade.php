@@ -6,7 +6,7 @@
 <div class="max-w-md mx-auto px-4 py-12">
     <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
         <div class="text-center">
-            <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-16 h-16 mx-auto mb-2 object-contain">
+            <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-28 h-28 mx-auto mb-3 object-contain drop-shadow-md transition-transform duration-300 hover:scale-105">
             <h1 class="text-2xl font-extrabold text-slate-900">Masuk Akun JageSambas</h1>
             <p class="text-sm text-slate-500 mt-1">Satu pintu masuk untuk Warga, Operator Desa &amp; Admin BPBD</p>
         </div>
