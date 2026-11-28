@@ -1,14 +1,26 @@
 {
-  "version": "RF-v1.1-Grid120m",
-  "data_version": "JagaSambas-PaketData-2026.11.27-r2",
-  "grid_resolution": "~120m (subsampling 4x dari Copernicus DEM 30m)",
-  "algorithm": "Random Forest Classifier (Spatial Block 5-Fold CV -> Refit Full Land Samples)",
-  "trained_at": "2026-11-27T14:29:54.021898+00:00",
+  "version": "RF-v1.2-Relatif120m",
+  "data_version": "JageSambas-PaketData-2026.11.28-r3",
+  "grid_resolution": "~120m (subsampling 4x dari Copernicus DEM 30m) + Majority Filter 5x5",
+  "algorithm": "Random Forest Classifier (Spatial Block 5-Fold CV, 10-Seed Stability, Majority Filter 5x5)",
+  "trained_at": "2026-11-28T02:37:50.032777+00:00",
   "random_seed": 42,
+  "multi_seeds_tested": [
+    42,
+    101,
+    202,
+    303,
+    404,
+    505,
+    606,
+    707,
+    808,
+    909
+  ],
   "sample_ratio": "1:1",
-  "dataset_info": "Groundsource daratan (<10 km2, inside_frac>=0.5): 79 titik positif & 79 titik pembanding negatif (rasio 1:1, jarak min 1000m, air/laut di-mask)",
+  "dataset_info": "Groundsource daratan (<10 km2, inside_frac>=0.5): 79 titik positif & 79 titik pembanding negatif per seed (10 seed diuji, rasio 1:1, jarak min 1000m, air/laut di-mask)",
   "input_variables_json": [
-    "Copernicus GLO-30 DEM (elevasi_m)",
+    "Copernicus GLO-30 DSM (elevasi_m)",
     "Kemiringan Lereng (slope_deg)",
     "Jarak ke Sungai HydroRIVERS (jarak_sungai_m)",
     "ESA WorldCover 2021 (one-hot tetap non-air: lc_10..lc_95; kelas 80 di-mask)"
@@ -27,38 +39,149 @@
     "lc_95"
   ],
   "class_thresholds": {
-    "method": "Quantile (Tertiles Q33.33 & Q66.67 dari probabilitas piksel daratan grid ~120m)",
-    "rendah_max_exclusive": 0.35,
-    "sedang_range": "0.35 .. 0.5337",
-    "tinggi_min_inclusive": 0.5337
+    "meaning": "Kerawanan RELATIF (1/3 terbawah, 1/3 tengah, 1/3 teratas di Kab. Sambas pada sampel 1:1), BUKAN probabilitas mutlak banjir.",
+    "source_of_quantiles": "Kuantil (Tertiles Q33.3% & Q66.7%) dihitung dari distribusi skor seluruh 375,907 piksel daratan peta (setelah masking air/laut), bukan dari titik latih.",
+    "smoothing": "Majority Filter 5x5 pada piksel daratan untuk mereduksi salt-and-pepper noise dari slope datar & tajuk pohon DSM.",
+    "rendah_max_exclusive": 0.3918,
+    "sedang_range": "0.3918 .. 0.5318",
+    "tinggi_min_inclusive": 0.5318
   },
+  "visual_validation": {
+    "positive_points_total": 79,
+    "positive_in_tinggi": 70,
+    "positive_in_tinggi_pct": 88.6,
+    "positive_in_sedang": 8,
+    "positive_in_sedang_pct": 10.1,
+    "positive_in_rendah": 1,
+    "positive_in_rendah_pct": 1.3,
+    "positive_in_tinggi_or_sedang_pct": 98.7,
+    "routine_flood_districts": {
+      "Tebas": {
+        "total_desa": 23,
+        "tinggi": 20,
+        "sedang": 1,
+        "rendah": 2
+      },
+      "Teluk Keramat": {
+        "total_desa": 25,
+        "tinggi": 20,
+        "sedang": 5,
+        "rendah": 0
+      },
+      "Paloh": {
+        "total_desa": 8,
+        "tinggi": 5,
+        "sedang": 0,
+        "rendah": 3
+      },
+      "Sejangkung": {
+        "total_desa": 12,
+        "tinggi": 7,
+        "sedang": 5,
+        "rendah": 0
+      },
+      "Galing": {
+        "total_desa": 10,
+        "tinggi": 6,
+        "sedang": 4,
+        "rendah": 0
+      }
+    }
+  },
+  "known_limitations_and_artifacts": [
+    "Artefak blok kotak di perbatasan timur (Sejangkung-Sajingan Besar / Desa Sebunga'): Copernicus GLO-30 adalah DSM (mengukur tajuk pohon). Petak bukaan perkebunan sawit/lahan terbuka (WorldCover 30/40) memiliki elevasi DSM 12-15m lebih rendah (median 3.1m) dibanding hutan di sekelilingnya (median 18.0m) serta lereng datar di dalam petak, sehingga terklasifikasi sedang/tinggi berbentuk kotak. Rekomendasi iterasi lanjut: gunakan FABDEM (bare-earth DEM).",
+    "Di Desa Sebunga' (kawasan PLBN Aruk, Sajingan Besar) memang pernah terjadi banjir aktual pada 2 Maret 2024 (laporan BMKG Kalbar) di lembah sungai, namun bentuk kotak-kotak di sekitarnya adalah artefak bukaan lahan pada DSM."
+  ],
+  "multi_seed_runs": [
+    {
+      "seed": 42,
+      "auc_roc": 0.756,
+      "f1_score": 0.691,
+      "accuracy": 0.682
+    },
+    {
+      "seed": 101,
+      "auc_roc": 0.715,
+      "f1_score": 0.693,
+      "accuracy": 0.667
+    },
+    {
+      "seed": 202,
+      "auc_roc": 0.689,
+      "f1_score": 0.687,
+      "accuracy": 0.669
+    },
+    {
+      "seed": 303,
+      "auc_roc": 0.72,
+      "f1_score": 0.716,
+      "accuracy": 0.714
+    },
+    {
+      "seed": 404,
+      "auc_roc": 0.746,
+      "f1_score": 0.652,
+      "accuracy": 0.632
+    },
+    {
+      "seed": 505,
+      "auc_roc": 0.696,
+      "f1_score": 0.671,
+      "accuracy": 0.663
+    },
+    {
+      "seed": 606,
+      "auc_roc": 0.824,
+      "f1_score": 0.698,
+      "accuracy": 0.691
+    },
+    {
+      "seed": 707,
+      "auc_roc": 0.749,
+      "f1_score": 0.645,
+      "accuracy": 0.649
+    },
+    {
+      "seed": 808,
+      "auc_roc": 0.606,
+      "f1_score": 0.642,
+      "accuracy": 0.598
+    },
+    {
+      "seed": 909,
+      "auc_roc": 0.765,
+      "f1_score": 0.681,
+      "accuracy": 0.658
+    }
+  ],
   "data_sources": [
     "Groundsource Historical Floods (Google Research / Zenodo 18647054, CC BY 4.0)",
-    "Copernicus GLO-30 DEM (30m) & Slope",
+    "Copernicus GLO-30 DSM (30m) & Slope",
     "ESA WorldCover 2021 (10m)",
-    "HydroRIVERS Sungai Utama Kab. Sambas",
+    "HydroRIVERS Sungai Utama Kab. Sambas (di-clip ke batas Kabupaten Sambas)",
     "Batas Desa BPS/OCHA COD-AB + Pemetaan Kode Adm4 Kepmendagri & Perbup Sambas No. 10/2023"
   ],
   "metrics_json": {
-    "auc_roc": 0.792,
-    "f1_score": 0.725,
-    "accuracy": 0.714,
+    "auc_roc": "0.727 +/- 0.055",
+    "f1_score": "0.678 +/- 0.023",
+    "accuracy": "0.662 +/- 0.030",
+    "seeds_evaluated": 10,
     "spatial_folds": 5,
     "block_size_deg": 0.1,
-    "random_seed": 42,
     "sample_ratio": "1:1",
-    "threshold_method": "Kuantil 3-kelas (Tertiles)",
-    "threshold_q33": 0.35,
-    "threshold_q67": 0.5337,
-    "grid_resolution": "~120m (subsampling 4x DEM 30m)",
-    "land_pixels_grid": 375907,
-    "note": "Metrik evaluasi berasal dari Validasi Blok Spasial 5-Fold; peta diprediksi pada grid ~120m (subsampling 4x DEM 30m) dengan masking badan air (80) dan laut."
+    "threshold_source": "Kuantil 375,907 piksel daratan peta (Tertiles)",
+    "threshold_q33": 0.3918,
+    "threshold_q67": 0.5318,
+    "smoothing_filter": "Majority Filter 5x5 (piksel daratan)",
+    "pos_points_in_tinggi": "70/79 (88.6%)",
+    "pos_points_in_tinggi_sedang": "78/79 (98.7%)",
+    "note": "Kelas kerawanan bersifat RELATIF (tertiles piksel daratan Sambas, bukan probabilitas mutlak). Metrik evaluasi adalah rata-rata +/- simpangan baku dari 10 seed sampel negatif acak pada Validasi Blok Spasial 5-Fold."
   },
   "feature_importance_json": {
-    "Elevasi (Copernicus 30m)": 33.2,
-    "Kemiringan Lereng": 19.2,
-    "Jarak ke Sungai": 12.3,
-    "Tutupan Lahan (WorldCover)": 35.3
+    "Elevasi (Copernicus 30m)": 32.7,
+    "Kemiringan Lereng": 20.8,
+    "Jarak ke Sungai": 11.6,
+    "Tutupan Lahan (WorldCover)": 34.9
   },
   "layer_file_path": "data/batas_desa_kerawanan_sambas.geojson",
   "raster_layer_path": "data/kerawanan_raster_sambas.png",

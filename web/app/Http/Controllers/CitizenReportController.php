@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\District;
 use App\Models\FloodReport;
 use App\Models\Village;
+use App\Services\CitizenReportExtractorService;
 use App\Services\SpatialVillageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CitizenReportController extends Controller
 {
-    public function __construct(private readonly SpatialVillageService $spatial) {}
+    public function __construct(
+        private readonly SpatialVillageService $spatial,
+        private readonly CitizenReportExtractorService $extractor,
+    ) {}
 
     public function create(Request $request): View
     {
@@ -89,12 +93,7 @@ class CitizenReportController extends Controller
             'water_level' => $data['water_level'],
             'description' => $data['description'],
             'photo_path' => $photoPath,
-            'ai_extracted_json' => [
-                'dusun' => 'Belum diketahui',
-                'rt_rw' => 'Belum diketahui',
-                'tinggi_genangan' => FloodReport::waterLevelLabels()[$data['water_level']] ?? 'Belum diketahui',
-                'catatan_ai' => 'Menunggu pemrosesan layanan AI (fallback manual aktif)',
-            ],
+            'ai_extracted_json' => $this->extractor->extract($data['description'], $data['water_level']),
             'is_duplicate_suspected' => $isDuplicateSuspected,
             'status' => FloodReport::STATUS_MENUNGGU,
         ]);

@@ -259,4 +259,23 @@ class JageSambasRbacTest extends TestCase
         $this->assertNotEmpty($byPcode['ID6101042007']['keterangan'] ?? null);
         $this->assertNotEmpty($byPcode['ID6101042007']['sumber'] ?? null);
     }
+
+    public function test_citizen_report_extractor_never_hallucinates_missing_fields(): void
+    {
+        $extractor = app(\App\Services\CitizenReportExtractorService::class);
+
+        $explicit = $extractor->extractDeterministic(
+            'Air merendam jalan dan halaman rumah di Dusun Mekar Sari RT 03/RW 02 setinggi lutut.',
+            'selutut'
+        );
+        $this->assertSame('Dusun Mekar Sari', $explicit['dusun']);
+        $this->assertSame('RT 03 / RW 02', $explicit['rt_rw']);
+
+        $unmentioned = $extractor->extractDeterministic(
+            'Air naik cepat sejak subuh di sekitar jembatan desa.',
+            'sepinggang'
+        );
+        $this->assertSame('Belum diketahui', $unmentioned['dusun']);
+        $this->assertSame('Belum diketahui', $unmentioned['rt_rw']);
+    }
 }

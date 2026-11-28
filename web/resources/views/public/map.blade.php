@@ -70,10 +70,10 @@
         <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
             <div id="public-map" class="w-full h-[520px]"></div>
             <div class="p-3 border-t border-slate-200 bg-slate-50 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-semibold text-slate-600">
-                <span class="font-bold text-slate-800">Zona Kerawanan (ML):</span>
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-emerald-500/70 inline-block"></span> Rendah</span>
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-amber-400/80 inline-block"></span> Sedang</span>
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-red-500/75 inline-block"></span> Tinggi</span>
+                <span class="font-bold text-slate-800">Kerawanan Relatif (Kuantil Piksel):</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-emerald-500/70 inline-block"></span> Relatif Rendah (33% Bawah)</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-amber-400/80 inline-block"></span> Relatif Sedang (33% Tengah)</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-red-500/75 inline-block"></span> Relatif Tinggi (33% Atas)</span>
                 <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-slate-400/70 inline-block"></span> Belum dianalisis</span>
                 <span class="text-slate-300">|</span>
                 <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-red-600 inline-block"></span> Kejadian Aktual (~1 km)</span>

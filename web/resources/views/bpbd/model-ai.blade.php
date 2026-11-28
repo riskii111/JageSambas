@@ -3,6 +3,12 @@
 @section('title', 'Analisis AI & Publikasi Model — Admin BPBD')
 
 @section('content')
+@php
+    $metaFile = public_path('data/model_metadata_seed.json');
+    $fullMeta = is_file($metaFile) ? (json_decode((string) file_get_contents($metaFile), true) ?: []) : [];
+    $visVal = $fullMeta['visual_validation'] ?? null;
+    $limitations = $fullMeta['known_limitations_and_artifacts'] ?? [];
+@endphp
 <div class="max-w-6xl mx-auto px-4 py-6 space-y-5">
     <div>
         <h1 class="text-xl font-extrabold text-slate-900">Analisis AI &amp; Publikasi Layer Kerawanan</h1>
@@ -80,6 +86,37 @@
                         @endforeach
                     </div>
                 </div>
+
+                @if($visVal)
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <div class="p-3.5 rounded-xl bg-[#F2F8F4] border border-[#C6DACB] space-y-1.5 text-xs">
+                            <p class="font-bold text-[#1B6B3A]">Validasi Visual &amp; Spasial (79 Titik Positif &amp; 5 Kec. Rawan):</p>
+                            <p class="text-slate-700">
+                                • Titik Positif di Zona <strong>Relatif Tinggi</strong>: <strong>{{ $visVal['positive_in_tinggi'] ?? 0 }}/{{ $visVal['positive_points_total'] ?? 79 }} ({{ $visVal['positive_in_tinggi_pct'] ?? 0 }}%)</strong>
+                            </p>
+                            <p class="text-slate-700">
+                                • Titik Positif di Zona <strong>Tinggi + Sedang</strong>: <strong>{{ ($visVal['positive_in_tinggi'] ?? 0) + ($visVal['positive_in_sedang'] ?? 0) }}/{{ $visVal['positive_points_total'] ?? 79 }} ({{ $visVal['positive_in_tinggi_or_sedang_pct'] ?? 0 }}%)</strong>
+                            </p>
+                            @if(!empty($visVal['routine_flood_districts']))
+                                <div class="pt-1 border-t border-[#C6DACB] space-y-0.5 text-[11px] text-slate-600">
+                                    @foreach($visVal['routine_flood_districts'] as $dName => $dStat)
+                                        <p>• <strong>Kec. {{ $dName }}</strong> ({{ $dStat['total_desa'] }} desa): Tinggi {{ $dStat['tinggi'] }}, Sedang {{ $dStat['sedang'] }}, Rendah {{ $dStat['rendah'] }}</p>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1.5 text-xs">
+                            <p class="font-bold text-amber-900">Catatan Metodologi &amp; Keterbatasan Data (DSM vs Bare-Earth):</p>
+                            <p class="text-[11px] text-slate-700">
+                                • <strong>Kerawanan Relatif:</strong> {{ $fullMeta['class_thresholds']['meaning'] ?? '' }}
+                            </p>
+                            @foreach($limitations as $lim)
+                                <p class="text-[11px] text-slate-600">• {{ $lim }}</p>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
             </div>
         @endforeach
     </div>
