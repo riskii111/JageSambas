@@ -1,85 +1,111 @@
 @extends('layouts.app')
 
-@section('title', 'Kelola Akun Operator Desa — Admin BPBD')
-
 @section('content')
-<div class="p-6 max-w-6xl mx-auto space-y-5">
-    <div>
-        <h1 class="text-2xl font-extrabold text-slate-900">Kelola Akun Operator Desa</h1>
-        <p class="text-xs text-slate-500">Setiap akun Operator Desa dikunci hanya pada 1 desa wilayah tugasnya</p>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-7 bg-white border border-slate-200 rounded-3xl p-6 shadow-2xs space-y-3.5">
-            <div class="flex items-center justify-between">
-                <h2 class="text-base font-extrabold text-slate-900">Daftar Akun Operator Desa Aktif</h2>
-                <span class="px-3 py-1 rounded-full bg-[#E4F0E7] text-[#1B6B3A] text-xs font-extrabold">{{ $operators->count() }} Petugas</span>
+<div class="p-4 lg:p-6 max-w-7xl mx-auto space-y-5">
+    {{-- Header --}}
+    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-[#1B5E37] border border-emerald-200">
+                    Manajemen Otoritas Wilayah Desa
+                </span>
+                <span class="text-xs text-slate-500">193 Desa · 19 Kecamatan Kab. Sambas</span>
             </div>
-
-            <div class="space-y-2.5">
-                @foreach($operators as $op)
-                    @php
-                        $parts = preg_split('/\s+/', trim($op->name)) ?: ['O'];
-                        $initials = strtoupper(substr($parts[0], 0, 1) . (isset($parts[1]) ? substr($parts[1], 0, 1) : ''));
-                    @endphp
-                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full bg-[#E4F0E7] text-[#1B6B3A] flex items-center justify-center text-xs font-extrabold shrink-0">
-                                {{ $initials }}
-                            </div>
-                            <div>
-                                <p class="font-extrabold text-sm text-slate-900">{{ $op->name }}</p>
-                                <p class="text-xs text-slate-500">{{ $op->email }} · Desa {{ $op->village?->name }} (Kec. {{ $op->village?->district?->name }})</p>
-                            </div>
-                        </div>
-                        <span class="px-3 py-1 rounded-full text-xs font-extrabold {{ $op->is_active ? 'bg-[#E4F0E7] text-[#1B6B3A]' : 'bg-slate-200 text-slate-600' }}">
-                            {{ $op->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
-                    </div>
-                @endforeach
-            </div>
-
-            <div class="p-3.5 rounded-2xl bg-[#F2F8F4] border border-[#C6DACB] text-xs font-bold text-[#1B6B3A]">
-                🔒 Setiap akun Operator Desa terkunci hanya pada 1 desa tugasnya (tidak dapat memverifikasi laporan desa lain).
-            </div>
+            <h1 class="text-xl font-bold text-slate-900 mt-1">Kelola Akun Operator Desa</h1>
+            <p class="text-xs text-slate-500 mt-0.5">
+                Buat dan tugaskan akun Operator Desa untuk memverifikasi laporan warga dan memperbarui posko pengungsian di wilayah desa masing-masing.
+            </p>
         </div>
 
-        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-6 shadow-2xs space-y-4">
-            <h2 class="text-base font-extrabold text-slate-900">+ Tambah Akun Operator Desa</h2>
-            <form method="POST" action="{{ route('bpbd.operator.store') }}" class="space-y-3.5">
+        <div class="px-3.5 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+            <span class="text-[10px] uppercase font-bold text-slate-400 block">Operator Terdaftar</span>
+            <span class="text-base font-bold font-mono-num text-slate-900">{{ $operators->count() }} Akun</span>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {{-- Left: Create Operator Form --}}
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <h2 class="text-sm font-bold text-slate-900 mb-1">Daftarkan Operator Desa Baru</h2>
+            <p class="text-xs text-slate-500 mb-4">Setiap operator yang dibuat akan terikat ke satu wilayah administrasi desa resmi Kemendagri.</p>
+
+            <form action="{{ route('bpbd.operator.store') }}" method="POST" class="space-y-3.5 text-xs">
                 @csrf
                 <div>
-                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Nama Petugas</label>
-                    <input type="text" name="name" required placeholder="Contoh: Suryadi Pratama"
-                           class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50/80">
-                </div>
-                <div>
-                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Email Resmi / Login</label>
-                    <input type="email" name="email" required placeholder="operator.pemangkat@jagesambas.test"
-                           class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50/80">
-                </div>
-                <div>
-                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Nomor HP (Opsional)</label>
-                    <input type="text" name="phone" placeholder="0852-xxxx-xxxx"
-                           class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50/80">
-                </div>
-                <div>
-                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Desa Wilayah Tugas (193 Desa)</label>
-                    <select name="village_id" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold bg-slate-50/80">
+                    <label class="block font-semibold text-slate-700 mb-1">Wilayah Desa Tugas <span class="text-rose-500">*</span></label>
+                    <select name="village_id" required class="w-full rounded-lg border-slate-300 px-3 py-2.5 border bg-white">
+                        <option value="">— Pilih Desa di Kab. Sambas —</option>
                         @foreach($villages as $v)
-                            <option value="{{ $v->id }}">Desa {{ $v->name }} (Kec. {{ $v->district?->name }})</option>
+                            <option value="{{ $v->id }}" {{ old('village_id') == $v->id ? 'selected' : '' }}>
+                                [{{ $v->code_adm4 }}] Desa {{ $v->name }} (Kec. {{ $v->district?->name }})
+                            </option>
                         @endforeach
                     </select>
                 </div>
+
                 <div>
-                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Kata Sandi Awal</label>
-                    <input type="password" name="password" required placeholder="Minimal 8 karakter"
-                           class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50/80">
+                    <label class="block font-semibold text-slate-700 mb-1">Nama Lengkap Petugas / Perangkat Desa <span class="text-rose-500">*</span></label>
+                    <input type="text" name="name" value="{{ old('name') }}" required placeholder="Contoh: Operator Desa Sejangkung" class="w-full rounded-lg border-slate-300 px-3 py-2.5 border">
                 </div>
-                <button type="submit" class="w-full py-3 rounded-xl bg-[#14492A] hover:bg-[#0F381F] text-white text-sm font-extrabold shadow-xs transition">
-                    Buat Akun Operator Desa
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Email Dinas / Login <span class="text-rose-500">*</span></label>
+                        <input type="email" name="email" value="{{ old('email') }}" required placeholder="operator.desa@sambas.go.id" class="w-full rounded-lg border-slate-300 px-3 py-2.5 border">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Nomor Telepon / WA</label>
+                        <input type="text" name="phone" value="{{ old('phone') }}" placeholder="0812xxxxxxxx" class="w-full rounded-lg border-slate-300 px-3 py-2.5 border">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Kata Sandi Awal <span class="text-rose-500">*</span></label>
+                    <input type="password" name="password" required placeholder="Minimal 8 karakter" class="w-full rounded-lg border-slate-300 px-3 py-2.5 border">
+                </div>
+
+                <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-[#1B5E37] hover:bg-[#14492A] text-white font-semibold shadow-sm transition">
+                    Simpan & Aktifkan Akun Operator Desa
                 </button>
             </form>
+        </div>
+
+        {{-- Right: Operators Table --}}
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Daftar Akun Operator Desa Aktif</h2>
+                <span class="text-[11px] text-slate-500">Otorisasi RBAC: operator_desa</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] font-bold tracking-wider">
+                        <tr>
+                            <th class="py-3 px-4 border-b border-slate-200">Nama Petugas</th>
+                            <th class="py-3 px-4 border-b border-slate-200">Email Login</th>
+                            <th class="py-3 px-4 border-b border-slate-200">Wilayah Desa & Kecamatan</th>
+                            <th class="py-3 px-4 border-b border-slate-200">Kontak</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        @forelse($operators as $op)
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="py-3 px-4 font-bold text-slate-900">{{ $op->name }}</td>
+                                <td class="py-3 px-4 font-mono-num text-slate-700">{{ $op->email }}</td>
+                                <td class="py-3 px-4">
+                                    <span class="font-semibold text-slate-800">Desa {{ $op->village?->name ?? '-' }}</span>
+                                    <span class="block text-[11px] text-slate-500">Kec. {{ $op->village?->district?->name ?? '-' }} ({{ $op->village?->code_adm4 }})</span>
+                                </td>
+                                <td class="py-3 px-4 font-mono-num text-slate-600">{{ $op->phone ?? '-' }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="py-8 text-center text-slate-500">Belum ada akun Operator Desa terdaftar.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>

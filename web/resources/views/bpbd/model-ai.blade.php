@@ -1,218 +1,158 @@
 @extends('layouts.app')
 
-@section('title', 'Analisis AI & Model — Command Dashboard BPBD')
-
 @section('content')
 @php
-    $metaFile = public_path('data/model_metadata_seed.json');
-    $fullMeta = is_file($metaFile) ? (json_decode((string) file_get_contents($metaFile), true) ?: []) : [];
-    $visVal = $fullMeta['visual_validation'] ?? null;
-    $limitations = $fullMeta['known_limitations_and_artifacts'] ?? [];
     $activeModel = $publishedModel ?? $models->first();
+    $m = $activeModel?->metrics_json ?? [];
+    $cv = $m['cv_5fold'] ?? [];
+    $val79 = $m['groundsource_79_validation'] ?? [];
+    $valDist = $m['routine_flood_districts_check'] ?? [];
+    $featImp = $activeModel?->feature_importance_json ?? [];
 @endphp
-<!-- Analisis AI & Model — Command Dashboard sesuai Mockup #3 (03_desktop_dashboard_admin_bpbd.png) -->
-<div class="p-6 max-w-7xl mx-auto space-y-5">
-    <div class="flex flex-wrap items-center justify-between gap-3">
+
+<div class="p-4 lg:p-6 max-w-7xl mx-auto space-y-5">
+    {{-- Header --}}
+    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Analisis AI &amp; Model — Command Dashboard</h1>
-            <p class="text-xs font-medium text-slate-500">Evaluasi faktor lingkungan penyebab banjir, validasi blok spasial, dan publikasi layer kerawanan</p>
+            <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-[#1B5E37] border border-emerald-200">
+                    Transparansi & Validasi Ilmiah Model ML
+                </span>
+                <span class="font-mono-num text-xs font-semibold text-slate-600">{{ $activeModel?->version ?? 'RF-v1.2-Relatif120m' }}</span>
+            </div>
+            <h1 class="text-xl font-bold text-slate-900 mt-1">Evaluasi Model Random Forest & Validasi Spasial Kabupaten Sambas</h1>
+            <p class="text-xs text-slate-500 mt-0.5">
+                Metrik 10-Seed 5-Fold Spatial Block Cross-Validation, penapisan Majority Filter 5×5 (~120 m), dan uji tumpangsusun 79 titik historis Groundsource.
+            </p>
         </div>
+
         <div class="flex items-center gap-2">
-            <a href="{{ asset('data/peta_kerawanan_sambas_preview.png') }}" target="_blank"
-               class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-700 hover:bg-slate-50">
-                🖼️ Lihat Peta PNG (v1.2)
-            </a>
-            <a href="{{ route('bpbd.rekap.csv') }}"
-               class="px-3.5 py-2 rounded-xl bg-[#14492A] text-white text-xs font-extrabold hover:bg-[#0F381F]">
-                Unduh Rekap
-            </a>
-        </div>
-    </div>
-
-    <!-- Baris 4 Kartu KPI Atas (Persis Mockup #3) -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500">Total Laporan Masuk</span>
-                <span class="px-2 py-0.5 rounded-full bg-[#E4F0E7] text-[#1B6B3A] text-[10px] font-extrabold">↗ Trend</span>
-            </div>
-            <p class="text-3xl font-extrabold text-slate-900 mt-1.5">{{ $kpis['total_reports'] ?? 0 }}</p>
-        </div>
-
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500">Banjir Terverifikasi</span>
-                <span class="text-sm">💧⚠️</span>
-            </div>
-            <p class="text-3xl font-extrabold text-slate-900 mt-1.5">{{ $kpis['verified_reports'] ?? 0 }}</p>
-        </div>
-
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500">Desa Waspada/Siaga</span>
-                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
-            </div>
-            <p class="text-3xl font-extrabold text-slate-900 mt-1.5">{{ $kpis['alert_villages'] ?? 0 }}</p>
-        </div>
-
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500">Model Aktif</span>
-                <span class="text-xs text-[#1B6B3A] font-extrabold">● Published</span>
-            </div>
-            <p class="text-xl font-extrabold text-slate-900 mt-2 truncate">{{ $activeModel?->version ?? 'RF v1.2' }}</p>
-        </div>
-    </div>
-
-    @foreach($models as $model)
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Kolom Kiri (7/12): Feature Importance & Metrik Evaluasi Model (Persis Mockup #3) -->
-        <div class="lg:col-span-7 space-y-5">
-            <!-- Kartu Feature Importance Horizontal Bar Hijau Tua -->
-            <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-2xs space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-base font-extrabold text-slate-900">Faktor Penyebab Kerawanan (Feature Importance)</h2>
-                    <span class="text-xs font-bold text-slate-400">Gini Importance</span>
-                </div>
-
-                <div class="space-y-3">
-                    @foreach($model->feature_importance_json ?? [] as $feature => $weight)
-                        <div class="grid grid-cols-12 items-center gap-3 text-xs">
-                            <span class="col-span-4 font-bold text-slate-700 text-right pr-2">{{ $feature }}</span>
-                            <div class="col-span-6 h-6 bg-slate-100 rounded-lg overflow-hidden flex items-center">
-                                <div class="h-full bg-[#14492A] rounded-lg" style="width: {{ min(100, (float)$weight * 2.2) }}%"></div>
-                            </div>
-                            <span class="col-span-2 font-extrabold text-slate-900">{{ $weight }}%</span>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-
-            <!-- Kartu Metrik Random Forest (10-Seed Spatial Block CV) & Validasi 79 Titik -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-2xs space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-base font-extrabold text-slate-900">Random Forest</h3>
-                        <span class="px-2.5 py-0.5 rounded-full bg-[#E4F0E7] text-[#1B6B3A] text-xs font-extrabold">5-Fold Spatial CV</span>
-                    </div>
-
-                    <div class="space-y-2 text-xs">
-                        <div class="flex items-center justify-between">
-                            <span class="font-bold text-slate-600">AUC-ROC (10 Seed)</span>
-                            <span class="px-3 py-1 rounded-full bg-[#14492A] text-white font-extrabold">{{ $model->metrics_json['auc_roc'] ?? '-' }}</span>
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <span class="font-bold text-slate-600">F1-Score</span>
-                            <span class="px-3 py-1 rounded-full bg-[#14492A] text-white font-extrabold">{{ $model->metrics_json['f1_score'] ?? '-' }}</span>
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <span class="font-bold text-slate-600">Accuracy</span>
-                            <span class="px-3 py-1 rounded-full bg-[#14492A] text-white font-extrabold">{{ $model->metrics_json['accuracy'] ?? '-' }}</span>
-                        </div>
-                        <div class="flex items-center justify-between pt-1 border-t border-slate-100">
-                            <span class="font-semibold text-slate-500">Ambang Kuantil (Q33 / Q67)</span>
-                            <span class="font-extrabold text-slate-800">{{ $model->metrics_json['threshold_q33'] ?? '0.392' }} / {{ $model->metrics_json['threshold_q67'] ?? '0.532' }}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-2xs space-y-2.5 text-xs">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-extrabold text-slate-900">Validasi 79 Titik Groundsource</h3>
-                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#1B6B3A] text-[11px] font-extrabold">Tervalidasi</span>
-                    </div>
-                    <p class="text-slate-700">
-                        • Di Zona <strong>Relatif Tinggi</strong>: <strong>{{ $visVal['positive_in_tinggi'] ?? 70 }}/{{ $visVal['positive_points_total'] ?? 79 }} ({{ $visVal['positive_in_tinggi_pct'] ?? 88.6 }}%)</strong>
-                    </p>
-                    <p class="text-slate-700">
-                        • Di Zona <strong>Tinggi + Sedang</strong>: <strong>{{ ($visVal['positive_in_tinggi'] ?? 70) + ($visVal['positive_in_sedang'] ?? 8) }}/{{ $visVal['positive_points_total'] ?? 79 }} ({{ $visVal['positive_in_tinggi_or_sedang_pct'] ?? 98.7 }}%)</strong>
-                    </p>
-                    @if(!empty($visVal['routine_flood_districts']))
-                        <div class="pt-1.5 border-t border-slate-100 space-y-0.5 text-[11px] text-slate-600">
-                            @foreach($visVal['routine_flood_districts'] as $dName => $dStat)
-                                <p>• <strong>{{ $dName }}</strong>: {{ $dStat['tinggi'] }} Tinggi, {{ $dStat['sedang'] }} Sedang ({{ $dStat['total_desa'] }} desa)</p>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
-            </div>
-        </div>
-
-        <!-- Kolom Kanan (5/12): Publikasi Layer Kerawanan & Status Siaga Resmi (Persis Mockup #3) -->
-        <div class="lg:col-span-5 space-y-5">
-            <!-- Kartu Publikasi Layer Kerawanan -->
-            <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-2xs space-y-3.5">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-base font-extrabold text-slate-900">Publikasi Layer Kerawanan</h2>
-                    <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase {{ $model->status === 'published' ? 'bg-[#E4F0E7] text-[#1B6B3A]' : 'bg-slate-200 text-slate-800' }}">
-                        {{ $model->version }} · {{ strtoupper($model->status) }}
-                    </span>
-                </div>
-
-                <p class="text-xs text-slate-600">
-                    Dilatih: <strong>{{ $model->trained_at?->format('d M Y H:i') ?? '-' }}</strong> · File: <code>{{ $model->layer_file_path }}</code>
-                </p>
-                <p class="text-xs text-slate-500">{{ $model->dataset_info }}</p>
-
-                <div class="flex flex-wrap gap-2 text-[11px] font-bold">
-                    <a href="{{ asset('data/peta_kerawanan_sambas_preview.png') }}" target="_blank" class="px-2.5 py-1 rounded-lg bg-[#F2F8F4] text-[#1B6B3A] border border-[#C6DACB] hover:underline">
-                        Pratinjau Peta PNG
-                    </a>
-                    <a href="{{ asset('data/kerawanan_raster_sambas.png') }}" target="_blank" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:underline">
-                        Raster Overlay (~120m)
-                    </a>
-                    <a href="{{ asset('data/pemetaan_kode_desa_sambas.json') }}" target="_blank" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:underline">
-                        Pemetaan 193 Kode Desa
-                    </a>
-                </div>
-
-                <form method="POST" action="{{ route('bpbd.model-ai.publish', $model) }}">
+            @if($activeModel)
+                <form action="{{ route('bpbd.model-ai.publish', $activeModel) }}" method="POST">
                     @csrf
-                    <button type="submit" class="w-full py-3 rounded-xl bg-[#14492A] hover:bg-[#0F381F] text-white text-xs font-extrabold shadow-xs transition">
-                        Review &amp; Publikasikan Layer ke Peta Publik
+                    <button type="submit" class="px-3.5 py-2 rounded-lg bg-[#1B5E37] hover:bg-[#14492A] text-white text-xs font-semibold shadow-sm transition">
+                        Publikasikan Model ke Peta Publik
                     </button>
                 </form>
-            </div>
+            @endif
+            <a href="{{ route('bpbd.dashboard') }}" class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                ← Command Center
+            </a>
+        </div>
+    </div>
 
-            <!-- Kartu Status Siaga Resmi (Persis Mockup #3) -->
-            <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-2xs space-y-3">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-base font-extrabold text-slate-900">Status Siaga Resmi</h2>
-                    <a href="{{ route('bpbd.dashboard') }}" class="px-3 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">
-                        Semua Desa
-                    </a>
+    {{-- Top Metrics Row (10-Seed Spatial Block CV) --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">ROC-AUC (10-Seed Spatial CV)</span>
+            <p class="text-2xl font-bold font-mono-num text-[#1B5E37] mt-1.5">
+                {{ number_format((float)($m['auc_roc'] ?? 0.727), 3) }}
+                <span class="text-sm font-normal text-slate-500">± {{ number_format((float)($cv['roc_auc_std'] ?? 0.055), 3) }}</span>
+            </p>
+            <p class="text-[11px] text-slate-500 mt-1">Rentang 10 seed: <span class="font-mono-num">{{ $cv['roc_auc_min'] ?? '0.640' }} – {{ $cv['roc_auc_max'] ?? '0.807' }}</span></p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">F1-Score & Akurasi CV</span>
+            <p class="text-2xl font-bold font-mono-num text-slate-900 mt-1.5">
+                {{ number_format((float)($m['f1_score'] ?? 0.678), 3) }}
+                <span class="text-sm font-normal text-slate-500">± {{ number_format((float)($cv['f1_std'] ?? 0.023), 3) }}</span>
+            </p>
+            <p class="text-[11px] text-slate-500 mt-1">Akurasi rata-rata: <span class="font-mono-num">{{ number_format((float)($m['accuracy'] ?? 0.662), 3) }} ± {{ number_format((float)($cv['accuracy_std'] ?? 0.030), 3) }}</span></p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Validasi 79 Titik Historis</span>
+            <p class="text-2xl font-bold font-mono-num text-rose-700 mt-1.5">
+                {{ $val79['pct_in_tinggi'] ?? '88.6' }}%
+                <span class="text-xs font-normal text-slate-500">({{ $val79['in_tinggi'] ?? 70 }}/79 Titik)</span>
+            </p>
+            <p class="text-[11px] text-slate-500 mt-1">Tinggi + Sedang: <strong class="font-mono-num text-slate-800">{{ $val79['pct_in_tinggi_or_sedang'] ?? '98.7' }}% (78/79)</strong></p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Ambang Kuantil Piksel Peta</span>
+            <p class="text-lg font-bold font-mono-num text-slate-900 mt-2">
+                Q33 = {{ number_format((float)($m['quantile_thresholds']['q33_rendah_sedang'] ?? 0.3918), 3) }} · Q67 = {{ number_format((float)($m['quantile_thresholds']['q67_sedang_tinggi'] ?? 0.5318), 3) }}
+            </p>
+            <p class="text-[11px] text-slate-500 mt-1">Dihitung dari <span class="font-mono-num">{{ number_format((int)($m['valid_land_pixels'] ?? 375907)) }}</span> piksel daratan</p>
+        </div>
+    </div>
+
+    {{-- Split View: Preview Map Image + Feature Importance & Methodological Notes --}}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {{-- Left: High-Res Scientific Validation Map Preview --}}
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Peta Kerawanan Banjir Relatif & Tumpangsusun 79 Titik Groundsource</h2>
+                    <p class="text-[11px] text-slate-500">Resolusi ~120 m · Majority Filter 5×5 · HydroRIVERS Clipped · Water Body Masked</p>
                 </div>
+                <a href="{{ asset('data/peta_kerawanan_sambas_preview.png') }}" target="_blank" class="text-xs font-semibold text-[#1B5E37] hover:underline">Buka Ukuran Penuh ↗</a>
+            </div>
+            <div class="p-4 bg-slate-50 flex items-center justify-center">
+                <img src="{{ asset('data/peta_kerawanan_sambas_preview.png') }}?v={{ time() }}" alt="Peta Validasi Kerawanan Banjir Kabupaten Sambas" class="w-full rounded-lg border border-slate-200 shadow-sm">
+            </div>
+        </div>
 
-                <div class="divide-y divide-slate-100 text-xs">
-                    @foreach(($priorityVillages ?? collect())->take(5) as $pv)
-                        <div class="py-2.5 flex items-center justify-between gap-2">
-                            <span class="font-bold text-slate-800">Desa {{ $pv->name }}</span>
-                            <form method="POST" action="{{ route('bpbd.status-siaga.update', $pv) }}" class="flex items-center gap-1.5">
-                                @csrf
-                                @method('PATCH')
-                                <select name="official_alert_status" onchange="this.form.submit()"
-                                        class="px-2.5 py-1 rounded-full text-xs font-extrabold capitalize border border-slate-200 {{ $pv->official_alert_status === 'normal' ? 'bg-emerald-100 text-[#1B6B3A]' : 'bg-amber-200 text-amber-900' }}">
-                                    @foreach(\App\Models\Village::alertStatuses() as $k => $lbl)
-                                        <option value="{{ $k }}" @selected($pv->official_alert_status === $k)>{{ ucfirst($k) }}</option>
-                                    @endforeach
-                                </select>
-                            </form>
+        {{-- Right: Feature Importance & Validation Details --}}
+        <div class="lg:col-span-5 space-y-5">
+            {{-- Feature Importance --}}
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Kontribusi Fitur Geospasial (Feature Importance)</h2>
+                <p class="text-[11px] text-slate-500 mb-4">Bobot kontribusi 5 prediktor fisik pada Random Forest (300 pohon, max_depth=8).</p>
+
+                <div class="space-y-3 text-xs">
+                    @foreach($featImp as $key => $val)
+                        @php
+                            $numVal = (float) $val;
+                            $pct = $numVal <= 1.0 ? round($numVal * 100, 1) : round($numVal, 1);
+                        @endphp
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-semibold text-slate-700">{{ $key }}</span>
+                                <span class="font-mono-num font-bold text-slate-900">{{ $pct }}%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-[#1B5E37]" style="width: {{ min(100, $pct) }}%"></div>
+                            </div>
                         </div>
                     @endforeach
                 </div>
             </div>
+
+            {{-- Routine Flood Districts Validation --}}
+            @if(!empty($valDist))
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Validasi 5 Kecamatan Rawan Banjir Rutin</h2>
+                    <p class="text-[11px] text-slate-500 mb-3">Kesesuaian klasifikasi desa dengan riwayat banjir tahunan BPBD Kab. Sambas.</p>
+
+                    <div class="divide-y divide-slate-200 text-xs">
+                        @foreach($valDist as $dName => $dStat)
+                            <div class="py-2 flex items-center justify-between">
+                                <span class="font-bold text-slate-800">Kec. {{ $dName }} ({{ $dStat['total_desa'] ?? 0 }} Desa)</span>
+                                <div class="flex items-center gap-1.5 font-mono-num text-[11px]">
+                                    <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Tinggi: {{ $dStat['tinggi'] ?? 0 }}</span>
+                                    <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">Sedang: {{ $dStat['sedang'] ?? 0 }}</span>
+                                    <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Rendah: {{ $dStat['rendah'] ?? 0 }}</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            {{-- Honest Methodological Disclaimers --}}
+            <div class="bg-amber-50/70 rounded-xl border border-amber-200 p-4 text-xs text-slate-700 space-y-2">
+                <p class="font-bold text-amber-900 uppercase tracking-wider text-[11px]">Catatan Metodologi & Keterbatasan Data</p>
+                <p class="leading-relaxed">
+                    <strong>1. Arti Kelas Kuantil Relatif:</strong> Kelas <em>Tinggi</em> adalah sepertiga teratas (33% piksel tertinggi) secara relatif di Kabupaten Sambas berdasarkan kuantil piksel peta daratan, bukan probabilitas banjir absolut (mengingat rasio sampel latih positif:negatif 1:1).
+                </p>
+                <p class="leading-relaxed">
+                    <strong>2. Catatan Artefak DSM Timur:</strong> Copernicus GLO-30 adalah <em>Digital Surface Model</em> (DSM) yang mengukur tinggi tajuk vegetasi. Pada area bukaan lahan/perkebunan sawit di perbatasan timur (Sejangkung–Sajingan Besar), permukaan tanah terbuka terbaca lebih rendah dibanding hutan kanopi rapat di sekitarnya sehingga dapat menaikkan skor lokal. Evaluasi lanjutan disarankan menggunakan <strong>FABDEM</strong> (<em>Forest And Buildings removed DEM</em>).
+                </p>
+            </div>
         </div>
     </div>
-
-    <!-- Catatan Metodologi & Keterbatasan Data DSM vs FABDEM -->
-    @if(!empty($limitations))
-    <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 text-xs space-y-1">
-        <p class="font-extrabold text-amber-900">Catatan Metodologi &amp; Keterbatasan Data (Transparansi Ilmiah Model):</p>
-        @foreach($limitations as $lim)
-            <p class="text-slate-700">• {{ $lim }}</p>
-        @endforeach
-    </div>
-    @endif
-    @endforeach
 </div>
 @endsection

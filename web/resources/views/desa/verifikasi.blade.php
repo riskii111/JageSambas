@@ -1,201 +1,217 @@
 @extends('layouts.app')
 
-@section('title', 'Antrean Verifikasi — Operator Desa')
-
-@push('head')
-<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-@endpush
-
 @section('content')
-<!-- Antrean Verifikasi & Koreksi Hasil AI sesuai Mockup #2 (02_desktop_dashboard_operator_desa.png) -->
-<div class="p-6 max-w-7xl mx-auto space-y-5">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Kolom Kiri (5/12): Daftar Laporan Masuk -->
-        <div class="lg:col-span-5 space-y-3">
-            <div class="flex items-center justify-between">
-                <h1 class="text-lg font-extrabold text-slate-900">Daftar Laporan Masuk</h1>
-                <span class="px-2.5 py-1 rounded-full bg-slate-200/80 text-slate-700 text-xs font-extrabold">{{ $reports->count() }} Laporan</span>
+@php
+    $pendingCount = $reports->where('status', 'menunggu_verifikasi')->count();
+    $verifiedCount = $reports->where('status', 'terverifikasi')->count();
+    $rejectedCount = $reports->where('status', 'ditolak')->count();
+    $currentReport = $selectedReport ?? $reports->first();
+    $ext = $currentReport?->ai_extracted_json ?? [];
+@endphp
+
+<div class="p-4 lg:p-6 max-w-7xl mx-auto space-y-5">
+    {{-- Top Header --}}
+    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-[#1B5E37] border border-emerald-200">
+                    Panel Verifikasi Operator Desa (Terkunci 1 Desa)
+                </span>
+                <span class="text-xs text-slate-500">
+                    Desa {{ $village->name }} · Kec. {{ $village->district?->name ?? '-' }} ({{ $village->code_adm4 }})
+                </span>
+            </div>
+            <h1 class="text-xl font-bold text-slate-900 mt-1">Antrean Verifikasi Laporan Banjir Warga</h1>
+            <p class="text-xs text-slate-500 mt-0.5">
+                Periksa bukti foto lapangan, koordinat GPS asli, dan hasil ekstraksi JSON sebelum laporan dipublikasikan ke Peta Publik.
+            </p>
+        </div>
+
+        {{-- Summary Counters --}}
+        <div class="flex items-center gap-2.5 text-xs">
+            <div class="px-3.5 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800">
+                <span class="text-[10px] uppercase font-bold block text-amber-600">Menunggu</span>
+                <span class="text-base font-bold font-mono-num">{{ $pendingCount }}</span>
+            </div>
+            <div class="px-3.5 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800">
+                <span class="text-[10px] uppercase font-bold block text-emerald-600">Terverifikasi</span>
+                <span class="text-base font-bold font-mono-num">{{ $verifiedCount }}</span>
+            </div>
+            <div class="px-3.5 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-800">
+                <span class="text-[10px] uppercase font-bold block text-rose-600">Ditolak</span>
+                <span class="text-base font-bold font-mono-num">{{ $rejectedCount }}</span>
+            </div>
+        </div>
+    </div>
+
+    {{-- Split View: Left Queue, Right Detail Inspection --}}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {{-- Left Column: Queue List --}}
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Daftar Laporan Masuk ({{ $reports->count() }})</h2>
+                <span class="text-[11px] text-slate-500">Desa {{ $village->name }}</span>
             </div>
 
-            <div class="space-y-3">
-                @forelse($reports as $report)
+            <div class="divide-y divide-slate-200 max-h-[680px] overflow-y-auto">
+                @forelse($reports as $item)
                     @php
-                        $isSelected = $selectedReport && $selectedReport->id === $report->id;
-                        $ai = $report->ai_extracted_json ?? [];
-                        $dusunTitle = ($ai['dusun'] ?? 'Belum diketahui') !== 'Belum diketahui'
-                            ? $ai['dusun']
-                            : ('Desa ' . $village->name);
-                        $rtTitle = ($ai['rt_rw'] ?? 'Belum diketahui') !== 'Belum diketahui'
-                            ? $ai['rt_rw']
-                            : $report->report_code;
+                        $isSelected = $currentReport && $currentReport->id === $item->id;
+                        $stBadge = match($item->status) {
+                            'terverifikasi' => 'bg-emerald-100 text-emerald-800 border-emerald-300',
+                            'ditolak'       => 'bg-rose-100 text-rose-800 border-rose-300',
+                            default         => 'bg-amber-100 text-amber-800 border-amber-300',
+                        };
                     @endphp
-                    <a href="{{ route('desa.verifikasi', ['report_id' => $report->id]) }}"
-                       class="flex items-start gap-3.5 bg-white border-2 {{ $isSelected ? 'border-[#1B6B3A] ring-4 ring-[#E4F0E7]/70' : 'border-slate-200 hover:border-slate-300' }} rounded-2xl p-3.5 shadow-2xs transition">
-                        <!-- Thumbnail Foto Kiri (Persis Mockup #2) -->
-                        <div class="w-16 h-16 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
-                            @if($report->photo_path)
-                                <img src="{{ route('reports.photo', $report) }}" alt="Foto" class="w-full h-full object-cover">
-                            @else
-                                <span class="text-xl">🌊</span>
-                            @endif
+                    <a href="{{ route('desa.verifikasi', ['report_id' => $item->id]) }}" class="block p-4 hover:bg-slate-50 transition {{ $isSelected ? 'bg-emerald-50/60 border-l-4 border-l-[#1B5E37]' : '' }}">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono-num text-[11px] font-bold text-slate-700">{{ $item->report_code }}</span>
+                                <span class="text-xs font-bold text-slate-900">{{ $item->waterLevelLabel() }}</span>
+                            </div>
+                            <span class="px-2 py-0.5 rounded border text-[10px] font-semibold {{ $stBadge }}">
+                                {{ $item->statusLabel() }}
+                            </span>
                         </div>
-
-                        <div class="flex-1 min-w-0 space-y-1">
-                            <div class="flex items-center justify-between text-[11px] text-slate-500 font-semibold">
-                                <span>{{ $report->created_at?->format('H.i') }} WIB · #{{ $report->report_code }}</span>
-                                <span class="font-bold text-[#1B6B3A]">{{ $report->waterLevelLabel() }}</span>
-                            </div>
-                            <p class="text-sm font-extrabold text-slate-900 truncate">{{ $dusunTitle }} · {{ $rtTitle }}</p>
-                            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
-                                    {{ $statusLabels[$report->status] ?? $report->status }}
-                                </span>
-                                @if($report->is_duplicate_suspected)
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-400/90 text-slate-900">
-                                        ⚠ Potensi Duplikat · &lt;250m
-                                    </span>
-                                @endif
-                            </div>
+                        <p class="text-xs text-slate-600 mt-1.5 line-clamp-2">
+                            "{{ $item->description }}"
+                        </p>
+                        <div class="mt-2.5 flex items-center justify-between text-[11px] text-slate-400">
+                            <span>Pelapor: <strong class="text-slate-600">{{ $item->reporter?->name ?? 'Warga' }}</strong></span>
+                            <span class="font-mono-num">{{ $item->created_at?->format('d M H:i') }}</span>
                         </div>
                     </a>
                 @empty
-                    <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">
-                        Belum ada laporan masuk untuk Desa {{ $village->name }}.
+                    <div class="p-8 text-center text-xs text-slate-500">
+                        Belum ada laporan banjir warga untuk Desa {{ $village->name }}.
                     </div>
                 @endforelse
             </div>
         </div>
 
-        <!-- Kolom Kanan (7/12): Detail Pemeriksaan & Hasil Gemini AI (Persis Mockup #2) -->
+        {{-- Right Column: Detailed Inspection Card --}}
         <div class="lg:col-span-7">
-            @if($selectedReport)
-                @php($selAi = $selectedReport->ai_extracted_json ?? [])
-                <form method="POST" action="{{ route('desa.verifikasi.update', $selectedReport) }}"
-                      class="bg-white border border-slate-200 rounded-3xl p-6 space-y-5 shadow-sm">
-                    @csrf
-                    @method('PATCH')
-
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            @if($currentReport)
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-lg font-extrabold text-slate-900">Detail Pemeriksaan &amp; Hasil Gemini AI</h2>
-                            <p class="text-xs text-slate-500">
-                                Laporan <strong>#{{ $selectedReport->report_code }}</strong> · Pelapor: {{ $selectedReport->reporter?->name ?? 'Warga' }} ({{ $selectedReport->reporter?->phone ?? '-' }})
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono-num text-xs font-bold text-[#1B5E37]">{{ $currentReport->report_code }}</span>
+                                <span class="text-slate-300">·</span>
+                                <span class="text-xs font-semibold text-slate-700">Desa {{ $village->name }} (Kec. {{ $village->district?->name }})</span>
+                            </div>
+                            <h2 class="text-base font-bold text-slate-900 mt-0.5">Pemeriksaan Bukti & Ekstraksi AI</h2>
+                        </div>
+                        <span class="text-xs font-mono-num text-slate-500">{{ $currentReport->created_at?->format('d M Y, H:i') }} WIB</span>
+                    </div>
+
+                    <div class="p-5 space-y-5">
+                        {{-- Photo + Mini Map Grid --}}
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {{-- Bukti Foto --}}
+                            <div class="border border-slate-200 rounded-lg overflow-hidden bg-slate-50 flex flex-col justify-between">
+                                <div class="px-3 py-2 bg-white border-b border-slate-200 flex items-center justify-between">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Bukti Foto Lapangan</span>
+                                    <span class="text-[10px] text-emerald-700 font-semibold">Disk Privat (Non-EXIF)</span>
+                                </div>
+                                <div class="p-3 flex items-center justify-center min-h-[192px]">
+                                    @if($currentReport->photo_path)
+                                        <img src="{{ route('reports.photo', $currentReport) }}" alt="Bukti Foto Banjir" class="max-h-44 w-full object-cover rounded border border-slate-200">
+                                    @else
+                                        <div class="text-center text-xs text-slate-400">Tidak ada lampiran foto</div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            {{-- Mini Map GPS Asli --}}
+                            <div class="border border-slate-200 rounded-lg overflow-hidden bg-slate-50 flex flex-col justify-between">
+                                <div class="px-3 py-2 bg-white border-b border-slate-200 flex items-center justify-between">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Titik GPS Asli (Khusus Petugas)</span>
+                                    <span class="font-mono-num text-[11px] font-semibold text-slate-700">{{ number_format((float)$currentReport->latitude, 4) }}, {{ number_format((float)$currentReport->longitude, 4) }}</span>
+                                </div>
+                                <div id="verify-mini-map" style="width: 100%; height: 192px;"></div>
+                            </div>
+                        </div>
+
+                        {{-- Raw Text --}}
+                        <div class="bg-slate-50 rounded-lg p-3.5 border border-slate-200">
+                            <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                                <span>Pelapor: <strong class="text-slate-800">{{ $currentReport->reporter?->name ?? 'Warga' }}</strong> ({{ $currentReport->reporter?->phone ?? 'Tanpa nomor kontak' }})</span>
+                                <span>Publik (~1 km): <strong class="font-mono-num">{{ round($currentReport->latitude, 2) }}, {{ round($currentReport->longitude, 2) }}</strong></span>
+                            </div>
+                            <p class="text-sm text-slate-900 font-medium leading-relaxed mt-1">
+                                "{{ $currentReport->description }}"
                             </p>
                         </div>
-                        @if($selectedReport->is_duplicate_suspected)
-                            <span class="px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold">
-                                ⚠ Lokasi &amp; Waktu Berdekatan dengan Laporan Lain
-                            </span>
-                        @endif
-                    </div>
 
-                    <!-- Baris Foto Lapangan + Mini-Map Pin Hijau (Persis Mockup #2) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="h-48 rounded-2xl border border-slate-200 bg-slate-100 overflow-hidden flex items-center justify-center">
-                            @if($selectedReport->photo_path)
-                                <img src="{{ route('reports.photo', $selectedReport) }}" alt="Foto laporan" class="w-full h-full object-cover">
-                            @else
-                                <div class="text-center p-4 space-y-1">
-                                    <span class="text-3xl">📷</span>
-                                    <p class="text-xs font-bold text-slate-600">Pelapor tidak melampirkan foto</p>
-                                    <p class="text-[11px] text-slate-400">Narasi: "{{ $selectedReport->description }}"</p>
+                        {{-- Form Update Verifikasi & Koreksi Ekstraksi AI --}}
+                        <form action="{{ route('desa.verifikasi.update', $currentReport) }}" method="POST" class="border border-slate-200 rounded-lg overflow-hidden">
+                            @csrf
+                            @method('PATCH')
+                            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700">Hasil Ekstraksi JSON & Keputusan Verifikasi Operator Desa</span>
+                                <span class="text-[10px] font-mono-num text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">temperature = 0.0</span>
+                            </div>
+
+                            <div class="p-4 space-y-4 text-xs">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Dusun (Ekstraksi AI)</label>
+                                        <input type="text" name="dusun" value="{{ $ext['dusun'] ?? 'Belum diketahui' }}" class="w-full rounded-lg border-slate-300 px-3 py-2 border">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">RT / RW (Ekstraksi AI)</label>
+                                        <input type="text" name="rt_rw" value="{{ $ext['rt_rw'] ?? 'Belum diketahui' }}" class="w-full rounded-lg border-slate-300 px-3 py-2 border">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Koreksi Tinggi Genangan</label>
+                                        <select name="water_level" class="w-full rounded-lg border-slate-300 px-2.5 py-2 border bg-white">
+                                            @foreach($waterLevels as $wKey => $wLabel)
+                                                <option value="{{ $wKey }}" {{ $currentReport->water_level === $wKey ? 'selected' : '' }}>{{ $wLabel }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
                                 </div>
-                            @endif
-                        </div>
 
-                        <div class="h-48 rounded-2xl border border-slate-200 overflow-hidden relative bg-slate-100" style="height: 192px;">
-                            <div id="verify-mini-map" class="w-full h-full" style="width: 100%; height: 192px;"></div>
-                            <div class="absolute bottom-2 left-2 bg-white/90 backdrop-blur-xs px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-700 border border-slate-200">
-                                📍 GPS: {{ number_format($selectedReport->latitude, 5) }}, {{ number_format($selectedReport->longitude, 5) }}
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Keputusan Status Verifikasi <span class="text-rose-500">*</span></label>
+                                        <select name="status" required class="w-full rounded-lg border-slate-300 px-3 py-2 border bg-white font-semibold">
+                                            @foreach($statusLabels as $sKey => $sLabel)
+                                                <option value="{{ $sKey }}" {{ $currentReport->status === $sKey ? 'selected' : '' }}>{{ $sLabel }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Catatan Verifikator Desa</label>
+                                        <input type="text" name="verifier_note" value="{{ $currentReport->verifier_note }}" placeholder="Catatan pengecekan lapangan / alasan penolakan..." class="w-full rounded-lg border-slate-300 px-3 py-2 border">
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+                                    <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#1B5E37] hover:bg-[#14492A] text-white font-semibold shadow-sm transition">
+                                        Simpan Keputusan Verifikasi
+                                    </button>
+                                </div>
                             </div>
-                        </div>
+                        </form>
                     </div>
-
-                    <!-- Narasi Asli Pelapor -->
-                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-                        <p class="font-extrabold text-slate-500 uppercase tracking-wider text-[10px]">Deskripsi Asli Warga:</p>
-                        <p class="text-slate-800 font-medium text-sm">"{{ $selectedReport->description }}"</p>
-                    </div>
-
-                    <!-- Kartu ✨ Ekstraksi Gemini AI (Bisa Diedit) (Persis Mockup #2) -->
-                    <div class="p-4 rounded-2xl bg-slate-50/90 border border-slate-200 space-y-3.5">
-                        <div class="flex items-center justify-between">
-                            <p class="text-xs font-extrabold text-slate-900">✨ Ekstraksi Gemini AI (Bisa Diedit Petugas)</p>
-                            <span class="text-[11px] font-semibold text-[#1B6B3A]">Zero-Hallucination Guard Aktif</span>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Dusun</label>
-                                <input type="text" name="dusun" value="{{ old('dusun', $selAi['dusun'] ?? 'Belum diketahui') }}"
-                                       class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">RT/RW</label>
-                                <input type="text" name="rt_rw" value="{{ old('rt_rw', $selAi['rt_rw'] ?? 'Belum diketahui') }}"
-                                       class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white">
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Tinggi Air</label>
-                                <select name="water_level" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white">
-                                    @foreach($waterLevels as $k => $lbl)
-                                        <option value="{{ $k }}" @selected($selectedReport->water_level === $k)>{{ $lbl }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Waktu Laporan</label>
-                                <input type="text" value="{{ $selectedReport->created_at?->format('H.i') }} WIB" readonly
-                                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold bg-slate-100 text-slate-700">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Dampak / Pengungsian</label>
-                                <input type="text" value="{{ $selAi['dampak_utama'] ?? 'Belum diketahui' }}" readonly
-                                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold bg-slate-100 text-slate-700">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">Catatan Verifikasi Petugas Desa (Opsional)</label>
-                            <input type="text" name="verifier_note" value="{{ old('verifier_note', $selectedReport->verifier_note) }}"
-                                   placeholder="Contoh: Sudah dicek petugas desa di lokasi, tinggi genangan sesuai..."
-                                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
-                        </div>
-                    </div>
-
-                    <!-- 3 Tombol Aksi Utama Persis Mockup #2 (+ Sedang Ditinjau) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                        <button type="submit" name="status" value="terverifikasi"
-                                class="py-3 px-4 rounded-xl bg-[#1B6B3A] hover:bg-[#14532D] text-white text-sm font-extrabold shadow-xs transition">
-                            Verifikasi
-                        </button>
-                        <button type="submit" name="status" value="memerlukan_perbaikan"
-                                class="py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-sm font-extrabold shadow-xs transition">
-                            Minta Perbaikan
-                        </button>
-                        <button type="submit" name="status" value="ditolak"
-                                class="py-3 px-4 rounded-xl border-2 border-red-300 hover:bg-red-50 text-red-700 text-sm font-extrabold transition">
-                            Tolak
-                        </button>
-                    </div>
-                </form>
+                </div>
+            @else
+                <div class="bg-white rounded-xl border border-slate-200 p-10 text-center text-xs text-slate-500">
+                    Pilih salah satu laporan di panel kiri untuk memeriksa detail foto, lokasi GPS, dan ekstraksi AI.
+                </div>
             @endif
         </div>
     </div>
 </div>
-@endsection
 
-@push('scripts')
-@if($selectedReport)
+@if($currentReport)
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    if (typeof maplibregl === 'undefined' || !document.getElementById('verify-mini-map')) return;
-    const pos = [{{ (float) $selectedReport->longitude }}, {{ (float) $selectedReport->latitude }}];
-    const miniMap = new maplibregl.Map({
+document.addEventListener('DOMContentLoaded', function () {
+    const lat = {{ (float) $currentReport->latitude }};
+    const lng = {{ (float) $currentReport->longitude }};
+    const map = new maplibregl.Map({
         container: 'verify-mini-map',
         style: {
             version: 8,
@@ -208,11 +224,12 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             layers: [{ id: 'osm', type: 'raster', source: 'osm' }]
         },
-        center: pos,
-        zoom: 13.5
+        center: [lng, lat],
+        zoom: 13
     });
-    new maplibregl.Marker({ color: '#1B6B3A' }).setLngLat(pos).addTo(miniMap);
+    map.on('load', function() { map.resize(); });
+    new maplibregl.Marker({ color: '#dc2626' }).setLngLat([lng, lat]).addTo(map);
 });
 </script>
 @endif
-@endpush
+@endsection

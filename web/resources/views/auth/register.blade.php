@@ -1,74 +1,74 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Warga Sambas — JageSambas')
-
 @section('content')
-<!-- Halaman Daftar Warga sesuai Mockup #7 (07_login_dan_daftar_warga.png) -->
-<div class="flex-1 flex items-center justify-center px-4 py-8 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px]">
-    <div class="w-full max-w-md bg-white border border-slate-200/90 rounded-3xl p-7 shadow-xl space-y-4">
-        <div class="flex items-center gap-3 pb-2 border-b border-slate-100">
-            <a href="{{ route('login') }}" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 font-bold text-sm">
-                ←
-            </a>
-            <h1 class="text-lg font-extrabold text-slate-900">Daftar Warga Sambas</h1>
+<div class="min-h-[calc(100vh-120px)] flex items-center justify-center p-4 lg:p-8">
+    <div class="w-full max-w-2xl bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden p-7 lg:p-9">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-5 mb-6">
+            <div>
+                <span class="text-[11px] uppercase tracking-wider font-bold text-[#1B5E37] bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded">Registrasi Warga Pelapor</span>
+                <h1 class="text-xl lg:text-2xl font-bold text-slate-900 mt-2">Daftar Akun Warga JageSambas</h1>
+                <p class="text-xs text-slate-500 mt-0.5">Pantau riwayat laporan banjir dan status verifikasi dari Operator Desa secara transparan.</p>
+            </div>
+            <a href="{{ route('login') }}" class="text-xs font-semibold text-[#1B5E37] hover:underline">Sudah punya akun? Masuk</a>
         </div>
 
-        <div class="px-3.5 py-2.5 rounded-2xl bg-[#E4F0E7] text-[#1B6B3A] text-xs font-extrabold text-center">
-            Gratis untuk kirim laporan &amp; pantau desa Anda
-        </div>
-
-        <form method="POST" action="{{ route('register') }}" class="space-y-3.5">
+        <form action="{{ route('register') }}" method="POST" class="space-y-4">
             @csrf
-            <div>
-                <label class="block text-xs font-extrabold text-slate-700 mb-1">Nama Lengkap</label>
-                <input type="text" name="name" value="{{ old('name') }}" required placeholder="Contoh: Ahmad Fauzan"
-                       class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50/70 focus:bg-white focus:outline-none focus:border-[#1B6B3A]">
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Nomor HP (WhatsApp)</label>
-                    <input type="text" name="phone" value="{{ old('phone') }}" required placeholder="0852-xxxx-xxxx"
-                           class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50/70 focus:bg-white focus:outline-none focus:border-[#1B6B3A]">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-rose-500">*</span></label>
+                    <input type="text" name="name" value="{{ old('name') }}" required placeholder="Contoh: Hendra Wijaya" class="w-full rounded-lg border-slate-300 text-sm px-3.5 py-2.5 border focus:border-[#1B5E37] focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Email</label>
-                    <input type="email" name="email" value="{{ old('email') }}" required placeholder="nama@email.com"
-                           class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50/70 focus:bg-white focus:outline-none focus:border-[#1B6B3A]">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor HP / WhatsApp <span class="text-rose-500">*</span></label>
+                    <input type="text" name="phone" value="{{ old('phone') }}" required placeholder="0812xxxxxxxx" class="w-full rounded-lg border-slate-300 text-sm px-3.5 py-2.5 border focus:border-[#1B5E37] focus:outline-none">
                 </div>
             </div>
-            <div>
-                <label class="block text-xs font-extrabold text-slate-700 mb-1">Desa Tempat Tinggal (19 Kecamatan · 193 Desa)</label>
-                <select name="village_id" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50/70 font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#1B6B3A]">
-                    @foreach($districts as $district)
-                        <optgroup label="Kec. {{ $district->name }}">
-                            @foreach($district->villages as $village)
-                                <option value="{{ $village->id }}" @selected(old('village_id') == $village->id)>Desa {{ $village->name }}</option>
-                            @endforeach
-                        </optgroup>
-                    @endforeach
-                </select>
-                <p class="text-[11px] font-semibold text-sky-700 mt-1">Untuk info kewaspadaan wilayah pilihan Anda</p>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Kata Sandi</label>
-                    <input type="password" name="password" required placeholder="Minimal 8 karakter"
-                           class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50/70 focus:bg-white focus:outline-none focus:border-[#1B6B3A]">
-                </div>
-                <div>
-                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Konfirmasi Sandi</label>
-                    <input type="password" name="password_confirmation" required placeholder="Ulangi kata sandi"
-                           class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50/70 focus:bg-white focus:outline-none focus:border-[#1B6B3A]">
-                </div>
-            </div>
-            <button type="submit" class="w-full py-3 rounded-xl bg-[#1B6B3A] text-white font-extrabold text-sm shadow-sm hover:bg-[#14532D] transition">
-                Daftar Sekarang
-            </button>
-        </form>
 
-        <p class="text-center text-xs font-bold text-[#1B6B3A] pt-1">
-            <a href="{{ route('login') }}" class="hover:underline">Sudah punya akun? Masuk di sini</a>
-        </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Email <span class="text-rose-500">*</span></label>
+                    <input type="email" name="email" value="{{ old('email') }}" required placeholder="nama@email.com" class="w-full rounded-lg border-slate-300 text-sm px-3.5 py-2.5 border focus:border-[#1B5E37] focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Desa Domisili di Kab. Sambas <span class="text-rose-500">*</span></label>
+                    <select name="village_id" required class="w-full rounded-lg border-slate-300 text-sm px-3 py-2.5 border bg-white focus:border-[#1B5E37] focus:outline-none">
+                        <option value="">— Pilih Desa Domisili —</option>
+                        @foreach($districts as $d)
+                            <optgroup label="Kecamatan {{ $d->name }}">
+                                @foreach($d->villages as $v)
+                                    <option value="{{ $v->id }}" {{ old('village_id') == $v->id ? 'selected' : '' }}>
+                                        Desa {{ $v->name }}
+                                    </option>
+                                @endforeach
+                            </optgroup>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Sandi <span class="text-rose-500">*</span></label>
+                    <input type="password" name="password" required placeholder="Minimal 8 karakter" class="w-full rounded-lg border-slate-300 text-sm px-3.5 py-2.5 border focus:border-[#1B5E37] focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Konfirmasi Kata Sandi <span class="text-rose-500">*</span></label>
+                    <input type="password" name="password_confirmation" required placeholder="Ulangi kata sandi" class="w-full rounded-lg border-slate-300 text-sm px-3.5 py-2.5 border focus:border-[#1B5E37] focus:outline-none">
+                </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600">
+                Catatan: Akun Operator Desa dan Admin BPBD tidak didaftarkan melalui formulir publik ini, melainkan dibuat dan dikelola secara resmi oleh Admin Pusdalops BPBD Kabupaten Sambas.
+            </div>
+
+            <div class="pt-2 flex items-center justify-end gap-3">
+                <a href="{{ route('public.map') }}" class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">Batal</a>
+                <button type="submit" class="px-6 py-2.5 rounded-lg bg-[#1B5E37] hover:bg-[#14492A] text-white text-sm font-semibold shadow-sm transition">
+                    Buat Akun & Masuk
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 @endsection

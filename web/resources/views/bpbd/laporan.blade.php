@@ -1,69 +1,82 @@
 @extends('layouts.app')
 
-@section('title', 'Semua Laporan Banjir — Admin BPBD')
-
 @section('content')
-<div class="p-6 max-w-7xl mx-auto space-y-5">
-    <div class="flex flex-wrap items-center justify-between gap-3">
+<div class="p-4 lg:p-6 max-w-7xl mx-auto space-y-5">
+    {{-- Header --}}
+    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Monitoring Laporan Se-Kabupaten Sambas</h1>
-            <p class="text-xs text-slate-500">Rekap seluruh laporan warga dari 19 kecamatan &amp; 193 desa beserta hasil ekstraksi AI</p>
+            <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-[#1B5E37] border border-emerald-200">
+                    Pemantauan Laporan Lintas Kecamatan
+                </span>
+                <span class="text-xs text-slate-500">Pusdalops BPBD Kab. Sambas</span>
+            </div>
+            <h1 class="text-xl font-bold text-slate-900 mt-1">Rekapitulasi Laporan Banjir Warga Se-Kabupaten Sambas</h1>
+            <p class="text-xs text-slate-500 mt-0.5">
+                Daftar seluruh laporan warga beserta hasil ekstraksi JSON terstruktur dan status verifikasi oleh Operator Desa.
+            </p>
         </div>
-        <form method="GET" class="flex flex-wrap gap-2">
-            <select name="district_id" onchange="this.form.submit()" class="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold bg-white">
-                <option value="">Semua Kecamatan (19)</option>
-                @foreach($districts as $d)
-                    <option value="{{ $d->id }}" @selected(request('district_id') == $d->id)>Kec. {{ $d->name }}</option>
-                @endforeach
-            </select>
-            <select name="status" onchange="this.form.submit()" class="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold bg-white">
-                <option value="">Semua Status</option>
-                @foreach($statusLabels as $k => $lbl)
-                    <option value="{{ $k }}" @selected(request('status') === $k)>{{ $lbl }}</option>
-                @endforeach
-            </select>
-            <a href="{{ route('bpbd.rekap.csv') }}" class="px-4 py-2 rounded-xl bg-[#14492A] text-white text-xs font-extrabold">
-                Ekspor CSV
-            </a>
-        </form>
+
+        <a href="{{ route('bpbd.rekap.csv') }}" class="px-4 py-2 rounded-lg bg-[#1B5E37] hover:bg-[#14492A] text-white text-xs font-semibold shadow-sm transition">
+            Ekspor CSV Terverifikasi
+        </a>
     </div>
 
-    <div class="bg-white border border-slate-200 rounded-3xl overflow-x-auto shadow-2xs">
-        <table class="w-full text-xs">
-            <thead>
-                <tr class="text-left text-slate-500 bg-slate-50 border-b border-slate-200">
-                    <th class="p-4">Kode</th>
-                    <th class="p-4">Desa / Kecamatan</th>
-                    <th class="p-4">Dusun &amp; RT/RW (AI)</th>
-                    <th class="p-4">Tinggi Air</th>
-                    <th class="p-4">Pelapor</th>
-                    <th class="p-4">Status</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-                @foreach($reports as $r)
-                    @php($ai = $r->ai_extracted_json ?? [])
-                    <tr class="hover:bg-slate-50/70">
-                        <td class="p-4 font-extrabold text-slate-900">#{{ $r->report_code }}</td>
-                        <td class="p-4 font-bold text-slate-800">
-                            Desa {{ $r->village?->name }}
-                            <span class="block text-[11px] font-medium text-slate-500">Kec. {{ $r->village?->district?->name }}</span>
-                        </td>
-                        <td class="p-4 text-slate-600">
-                            <span class="font-semibold text-slate-800">{{ $ai['dusun'] ?? 'Belum diketahui' }}</span>
-                            <span class="block text-[11px] text-slate-400">{{ $ai['rt_rw'] ?? 'Belum diketahui' }}</span>
-                        </td>
-                        <td class="p-4 font-bold text-[#1B6B3A]">{{ $r->waterLevelLabel() }}</td>
-                        <td class="p-4 text-slate-600">{{ $r->reporter?->name ?? '-' }}</td>
-                        <td class="p-4">
-                            <span class="px-3 py-1 rounded-full text-[11px] font-extrabold {{ $r->status === 'terverifikasi' ? 'bg-[#E4F0E7] text-[#1B6B3A]' : 'bg-amber-100 text-amber-800' }}">
-                                {{ $statusLabels[$r->status] ?? $r->status }}
-                            </span>
-                        </td>
+    {{-- Table --}}
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] font-bold tracking-wider">
+                    <tr>
+                        <th class="py-3 px-4 border-b border-slate-200">Kode & Waktu</th>
+                        <th class="py-3 px-4 border-b border-slate-200">Desa & Kecamatan</th>
+                        <th class="py-3 px-4 border-b border-slate-200">Pelapor & Deskripsi</th>
+                        <th class="py-3 px-4 border-b border-slate-200">Ekstraksi JSON (AI)</th>
+                        <th class="py-3 px-4 border-b border-slate-200">Status Verifikasi</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                    @forelse($reports as $r)
+                        @php
+                            $ext = $r->ai_extracted_json ?? [];
+                            $badge = match($r->status) {
+                                'terverifikasi' => ['bg-emerald-100 text-emerald-800 border-emerald-300', 'Terverifikasi'],
+                                'ditolak'       => ['bg-rose-100 text-rose-800 border-rose-300', 'Ditolak'],
+                                default         => ['bg-amber-100 text-amber-800 border-amber-300', $r->statusLabel()],
+                            };
+                        @endphp
+                        <tr class="hover:bg-slate-50/80">
+                            <td class="py-3 px-4 whitespace-nowrap">
+                                <span class="font-mono-num font-bold text-slate-800 block">{{ $r->report_code }}</span>
+                                <span class="font-mono-num text-[11px] text-slate-500">{{ $r->created_at?->format('d M Y, H:i') }}</span>
+                            </td>
+                            <td class="py-3 px-4">
+                                <span class="font-bold text-slate-900 block">Desa {{ $r->village?->name ?? '-' }}</span>
+                                <span class="text-[11px] text-slate-500">Kec. {{ $r->village?->district?->name ?? '-' }}</span>
+                            </td>
+                            <td class="py-3 px-4 max-w-md">
+                                <span class="font-semibold text-slate-800 block">{{ $r->reporter?->name ?? 'Warga' }} ({{ $r->waterLevelLabel() }})</span>
+                                <p class="text-slate-600 mt-0.5 line-clamp-2">"{{ $r->description }}"</p>
+                            </td>
+                            <td class="py-3 px-4 text-[11px] text-slate-700">
+                                <div>Dusun: <strong>{{ $ext['dusun'] ?? 'Belum diketahui' }}</strong></div>
+                                <div>RT/RW: <strong>{{ $ext['rt_rw'] ?? 'Belum diketahui' }}</strong></div>
+                                <div>Dampak: <strong>{{ $ext['dampak_utama'] ?? 'Belum diketahui' }}</strong></div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <span class="px-2.5 py-0.5 rounded border text-[11px] font-semibold {{ $badge[0] }}">
+                                    {{ $badge[1] }}
+                                </span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="py-8 text-center text-slate-500">Belum ada laporan banjir warga.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 @endsection

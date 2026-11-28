@@ -1,173 +1,196 @@
 @extends('layouts.app')
 
-@section('title', 'Lapor Banjir Cepat — JageSambas')
-
 @section('content')
-<!-- Form Lapor Banjir Cepat sesuai Mockup #4 (04_android_peta_dan_lapor.png) -->
-<div class="max-w-xl w-full mx-auto px-4 py-6">
-    <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-md space-y-5">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div class="flex items-center gap-3">
-                <a href="{{ route('public.map') }}" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 font-bold text-sm">
-                    ←
-                </a>
-                <div>
-                    <h1 class="text-lg font-extrabold text-slate-900">Lapor Banjir Cepat</h1>
-                    <p class="text-[11px] text-slate-500">EXIF foto otomatis dihapus &amp; koordinat divalidasi PostGIS</p>
+<div class="max-w-3xl mx-auto p-4 lg:p-8">
+    {{-- Header Navigation --}}
+    <div class="flex items-center justify-between mb-5">
+        <a href="{{ route('public.map') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Kembali ke Peta Publik
+        </a>
+        <div class="flex items-center gap-2">
+            @auth
+                <span class="text-xs text-slate-600">Pelapor: <strong class="text-slate-900">{{ auth()->user()->name }}</strong></span>
+                <a href="{{ route('warga.laporan-saya') }}" class="text-xs font-semibold text-[#1B5E37] hover:underline">Riwayat Laporan Saya</a>
+            @endauth
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        {{-- Top Banner --}}
+        <div class="bg-[#14492A] text-white px-6 py-5 flex items-center justify-between">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/15 text-emerald-200">Crowdsourcing Terverifikasi</span>
+                    <span class="text-[11px] text-emerald-100/80">Tahap 1 dari 2 · Menunggu Verifikasi Desa</span>
                 </div>
+                <h1 class="text-lg lg:text-xl font-bold tracking-tight mt-1.5">Formulir Laporan Kondisi Banjir Warga</h1>
+                <p class="text-xs text-emerald-100/80 mt-0.5">Laporan tidak langsung tampil sebagai banjir resmi sebelum diverifikasi oleh Operator Desa setempat.</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-[#E4F0E7] text-[#1B6B3A] text-[11px] font-extrabold">Warga Pelapor</span>
         </div>
 
-        <form method="POST" action="{{ route('warga.lapor.store') }}" enctype="multipart/form-data" class="space-y-4">
+        <form action="{{ route('warga.lapor.store') }}" method="POST" enctype="multipart/form-data" class="p-6 lg:p-7 space-y-6">
             @csrf
 
-            <!-- 1. Unggah / Ambil Foto Kondisi Lapangan -->
+            {{-- Step 1: Bukti Foto --}}
             <div>
-                <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Foto Kondisi Banjir (Opsional · Metadata GPS/HP Dihapus Otomatis)</label>
-                <label class="flex flex-col items-center justify-center w-full h-36 rounded-2xl border-2 border-dashed border-[#C6DACB] bg-[#F2F8F4]/60 hover:bg-[#F2F8F4] cursor-pointer transition p-4 text-center">
-                    <span class="text-2xl mb-1">📷</span>
-                    <span id="photo-label" class="text-xs font-extrabold text-[#1B6B3A]">Klik untuk Ambil / Pilih Foto Genangan</span>
-                    <span class="text-[11px] text-slate-500 mt-0.5">JPG/PNG maks. 4 MB · Disimpan di disk privat terproteksi</span>
-                    <input type="file" name="photo" accept="image/*" class="sr-only"
-                           onchange="document.getElementById('photo-label').textContent = this.files[0] ? ('Foto dipilih: ' + this.files[0].name) : 'Klik untuk Ambil / Pilih Foto Genangan'">
+                <div class="flex items-center justify-between mb-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">1. Foto Kondisi Lapangan</label>
+                    <span class="text-[11px] text-slate-400">JPG / PNG / WEBP · Maks 4 MB · EXIF Dihapus Otomatis</span>
+                </div>
+                <label for="photo-input" class="block border border-dashed border-slate-300 hover:border-[#1B5E37] rounded-xl p-5 text-center cursor-pointer bg-slate-50/70 hover:bg-emerald-50/20 transition">
+                    <input type="file" id="photo-input" name="photo" accept="image/*" class="hidden" onchange="previewPhoto(this)">
+                    <div id="photo-placeholder" class="space-y-1.5">
+                        <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 text-[#1B5E37] mx-auto flex items-center justify-center shadow-sm">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-700">Klik untuk Mengambil Foto Kamera atau Pilih File</p>
+                        <p class="text-[11px] text-slate-500">Pastikan tinggi genangan air dan patokan jalan/bangunan terlihat jelas untuk verifikasi Operator Desa.</p>
+                    </div>
+                    <div id="photo-preview-wrap" class="hidden">
+                        <img id="photo-preview-img" src="" alt="Preview Foto" class="max-h-52 mx-auto rounded-lg border border-slate-200 object-cover">
+                        <p id="photo-filename" class="text-xs font-semibold text-[#1B5E37] mt-2"></p>
+                    </div>
                 </label>
             </div>
 
-            <!-- 2. Lokasi GPS Otomatis & Deteksi Poligon Desa -->
-            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/80 space-y-3">
+            {{-- Step 2: Lokasi GPS & Desa --}}
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <span class="text-base">📍</span>
-                        <div>
-                            <p class="text-xs font-extrabold text-slate-800">Titik GPS &amp; Poligon Desa (Kab. Sambas)</p>
-                            <p id="gps-detect-status" class="text-[11px] font-semibold text-[#1B6B3A]">Siap mendeteksi desa dari koordinat GPS</p>
-                        </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">2. Titik Koordinat & Desa Lokasi Kejadian <span class="text-rose-500">*</span></label>
+                        <p class="text-[11px] text-slate-500">PostGIS mendeteksi poligon desa secara otomatis dari titik GPS perangkat Anda.</p>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="ambilGps()" class="px-3 py-1.5 rounded-xl bg-[#1B6B3A] text-white text-xs font-extrabold shadow-2xs hover:bg-[#14532D]">
-                            Ambil GPS
-                        </button>
-                        <button type="button" onclick="deteksiDesa()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-100">
-                            Cek Poligon
-                        </button>
-                    </div>
+                    <button type="button" onclick="getDeviceLocation()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B5E37] hover:bg-[#14492A] text-white text-xs font-semibold shadow-sm transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+                        Ambil Titik GPS & Deteksi Desa
+                    </button>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-500 mb-1">Latitude (0.95 – 2.12)</label>
-                        <input id="lat-input" type="text" name="latitude" value="{{ old('latitude', '1.219500') }}" required
-                               class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono font-bold bg-white">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Latitude</label>
+                        <input type="text" id="lat-input" name="latitude" value="{{ old('latitude', '1.2245') }}" required class="w-full rounded-lg border-slate-300 text-xs font-mono-num px-3 py-2 border bg-white">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-500 mb-1">Longitude (108.85 – 109.76)</label>
-                        <input id="lng-input" type="text" name="longitude" value="{{ old('longitude', '109.170500') }}" required
-                               class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono font-bold bg-white">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Longitude</label>
+                        <input type="text" id="lng-input" name="longitude" value="{{ old('longitude', '109.1720') }}" required class="w-full rounded-lg border-slate-300 text-xs font-mono-num px-3 py-2 border bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Desa Lokasi Kejadian <span class="text-rose-500">*</span></label>
+                        <select id="village-select" name="village_id" required class="w-full rounded-lg border-slate-300 text-xs px-2.5 py-2 border bg-white font-medium">
+                            @foreach($districts as $d)
+                                <optgroup label="Kec. {{ $d->name }}">
+                                    @foreach($d->villages as $v)
+                                        <option value="{{ $v->id }}" {{ old('village_id', $defaultVillageId) == $v->id ? 'selected' : '' }}>
+                                            {{ $v->name }}
+                                        </option>
+                                    @endforeach
+                                </optgroup>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
-
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Desa Lokasi Kejadian (Terisi otomatis dari GPS)</label>
-                    <select id="village-select" name="village_id" required
-                            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-800 bg-white">
-                        @foreach($districts as $district)
-                            <optgroup label="Kec. {{ $district->name }}">
-                                @foreach($district->villages as $village)
-                                    <option value="{{ $village->id }}" @selected((old('village_id') ?? $defaultVillageId) == $village->id)>
-                                        Desa {{ $village->name }} (Kec. {{ $district->name }})
-                                    </option>
-                                @endforeach
-                            </optgroup>
-                        @endforeach
-                    </select>
-                </div>
+                <p id="gps-status" class="text-[11px] text-slate-500">Privasi: Koordinat asli hanya dilihat oleh Operator Desa & BPBD. Di peta publik, titik ditampilkan dengan penyamaran radius ~1 km.</p>
             </div>
 
-            <!-- 3. Kartu Visual Perkiraan Tinggi Air (Persis Mockup #4) -->
+            {{-- Step 3: Estimasi Tinggi Genangan Visual --}}
             <div>
-                <label class="block text-xs font-extrabold text-slate-700 mb-2">Perkiraan Tinggi Air</label>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">3. Estimasi Ketinggian Air <span class="text-rose-500">*</span></label>
                 @php
-                    $icons = [
-                        'semata_kaki' => ['🦶', 'Semata Kaki', '~15 cm'],
-                        'selutut' => ['🦵', 'Selutut', '~45 cm'],
-                        'sepinggang' => ['🧍', 'Sepinggang', '~80 cm'],
-                        'sedada' => ['🌊', 'Sedada', '~120 cm'],
-                        'lebih_1m' => ['🏠', 'Atap / >1,2m', '>120 cm'],
+                    $depthPresets = [
+                        ['val' => 'mata_kaki', 'label' => 'Semata Kaki', 'cm' => '~15 cm', 'bar' => 'h-1.5 bg-emerald-500'],
+                        ['val' => 'selutut', 'label' => 'Selutut', 'cm' => '~45 cm', 'bar' => 'h-3 bg-amber-500'],
+                        ['val' => 'sepinggang', 'label' => 'Sepinggang', 'cm' => '~80 cm', 'bar' => 'h-4.5 bg-orange-500'],
+                        ['val' => 'sedada_plus', 'label' => 'Sedada+', 'cm' => '>110 cm', 'bar' => 'h-6 bg-rose-600'],
+                        ['val' => 'tidak_yakin', 'label' => 'Belum Yakin', 'cm' => 'Perlu Cek', 'bar' => 'h-2.5 bg-slate-400'],
                     ];
                 @endphp
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                    @foreach($waterLevels as $key => $label)
-                        @php($meta = $icons[$key] ?? ['💧', $label, ''])
-                        <label class="relative flex items-center gap-2.5 p-3 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white cursor-pointer transition has-[:checked]:border-[#1B6B3A] has-[:checked]:bg-[#F2F8F4] has-[:checked]:ring-2 has-[:checked]:ring-[#E4F0E7]">
-                            <input type="radio" name="water_level" value="{{ $key }}" class="sr-only" @checked(old('water_level', 'selutut') === $key)>
-                            <span class="text-lg">{{ $meta[0] }}</span>
-                            <div class="leading-tight">
-                                <span class="block text-xs font-extrabold text-slate-900">{{ $meta[1] }}</span>
-                                <span class="block text-[11px] font-semibold text-slate-500">{{ $meta[2] ?: $label }}</span>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    @foreach($depthPresets as $p)
+                        <label class="cursor-pointer">
+                            <input type="radio" name="water_level" value="{{ $p['val'] }}" class="peer hidden" {{ old('water_level', 'selutut') === $p['val'] ? 'checked' : '' }}>
+                            <div class="border border-slate-200 peer-checked:border-[#1B5E37] peer-checked:bg-emerald-50/70 rounded-lg p-2.5 text-center hover:bg-slate-50 transition flex flex-col justify-between h-full">
+                                <div class="h-7 flex items-end justify-center pb-1">
+                                    <span class="w-6 rounded-t {{ $p['bar'] }}"></span>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-slate-800 mt-1">{{ $p['label'] }}</p>
+                                    <p class="text-[11px] font-mono-num text-slate-500">{{ $p['cm'] }}</p>
+                                </div>
                             </div>
                         </label>
                     @endforeach
                 </div>
             </div>
 
-            <!-- 4. Cerita Singkat Kondisi + Badge Gemini AI -->
+            {{-- Step 4: Deskripsi Kejadian --}}
             <div>
                 <div class="flex items-center justify-between mb-1.5">
-                    <label class="text-xs font-extrabold text-slate-700">Cerita Singkat Kondisi</label>
-                    <span class="px-2.5 py-0.5 rounded-full bg-[#F2F8F4] border border-[#C6DACB] text-[10px] font-extrabold text-[#1B6B3A]">
-                        ✨ Dirapikan Gemini AI (Tanpa Mengarang Data)
-                    </span>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">4. Keterangan Kondisi Lapangan <span class="text-rose-500">*</span></label>
+                    <span class="text-[11px] text-[#1B5E37] font-medium">Diekstrak otomatis ke JSON terstruktur (temperature=0)</span>
                 </div>
-                <textarea name="description" rows="3" required
-                          placeholder="Contoh: Air masuk ke jalan utama Dusun Mekar Jaya RT 03/RW 01 sejak jam 5 pagi, arus cukup deras..."
-                          class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50/70 focus:bg-white focus:outline-none focus:border-[#1B6B3A]">{{ old('description') }}</textarea>
-                <p class="text-[11px] text-slate-500 mt-1">Atribut yang tidak Anda sebutkan otomatis ditandai <code>"Belum diketahui"</code>.</p>
+                <textarea id="raw-text-input" name="description" rows="3" required placeholder="Contoh: Air merendam jalan poros Dusun Mekar Sari RT 03/RW 02 setinggi lutut sejak subuh, arus cukup deras..." class="w-full rounded-lg border-slate-300 text-sm p-3 border focus:border-[#1B5E37] focus:outline-none">{{ old('description') }}</textarea>
+                <p class="text-[11px] text-slate-400 mt-1">Sistem ekstraksi AI hanya mengekstrak fakta yang Anda tulis dan otomatis mengisi "Belum diketahui" untuk informasi yang tidak disebutkan.</p>
             </div>
 
-            <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#1B6B3A] text-white font-extrabold text-sm shadow-md hover:bg-[#14532D] transition">
-                Kirim Laporan Sekarang
-            </button>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-200">
+                <a href="{{ route('public.map') }}" class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                    Batal
+                </a>
+                <button type="submit" class="px-6 py-2.5 rounded-lg bg-[#1B5E37] hover:bg-[#14492A] text-white text-sm font-semibold shadow-sm transition">
+                    Kirim Laporan ke Operator Desa
+                </button>
+            </div>
         </form>
     </div>
 </div>
-@endsection
 
-@push('scripts')
 <script>
-async function deteksiDesa() {
-    const lat = document.getElementById('lat-input').value;
-    const lng = document.getElementById('lng-input').value;
-    const statusEl = document.getElementById('gps-detect-status');
-    statusEl.textContent = 'Mendeteksi poligon desa...';
-
-    try {
-        const res = await fetch(`{{ route('spatial.detect-village') }}?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`);
-        const data = await res.json();
-        if (data.found) {
-            document.getElementById('village-select').value = String(data.village_id);
-            statusEl.textContent = `✓ Akurat · Desa ${data.village_name} (Kec. ${data.district_name})`;
-            statusEl.className = 'text-[11px] font-extrabold text-[#1B6B3A]';
-        } else {
-            statusEl.textContent = data.message || 'Lokasi di luar poligon desa Sambas.';
-            statusEl.className = 'text-[11px] font-bold text-red-600';
+    function previewPhoto(input) {
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('photo-placeholder').classList.add('hidden');
+                document.getElementById('photo-preview-wrap').classList.remove('hidden');
+                document.getElementById('photo-preview-img').src = e.target.result;
+                document.getElementById('photo-filename').textContent = file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+            };
+            reader.readAsDataURL(file);
         }
-    } catch {
-        statusEl.textContent = 'Gagal menghubungi layanan deteksi wilayah.';
-        statusEl.className = 'text-[11px] text-red-600';
     }
-}
 
-function ambilGps() {
-    if (!navigator.geolocation) return alert('Perangkat tidak mendukung GPS otomatis.');
-    navigator.geolocation.getCurrentPosition(
-        pos => {
-            document.getElementById('lat-input').value = pos.coords.latitude.toFixed(6);
-            document.getElementById('lng-input').value = pos.coords.longitude.toFixed(6);
-            deteksiDesa();
-        },
-        () => alert('Gagal membaca GPS. Silakan pastikan izin lokasi aktif.')
-    );
-}
+    function getDeviceLocation() {
+        const statusEl = document.getElementById('gps-status');
+        if (!navigator.geolocation) {
+            statusEl.textContent = 'Browser tidak mendukung geolokasi otomatis. Silakan isi koordinat manual.';
+            return;
+        }
+        statusEl.textContent = 'Mengambil titik koordinat GPS perangkat...';
+        navigator.geolocation.getCurrentPosition(
+            function(pos) {
+                const lat = pos.coords.latitude.toFixed(5);
+                const lng = pos.coords.longitude.toFixed(5);
+                document.getElementById('lat-input').value = lat;
+                document.getElementById('lng-input').value = lng;
+                fetch(`{{ route('spatial.detect-village') }}?lat=${lat}&lng=${lng}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.found && data.village_id) {
+                            document.getElementById('village-select').value = String(data.village_id);
+                            statusEl.textContent = `Koordinat dikunci (${lat}, ${lng}) — Terdeteksi di Desa ${data.village_name} (Kec. ${data.district_name}).`;
+                            statusEl.className = 'text-[11px] text-emerald-700 font-semibold';
+                        } else {
+                            statusEl.textContent = `Koordinat dikunci (${lat}, ${lng}). Silakan pastikan pilihan desa sesuai.`;
+                        }
+                    });
+            },
+            function() {
+                statusEl.textContent = 'Izin GPS ditolak atau gagal. Menggunakan koordinat manual.';
+            },
+            { enableHighAccuracy: true, timeout: 8000 }
+        );
+    }
 </script>
-@endpush
+@endsection
