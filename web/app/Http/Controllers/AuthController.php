@@ -67,7 +67,7 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'phone' => ['required', 'string', 'max:30'],
             'village_id' => ['required', 'exists:villages,id'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
         ]);
 
         $user = User::create([
@@ -98,7 +98,10 @@ class AuthController extends Controller
         }
 
         $mailer = (string) config('mail.default');
-        $isDevMailer = in_array($mailer, ['log', 'array'], true);
+        $smtpUsername = (string) config('mail.mailers.smtp.username');
+        $smtpPassword = (string) config('mail.mailers.smtp.password');
+        $isDevMailer = in_array($mailer, ['log', 'array'], true)
+            || ($mailer === 'smtp' && ($smtpUsername === '' || $smtpPassword === ''));
 
         return view('auth.verify-otp', [
             'user' => $user,

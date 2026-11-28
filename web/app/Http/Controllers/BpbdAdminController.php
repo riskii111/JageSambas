@@ -138,7 +138,7 @@ class BpbdAdminController extends Controller
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:30'],
             'village_id' => ['required', 'exists:villages,id'],
-            'password' => ['required', 'string', 'min:8'],
+            'password' => ['required', 'string', 'min:6'],
         ]);
 
         $operator = User::create([
