@@ -8,7 +8,10 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
+use Throwable;
 
 class AuthController extends Controller
 {
@@ -25,6 +28,17 @@ class AuthController extends Controller
         ]);
 
         $field = filter_var($credentials['email'], FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
+
+        // Cek apakah user masih menunggu verifikasi OTP
+        $candidate = User::where($field, $credentials['email'])->first();
+        if ($candidate && ! $candidate->is_active && $candidate->otp_code) {
+            $request->session()->put('otp_user_id', $candidate->id);
+            $this->generateAndSendOtp($candidate);
+
+            return redirect()
+                ->route('otp.show')
+                ->with('success', "Akun Anda belum diverifikasi. Kode OTP 6 digit baru telah dikirim ke {$candidate->email}.");
+        }
 
         if (! Auth::attempt([$field => $credentials['email'], 'password' => $credentials['password'], 'is_active' => true], $request->boolean('remember'))) {
             return back()
@@ -63,15 +77,87 @@ class AuthController extends Controller
             'village_id' => $data['village_id'],
             'role' => User::ROLE_WARGA,
             'password' => $data['password'],
-            'is_active' => true,
+            'is_active' => false,
         ]);
 
-        AuditLog::record($user->id, 'register_warga', "Registrasi akun warga baru: {$user->name}", $user);
+        $this->generateAndSendOtp($user);
+        $request->session()->put('otp_user_id', $user->id);
+
+        AuditLog::record($user->id, 'register_warga_otp_sent', "Registrasi warga baru (menunggu OTP email): {$user->email}", $user);
+
+        return redirect()
+            ->route('otp.show')
+            ->with('success', "Kode OTP 6 digit telah dikirim ke alamat email {$user->email}.");
+    }
+
+    public function showVerifyOtp(Request $request): View|RedirectResponse
+    {
+        $user = $this->pendingOtpUser($request);
+        if (! $user) {
+            return redirect()->route('register')->withErrors(['email' => 'Sesi verifikasi OTP tidak ditemukan. Silakan daftar atau masuk kembali.']);
+        }
+
+        $mailer = (string) config('mail.default');
+        $isDevMailer = in_array($mailer, ['log', 'array'], true);
+
+        return view('auth.verify-otp', [
+            'user' => $user,
+            'isDevMailer' => $isDevMailer,
+            'mailer' => $mailer,
+        ]);
+    }
+
+    public function verifyOtp(Request $request): RedirectResponse
+    {
+        $user = $this->pendingOtpUser($request);
+        if (! $user) {
+            return redirect()->route('register')->withErrors(['email' => 'Sesi verifikasi OTP telah berakhir.']);
+        }
+
+        $data = $request->validate([
+            'otp_code' => ['required', 'digits:6'],
+        ], [
+            'otp_code.required' => 'Masukkan 6 digit kode OTP yang dikirim ke email Anda.',
+            'otp_code.digits' => 'Kode OTP harus terdiri dari tepat 6 angka.',
+        ]);
+
+        if (! $user->otp_code || $user->otp_code !== $data['otp_code']) {
+            return back()->withErrors(['otp_code' => 'Kode OTP yang Anda masukkan tidak sesuai.']);
+        }
+
+        if ($user->otp_expires_at && $user->otp_expires_at->isPast()) {
+            return back()->withErrors(['otp_code' => 'Kode OTP telah kedaluwarsa. Silakan klik Kirim Ulang Kode OTP.']);
+        }
+
+        $user->update([
+            'is_active' => true,
+            'email_verified_at' => now(),
+            'otp_code' => null,
+            'otp_expires_at' => null,
+        ]);
+
+        $request->session()->forget('otp_user_id');
+
+        AuditLog::record($user->id, 'verify_warga_otp', "Verifikasi OTP email berhasil untuk akun warga: {$user->email}", $user);
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('warga.laporan-saya')->with('success', 'Akun warga berhasil dibuat.');
+        return redirect()
+            ->route('warga.laporan-saya')
+            ->with('success', 'Verifikasi OTP berhasil! Akun warga Anda telah aktif.');
+    }
+
+    public function resendOtp(Request $request): RedirectResponse
+    {
+        $user = $this->pendingOtpUser($request);
+        if (! $user) {
+            return redirect()->route('register');
+        }
+
+        $this->generateAndSendOtp($user);
+
+        return back()->with('success', "Kode OTP 6 digit baru telah dikirim ulang ke {$user->email}.");
     }
 
     public function logout(Request $request): RedirectResponse
@@ -81,5 +167,34 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('public.map');
+    }
+
+    private function pendingOtpUser(Request $request): ?User
+    {
+        $userId = $request->session()->get('otp_user_id');
+        if (! $userId) {
+            return null;
+        }
+
+        return User::find($userId);
+    }
+
+    private function generateAndSendOtp(User $user): void
+    {
+        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        $user->update([
+            'otp_code' => $otp,
+            'otp_expires_at' => now()->addMinutes(10),
+        ]);
+
+        try {
+            Mail::send('emails.otp', ['user' => $user, 'otp' => $otp], function ($message) use ($user): void {
+                $message->to($user->email, $user->name)
+                    ->subject("[JageSambas] Kode Verifikasi OTP Akun Warga: {$user->otp_code}");
+            });
+        } catch (Throwable $e) {
+            Log::warning("Gagal mengirim email OTP via SMTP ke {$user->email}: " . $e->getMessage());
+        }
     }
 }

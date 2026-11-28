@@ -283,4 +283,37 @@ class JageSambasRbacTest extends TestCase
         $this->assertSame('Belum diketahui', $unmentioned['dusun']);
         $this->assertSame('Belum diketahui', $unmentioned['rt_rw']);
     }
+
+    public function test_warga_registration_requires_6_digit_email_otp_verification(): void
+    {
+        $this->post('/register', [
+            'name' => 'Budi Santoso',
+            'email' => 'budi.otp@test.local',
+            'phone' => '081299998888',
+            'village_id' => $this->tebasKuala->id,
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect('/verify-otp');
+
+        $this->assertGuest();
+
+        $user = User::where('email', 'budi.otp@test.local')->firstOrFail();
+        $this->assertFalse($user->is_active);
+        $this->assertNotNull($user->otp_code);
+        $this->assertSame(6, strlen($user->otp_code));
+
+        // Kode OTP salah -> ditolak dan tetap guest
+        $this->post('/verify-otp', ['otp_code' => '000000'])
+            ->assertSessionHasErrors('otp_code');
+        $this->assertGuest();
+
+        // Kode OTP benar -> akun aktif, email_verified_at terisi, dan langsung login ke /laporan-saya
+        $this->post('/verify-otp', ['otp_code' => $user->otp_code])
+            ->assertRedirect('/laporan-saya');
+
+        $this->assertAuthenticatedAs($user->fresh());
+        $this->assertTrue($user->fresh()->is_active);
+        $this->assertNotNull($user->fresh()->email_verified_at);
+        $this->assertNull($user->fresh()->otp_code);
+    }
 }

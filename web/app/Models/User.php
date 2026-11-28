@@ -21,22 +21,27 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'email_verified_at',
         'password',
         'role',
         'phone',
         'village_id',
         'is_active',
+        'otp_code',
+        'otp_expires_at',
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
+        'otp_code',
     ];
 
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
+            'otp_expires_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
         ];
@@ -65,6 +70,15 @@ class User extends Authenticatable
     public function isAdminBpbd(): bool
     {
         return $this->role === self::ROLE_ADMIN_BPBD;
+    }
+
+    public function roleLabel(): string
+    {
+        return match ($this->role) {
+            self::ROLE_ADMIN_BPBD => 'Admin BPBD',
+            self::ROLE_OPERATOR_DESA => 'Operator Desa',
+            default => 'Warga Pelapor',
+        };
     }
 
     /**

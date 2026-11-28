@@ -13,12 +13,15 @@ Route::get('/api/public/map-data', [PublicMapController::class, 'mapData'])->nam
 Route::get('/api/spatial/detect-village', [PublicMapController::class, 'detectVillage'])->name('spatial.detect-village');
 Route::get('/foto-laporan/{floodReport}', [CitizenReportController::class, 'showPhoto'])->name('reports.photo');
 
-// Autentikasi (Masuk & Daftar Warga)
+// Autentikasi (Masuk, Daftar Warga, & Verifikasi OTP Email)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
+    Route::get('/verify-otp', [AuthController::class, 'showVerifyOtp'])->name('otp.show');
+    Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])->name('otp.verify');
+    Route::post('/verify-otp/resend', [AuthController::class, 'resendOtp'])->name('otp.resend');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
