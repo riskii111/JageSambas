@@ -79,7 +79,13 @@
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
-                        <input type="password" id="login-password" name="password" required placeholder="••••••••" class="w-full rounded-lg border-slate-300 text-sm px-3.5 py-2.5 border focus:border-[#1B5E37] focus:outline-none">
+                        <div class="relative">
+                            <input type="password" id="login-password" name="password" required placeholder="••••••••" class="w-full rounded-lg border-slate-300 text-sm pl-3.5 pr-10 py-2.5 border focus:border-[#1B5E37] focus:outline-none">
+                            <button type="button" onclick="togglePassword('login-password', this)" aria-label="Lihat Kata Sandi" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 transition">
+                                <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="flex items-center justify-between text-xs text-slate-600">
@@ -112,6 +118,14 @@
     function fillDemo(email, password) {
         document.getElementById('login-email').value = email;
         document.getElementById('login-password').value = password;
+    }
+
+    function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        btn.querySelector('.eye-open').classList.toggle('hidden', isHidden);
+        btn.querySelector('.eye-closed').classList.toggle('hidden', !isHidden);
     }
 </script>
 @endsection
