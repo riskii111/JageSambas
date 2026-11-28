@@ -22,6 +22,17 @@ class BpbdAdminController extends Controller
             ->orderBy('name')
             ->get();
 
+        $districtWeather = $villages
+            ->filter(fn (Village $v) => $v->latestWeather !== null)
+            ->keyBy('district_id')
+            ->map(fn (Village $v) => $v->latestWeather);
+
+        $villages->each(function (Village $v) use ($districtWeather): void {
+            if ($v->latestWeather === null && isset($districtWeather[$v->district_id])) {
+                $v->setRelation('latestWeather', $districtWeather[$v->district_id]);
+            }
+        });
+
         $publishedModel = SusceptibilityModel::where('status', 'published')->latest('published_at')->first();
 
         $kpis = [

@@ -34,7 +34,7 @@
                     </div>
                 </div>
 
-                <div id="posko-desa-map" class="w-full h-[380px] rounded-2xl border border-slate-200 overflow-hidden"></div>
+                <div id="posko-desa-map" class="w-full h-[380px] rounded-2xl border border-slate-200 overflow-hidden" style="width: 100%; height: 380px;"></div>
 
                 <div class="flex flex-wrap items-center gap-4 px-2 pt-1 text-xs font-bold text-slate-600">
                     <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-600 inline-block"></span> Posko Aktif</span>

@@ -41,7 +41,7 @@
 
     <!-- Peta Komando Interaktif Se-Kabupaten Sambas -->
     <div class="bg-white border border-slate-200 rounded-3xl p-3 shadow-xs relative">
-        <div id="bpbd-command-map" class="w-full h-[360px] rounded-2xl overflow-hidden"></div>
+        <div id="bpbd-command-map" class="w-full h-[360px] rounded-2xl overflow-hidden" style="width: 100%; height: 360px;"></div>
         <div class="absolute top-6 left-6 bg-white/95 backdrop-blur-xs px-3.5 py-1.5 rounded-xl border border-slate-200 shadow-sm text-xs font-extrabold text-slate-800">
             Sebaran Kerawanan &amp; Kejadian Banjir Se-Kabupaten Sambas
         </div>

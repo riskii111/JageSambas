@@ -110,8 +110,8 @@
     </div>
 
     <!-- Full-Canvas Map dengan Floating Legend & Floating Village Card (Persis Mockup #1) -->
-    <div class="relative flex-1 w-full min-h-[560px] lg:h-[calc(100vh-112px)] bg-slate-100 overflow-hidden">
-        <div id="public-map" class="w-full h-[540px] lg:h-full"></div>
+    <div class="relative flex-1 w-full bg-slate-100 overflow-hidden" style="min-height: 580px; height: calc(100vh - 108px);">
+        <div id="public-map" class="w-full h-full" style="width: 100%; height: calc(100vh - 108px); min-height: 580px;"></div>
 
         <!-- Floating Bottom-Left Legend Card (Persis Mockup #1) -->
         <div class="hidden sm:block absolute bottom-5 left-5 z-10 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl p-4 shadow-xl max-w-md">
@@ -202,13 +202,14 @@
                 </p>
             </div>
 
-            <!-- Kartu 2: Kondisi Harian (BMKG & Pasut BIG) -->
+                <!-- 2. Kondisi Harian (BMKG & Pasut BIG) -->
+            @php($effectiveWeather = $selectedVillage->effectiveWeather())
             <div class="p-3.5 rounded-2xl border border-slate-200 bg-white shadow-2xs space-y-1.5">
                 <p class="text-xs font-extrabold text-slate-700">Kondisi Harian</p>
                 <div class="flex items-center gap-2 text-xs font-bold text-slate-800">
                     <span>🌧️</span>
-                    @if($selectedVillage->latestWeather)
-                        <span>{{ $selectedVillage->latestWeather->weather_condition }} · {{ $selectedVillage->latestWeather->rainfall_mm }} mm (BMKG)</span>
+                    @if($effectiveWeather)
+                        <span>{{ $effectiveWeather->weather_condition }} · {{ $effectiveWeather->rainfall_mm }} mm (BMKG)</span>
                     @else
                         <span class="text-slate-500">Informasi cuaca belum tersedia</span>
                     @endif

@@ -104,8 +104,8 @@
                             @endif
                         </div>
 
-                        <div class="h-48 rounded-2xl border border-slate-200 overflow-hidden relative bg-slate-100">
-                            <div id="verify-mini-map" class="w-full h-full"></div>
+                        <div class="h-48 rounded-2xl border border-slate-200 overflow-hidden relative bg-slate-100" style="height: 192px;">
+                            <div id="verify-mini-map" class="w-full h-full" style="width: 100%; height: 192px;"></div>
                             <div class="absolute bottom-2 left-2 bg-white/90 backdrop-blur-xs px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-700 border border-slate-200">
                                 📍 GPS: {{ number_format($selectedReport->latitude, 5) }}, {{ number_format($selectedReport->longitude, 5) }}
                             </div>

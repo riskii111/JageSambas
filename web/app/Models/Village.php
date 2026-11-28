@@ -66,6 +66,26 @@ class Village extends Model
         return $this->hasOne(WeatherObservation::class)->latestOfMany('forecast_time');
     }
 
+    /**
+     * Ambil cuaca desa ini; bila sampel BMKG disimpan per kecamatan (19 kecamatan),
+     * gunakan observasi BMKG terbaru dari kecamatan yang sama.
+     */
+    public function effectiveWeather(): ?WeatherObservation
+    {
+        $own = $this->relationLoaded('latestWeather') ? $this->latestWeather : $this->latestWeather()->first();
+        if ($own !== null) {
+            return $own;
+        }
+
+        if (! $this->district_id) {
+            return null;
+        }
+
+        return WeatherObservation::whereHas('village', fn ($q) => $q->where('district_id', $this->district_id))
+            ->orderByDesc('forecast_time')
+            ->first();
+    }
+
     public function operators(): HasMany
     {
         return $this->hasMany(User::class)->where('role', User::ROLE_OPERATOR_DESA);
@@ -98,7 +118,7 @@ class Village extends Model
             ];
         }
 
-        $weather = $this->relationLoaded('latestWeather') ? $this->latestWeather : $this->latestWeather()->first();
+        $weather = $this->effectiveWeather();
 
         if ($this->susceptibility_level === null || $weather === null) {
             return [

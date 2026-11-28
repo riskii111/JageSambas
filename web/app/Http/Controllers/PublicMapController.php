@@ -29,7 +29,8 @@ class PublicMapController extends Controller
 
         $selectedVillage = $request->filled('village_id')
             ? Village::with(['district', 'latestWeather'])->find($request->integer('village_id'))
-            : ($villages->first()?->load('latestWeather'));
+            : ($villages->firstWhere('name', 'Tebas Kuala')?->load('latestWeather')
+                ?? $villages->first()?->load('latestWeather'));
 
         $verifiedReportsCount = $selectedVillage
             ? FloodReport::where('village_id', $selectedVillage->id)
@@ -75,12 +76,19 @@ class PublicMapController extends Controller
     {
         $villageId = $request->integer('village_id');
 
-        $villages = Village::with(['district', 'latestWeather'])
+        $villageCollection = Village::with(['district', 'latestWeather'])
             ->withCount(['floodReports as verified_reports_count' => fn ($q) => $q->where('status', FloodReport::STATUS_TERVERIFIKASI)])
             ->when($villageId, fn ($q) => $q->where('id', $villageId))
-            ->get()
-            ->map(function (Village $v) {
-                $weather = $v->latestWeather;
+            ->get();
+
+        $districtWeather = $villageCollection
+            ->filter(fn (Village $v) => $v->latestWeather !== null)
+            ->keyBy('district_id')
+            ->map(fn (Village $v) => $v->latestWeather);
+
+        $villages = $villageCollection->map(function (Village $v) use ($districtWeather) {
+                $weather = $v->latestWeather ?? ($districtWeather[$v->district_id] ?? null);
+                $v->setRelation('latestWeather', $weather);
                 $sysAlert = $v->computedSystemAlert($v->verified_reports_count);
 
                 return [
