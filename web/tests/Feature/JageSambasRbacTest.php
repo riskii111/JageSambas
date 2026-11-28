@@ -214,6 +214,8 @@ class JageSambasRbacTest extends TestCase
         $this->actingAs($this->operatorTebas);
 
         $this->get('/desa/dashboard')->assertOk();
+        $this->get('/desa/verifikasi')->assertOk();
+        $this->get('/desa/posko')->assertOk();
         $this->get('/bpbd/dashboard')->assertForbidden();
         $this->patch("/desa/verifikasi/{$otherVillageReport->id}", [
             'status' => FloodReport::STATUS_TERVERIFIKASI,
@@ -229,7 +231,10 @@ class JageSambasRbacTest extends TestCase
         $this->actingAs($this->adminBpbd);
 
         $this->get('/bpbd/dashboard')->assertOk();
+        $this->get('/bpbd/laporan')->assertOk();
         $this->get('/bpbd/model-ai')->assertOk();
+        $this->get('/bpbd/operator')->assertOk();
+        $this->get('/bpbd/audit-log')->assertOk();
         $this->post("/bpbd/model-ai/{$model->id}/publish")->assertRedirect('/bpbd/model-ai');
         $this->assertDatabaseHas('susceptibility_models', ['id' => $model->id, 'status' => 'published']);
         $this->get('/bpbd/rekap/csv')->assertOk();

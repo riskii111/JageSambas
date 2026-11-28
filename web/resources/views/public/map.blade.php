@@ -8,147 +8,261 @@
 @endpush
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 py-5 space-y-4">
-    <!-- Filter Wilayah & Layer Toggle -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-3">
-        <form method="GET" action="{{ route('public.map') }}" class="flex flex-wrap items-center gap-3">
-            <select name="district_id" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-slate-50 font-semibold">
-                <option value="">Semua Kecamatan (19)</option>
-                @foreach($districts as $district)
-                    <option value="{{ $district->id }}" @selected(request('district_id') == $district->id)>
-                        Kec. {{ $district->name }}
-                    </option>
-                @endforeach
-            </select>
-
-            <select name="village_id" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-slate-50 font-semibold">
-                @foreach($villages as $village)
-                    <option value="{{ $village->id }}" @selected($selectedVillage && $selectedVillage->id === $village->id)>
-                        Desa {{ $village->name }}
-                    </option>
-                @endforeach
-            </select>
-
-            <div class="ml-auto flex flex-wrap items-center gap-2">
-                @if($publishedModel)
-                    <span class="hidden sm:inline-flex px-3 py-1.5 rounded-full bg-[#F2F8F4] border border-[#C6DACB] text-xs font-bold text-[#1B6B3A]">
-                        Layer Aktif: {{ $publishedModel->version }}
-                    </span>
-                @endif
-                <a href="{{ auth()->check() && auth()->user()->isWarga() ? route('warga.lapor') : route('login') }}"
-                   class="px-4 py-2 rounded-xl bg-[#1B6B3A] text-white text-sm font-bold shadow-sm hover:bg-[#14532D]">
-                    + Lapor Banjir
+<div class="flex-1 flex flex-col">
+    <!-- Top Integrated Navbar & Map Filter Bar (Persis Mockup #1: 01_desktop_peta_publik.png) -->
+    <div class="bg-white border-b border-slate-200 px-4 py-2.5 shadow-xs z-20">
+        <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Brand + Search/Select Desa & Kecamatan -->
+            <form method="GET" action="{{ route('public.map') }}" class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
+                <a href="{{ route('public.map') }}" class="flex items-center gap-2 pr-2">
+                    <div class="w-9 h-9 rounded-xl bg-[#1B6B3A] p-1 flex items-center justify-center shadow-xs">
+                        <img src="{{ asset('images/logo-jagesambas.png') }}" alt="JageSambas" class="w-full h-full object-contain bg-white rounded-lg p-0.5">
+                    </div>
+                    <span class="font-extrabold text-lg text-slate-900 tracking-tight">JageSambas</span>
                 </a>
-            </div>
-        </form>
 
-        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-xs font-bold">
-            <span class="text-slate-500 mr-1">Lapisan Peta:</span>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-800 cursor-pointer">
-                <input type="checkbox" id="toggle-raster" checked class="accent-rose-600"> Raster ~120m (Air Di-mask)
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E4F0E7] text-[#1B6B3A] cursor-pointer">
-                <input type="checkbox" id="toggle-kerawanan" checked class="accent-[#1B6B3A]"> Poligon 193 Desa
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 cursor-pointer">
-                <input type="checkbox" id="toggle-sungai" checked class="accent-sky-600"> Jaringan Sungai
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 cursor-pointer">
-                <input type="checkbox" id="toggle-historis" class="accent-amber-600"> Titik Historis Groundsource
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-red-700 cursor-pointer">
-                <input type="checkbox" id="toggle-aktual" checked class="accent-red-600"> Banjir Aktual (Terverifikasi)
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 text-sky-700 cursor-pointer">
-                <input type="checkbox" id="toggle-posko" checked class="accent-sky-600"> Posko Evakuasi
-            </label>
+                <!-- Pencarian / Pilih Cepat Desa -->
+                <div class="relative flex-1 max-w-xs min-w-[180px]">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+                    <select name="village_id" onchange="this.form.submit()" aria-label="Pilih Desa"
+                            class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50/90 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#1B6B3A]">
+                        @foreach($villages as $village)
+                            <option value="{{ $village->id }}" @selected($selectedVillage && $selectedVillage->id === $village->id)>
+                                Desa {{ $village->name }} ({{ $village->district?->name }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Filter Kecamatan -->
+                <select name="district_id" onchange="this.form.submit()" aria-label="Pilih Kecamatan"
+                        class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:border-[#1B6B3A]">
+                    <option value="">Kecamatan: Semua (19)</option>
+                    @foreach($districts as $district)
+                        <option value="{{ $district->id }}" @selected(request('district_id') == $district->id)>
+                            Kecamatan: {{ $district->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </form>
+
+            <!-- Layer Pill Toggles (Persis Mockup #1) -->
+            <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer shadow-2xs select-none">
+                    <input type="checkbox" id="toggle-kerawanan" checked class="sr-only peer">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 peer-checked:ring-2 peer-checked:ring-rose-200"></span>
+                    <span>Kerawanan ML</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer shadow-2xs select-none">
+                    <input type="checkbox" id="toggle-raster" checked class="sr-only peer">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 peer-checked:ring-2 peer-checked:ring-amber-200"></span>
+                    <span>Raster ~120m</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer shadow-2xs select-none">
+                    <input type="checkbox" id="toggle-aktual" checked class="sr-only peer">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#1B6B3A] peer-checked:ring-2 peer-checked:ring-emerald-200"></span>
+                    <span>Banjir Aktual</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer shadow-2xs select-none">
+                    <input type="checkbox" id="toggle-posko" checked class="sr-only peer">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-600 peer-checked:ring-2 peer-checked:ring-sky-200"></span>
+                    <span>Posko</span>
+                </label>
+                <label class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer shadow-2xs select-none">
+                    <input type="checkbox" id="toggle-sungai" checked class="sr-only peer">
+                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span>
+                    <span>Sungai</span>
+                </label>
+                <label class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer shadow-2xs select-none">
+                    <input type="checkbox" id="toggle-historis" class="sr-only peer">
+                    <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+                    <span>79 Titik Historis</span>
+                </label>
+            </div>
+
+            <!-- Action Buttons (Lapor Banjir & Masuk / Dashboard) -->
+            <div class="flex items-center gap-2">
+                <a href="{{ auth()->check() && auth()->user()->isWarga() ? route('warga.lapor') : route('login') }}"
+                   class="px-4 py-1.5 rounded-xl bg-[#1B6B3A] text-white text-xs font-extrabold shadow-xs hover:bg-[#14532D] transition">
+                    Lapor Banjir
+                </a>
+                @auth
+                    @if(auth()->user()->isAdminBpbd())
+                        <a href="{{ route('bpbd.dashboard') }}" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 hover:bg-slate-50">
+                            Dashboard BPBD
+                        </a>
+                    @elseif(auth()->user()->isOperatorDesa())
+                        <a href="{{ route('desa.verifikasi') }}" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 hover:bg-slate-50">
+                            Panel Desa
+                        </a>
+                    @else
+                        <a href="{{ route('warga.laporan-saya') }}" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 hover:bg-slate-50">
+                            Laporan Saya
+                        </a>
+                    @endif
+                @else
+                    <a href="{{ route('login') }}" class="px-4 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 hover:bg-slate-50">
+                        Masuk
+                    </a>
+                @endauth
+            </div>
         </div>
     </div>
 
-    <!-- Peta Interaktif + Panel 4 Kartu Info Desa Terpisah -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
-            <div id="public-map" class="w-full h-[520px]"></div>
-            <div class="p-3 border-t border-slate-200 bg-slate-50 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-semibold text-slate-600">
-                <span class="font-bold text-slate-800">Kerawanan Relatif (Kuantil Piksel):</span>
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-emerald-500/70 inline-block"></span> Relatif Rendah (33% Bawah)</span>
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-amber-400/80 inline-block"></span> Relatif Sedang (33% Tengah)</span>
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-red-500/75 inline-block"></span> Relatif Tinggi (33% Atas)</span>
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-slate-400/70 inline-block"></span> Belum dianalisis</span>
-                <span class="text-slate-300">|</span>
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-red-600 inline-block"></span> Kejadian Aktual (~1 km)</span>
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-sky-600 inline-block"></span> Posko</span>
+    <!-- Full-Canvas Map dengan Floating Legend & Floating Village Card (Persis Mockup #1) -->
+    <div class="relative flex-1 w-full min-h-[560px] lg:h-[calc(100vh-112px)] bg-slate-100 overflow-hidden">
+        <div id="public-map" class="w-full h-[540px] lg:h-full"></div>
+
+        <!-- Floating Bottom-Left Legend Card (Persis Mockup #1) -->
+        <div class="hidden sm:block absolute bottom-5 left-5 z-10 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl p-4 shadow-xl max-w-md">
+            <div class="grid grid-cols-2 gap-5 text-xs">
+                <div class="space-y-1.5">
+                    <p class="font-extrabold text-slate-800">Kerawanan Relatif (Kuantil Piksel)</p>
+                    <div class="flex items-center gap-2 text-slate-600 font-semibold">
+                        <span class="w-3.5 h-3.5 rounded-md bg-emerald-500/75 inline-block"></span>
+                        <span>Relatif Rendah (33% Bawah)</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-600 font-semibold">
+                        <span class="w-3.5 h-3.5 rounded-md bg-amber-400/85 inline-block"></span>
+                        <span>Relatif Sedang (33% Tengah)</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-600 font-semibold">
+                        <span class="w-3.5 h-3.5 rounded-md bg-red-500/80 inline-block"></span>
+                        <span>Relatif Tinggi (33% Atas)</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-500 font-semibold">
+                        <span class="w-3.5 h-3.5 rounded-md bg-slate-400/70 inline-block"></span>
+                        <span>Belum dianalisis</span>
+                    </div>
+                </div>
+
+                <div class="space-y-2 border-l border-slate-200 pl-4">
+                    <p class="font-extrabold text-slate-800">Banjir Aktual (Terverifikasi)</p>
+                    <div class="flex items-center gap-2 text-slate-700 font-semibold">
+                        <span class="w-4 h-4 rounded-full bg-red-600 text-white flex items-center justify-center text-[9px] font-bold shadow-xs">💧</span>
+                        <span>Titik Banjir (~1 km)</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-700 font-semibold">
+                        <span class="w-4 h-4 rounded-full bg-sky-600 text-white flex items-center justify-center text-[9px] font-bold shadow-xs">⛺</span>
+                        <span>Posko &amp; Rute Evakuasi</span>
+                    </div>
+                    @if($publishedModel)
+                        <p class="text-[10px] font-bold text-[#1B6B3A] pt-1">
+                            Model Aktif: {{ $publishedModel->version }}
+                        </p>
+                    @endif
+                </div>
             </div>
         </div>
 
-        <aside class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
-            @if($selectedVillage)
-                <div class="border-b border-slate-100 pb-3">
-                    <p class="text-xs font-bold uppercase tracking-wide text-slate-400">Detail Wilayah Desa</p>
-                    <h1 class="text-xl font-extrabold text-[#042F4F]">Desa {{ $selectedVillage->name }}</h1>
-                    <p class="text-xs text-slate-500">Kecamatan {{ $selectedVillage->district?->name }}, Kab. Sambas</p>
+        <!-- Floating Right Detail Panel (4 Kartu Terpisah Persis Mockup #1) -->
+        @if($selectedVillage)
+        <aside id="village-detail-panel"
+               class="lg:absolute lg:top-4 lg:right-4 lg:bottom-4 lg:w-[345px] z-10 bg-white/95 backdrop-blur-md border border-slate-200/90 lg:rounded-3xl p-4 shadow-2xl overflow-y-auto space-y-3">
+            <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
+                <div>
+                    <h1 class="text-lg font-extrabold text-slate-900 leading-snug">Desa {{ $selectedVillage->name }}</h1>
+                    <p class="text-xs font-semibold text-slate-500">Kecamatan {{ $selectedVillage->district?->name }} · Kab. Sambas</p>
                 </div>
+                <button type="button" onclick="document.getElementById('village-detail-panel').classList.toggle('hidden')"
+                        class="hidden lg:inline-flex w-7 h-7 rounded-full hover:bg-slate-100 items-center justify-center text-slate-400 hover:text-slate-700 font-bold text-sm"
+                        title="Sembunyikan panel">
+                    ✕
+                </button>
+            </div>
 
-                <!-- 1. Kerawanan Spasial ML -->
-                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
-                    <p class="text-xs font-bold text-slate-500">1. Kerawanan Spasial (ML)</p>
-                    <p class="text-base font-extrabold text-slate-900 mt-1 capitalize">
-                        {{ $selectedVillage->susceptibility_level ?? 'Belum dianalisis' }}
-                        @if($selectedVillage->susceptibility_score !== null)
-                            <span class="text-xs font-semibold text-slate-500">(Skor {{ number_format($selectedVillage->susceptibility_score, 2) }})</span>
-                        @endif
-                    </p>
-                    <p class="text-xs text-slate-600 mt-0.5">
-                        Area Kelas Tinggi: {{ $selectedVillage->high_risk_area_pct !== null ? number_format($selectedVillage->high_risk_area_pct, 1) . '%' : '-' }}
-                        · Elevasi: {{ $selectedVillage->elevasi_m !== null ? $selectedVillage->elevasi_m . ' mdpl' : '-' }}
-                        · Sungai: {{ $selectedVillage->jarak_sungai_m !== null ? number_format($selectedVillage->jarak_sungai_m, 0) . ' m' : '-' }}
-                    </p>
-                </div>
-
-                <!-- 2. Kondisi Harian (BMKG & Pasut) -->
-                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
-                    <p class="text-xs font-bold text-slate-500">2. Kondisi Harian (BMKG &amp; Pesisir)</p>
-                    @if($selectedVillage->latestWeather)
-                        <p class="text-sm font-bold text-slate-800 mt-1">
-                            {{ $selectedVillage->latestWeather->weather_condition }} · Hujan {{ $selectedVillage->latestWeather->rainfall_mm }} mm
-                        </p>
-                        <p class="text-[11px] text-slate-500 mt-0.5">
-                            Sumber: {{ $selectedVillage->latestWeather->source }} · Diambil {{ $selectedVillage->latestWeather->fetched_at?->format('d M H:i') }}
-                        </p>
-                    @else
-                        <p class="text-sm font-bold text-slate-600 mt-1">Informasi cuaca belum tersedia</p>
+            <!-- Kartu 1: Kerawanan Spasial ML -->
+            @php
+                $lvl = $selectedVillage->susceptibility_level;
+                $lvlBadge = match($lvl) {
+                    'tinggi' => 'bg-rose-100 text-rose-800 border-rose-200',
+                    'sedang' => 'bg-amber-100 text-amber-800 border-amber-200',
+                    'rendah' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                    default => 'bg-slate-200 text-slate-700 border-slate-300',
+                };
+            @endphp
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-white shadow-2xs space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <p class="text-xs font-extrabold text-slate-700">Kerawanan Spasial ML</p>
+                    @if($selectedVillage->susceptibility_score !== null)
+                        <span class="text-[11px] font-bold text-slate-400">Skor {{ number_format($selectedVillage->susceptibility_score, 2) }}</span>
                     @endif
-                    <p class="text-xs text-slate-600 mt-1">
-                        Pasut: {{ $selectedVillage->is_coastal ? 'Wilayah pesisir/muara (pantau Ina-Tide BIG Pemangkat)' : 'Tidak relevan (wilayah daratan/hulu)' }}
-                    </p>
                 </div>
+                <div class="flex items-center gap-2">
+                    <span class="px-3 py-0.5 rounded-full text-xs font-extrabold border capitalize {{ $lvlBadge }}">
+                        {{ $lvl ? 'Relatif ' . ucfirst($lvl) : 'Belum dianalisis' }}
+                    </span>
+                    @if($selectedVillage->high_risk_area_pct !== null)
+                        <span class="text-[11px] font-bold text-slate-500">{{ number_format($selectedVillage->high_risk_area_pct, 1) }}% area tinggi</span>
+                    @endif
+                </div>
+                <p class="text-xs text-slate-500 font-medium">
+                    Elevasi {{ $selectedVillage->elevasi_m !== null ? $selectedVillage->elevasi_m . ' mdpl' : '-' }}
+                    · {{ $selectedVillage->jarak_sungai_m !== null ? number_format($selectedVillage->jarak_sungai_m, 0) . ' m dari sungai' : '-' }}
+                </p>
+            </div>
 
-                <!-- 3. Matriks Kewaspadaan Sistem (Bab 3.3) & Kejadian Aktual -->
-                <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/70">
-                    <p class="text-xs font-bold text-amber-800">3. Indikator Sistem (Bab 3.3) &amp; Kejadian Aktual</p>
-                    <p class="text-sm font-extrabold text-slate-900 mt-1">{{ $systemAlert['label'] ?? 'Informasi Belum Tersedia' }}</p>
-                    <p class="text-xs text-slate-600 mt-0.5">{{ $systemAlert['reason'] ?? '' }}</p>
-                    <p class="text-xs font-bold text-red-700 mt-1">Laporan Terverifikasi Aktif: {{ $verifiedReportsCount }}</p>
+            <!-- Kartu 2: Kondisi Harian (BMKG & Pasut BIG) -->
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-white shadow-2xs space-y-1.5">
+                <p class="text-xs font-extrabold text-slate-700">Kondisi Harian</p>
+                <div class="flex items-center gap-2 text-xs font-bold text-slate-800">
+                    <span>🌧️</span>
+                    @if($selectedVillage->latestWeather)
+                        <span>{{ $selectedVillage->latestWeather->weather_condition }} · {{ $selectedVillage->latestWeather->rainfall_mm }} mm (BMKG)</span>
+                    @else
+                        <span class="text-slate-500">Informasi cuaca belum tersedia</span>
+                    @endif
                 </div>
+                <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                    <span>🌊</span>
+                    <span>{{ $selectedVillage->is_coastal ? 'Pesisir/Muara (Pantau Pasut BIG Pemangkat)' : 'Daratan/Hulu (Pasut laut tidak relevan)' }}</span>
+                </div>
+            </div>
 
-                <!-- 4. Status Siaga Resmi BPBD -->
-                <div class="p-3 rounded-xl border border-[#C6DACB] bg-[#F2F8F4]">
-                    <p class="text-xs font-bold text-[#1B6B3A]">4. Status Resmi BPBD</p>
-                    <p class="text-base font-extrabold text-slate-900 mt-1 uppercase">{{ $selectedVillage->official_alert_status }}</p>
-                    <p class="text-xs text-slate-600 mt-0.5">Kewenangan manual BPBD (terpisah dari indikator otomatis sistem).</p>
+            <!-- Kartu 3: Kejadian Terverifikasi & Indikator Sistem (Bab 3.3) -->
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-white shadow-2xs space-y-1.5">
+                <p class="text-xs font-extrabold text-slate-700">Kejadian Terverifikasi</p>
+                <div class="flex items-center gap-2">
+                    <span class="text-sm">✅</span>
+                    <span class="text-xs font-extrabold text-slate-900">{{ $verifiedReportsCount }} Laporan Aktif</span>
                 </div>
+                <div class="pt-1 border-t border-slate-100">
+                    <p class="text-[11px] font-bold text-amber-800">Indikator Sistem: {{ $systemAlert['label'] ?? 'Informasi Belum Tersedia' }}</p>
+                    <p class="text-[11px] text-slate-500">{{ $systemAlert['reason'] ?? '' }}</p>
+                </div>
+            </div>
 
-                <!-- Posko Evakuasi Terdaftar -->
-                <div class="p-3 rounded-xl bg-sky-600 text-white">
-                    <p class="text-xs font-bold uppercase opacity-90">Posko / Kandidat Evakuasi Desa</p>
-                    @forelse($activePosts as $post)
-                        <p class="text-xs font-bold mt-1">{{ $post->name }} ({{ ucfirst($post->status) }})</p>
-                    @empty
-                        <p class="text-xs mt-1 opacity-90">Belum ada posko terdaftar di desa ini.</p>
-                    @endforelse
+            <!-- Kartu 4: Status Resmi BPBD -->
+            @php
+                $offStatus = $selectedVillage->official_alert_status;
+                $offBadge = match($offStatus) {
+                    'awas' => 'bg-red-600 text-white',
+                    'siaga' => 'bg-orange-500 text-white',
+                    'waspada' => 'bg-amber-400 text-slate-900',
+                    default => 'bg-emerald-100 text-[#1B6B3A]',
+                };
+            @endphp
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-white shadow-2xs space-y-1.5">
+                <p class="text-xs font-extrabold text-slate-700">Status Resmi BPBD</p>
+                <div>
+                    <span class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold capitalize {{ $offBadge }}">
+                        {{ $offStatus }}
+                    </span>
                 </div>
-            @endif
+                <p class="text-[11px] text-slate-500">Ditetapkan manual oleh Pusdalops BPBD Kab. Sambas.</p>
+            </div>
+
+            <!-- Posko Evakuasi Terdekat -->
+            <div class="p-3.5 rounded-2xl bg-[#F2F8F4] border border-[#C6DACB] space-y-1">
+                <p class="text-xs font-extrabold text-[#1B6B3A]">⛺ Posko &amp; Kandidat Evakuasi Desa</p>
+                @forelse($activePosts as $post)
+                    <p class="text-xs font-bold text-slate-800">{{ $post->name }} <span class="text-[11px] font-semibold text-[#1B6B3A]">({{ ucfirst($post->status) }} · {{ $post->occupancy }}/{{ $post->capacity }} jiwa)</span></p>
+                @empty
+                    <p class="text-xs text-slate-600">Belum ada posko aktif terdaftar di desa ini.</p>
+                @endforelse
+            </div>
         </aside>
+        @endif
     </div>
 </div>
 @endsection
@@ -158,10 +272,10 @@
 // Helper DOM aman untuk mencegah injeksi script XSS pada popup MapLibre
 function createSafePopupNode(title, lines) {
     const wrap = document.createElement('div');
-    wrap.className = 'text-xs space-y-1 max-w-[230px]';
+    wrap.className = 'text-xs space-y-1 max-w-[230px] p-0.5';
 
     const strong = document.createElement('strong');
-    strong.className = 'block text-slate-900 font-bold';
+    strong.className = 'block text-slate-900 font-extrabold';
     strong.textContent = title || '-';
     wrap.appendChild(strong);
 
@@ -195,16 +309,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             layers: [{ id: 'osm', type: 'raster', source: 'osm' }]
         },
         center: center,
-        zoom: {{ $selectedVillage ? 11.2 : 9.3 }}
+        zoom: {{ $selectedVillage ? 11.3 : 9.4 }}
     });
 
-    map.addControl(new maplibregl.NavigationControl(), 'top-right');
+    map.addControl(new maplibregl.NavigationControl(), 'bottom-right');
 
     const actualMarkers = [];
     const postMarkers = [];
 
     map.on('load', async () => {
-        // 1A. Layer Raster Grid 30m (Badan Air WorldCover 80 & Laut di-mask transparan)
+        // 1A. Layer Raster Grid ~120m (Badan Air WorldCover 80 & Laut di-mask transparan + Majority Filter 5x5)
         map.addSource('kerawanan-raster-src', {
             type: 'image',
             url: "{{ asset('data/kerawanan_raster_sambas.png') }}",
@@ -216,7 +330,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             type: 'raster',
             source: 'kerawanan-raster-src',
             paint: {
-                'raster-opacity': 0.85,
+                'raster-opacity': 0.82,
                 'raster-resampling': 'nearest'
             }
         });
@@ -250,12 +364,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             source: 'desa-kerawanan',
             paint: {
                 'line-color': '#334155',
-                'line-width': 0.7,
+                'line-width': 0.8,
                 'line-opacity': 0.65
             }
         });
 
-        // 2. Layer Sungai Utama HydroRIVERS
+        // 2. Layer Sungai Utama HydroRIVERS (Clipped ke batas Kab. Sambas)
         map.addSource('sungai-sambas', {
             type: 'geojson',
             data: "{{ asset('data/sungai_hydrorivers_sambas.geojson') }}"
@@ -267,12 +381,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             source: 'sungai-sambas',
             paint: {
                 'line-color': '#0284C7',
-                'line-width': ['interpolate', ['linear'], ['get', 'orde'], 1, 0.8, 5, 2.8],
-                'line-opacity': 0.75
+                'line-width': ['interpolate', ['linear'], ['get', 'orde'], 1, 0.9, 5, 2.8],
+                'line-opacity': 0.8
             }
         });
 
-        // 3. Layer Titik Historis Groundsource
+        // 3. Layer 79 Titik Historis Groundsource
         map.addSource('historis-gs', {
             type: 'geojson',
             data: "{{ asset('data/titik_historis_groundsource.geojson') }}"
@@ -285,8 +399,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             layout: { visibility: 'none' },
             paint: {
                 'circle-radius': 5.5,
-                'circle-color': '#D97706',
-                'circle-stroke-width': 1.5,
+                'circle-color': '#0F172A',
+                'circle-stroke-width': 2,
                 'circle-stroke-color': '#FFFFFF'
             }
         });
@@ -295,7 +409,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         map.on('click', 'desa-fill', (e) => {
             const p = e.features?.[0]?.properties;
             if (!p) return;
-            const levelText = p.susceptibility_level ? p.susceptibility_level.toUpperCase() : 'Belum dianalisis';
+            const levelText = p.susceptibility_level ? ('Relatif ' + p.susceptibility_level.toUpperCase()) : 'Belum dianalisis';
             const node = createSafePopupNode(`Desa ${p.desa} (Kec. ${p.kecamatan})`, [
                 `Kerawanan ML: ${levelText}${p.susceptibility_score !== null && p.susceptibility_score !== undefined ? ' (Skor ' + p.susceptibility_score + ')' : ''}`,
                 `Area Kelas Tinggi: ${p.high_risk_area_pct !== null && p.high_risk_area_pct !== undefined ? p.high_risk_area_pct + '%' : '-'}`,
@@ -322,7 +436,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('toggle-raster')?.addEventListener('change', (ev) => {
             const on = ev.target.checked;
             map.setLayoutProperty('kerawanan-raster', 'visibility', on ? 'visible' : 'none');
-            map.setPaintProperty('desa-fill', 'fill-opacity', on ? 0.14 : 0.42);
+            map.setPaintProperty('desa-fill', 'fill-opacity', on ? 0.14 : 0.45);
         });
         document.getElementById('toggle-kerawanan')?.addEventListener('change', (ev) => {
             const vis = ev.target.checked ? 'visible' : 'none';

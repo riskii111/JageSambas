@@ -3,44 +3,80 @@
 @section('title', 'Masuk Akun — JageSambas')
 
 @section('content')
-<div class="max-w-md mx-auto px-4 py-12">
-    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
+<!-- Latar titik-titik lembut sesuai Mockup #7 (07_login_dan_daftar_warga.png) -->
+<div class="flex-1 flex items-center justify-center px-4 py-10 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px]">
+    <div class="w-full max-w-md bg-white border border-slate-200/90 rounded-3xl p-8 shadow-xl space-y-5">
         <div class="text-center space-y-2">
-            <img src="{{ asset('images/logo-jagesambas.png') }}" alt="Logo JageSambas" class="w-16 h-16 mx-auto object-contain">
-            <h1 class="text-2xl font-extrabold text-[#042F4F]">Masuk Akun JageSambas</h1>
-            <p class="text-sm text-slate-500">Satu pintu masuk untuk Warga, Operator Desa &amp; Admin BPBD</p>
+            <div class="inline-flex items-center justify-center gap-2.5">
+                <div class="w-11 h-11 rounded-2xl bg-[#1B6B3A] p-1.5 flex items-center justify-center shadow-sm">
+                    <img src="{{ asset('images/logo-jagesambas.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain bg-white rounded-xl p-0.5">
+                </div>
+                <span class="text-2xl font-extrabold text-slate-900 tracking-tight">JageSambas</span>
+            </div>
+            <h1 class="text-xl font-extrabold text-slate-900 pt-1">Masuk Akun JageSambas</h1>
+            <p class="text-xs font-medium text-slate-500">Portal Mitigasi &amp; Pelaporan Banjir Kab. Sambas</p>
         </div>
 
         <form method="POST" action="{{ route('login') }}" class="space-y-4">
             @csrf
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Email atau Nomor HP</label>
-                <input type="text" name="email" value="{{ old('email') }}" required
-                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-slate-50">
+                <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Email atau Nomor HP</label>
+                <input id="login-email" type="text" name="email" value="{{ old('email') }}" required
+                       placeholder="warga@jagesambas.test"
+                       class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50/80 focus:bg-white focus:outline-none focus:border-[#1B6B3A]">
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi</label>
-                <input type="password" name="password" required
-                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-slate-50">
+                <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Kata Sandi</label>
+                <input id="login-password" type="password" name="password" required
+                       placeholder="••••••••••••"
+                       class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50/80 focus:bg-white focus:outline-none focus:border-[#1B6B3A]">
             </div>
-            <label class="flex items-center gap-2 text-xs text-slate-600">
-                <input type="checkbox" name="remember" class="rounded"> Ingat saya
-            </label>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1B6B3A] text-white font-bold text-sm hover:bg-[#14532D]">
+
+            <div class="flex items-center justify-between text-xs">
+                <label class="flex items-center gap-2 text-slate-500 font-medium cursor-pointer">
+                    <input type="checkbox" name="remember" class="rounded accent-[#1B6B3A]"> Ingat saya di perangkat ini
+                </label>
+                <a href="{{ route('register') }}" class="font-bold text-[#1B6B3A] hover:underline">Daftar Warga Baru</a>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-[#1B6B3A] text-white font-extrabold text-sm shadow-sm hover:bg-[#14532D] transition">
                 Masuk
             </button>
         </form>
 
-        <div class="p-3 rounded-xl bg-[#F2F8F4] border border-[#C6DACB] text-xs text-[#1B6B3A] space-y-1">
-            <p class="font-bold">Akun Demo Lokal (password: <code>password</code>):</p>
-            <p>Warga: <code>warga@jagesambas.test</code></p>
-            <p>Operator Desa: <code>operator.tebas@jagesambas.test</code></p>
-            <p>Admin BPBD: <code>bpbd@jagesambas.test</code></p>
+        <!-- Badge 3 Peran Sesuai Mockup #7 + Tombol Isi Cepat Akun Demo -->
+        <div class="p-3 rounded-2xl bg-[#F2F8F4] border border-[#C6DACB] text-center space-y-2">
+            <p class="text-xs font-extrabold text-[#1B6B3A]">Mendukung 3 Peran: Warga · Operator Desa · Admin BPBD</p>
+            <div class="flex flex-wrap justify-center gap-1.5 pt-0.5">
+                <button type="button" onclick="fillDemo('warga@jagesambas.test')"
+                        class="px-2.5 py-1 rounded-lg bg-white border border-[#C6DACB] text-[11px] font-bold text-[#1B6B3A] hover:bg-emerald-50">
+                    Demo Warga
+                </button>
+                <button type="button" onclick="fillDemo('operator.tebas@jagesambas.test')"
+                        class="px-2.5 py-1 rounded-lg bg-white border border-[#C6DACB] text-[11px] font-bold text-[#1B6B3A] hover:bg-emerald-50">
+                    Demo Operator Desa
+                </button>
+                <button type="button" onclick="fillDemo('bpbd@jagesambas.test')"
+                        class="px-2.5 py-1 rounded-lg bg-white border border-[#C6DACB] text-[11px] font-bold text-[#1B6B3A] hover:bg-emerald-50">
+                    Demo Admin BPBD
+                </button>
+            </div>
         </div>
 
-        <p class="text-center text-xs text-slate-600">
-            Warga baru? <a href="{{ route('register') }}" class="font-bold text-[#1B6B3A]">Daftar di sini</a>
-        </p>
+        <div class="text-center pt-1">
+            <a href="{{ route('public.map') }}" class="text-xs font-bold text-sky-700 hover:underline">
+                ← Kembali ke Peta Publik (Tanpa Login)
+            </a>
+        </div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+function fillDemo(email) {
+    document.getElementById('login-email').value = email;
+    document.getElementById('login-password').value = 'password';
+}
+</script>
+@endpush

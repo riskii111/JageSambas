@@ -73,8 +73,19 @@ class BpbdAdminController extends Controller
     public function modelAi(): View
     {
         $models = SusceptibilityModel::with('publisher')->latest()->get();
+        $publishedModel = $models->firstWhere('status', 'published') ?? $models->first();
+        $kpis = [
+            'total_reports' => FloodReport::count(),
+            'verified_reports' => FloodReport::where('status', FloodReport::STATUS_TERVERIFIKASI)->count(),
+            'alert_villages' => Village::whereIn('official_alert_status', ['waspada', 'siaga', 'awas'])->count(),
+        ];
+        $priorityVillages = Village::with('district')
+            ->orderByRaw("CASE official_alert_status WHEN 'awas' THEN 1 WHEN 'siaga' THEN 2 WHEN 'waspada' THEN 3 ELSE 4 END")
+            ->orderBy('name')
+            ->limit(12)
+            ->get();
 
-        return view('bpbd.model-ai', compact('models'));
+        return view('bpbd.model-ai', compact('models', 'publishedModel', 'kpis', 'priorityVillages'));
     }
 
     public function publishModel(Request $request, SusceptibilityModel $model): RedirectResponse
@@ -141,9 +152,15 @@ class BpbdAdminController extends Controller
 
     public function auditLog(): View
     {
-        $logs = AuditLog::with('user')->latest()->limit(50)->get();
+        $logs = AuditLog::with('user.village')->latest()->limit(50)->get();
+        $operators = User::with('village.district')
+            ->where('role', User::ROLE_OPERATOR_DESA)
+            ->orderBy('name')
+            ->get();
+        $districts = District::orderBy('name')->get();
+        $villages = Village::with('district')->orderBy('name')->get();
 
-        return view('bpbd.audit-log', compact('logs'));
+        return view('bpbd.audit-log', compact('logs', 'operators', 'districts', 'villages'));
     }
 
     public function exportCsv(): StreamedResponse
