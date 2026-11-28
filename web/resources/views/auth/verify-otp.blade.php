@@ -41,6 +41,7 @@
 
             <form action="{{ route('otp.verify') }}" method="POST" id="otp-form" class="space-y-4">
                 @csrf
+                <input type="hidden" name="email" value="{{ $user->email }}">
                 <input type="hidden" name="otp_code" id="otp-hidden-input" value="{{ old('otp_code') }}">
 
                 <div>
@@ -66,6 +67,7 @@
             <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
                 <form action="{{ route('otp.resend') }}" method="POST">
                     @csrf
+                    <input type="hidden" name="email" value="{{ $user->email }}">
                     <button type="submit" class="font-semibold text-[#1B5E37] hover:underline">
                         Kirim Ulang Kode OTP
                     </button>

@@ -175,11 +175,18 @@ class AuthController extends Controller
     private function pendingOtpUser(Request $request): ?User
     {
         $userId = $request->session()->get('otp_user_id');
-        if (! $userId) {
-            return null;
+        if ($userId) {
+            $found = User::find($userId);
+            if ($found) {
+                return $found;
+            }
         }
 
-        return User::find($userId);
+        if ($request->filled('email')) {
+            return User::where('email', $request->string('email'))->where('is_active', false)->first();
+        }
+
+        return User::where('is_active', false)->whereNotNull('otp_code')->latest('updated_at')->first();
     }
 
     private function generateAndSendOtp(User $user): void
