@@ -43,17 +43,17 @@
             <div class="mt-6 pt-4 border-t border-white/15 text-[11px] text-emerald-100/80">
                 <p class="font-semibold text-white mb-1.5 uppercase tracking-wider text-[10px]">Akun Pengujian Cepat (Klik untuk Isi Otomatis)</p>
                 <div class="grid grid-cols-1 gap-1.5">
-                    <button type="button" onclick="fillDemo('bpbd@sambas.go.id', 'password')" class="text-left px-2.5 py-1.5 rounded bg-white/10 hover:bg-white/20 transition flex items-center justify-between">
+                    <button type="button" onclick="fillDemo('bpbd@jagesambas.test', 'password')" class="text-left px-2.5 py-1.5 rounded bg-white/10 hover:bg-white/20 transition flex items-center justify-between">
                         <span>Admin BPBD Kab. Sambas</span>
-                        <span class="font-mono-num text-[10px] text-emerald-200">bpbd@sambas.go.id</span>
+                        <span class="font-mono-num text-[10px] text-emerald-200">bpbd@jagesambas.test</span>
                     </button>
-                    <button type="button" onclick="fillDemo('operator.tebas@sambas.go.id', 'password')" class="text-left px-2.5 py-1.5 rounded bg-white/10 hover:bg-white/20 transition flex items-center justify-between">
+                    <button type="button" onclick="fillDemo('operator.tebas@jagesambas.test', 'password')" class="text-left px-2.5 py-1.5 rounded bg-white/10 hover:bg-white/20 transition flex items-center justify-between">
                         <span>Operator Desa Tebas Kuala</span>
-                        <span class="font-mono-num text-[10px] text-emerald-200">operator.tebas@...</span>
+                        <span class="font-mono-num text-[10px] text-emerald-200">operator.tebas@jagesambas.test</span>
                     </button>
-                    <button type="button" onclick="fillDemo('warga@sambas.go.id', 'password')" class="text-left px-2.5 py-1.5 rounded bg-white/10 hover:bg-white/20 transition flex items-center justify-between">
+                    <button type="button" onclick="fillDemo('warga@jagesambas.test', 'password')" class="text-left px-2.5 py-1.5 rounded bg-white/10 hover:bg-white/20 transition flex items-center justify-between">
                         <span>Warga Pelapor</span>
-                        <span class="font-mono-num text-[10px] text-emerald-200">warga@sambas.go.id</span>
+                        <span class="font-mono-num text-[10px] text-emerald-200">warga@jagesambas.test</span>
                     </button>
                 </div>
             </div>
