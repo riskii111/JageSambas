@@ -1,3 +1,7 @@
+# Data mentah penelitian, skrip pengolah lokal & raster besar (tetap lokal, tidak di-push ke repo publik)
+data_raw/
+scripts/
+
 # Dokumen internal & desain (tetap lokal, tidak di-push ke repo publik)
 design/
 *.docx

@@ -1,0 +1,85 @@
+{
+  "version": "RF-v1.1-Grid120m",
+  "data_version": "JagaSambas-PaketData-2026.11.27-r2",
+  "grid_resolution": "~120m (subsampling 4x dari Copernicus DEM 30m)",
+  "algorithm": "Random Forest Classifier (Spatial Block 5-Fold CV -> Refit Full Land Samples)",
+  "trained_at": "2026-11-27T14:29:54.021898+00:00",
+  "random_seed": 42,
+  "sample_ratio": "1:1",
+  "dataset_info": "Groundsource daratan (<10 km2, inside_frac>=0.5): 79 titik positif & 79 titik pembanding negatif (rasio 1:1, jarak min 1000m, air/laut di-mask)",
+  "input_variables_json": [
+    "Copernicus GLO-30 DEM (elevasi_m)",
+    "Kemiringan Lereng (slope_deg)",
+    "Jarak ke Sungai HydroRIVERS (jarak_sungai_m)",
+    "ESA WorldCover 2021 (one-hot tetap non-air: lc_10..lc_95; kelas 80 di-mask)"
+  ],
+  "feature_columns": [
+    "elevasi_m",
+    "slope_deg",
+    "jarak_sungai_m",
+    "lc_10",
+    "lc_20",
+    "lc_30",
+    "lc_40",
+    "lc_50",
+    "lc_60",
+    "lc_90",
+    "lc_95"
+  ],
+  "class_thresholds": {
+    "method": "Quantile (Tertiles Q33.33 & Q66.67 dari probabilitas piksel daratan grid ~120m)",
+    "rendah_max_exclusive": 0.35,
+    "sedang_range": "0.35 .. 0.5337",
+    "tinggi_min_inclusive": 0.5337
+  },
+  "data_sources": [
+    "Groundsource Historical Floods (Google Research / Zenodo 18647054, CC BY 4.0)",
+    "Copernicus GLO-30 DEM (30m) & Slope",
+    "ESA WorldCover 2021 (10m)",
+    "HydroRIVERS Sungai Utama Kab. Sambas",
+    "Batas Desa BPS/OCHA COD-AB + Pemetaan Kode Adm4 Kepmendagri & Perbup Sambas No. 10/2023"
+  ],
+  "metrics_json": {
+    "auc_roc": 0.792,
+    "f1_score": 0.725,
+    "accuracy": 0.714,
+    "spatial_folds": 5,
+    "block_size_deg": 0.1,
+    "random_seed": 42,
+    "sample_ratio": "1:1",
+    "threshold_method": "Kuantil 3-kelas (Tertiles)",
+    "threshold_q33": 0.35,
+    "threshold_q67": 0.5337,
+    "grid_resolution": "~120m (subsampling 4x DEM 30m)",
+    "land_pixels_grid": 375907,
+    "note": "Metrik evaluasi berasal dari Validasi Blok Spasial 5-Fold; peta diprediksi pada grid ~120m (subsampling 4x DEM 30m) dengan masking badan air (80) dan laut."
+  },
+  "feature_importance_json": {
+    "Elevasi (Copernicus 30m)": 33.2,
+    "Kemiringan Lereng": 19.2,
+    "Jarak ke Sungai": 12.3,
+    "Tutupan Lahan (WorldCover)": 35.3
+  },
+  "layer_file_path": "data/batas_desa_kerawanan_sambas.geojson",
+  "raster_layer_path": "data/kerawanan_raster_sambas.png",
+  "preview_image_path": "data/peta_kerawanan_sambas_preview.png",
+  "mapping_file_path": "data/pemetaan_kode_desa_sambas.json",
+  "raster_bounds": [
+    [
+      108.902764,
+      2.081578
+    ],
+    [
+      109.750542,
+      2.081578
+    ],
+    [
+      109.750542,
+      0.9638
+    ],
+    [
+      108.902764,
+      0.9638
+    ]
+  ]
+}

@@ -5,9 +5,10 @@
 @section('content')
 <div class="max-w-md mx-auto px-4 py-12">
     <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
-        <div class="text-center">
-            <h1 class="text-2xl font-extrabold text-slate-900">Masuk Akun JageSambas</h1>
-            <p class="text-sm text-slate-500 mt-1">Satu pintu masuk untuk Warga, Operator Desa &amp; Admin BPBD</p>
+        <div class="text-center space-y-2">
+            <img src="{{ asset('images/logo-jagesambas.png') }}" alt="Logo JageSambas" class="w-16 h-16 mx-auto object-contain">
+            <h1 class="text-2xl font-extrabold text-[#042F4F]">Masuk Akun JageSambas</h1>
+            <p class="text-sm text-slate-500">Satu pintu masuk untuk Warga, Operator Desa &amp; Admin BPBD</p>
         </div>
 
         <form method="POST" action="{{ route('login') }}" class="space-y-4">

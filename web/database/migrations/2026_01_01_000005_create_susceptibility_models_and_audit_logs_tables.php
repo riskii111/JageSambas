@@ -10,11 +10,15 @@ return new class extends Migration
     {
         Schema::create('susceptibility_models', function (Blueprint $table) {
             $table->id();
-            $table->string('version', 40)->unique();
+            $table->string('version', 60)->unique();
             $table->string('algorithm');
+            $table->timestamp('trained_at')->nullable();
+            $table->text('dataset_info')->nullable();
+            $table->json('input_variables_json')->nullable();
             $table->json('metrics_json');
             $table->json('feature_importance_json');
-            $table->string('status')->default('draft'); // draft | published
+            $table->string('layer_file_path')->nullable();
+            $table->string('status')->default('draft'); // draft | published | archived
             $table->foreignId('published_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('published_at')->nullable();
             $table->timestamps();

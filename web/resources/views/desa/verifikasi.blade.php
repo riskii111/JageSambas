@@ -57,7 +57,7 @@
                     </div>
 
                     @if($selectedReport->photo_path)
-                        <img src="{{ asset('storage/' . $selectedReport->photo_path) }}" alt="Foto laporan" class="w-full max-h-60 object-cover rounded-xl border border-slate-200">
+                        <img src="{{ route('reports.photo', $selectedReport) }}" alt="Foto laporan" class="w-full max-h-60 object-cover rounded-xl border border-slate-200">
                     @endif
 
                     <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700">

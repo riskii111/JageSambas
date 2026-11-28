@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Route;
 // 1. Role Publik (Tanpa Login)
 Route::get('/', [PublicMapController::class, 'index'])->name('public.map');
 Route::get('/api/public/map-data', [PublicMapController::class, 'mapData'])->name('public.map-data');
+Route::get('/api/spatial/detect-village', [PublicMapController::class, 'detectVillage'])->name('spatial.detect-village');
+Route::get('/foto-laporan/{floodReport}', [CitizenReportController::class, 'showPhoto'])->name('reports.photo');
 
 // Autentikasi (Masuk & Daftar Warga)
 Route::middleware('guest')->group(function () {

@@ -17,7 +17,11 @@ class BpbdAdminController extends Controller
 {
     public function dashboard(): View
     {
-        $villages = Village::with('district')->orderBy('name')->get();
+        $villages = Village::with(['district', 'latestWeather'])
+            ->withCount(['floodReports as verified_reports_count' => fn ($q) => $q->where('status', FloodReport::STATUS_TERVERIFIKASI)])
+            ->orderBy('name')
+            ->get();
+
         $publishedModel = SusceptibilityModel::where('status', 'published')->latest('published_at')->first();
 
         $kpis = [

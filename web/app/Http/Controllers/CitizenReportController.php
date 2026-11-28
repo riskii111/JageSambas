@@ -5,13 +5,20 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\District;
 use App\Models\FloodReport;
+use App\Models\Village;
+use App\Services\SpatialVillageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class CitizenReportController extends Controller
 {
+    public function __construct(private readonly SpatialVillageService $spatial) {}
+
     public function create(Request $request): View
     {
         $districts = District::with(['villages' => fn ($q) => $q->orderBy('name')])
@@ -27,27 +34,48 @@ class CitizenReportController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $minLat = SpatialVillageService::MIN_LAT;
+        $maxLat = SpatialVillageService::MAX_LAT;
+        $minLng = SpatialVillageService::MIN_LNG;
+        $maxLng = SpatialVillageService::MAX_LNG;
+
         $data = $request->validate([
             'village_id' => ['required', 'exists:villages,id'],
-            'latitude' => ['required', 'numeric', 'between:-90,90'],
-            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'latitude' => ['required', 'numeric', "between:{$minLat},{$maxLat}"],
+            'longitude' => ['required', 'numeric', "between:{$minLng},{$maxLng}"],
             'water_level' => ['required', 'in:' . implode(',', array_keys(FloodReport::waterLevelLabels()))],
             'description' => ['required', 'string', 'min:8', 'max:1500'],
             'photo' => ['nullable', 'image', 'max:4096'],
+        ], [
+            'latitude.between' => 'Koordinat lintang harus berada di wilayah Kabupaten Sambas.',
+            'longitude.between' => 'Koordinat bujur harus berada di wilayah Kabupaten Sambas.',
         ]);
 
+        $lat = (float) $data['latitude'];
+        $lng = (float) $data['longitude'];
+        $selectedVillage = Village::with('district')->findOrFail($data['village_id']);
+
+        // Validasi spasial: bila poligon desa tersedia, cek apakah titik berada dalam poligon desa terpilih
+        if (! empty($selectedVillage->boundary_geojson) && ! $this->spatial->isPointInsideVillage($lat, $lng, $selectedVillage)) {
+            $detected = $this->spatial->detectVillage($lat, $lng);
+            $hint = $detected
+                ? "Titik koordinat terdeteksi berada di Desa {$detected->name} (Kec. {$detected->district?->name})."
+                : "Titik koordinat tidak berada di dalam batas poligon Desa {$selectedVillage->name}.";
+
+            return back()
+                ->withInput()
+                ->withErrors(['village_id' => "Lokasi GPS tidak cocok dengan desa yang dipilih. {$hint}"]);
+        }
+
         $photoPath = $request->hasFile('photo')
-            ? $request->file('photo')->store('reports', 'public')
+            ? $this->storeSanitizedPhoto($request->file('photo')->getRealPath())
             : null;
 
         // Deteksi awal potensi duplikat (~250m & 3 jam terakhir di desa yang sama)
         $isDuplicateSuspected = FloodReport::where('village_id', $data['village_id'])
             ->where('status', '!=', FloodReport::STATUS_DITOLAK)
             ->where('created_at', '>=', now()->subHours(3))
-            ->whereRaw('ABS(latitude - ?) < 0.0025 AND ABS(longitude - ?) < 0.0025', [
-                $data['latitude'],
-                $data['longitude'],
-            ])
+            ->whereRaw('ABS(latitude - ?) < 0.0025 AND ABS(longitude - ?) < 0.0025', [$lat, $lng])
             ->exists();
 
         $reportCode = 'JS-' . now()->format('Y') . '-' . strtoupper(Str::random(5));
@@ -55,9 +83,9 @@ class CitizenReportController extends Controller
         $report = FloodReport::create([
             'report_code' => $reportCode,
             'user_id' => $request->user()->id,
-            'village_id' => $data['village_id'],
-            'latitude' => $data['latitude'],
-            'longitude' => $data['longitude'],
+            'village_id' => $selectedVillage->id,
+            'latitude' => $lat,
+            'longitude' => $lng,
             'water_level' => $data['water_level'],
             'description' => $data['description'],
             'photo_path' => $photoPath,
@@ -65,11 +93,18 @@ class CitizenReportController extends Controller
                 'dusun' => 'Belum diketahui',
                 'rt_rw' => 'Belum diketahui',
                 'tinggi_genangan' => FloodReport::waterLevelLabels()[$data['water_level']] ?? 'Belum diketahui',
-                'catatan_ai' => 'Menunggu pemrosesan Gemini API (fallback manual aktif)',
+                'catatan_ai' => 'Menunggu pemrosesan layanan AI (fallback manual aktif)',
             ],
             'is_duplicate_suspected' => $isDuplicateSuspected,
             'status' => FloodReport::STATUS_MENUNGGU,
         ]);
+
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            DB::statement(
+                'UPDATE flood_reports SET geom = ST_SetSRID(ST_MakePoint(?, ?), 4326) WHERE id = ?',
+                [$lng, $lat, $report->id]
+            );
+        }
 
         AuditLog::record(
             $request->user()->id,
@@ -95,5 +130,63 @@ class CitizenReportController extends Controller
             'reports' => $reports,
             'statusLabels' => FloodReport::statusLabels(),
         ]);
+    }
+
+    /**
+     * Akses foto laporan terkontrol (disimpan di disk privat, bukan public/storage).
+     */
+    public function showPhoto(Request $request, FloodReport $floodReport): Response
+    {
+        if (! $floodReport->photo_path || ! Storage::disk('local')->exists($floodReport->photo_path)) {
+            abort(404);
+        }
+
+        $user = $request->user();
+        $canView = $floodReport->status === FloodReport::STATUS_TERVERIFIKASI
+            || ($user && (
+                $user->isAdminBpbd()
+                || ($user->isOperatorDesa() && $user->village_id === $floodReport->village_id)
+                || $user->id === $floodReport->user_id
+            ));
+
+        if (! $canView) {
+            abort(403, 'Foto laporan belum dapat diakses publik sebelum terverifikasi.');
+        }
+
+        return Storage::disk('local')->response($floodReport->photo_path);
+    }
+
+    /**
+     * Render ulang foto dengan GD ke disk privat agar seluruh metadata EXIF (GPS/perangkat) terhapus.
+     */
+    private function storeSanitizedPhoto(string $tempPath): string
+    {
+        $raw = file_get_contents($tempPath);
+        $filename = 'reports/' . Str::uuid() . '.jpg';
+
+        if ($raw !== false && function_exists('imagecreatefromstring')) {
+            $src = @imagecreatefromstring($raw);
+            if ($src !== false) {
+                $w = imagesx($src);
+                $h = imagesy($src);
+                $clean = imagecreatetruecolor($w, $h);
+                imagecopy($clean, $src, 0, 0, 0, 0, $w, $h);
+                ob_start();
+                imagejpeg($clean, null, 85);
+                $cleanBinary = ob_get_clean();
+                imagedestroy($src);
+                imagedestroy($clean);
+
+                if ($cleanBinary !== false) {
+                    Storage::disk('local')->put($filename, $cleanBinary);
+
+                    return $filename;
+                }
+            }
+        }
+
+        Storage::disk('local')->put($filename, $raw ?: '');
+
+        return $filename;
     }
 }

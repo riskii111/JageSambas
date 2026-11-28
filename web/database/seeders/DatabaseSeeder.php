@@ -9,112 +9,101 @@ use App\Models\FloodReport;
 use App\Models\SusceptibilityModel;
 use App\Models\User;
 use App\Models\Village;
+use App\Models\WeatherObservation;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $locations = [
-            [
-                'district' => ['code' => '61.01.02', 'name' => 'Tebas'],
-                'village' => [
-                    'code_adm4' => '61.01.02.2001',
-                    'name' => 'Tebas Kuala',
-                    'is_coastal' => false,
-                    'susceptibility_level' => 'tinggi',
-                    'official_alert_status' => 'waspada',
-                    'weather_summary' => 'Hujan Sedang (Contoh Data BMKG)',
-                    'tide_summary' => null,
-                    'latitude' => 1.2189,
-                    'longitude' => 109.1695,
-                ],
-            ],
-            [
-                'district' => ['code' => '61.01.05', 'name' => 'Pemangkat'],
-                'village' => [
-                    'code_adm4' => '61.01.05.2001',
-                    'name' => 'Pemangkat Kota',
-                    'is_coastal' => true,
-                    'susceptibility_level' => 'tinggi',
-                    'official_alert_status' => 'siaga',
-                    'weather_summary' => 'Hujan Lebat (Contoh Data BMKG)',
-                    'tide_summary' => 'Pasang Naik (Contoh BIG — Pesisir)',
-                    'latitude' => 1.1764,
-                    'longitude' => 108.9725,
-                ],
-            ],
-            [
-                'district' => ['code' => '61.01.01', 'name' => 'Sambas'],
-                'village' => [
-                    'code_adm4' => '61.01.01.2002',
-                    'name' => 'Dalam Kaum',
-                    'is_coastal' => false,
-                    'susceptibility_level' => 'sedang',
-                    'official_alert_status' => 'normal',
-                    'weather_summary' => 'Berawan',
-                    'tide_summary' => null,
-                    'latitude' => 1.3625,
-                    'longitude' => 109.3042,
-                ],
-            ],
-            [
-                'district' => ['code' => '61.01.14', 'name' => 'Jawai Selatan'],
-                'village' => [
-                    'code_adm4' => '61.01.14.2001',
-                    'name' => 'Matang Terap',
-                    'is_coastal' => true,
-                    'susceptibility_level' => 'tinggi',
-                    'official_alert_status' => 'waspada',
-                    'weather_summary' => null, // Uji tampilan fallback "Informasi belum tersedia"
-                    'tide_summary' => null,
-                    'latitude' => 1.4882,
-                    'longitude' => 109.0641,
-                ],
-            ],
-            [
-                'district' => ['code' => '61.01.11', 'name' => 'Semparuk'],
-                'village' => [
-                    'code_adm4' => '61.01.11.2001',
-                    'name' => 'Semparuk',
-                    'is_coastal' => false,
-                    'susceptibility_level' => 'sedang',
-                    'official_alert_status' => 'normal',
-                    'weather_summary' => 'Hujan Ringan',
-                    'tide_summary' => null,
-                    'latitude' => 1.2134,
-                    'longitude' => 109.0888,
-                ],
-            ],
-        ];
+        $dataDir = public_path('data');
+        $villagesSeed = json_decode((string) file_get_contents($dataDir . '/villages_seed.json'), true) ?: [];
+        $bmkgSeed = json_decode((string) file_get_contents($dataDir . '/bmkg_sample_seed.json'), true) ?: [];
+        $osmSeed = json_decode((string) file_get_contents($dataDir . '/osm_facilities_seed.json'), true) ?: [];
+        $modelMeta = json_decode((string) file_get_contents($dataDir . '/model_metadata_seed.json'), true) ?: [];
 
+        $isPgsql = DB::connection()->getDriverName() === 'pgsql';
+        $villagesByAdm4 = [];
         $villagesByName = [];
-        foreach ($locations as $row) {
+
+        foreach ($villagesSeed as $row) {
             $district = District::firstOrCreate(
-                ['code' => $row['district']['code']],
-                ['name' => $row['district']['name']]
+                ['code' => $row['district_code']],
+                ['name' => $row['district_name']]
             );
-            $village = Village::firstOrCreate(
-                ['code_adm4' => $row['village']['code_adm4']],
-                array_merge($row['village'], [
+
+            $geomJson = json_encode($row['boundary_geojson']);
+            $village = Village::updateOrCreate(
+                ['code_adm4' => $row['code_adm4']],
+                [
                     'district_id' => $district->id,
-                    'weather_fetched_at' => $row['village']['weather_summary'] ? now() : null,
-                ])
+                    'pcode_bps' => $row['pcode_bps'],
+                    'name' => $row['name'],
+                    'is_coastal' => (bool) $row['is_coastal'],
+                    'elevasi_m' => $row['elevasi_m'],
+                    'slope_deg' => $row['slope_deg'],
+                    'jarak_sungai_m' => $row['jarak_sungai_m'],
+                    'susceptibility_score' => $row['susceptibility_score'],
+                    'high_risk_area_pct' => $row['high_risk_area_pct'] ?? null,
+                    'susceptibility_level' => $row['susceptibility_level'],
+                    'latitude' => $row['latitude'],
+                    'longitude' => $row['longitude'],
+                    'boundary_geojson' => $geomJson,
+                ]
             );
-            $villagesByName[$village->name] = $village;
+
+            if ($isPgsql && $geomJson) {
+                DB::statement(
+                    'UPDATE villages SET geom = ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(?), 4326)) WHERE id = ?',
+                    [$geomJson, $village->id]
+                );
+            }
+
+            $villagesByAdm4[$village->code_adm4] = $village;
+            $villagesByName[strtolower($district->name . '|' . $village->name)] = $village;
         }
 
-        $tebasKuala = $villagesByName['Tebas Kuala'];
-        $pemangkatKota = $villagesByName['Pemangkat Kota'];
+        // Isi contoh observasi cuaca BMKG ke tabel weather_observations
+        // Catatan pemekaran Kec. Subah (Okt 2022): kode desa pemekaran dipetakan ke poligon desa induknya
+        $pemekaranFallback = [
+            '61.01.10.2012' => '61.01.10.2007', // Arga Pura -> induk Bukit Mulya
+            '61.01.10.2013' => '61.01.10.2009', // Sapak Hulu Trans -> induk Sempurna
+        ];
 
-        // 3 Akun Demo (password semua akun: "password")
+        foreach ($bmkgSeed as $w) {
+            $adm4Lookup = $pemekaranFallback[$w['code_adm4']] ?? $w['code_adm4'];
+            $village = $villagesByAdm4[$adm4Lookup] ?? null;
+            if (! $village) {
+                continue;
+            }
+            $sourceNote = isset($pemekaranFallback[$w['code_adm4']])
+                ? "BMKG (contoh_prakiraan_bmkg_27nov2026; kode pemekaran {$w['code_adm4']} -> desa induk)"
+                : 'BMKG (contoh_prakiraan_bmkg_27nov2026)';
+            WeatherObservation::updateOrCreate(
+                ['village_id' => $village->id, 'forecast_time' => $w['forecast_time']],
+                [
+                    'weather_condition' => $w['weather_condition'],
+                    'rainfall_mm' => $w['rainfall_mm'],
+                    'temperature_c' => $w['temperature_c'],
+                    'humidity_pct' => $w['humidity_pct'],
+                    'source' => $sourceNote,
+                    'fetched_at' => now(),
+                ]
+            );
+        }
+
+        $tebasKuala = $villagesByName['tebas|tebas kuala'] ?? Village::first();
+        $pemangkatKota = $villagesByName['pemangkat|pemangkat kota'] ?? $tebasKuala;
+
+        // 3 Akun Demo (password: "password")
         $warga = User::firstOrCreate(
             ['email' => 'warga@jagesambas.test'],
             [
                 'name' => 'Ahmad Fauzan (Warga)',
                 'phone' => '085245108821',
                 'role' => User::ROLE_WARGA,
-                'village_id' => $tebasKuala->id,
+                'village_id' => $tebasKuala?->id,
                 'password' => 'password',
                 'is_active' => true,
             ]
@@ -126,7 +115,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Hendra Saputra (Operator Tebas Kuala)',
                 'phone' => '085211112222',
                 'role' => User::ROLE_OPERATOR_DESA,
-                'village_id' => $tebasKuala->id,
+                'village_id' => $tebasKuala?->id,
                 'password' => 'password',
                 'is_active' => true,
             ]
@@ -144,135 +133,82 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 3 Contoh Laporan
-        FloodReport::firstOrCreate(
-            ['report_code' => 'JS-2026-0140'],
-            [
-                'user_id' => $warga->id,
-                'village_id' => $tebasKuala->id,
-                'latitude' => 1.2194,
-                'longitude' => 109.1702,
-                'water_level' => 'selutut',
-                'description' => 'Air menggenangi ruas jalan utama depan SDN 02 Dusun Mekar Jaya sejak subuh.',
-                'ai_extracted_json' => [
-                    'dusun' => 'Mekar Jaya',
-                    'rt_rw' => '03/01',
-                    'tinggi_genangan' => 'Selutut (~45 cm)',
-                ],
-                'is_duplicate_suspected' => false,
-                'status' => FloodReport::STATUS_TERVERIFIKASI,
-                'verifier_note' => 'Terverifikasi petugas desa di lapangan.',
-                'verified_by' => $operatorTebas->id,
-                'verified_at' => now()->subHour(),
-            ]
-        );
+        // Contoh laporan awal menggunakan titik nyata di poligon Tebas Kuala & Pemangkat Kota
+        if ($tebasKuala) {
+            $tebasKuala->update(['official_alert_status' => 'waspada']);
+            FloodReport::firstOrCreate(
+                ['report_code' => 'JS-2026-0140'],
+                [
+                    'user_id' => $warga->id,
+                    'village_id' => $tebasKuala->id,
+                    'latitude' => $tebasKuala->latitude,
+                    'longitude' => $tebasKuala->longitude,
+                    'water_level' => 'selutut',
+                    'description' => 'Air menggenangi ruas jalan utama desa sejak subuh.',
+                    'ai_extracted_json' => ['dusun' => 'Belum diketahui', 'rt_rw' => 'Belum diketahui'],
+                    'status' => FloodReport::STATUS_TERVERIFIKASI,
+                    'verifier_note' => 'Terverifikasi petugas desa di lapangan.',
+                    'verified_by' => $operatorTebas->id,
+                    'verified_at' => now()->subHour(),
+                ]
+            );
 
-        FloodReport::firstOrCreate(
-            ['report_code' => 'JS-2026-0142'],
-            [
-                'user_id' => $warga->id,
-                'village_id' => $tebasKuala->id,
-                'latitude' => 1.2196,
-                'longitude' => 109.1704,
-                'water_level' => 'selutut',
-                'description' => 'Genangan di sekitar pertigaan Dusun Mekar Jaya masih setinggi lutut orang dewasa.',
-                'ai_extracted_json' => [
-                    'dusun' => 'Mekar Jaya',
-                    'rt_rw' => 'Belum diketahui',
-                    'tinggi_genangan' => 'Selutut (~45 cm)',
-                ],
-                'is_duplicate_suspected' => true,
-                'status' => FloodReport::STATUS_MENUNGGU,
-            ]
-        );
+            FloodReport::firstOrCreate(
+                ['report_code' => 'JS-2026-0142'],
+                [
+                    'user_id' => $warga->id,
+                    'village_id' => $tebasKuala->id,
+                    'latitude' => $tebasKuala->latitude + 0.0005,
+                    'longitude' => $tebasKuala->longitude + 0.0005,
+                    'water_level' => 'selutut',
+                    'description' => 'Genangan di sekitar jalan utama desa masih setinggi lutut.',
+                    'ai_extracted_json' => ['dusun' => 'Belum diketahui', 'rt_rw' => 'Belum diketahui'],
+                    'is_duplicate_suspected' => true,
+                    'status' => FloodReport::STATUS_MENUNGGU,
+                ]
+            );
+        }
 
-        FloodReport::firstOrCreate(
-            ['report_code' => 'JS-2026-0143'],
-            [
-                'user_id' => $warga->id,
-                'village_id' => $pemangkatKota->id,
-                'latitude' => 1.1768,
-                'longitude' => 108.9731,
-                'water_level' => 'sepinggang',
-                'description' => 'Air pasang laut bersamaan hujan deras masuk ke halaman rumah warga.',
-                'ai_extracted_json' => [
-                    'dusun' => 'Belum diketahui',
-                    'rt_rw' => 'Belum diketahui',
-                    'tinggi_genangan' => 'Sepinggang (~80 cm)',
-                ],
-                'is_duplicate_suspected' => false,
-                'status' => FloodReport::STATUS_DITINJAU,
-            ]
-        );
+        // Kandidat fasilitas evakuasi dari OSM paket data
+        foreach ($osmSeed as $fac) {
+            $v = $villagesByName[strtolower($fac['kecamatan'] . '|' . $fac['desa'])] ?? $pemangkatKota;
+            if (! $v) {
+                continue;
+            }
+            EvacuationPost::firstOrCreate(
+                ['name' => $fac['name'], 'village_id' => $v->id],
+                [
+                    'latitude' => $fac['latitude'],
+                    'longitude' => $fac['longitude'],
+                    'capacity' => $fac['capacity'],
+                    'occupancy' => $fac['occupancy'],
+                    'status' => $fac['status'],
+                    'updated_by' => $bpbd->id,
+                ]
+            );
+        }
 
-        // 2 Posko Evakuasi
-        EvacuationPost::firstOrCreate(
-            ['name' => 'Balai Desa Tebas Kuala', 'village_id' => $tebasKuala->id],
-            [
-                'latitude' => 1.2210,
-                'longitude' => 109.1670,
-                'capacity' => 120,
-                'occupancy' => 45,
-                'status' => 'aktif',
-                'updated_by' => $operatorTebas->id,
-            ]
-        );
-
-        EvacuationPost::firstOrCreate(
-            ['name' => 'GOR Pemangkat Kota', 'village_id' => $pemangkatKota->id],
-            [
-                'latitude' => 1.1790,
-                'longitude' => 108.9750,
-                'capacity' => 200,
-                'occupancy' => 80,
-                'status' => 'aktif',
-                'updated_by' => $bpbd->id,
-            ]
-        );
-
-        // 2 Versi Model ML (Data Contoh Placeholder hingga training data dosen selesai)
-        SusceptibilityModel::firstOrCreate(
-            ['version' => 'RF-v1.2'],
-            [
-                'algorithm' => 'Random Forest Classifier',
-                'metrics_json' => [
-                    'note' => 'Data placeholder pengembangan — nilai evaluasi asli akan diisi setelah training dataset dosen.',
-                    'status_validasi' => 'Menunggu dataset final',
-                ],
-                'feature_importance_json' => [
-                    'Jarak Sungai' => 34,
-                    'Elevasi (DEM)' => 28,
-                    'Tutupan Lahan' => 18,
-                    'Kemiringan Lereng' => 12,
-                    'Curah Hujan Historis' => 8,
-                ],
-                'status' => 'published',
-                'published_by' => $bpbd->id,
-                'published_at' => now()->subDay(),
-            ]
-        );
-
-        SusceptibilityModel::firstOrCreate(
-            ['version' => 'RF-v1.3-draft'],
-            [
-                'algorithm' => 'Random Forest vs XGBoost (Kandidat)',
-                'metrics_json' => [
-                    'note' => 'Draft kandidat layer baru siap ditinjau BPBD sebelum dipublikasikan.',
-                    'status_validasi' => 'Draft prapublikasi',
-                ],
-                'feature_importance_json' => [
-                    'Jarak Sungai' => 35,
-                    'Elevasi (DEM)' => 27,
-                    'Tutupan Lahan' => 19,
-                    'Kemiringan Lereng' => 11,
-                    'Curah Hujan Historis' => 8,
-                ],
-                'status' => 'draft',
-            ]
-        );
+        // Metadata model Random Forest riil dari olahan paket data
+        if (! empty($modelMeta['version'])) {
+            SusceptibilityModel::updateOrCreate(
+                ['version' => $modelMeta['version']],
+                [
+                    'algorithm' => $modelMeta['algorithm'],
+                    'trained_at' => $modelMeta['trained_at'],
+                    'dataset_info' => $modelMeta['dataset_info'],
+                    'input_variables_json' => $modelMeta['input_variables_json'],
+                    'metrics_json' => $modelMeta['metrics_json'],
+                    'feature_importance_json' => $modelMeta['feature_importance_json'],
+                    'layer_file_path' => $modelMeta['layer_file_path'],
+                    'status' => 'published',
+                    'published_by' => $bpbd->id,
+                    'published_at' => now(),
+                ]
+            );
+        }
 
         AuditLog::firstOrCreate(
-            ['action' => 'seed_initial_data', 'description' => 'Inisialisasi data awal kerangka JageSambas'],
+            ['action' => 'seed_paket_data', 'description' => 'Import 19 kecamatan, 193 desa, observasi BMKG, dan model kerawanan awal'],
             ['user_id' => $bpbd->id]
         );
     }

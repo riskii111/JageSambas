@@ -10,8 +10,12 @@ class SusceptibilityModel extends Model
     protected $fillable = [
         'version',
         'algorithm',
+        'trained_at',
+        'dataset_info',
+        'input_variables_json',
         'metrics_json',
         'feature_importance_json',
+        'layer_file_path',
         'status',
         'published_by',
         'published_at',
@@ -20,6 +24,8 @@ class SusceptibilityModel extends Model
     protected function casts(): array
     {
         return [
+            'trained_at' => 'datetime',
+            'input_variables_json' => 'array',
             'metrics_json' => 'array',
             'feature_importance_json' => 'array',
             'published_at' => 'datetime',

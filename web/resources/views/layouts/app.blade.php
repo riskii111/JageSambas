@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-jagesambas.png') }}">
     <title>@yield('title', 'JageSambas — Kewaspadaan Banjir Kab. Sambas')</title>
     <script src="https://cdn.tailwindcss.com"></script>
     @stack('head')
@@ -10,9 +11,12 @@
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-            <a href="{{ route('public.map') }}" class="flex items-center gap-2.5 font-extrabold text-lg text-slate-900">
-                <span class="w-9 h-9 rounded-xl bg-[#1B6B3A] text-white flex items-center justify-center text-sm shadow-sm">JS</span>
-                <span>JageSambas</span>
+            <a href="{{ route('public.map') }}" class="flex items-center gap-2.5 font-extrabold text-lg text-[#042F4F]">
+                <img src="{{ asset('images/logo-jagesambas.png') }}" alt="Logo JageSambas" class="w-10 h-10 object-contain rounded-lg">
+                <div class="leading-tight">
+                    <span class="block tracking-tight">JageSambas</span>
+                    <span class="hidden sm:block text-[10px] font-semibold text-slate-500">WebGIS Kewaspadaan Banjir</span>
+                </div>
             </a>
 
             <nav class="hidden md:flex items-center gap-5 text-sm font-semibold text-slate-600">
@@ -100,6 +104,13 @@
 
         @yield('content')
     </main>
+
+    <footer class="bg-white border-t border-slate-200 mt-8">
+        <div class="max-w-7xl mx-auto px-4 py-4 text-[11px] text-slate-500 flex flex-col sm:flex-row justify-between gap-2">
+            <span><strong>JageSambas</strong> · Sistem Informasi Pendukung Kewaspadaan Banjir Kab. Sambas (bukan pengganti status resmi BPBD).</span>
+            <span>Sumber data: BMKG · Groundsource (CC BY 4.0) · Copernicus GLO-30 · ESA WorldCover · HydroRIVERS · BPS/OCHA · OpenStreetMap (ODbL) · NASA POWER · Kemendagri.</span>
+        </div>
+    </footer>
 
     @stack('scripts')
 </body>

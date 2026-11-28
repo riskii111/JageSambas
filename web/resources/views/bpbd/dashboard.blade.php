@@ -34,9 +34,9 @@
     </div>
 
     <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-extrabold text-slate-900">Kontrol Status Siaga Resmi Desa (Kewenangan Manual BPBD)</h2>
-            <span class="text-xs text-slate-500">Tidak pernah ditetapkan otomatis oleh ML</span>
+            <span class="text-xs text-slate-500">Indikator sistem (Bab 3.3) dipisahkan dari Status Resmi BPBD</span>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
@@ -45,16 +45,19 @@
                         <th class="py-2 pr-4">Desa</th>
                         <th class="py-2 pr-4">Kecamatan</th>
                         <th class="py-2 pr-4">Kerawanan ML</th>
-                        <th class="py-2 pr-4">Status Resmi</th>
-                        <th class="py-2">Ubah Status</th>
+                        <th class="py-2 pr-4">Indikator Sistem (Bab 3.3)</th>
+                        <th class="py-2 pr-4">Status Resmi BPBD</th>
+                        <th class="py-2">Ubah Status Resmi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @foreach($villages as $village)
+                        @php($sys = $village->computedSystemAlert($village->verified_reports_count))
                         <tr>
                             <td class="py-2.5 pr-4 font-bold text-slate-900">{{ $village->name }}</td>
                             <td class="py-2.5 pr-4 text-slate-600">{{ $village->district?->name }}</td>
-                            <td class="py-2.5 pr-4 capitalize">{{ $village->susceptibility_level }}</td>
+                            <td class="py-2.5 pr-4 capitalize">{{ $village->susceptibility_level ?? 'Belum dianalisis' }}</td>
+                            <td class="py-2.5 pr-4 text-xs font-semibold text-amber-800">{{ $sys['label'] }}</td>
                             <td class="py-2.5 pr-4 uppercase font-bold text-xs">{{ $village->official_alert_status }}</td>
                             <td class="py-2.5">
                                 <form method="POST" action="{{ route('bpbd.status-siaga.update', $village) }}" class="flex items-center gap-2">

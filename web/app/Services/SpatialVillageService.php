@@ -1,0 +1,142 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Village;
+use Illuminate\Support\Facades\DB;
+
+class SpatialVillageService
+{
+    // Batas resmi Kabupaten Sambas berdasarkan paket data batas_kabupaten_sambas.geojson (+ margin aman tipis)
+    public const MIN_LAT = 0.95;
+    public const MAX_LAT = 2.12;
+    public const MIN_LNG = 108.85;
+    public const MAX_LNG = 109.76;
+
+    public function isWithinSambasBounds(float $lat, float $lng): bool
+    {
+        return $lat >= self::MIN_LAT
+            && $lat <= self::MAX_LAT
+            && $lng >= self::MIN_LNG
+            && $lng <= self::MAX_LNG;
+    }
+
+    /**
+     * Pembulatan koordinat untuk endpoint publik (~1.1 km) agar lokasi rumah pelapor terlindungi.
+     */
+    public function roundForPublic(float $coordinate): float
+    {
+        return round($coordinate, 2);
+    }
+
+    public function detectVillage(float $lat, float $lng): ?Village
+    {
+        if (! $this->isWithinSambasBounds($lat, $lng)) {
+            return null;
+        }
+
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            $match = Village::whereRaw(
+                'geom IS NOT NULL AND ST_Contains(geom, ST_SetSRID(ST_MakePoint(?, ?), 4326))',
+                [$lng, $lat]
+            )->with('district')->first();
+
+            if ($match) {
+                return $match;
+            }
+        }
+
+        $candidates = Village::with('district')->whereNotNull('boundary_geojson')->get();
+        foreach ($candidates as $village) {
+            if ($this->isPointInsideVillage($lat, $lng, $village)) {
+                return $village;
+            }
+        }
+
+        return null;
+    }
+
+    public function isPointInsideVillage(float $lat, float $lng, Village $village): bool
+    {
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            $exists = Village::where('id', $village->id)
+                ->whereRaw('geom IS NOT NULL AND ST_Contains(geom, ST_SetSRID(ST_MakePoint(?, ?), 4326))', [$lng, $lat])
+                ->exists();
+            if ($exists) {
+                return true;
+            }
+        }
+
+        if (empty($village->boundary_geojson)) {
+            return false;
+        }
+
+        $geom = json_decode($village->boundary_geojson, true);
+        if (! is_array($geom) || ! isset($geom['type'], $geom['coordinates'])) {
+            return false;
+        }
+
+        return $this->pointInGeoJson($lng, $lat, $geom);
+    }
+
+    private function pointInGeoJson(float $x, float $y, array $geom): bool
+    {
+        $type = $geom['type'];
+        $coords = $geom['coordinates'];
+
+        if ($type === 'Polygon') {
+            return $this->pointInPolygon($x, $y, $coords);
+        }
+
+        if ($type === 'MultiPolygon') {
+            foreach ($coords as $polygon) {
+                if ($this->pointInPolygon($x, $y, $polygon)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private function pointInPolygon(float $x, float $y, array $polygonCoords): bool
+    {
+        if (empty($polygonCoords) || ! $this->pointInRing($x, $y, $polygonCoords[0])) {
+            return false;
+        }
+
+        $count = count($polygonCoords);
+        for ($i = 1; $i < $count; $i++) {
+            if ($this->pointInRing($x, $y, $polygonCoords[$i])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function pointInRing(float $x, float $y, array $ring): bool
+    {
+        $n = count($ring);
+        if ($n < 3) {
+            return false;
+        }
+
+        $inside = false;
+        $j = $n - 1;
+        for ($i = 0; $i < $n; $i++) {
+            $xi = (float) $ring[$i][0];
+            $yi = (float) $ring[$i][1];
+            $xj = (float) $ring[$j][0];
+            $yj = (float) $ring[$j][1];
+
+            $dy = ($yj - $yi) ?: 1e-12;
+            if ((($yi > $y) !== ($yj > $y)) && ($x < ($xj - $xi) * ($y - $yi) / $dy + $xi)) {
+                $inside = ! $inside;
+            }
+            $j = $i;
+        }
+
+        return $inside;
+    }
+}

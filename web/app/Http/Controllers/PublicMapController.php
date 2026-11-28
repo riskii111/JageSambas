@@ -7,12 +7,15 @@ use App\Models\EvacuationPost;
 use App\Models\FloodReport;
 use App\Models\SusceptibilityModel;
 use App\Models\Village;
+use App\Services\SpatialVillageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PublicMapController extends Controller
 {
+    public function __construct(private readonly SpatialVillageService $spatial) {}
+
     public function index(Request $request): View
     {
         $districts = District::with(['villages' => fn ($q) => $q->orderBy('name')])
@@ -25,8 +28,8 @@ class PublicMapController extends Controller
             ->get();
 
         $selectedVillage = $request->filled('village_id')
-            ? Village::with('district')->find($request->integer('village_id'))
-            : $villages->first();
+            ? Village::with(['district', 'latestWeather'])->find($request->integer('village_id'))
+            : ($villages->first()?->load('latestWeather'));
 
         $verifiedReportsCount = $selectedVillage
             ? FloodReport::where('village_id', $selectedVillage->id)
@@ -34,45 +37,75 @@ class PublicMapController extends Controller
                 ->count()
             : 0;
 
+        $systemAlert = $selectedVillage
+            ? $selectedVillage->computedSystemAlert($verifiedReportsCount)
+            : null;
+
         $activePosts = $selectedVillage
             ? EvacuationPost::where('village_id', $selectedVillage->id)->get()
             : collect();
 
         $publishedModel = SusceptibilityModel::where('status', 'published')->latest('published_at')->first();
 
+        $metaPath = public_path('data/model_metadata_seed.json');
+        $metaJson = is_file($metaPath) ? (json_decode((string) file_get_contents($metaPath), true) ?: []) : [];
+        $rasterBounds = $metaJson['raster_bounds'] ?? [
+            [108.90309, 2.08087],
+            [109.75031, 2.08087],
+            [109.75031, 0.96402],
+            [108.90309, 0.96402],
+        ];
+
         return view('public.map', [
             'districts' => $districts,
             'villages' => $villages,
             'selectedVillage' => $selectedVillage,
             'verifiedReportsCount' => $verifiedReportsCount,
+            'systemAlert' => $systemAlert,
             'activePosts' => $activePosts,
             'publishedModel' => $publishedModel,
+            'rasterBounds' => $rasterBounds,
         ]);
     }
 
     /**
-     * Endpoint peta publik — tidak pernah mengembalikan identitas pribadi pelapor.
+     * Endpoint peta publik — menyembunyikan PII pelapor & membulatkan koordinat laporan (UU PDP 27/2022).
      */
     public function mapData(Request $request): JsonResponse
     {
         $villageId = $request->integer('village_id');
 
-        $villages = Village::with('district')
+        $villages = Village::with(['district', 'latestWeather'])
+            ->withCount(['floodReports as verified_reports_count' => fn ($q) => $q->where('status', FloodReport::STATUS_TERVERIFIKASI)])
             ->when($villageId, fn ($q) => $q->where('id', $villageId))
             ->get()
-            ->map(fn (Village $v) => [
-                'id' => $v->id,
-                'name' => $v->name,
-                'district' => $v->district?->name,
-                'is_coastal' => $v->is_coastal,
-                'susceptibility_level' => $v->susceptibility_level,
-                'official_alert_status' => $v->official_alert_status,
-                'weather_summary' => $v->weather_summary ?? 'Informasi belum tersedia',
-                'tide_summary' => $v->is_coastal ? ($v->tide_summary ?? 'Informasi belum tersedia') : 'Tidak relevan (wilayah daratan)',
-                'weather_fetched_at' => $v->weather_fetched_at?->toIso8601String(),
-                'latitude' => $v->latitude,
-                'longitude' => $v->longitude,
-            ]);
+            ->map(function (Village $v) {
+                $weather = $v->latestWeather;
+                $sysAlert = $v->computedSystemAlert($v->verified_reports_count);
+
+                return [
+                    'id' => $v->id,
+                    'name' => $v->name,
+                    'district' => $v->district?->name,
+                    'is_coastal' => $v->is_coastal,
+                    'elevasi_m' => $v->elevasi_m,
+                    'jarak_sungai_m' => $v->jarak_sungai_m,
+                    'susceptibility_score' => $v->susceptibility_score,
+                    'high_risk_area_pct' => $v->high_risk_area_pct,
+                    'susceptibility_level' => $v->susceptibility_level, // null = Belum dianalisis
+                    'official_alert_status' => $v->official_alert_status,
+                    'system_alert' => $sysAlert,
+                    'weather' => $weather ? [
+                        'condition' => $weather->weather_condition,
+                        'rainfall_mm' => $weather->rainfall_mm,
+                        'forecast_time' => $weather->forecast_time?->toIso8601String(),
+                        'source' => $weather->source,
+                        'fetched_at' => $weather->fetched_at?->toIso8601String(),
+                    ] : null,
+                    'latitude' => $v->latitude,
+                    'longitude' => $v->longitude,
+                ];
+            });
 
         $verifiedReports = FloodReport::with('village.district')
             ->where('status', FloodReport::STATUS_TERVERIFIKASI)
@@ -85,12 +118,12 @@ class PublicMapController extends Controller
                 'village_id' => $r->village_id,
                 'village_name' => $r->village?->name,
                 'district_name' => $r->village?->district?->name,
-                'latitude' => $r->latitude,
-                'longitude' => $r->longitude,
+                // Koordinat dibulatkan ~1.1 km untuk publik agar lokasi persis rumah pelapor tidak terungkap
+                'latitude' => $this->spatial->roundForPublic((float) $r->latitude),
+                'longitude' => $this->spatial->roundForPublic((float) $r->longitude),
                 'water_level' => $r->water_level,
                 'water_level_label' => $r->waterLevelLabel(),
-                'description' => $r->description,
-                'photo_url' => $r->photo_path ? asset('storage/' . $r->photo_path) : null,
+                'photo_url' => $r->photo_path ? route('reports.photo', $r) : null,
                 'verified_at' => $r->verified_at?->toIso8601String(),
             ]);
 
@@ -108,13 +141,49 @@ class PublicMapController extends Controller
                 'capacity' => $p->capacity,
                 'occupancy' => $p->occupancy,
                 'status' => $p->status,
-                'route_geojson' => $p->route_geojson,
             ]);
 
         return response()->json([
             'villages' => $villages,
             'verified_reports' => $verifiedReports,
             'evacuation_posts' => $evacuationPosts,
+        ]);
+    }
+
+    /**
+     * Auto-deteksi desa & kecamatan dari koordinat GPS berdasarkan poligon batas desa.
+     */
+    public function detectVillage(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'lat' => ['required', 'numeric'],
+            'lng' => ['required', 'numeric'],
+        ]);
+
+        $lat = (float) $validated['lat'];
+        $lng = (float) $validated['lng'];
+
+        if (! $this->spatial->isWithinSambasBounds($lat, $lng)) {
+            return response()->json([
+                'found' => false,
+                'message' => 'Koordinat berada di luar batas wilayah Kabupaten Sambas.',
+            ], 422);
+        }
+
+        $village = $this->spatial->detectVillage($lat, $lng);
+        if (! $village) {
+            return response()->json([
+                'found' => false,
+                'message' => 'Titik berada di dalam kotak batas Sambas, tetapi tidak jatuh di poligon desa.',
+            ], 404);
+        }
+
+        return response()->json([
+            'found' => true,
+            'village_id' => $village->id,
+            'village_name' => $village->name,
+            'district_id' => $village->district_id,
+            'district_name' => $village->district?->name,
         ]);
     }
 }
