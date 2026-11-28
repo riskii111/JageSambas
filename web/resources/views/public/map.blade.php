@@ -180,6 +180,7 @@
                     'rendah' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
                     default => 'bg-slate-200 text-slate-700 border-slate-300',
                 };
+                $effectiveWeather = $selectedVillage->effectiveWeather();
             @endphp
             <div class="p-3.5 rounded-2xl border border-slate-200 bg-white shadow-2xs space-y-1.5">
                 <div class="flex items-center justify-between">
@@ -202,8 +203,7 @@
                 </p>
             </div>
 
-                <!-- 2. Kondisi Harian (BMKG & Pasut BIG) -->
-            @php($effectiveWeather = $selectedVillage->effectiveWeather())
+            <!-- Kartu 2: Kondisi Harian (BMKG & Pasut BIG) -->
             <div class="p-3.5 rounded-2xl border border-slate-200 bg-white shadow-2xs space-y-1.5">
                 <p class="text-xs font-extrabold text-slate-700">Kondisi Harian</p>
                 <div class="flex items-center gap-2 text-xs font-bold text-slate-800">
