@@ -10,6 +10,7 @@ use App\Services\CitizenReportExtractorService;
 use App\Services\SpatialVillageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -25,9 +26,11 @@ class CitizenReportController extends Controller
 
     public function create(Request $request): View
     {
-        $districts = District::with(['villages' => fn ($q) => $q->select(['id', 'district_id', 'code_adm4', 'name'])->orderBy('name')])
-            ->orderBy('name')
-            ->get();
+        $districts = Cache::remember('districts_with_villages_slim_v1', 3600, function () {
+            return District::with(['villages' => fn ($q) => $q->select(['id', 'district_id', 'code_adm4', 'name'])->orderBy('name')])
+                ->orderBy('name')
+                ->get();
+        });
 
         return view('warga.lapor', [
             'districts' => $districts,

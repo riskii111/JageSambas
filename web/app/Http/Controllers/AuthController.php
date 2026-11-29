@@ -9,6 +9,7 @@ use App\Models\Village;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
@@ -74,9 +75,11 @@ class AuthController extends Controller
 
     public function showRegister(): View
     {
-        $districts = District::with(['villages' => fn ($q) => $q->select(['id', 'district_id', 'code_adm4', 'name'])->orderBy('name')])
-            ->orderBy('name')
-            ->get();
+        $districts = Cache::remember('districts_with_villages_slim_v1', 3600, function () {
+            return District::with(['villages' => fn ($q) => $q->select(['id', 'district_id', 'code_adm4', 'name'])->orderBy('name')])
+                ->orderBy('name')
+                ->get();
+        });
 
         return view('auth.register', compact('districts'));
     }

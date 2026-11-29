@@ -19,9 +19,11 @@ class PublicMapController extends Controller
 
     public function index(Request $request): View
     {
-        $districts = District::with(['villages' => fn ($q) => $q->select(Village::LIST_COLUMNS)->orderBy('name')])
-            ->orderBy('name')
-            ->get();
+        $districts = Cache::remember('public_map_districts_v1', 120, function () {
+            return District::with(['villages' => fn ($q) => $q->select(Village::LIST_COLUMNS)->orderBy('name')])
+                ->orderBy('name')
+                ->get();
+        });
 
         $allVillages = $districts->flatMap(function (District $d) {
             return $d->villages->each(fn (Village $v) => $v->setRelation('district', $d));
@@ -51,7 +53,9 @@ class PublicMapController extends Controller
             ? EvacuationPost::where('village_id', $selectedVillage->id)->get()
             : collect();
 
-        $publishedModel = SusceptibilityModel::where('status', 'published')->latest('published_at')->first();
+        $publishedModel = Cache::remember('published_susceptibility_model_v1', 300, function () {
+            return SusceptibilityModel::where('status', 'published')->latest('published_at')->first();
+        });
 
         $metaPath = public_path('data/model_metadata_seed.json');
         $metaJson = is_file($metaPath) ? (json_decode((string) file_get_contents($metaPath), true) ?: []) : [];
@@ -97,7 +101,7 @@ class PublicMapController extends Controller
         $villages = $villageCollection->map(function (Village $v) use ($districtWeather) {
                 $weather = $v->latestWeather ?? ($districtWeather[$v->district_id] ?? null);
                 $v->setRelation('latestWeather', $weather);
-                $sysAlert = $v->computedSystemAlert($v->verified_reports_count);
+                $sysAlert = $this->fastSystemAlert($v, $weather, (int) $v->verified_reports_count);
 
                 return [
                     'id' => $v->id,
@@ -164,6 +168,44 @@ class PublicMapController extends Controller
             'verified_reports' => $verifiedReports,
             'evacuation_posts' => $evacuationPosts,
         ]);
+    }
+
+    private function fastSystemAlert(Village $v, mixed $weather, int $verifiedCount): array
+    {
+        if ($verifiedCount > 0) {
+            return [
+                'code' => 'kejadian_terlaporkan',
+                'label' => 'Kejadian Terlaporkan',
+                'reason' => "{$verifiedCount} laporan kejadian terverifikasi aktif di desa ini.",
+            ];
+        }
+
+        if ($v->susceptibility_level === null || $weather === null) {
+            return [
+                'code' => 'belum_tersedia',
+                'label' => 'Informasi Belum Tersedia',
+                'reason' => 'Data kerawanan model atau observasi cuaca BMKG belum tersedia/diperbarui.',
+            ];
+        }
+
+        $rain = (float) $weather->rainfall_mm;
+        $cond = strtolower((string) $weather->weather_condition);
+        $isHeavyRain = $rain >= 15.0 || str_contains($cond, 'lebat') || str_contains($cond, 'petir');
+        $isModerateRain = $rain >= 5.0 || str_contains($cond, 'sedang');
+
+        if (($v->susceptibility_level === 'tinggi' && $isModerateRain) || ($v->susceptibility_level === 'sedang' && $isHeavyRain)) {
+            return [
+                'code' => 'waspada',
+                'label' => 'Waspada (Indikator Sistem)',
+                'reason' => "Kombinasi kerawanan {$v->susceptibility_level} dengan prakiraan {$weather->weather_condition} ({$rain} mm).",
+            ];
+        }
+
+        return [
+            'code' => 'normal_indikator',
+            'label' => 'Normal Berdasarkan Indikator Tersedia',
+            'reason' => 'Belum terdeteksi peningkatan indikator kewaspadaan (bukan jaminan bebas banjir).',
+        ];
     }
 
     /**

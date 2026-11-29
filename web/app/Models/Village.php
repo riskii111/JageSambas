@@ -136,7 +136,9 @@ class Village extends Model
             ];
         }
 
-        $weather = $this->effectiveWeather();
+        $weather = $this->relationLoaded('latestWeather') && $this->latestWeather !== null
+            ? $this->latestWeather
+            : $this->effectiveWeather();
 
         if ($this->susceptibility_level === null || $weather === null) {
             return [
