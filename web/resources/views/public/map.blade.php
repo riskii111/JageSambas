@@ -19,26 +19,109 @@
 @section('content')
 <div class="space-y-4">
 
-    <!-- TOP HEADER BAR: FILTER WILAYAH & PROFIL DI SUDUT KANAN ATAS (SESUAI INSTRUKSI KAK DEA) -->
-    <header class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <!-- Judul & Konteks Wilayah -->
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-[#E3EED4] text-[#0F2A1D] flex items-center justify-center font-extrabold shadow-inner">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                </svg>
+    <!-- TOP HEADER BAR: DUA BARIS TERSTRUKTUR (BARIS 1: JUDUL & PROFIL DI POJOK KANAN ATAS; BARIS 2: FILTER & CTA) -->
+    <header class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 md:p-5 shadow-sm space-y-3.5">
+        
+        <!-- BARIS ATAS: JUDUL DI KIRI & PROFIL PENGGUNA DI POJOK KANAN ATAS (SEJAJAR PERSIS LINGKARAN BIRU) -->
+        <div class="flex items-center justify-between gap-3">
+            <!-- Judul & Konteks Wilayah -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-[#E3EED4] text-[#0F2A1D] flex items-center justify-center font-extrabold shadow-inner shrink-0">
+                    <svg class="w-5 h-5 text-[#0F2A1D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg md:text-xl font-extrabold text-[#0F2A1D] tracking-tight">Kewaspadaan Geospasial Sambas</h1>
+                    <p class="text-xs text-[#6B9071] font-medium">Kabupaten Sambas · Kalbar · Peta Multi-Layer Terpadu</p>
+                </div>
             </div>
-            <div>
-                <h1 class="text-lg md:text-xl font-extrabold text-[#0F2A1D] tracking-tight">Kewaspadaan Geospasial Sambas</h1>
-                <p class="text-xs text-[#6B9071] font-medium">Kabupaten Sambas · Kalbar · Peta Multi-Layer Terpadu</p>
-            </div>
+
+            <!-- PROFIL PENGGUNA TEPAT DI SUDUT KANAN ATAS (PERSIS POSISI LINGKARAN BIRU) -->
+            @auth
+                <div class="relative inline-block text-left shrink-0" id="profile-container">
+                    <button type="button" 
+                            onclick="toggleProfileDropdown(event)" 
+                            class="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-2xl bg-[#F8FAF9] hover:bg-[#E3EED4]/60 border border-[#AEC3B0]/60 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_15px_rgba(174,195,176,0.35)] cursor-pointer outline-none">
+                        
+                        <!-- Avatar Inisial / Foto Profil (PP) -->
+                        <div id="header-avatar-badge" 
+                             class="w-8 h-8 rounded-xl bg-[#0F2A1D] text-[#E3EED4] flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0 transition-all duration-300">
+                            <img id="header-avatar-img" class="w-full h-full object-cover hidden" src="" alt="PP">
+                            <span id="header-avatar-initial">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
+                        </div>
+                        
+                        <div class="text-left hidden sm:block">
+                            <p class="text-xs font-extrabold text-[#0F2A1D] leading-tight">{{ auth()->user()->name }}</p>
+                            <span class="text-[9px] uppercase font-bold text-[#6B9071] tracking-wider">{{ auth()->user()->role }}</span>
+                        </div>
+                        <svg class="w-3.5 h-3.5 text-[#6B9071] transition-transform duration-200" id="profile-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+
+                    <!-- Dropdown Menu Mengambang dengan Opsi Pengaturan Profil & Logout -->
+                    <div id="profile-menu" 
+                         class="hidden absolute right-0 mt-2 w-64 bg-white border border-[#AEC3B0]/60 rounded-2xl shadow-xl py-2 z-50 transition-all duration-200">
+                        <!-- Info Ringkas Akun -->
+                        <div class="px-4 py-3 border-b border-[#AEC3B0]/20 bg-[#F8FAF9] rounded-t-xl flex items-center gap-3">
+                            <div id="menu-avatar-badge" class="w-10 h-10 rounded-xl bg-[#0F2A1D] text-[#E3EED4] flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0">
+                                <img id="menu-avatar-img" class="w-full h-full object-cover hidden" src="" alt="PP">
+                                <span id="menu-avatar-initial">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
+                            </div>
+                            <div class="overflow-hidden">
+                                <p class="text-xs font-bold text-[#0F2A1D] truncate">{{ auth()->user()->name }}</p>
+                                <p class="text-[10px] text-[#6B9071] truncate">{{ auth()->user()->email }}</p>
+                                <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-[#E3EED4] text-[#0F2A1D] text-[9px] font-extrabold uppercase border border-[#AEC3B0]/40">
+                                    {{ strtoupper(auth()->user()->role) }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Opsi 1: Pengaturan Profil (Buka Modal Ganti PP & Warna Bebas) -->
+                        <div class="py-1">
+                            <button type="button" 
+                                    onclick="openProfileModal()"
+                                    class="w-full text-left px-4 py-2 text-xs font-semibold text-[#0F2A1D] hover:bg-[#E3EED4]/50 flex items-center gap-2.5 transition-colors cursor-pointer">
+                                <svg class="w-4 h-4 text-[#6B9071]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <span>Pengaturan Profil & Foto (PP)</span>
+                            </button>
+                        </div>
+
+                        <!-- Opsi 2: Keluar (Logout) -->
+                        <div class="border-t border-[#AEC3B0]/20 pt-1">
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" 
+                                        class="w-full text-left px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-2.5 transition-colors cursor-pointer">
+                                    <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                    </svg>
+                                    <span>Keluar (Logout)</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            @else
+                <a href="{{ route('login') }}" 
+                   class="px-4 py-2 rounded-2xl bg-[#E3EED4] text-[#0F2A1D] border border-[#AEC3B0] text-xs md:text-sm font-bold shadow-xs hover:bg-[#0F2A1D] hover:text-[#E3EED4] transition-all">
+                    Masuk
+                </a>
+            @endauth
         </div>
 
-        <!-- Filter Dropdown, Tombol Lapor & Profil Sudut Kanan Atas -->
-        <div class="flex flex-wrap items-center gap-2.5">
+        <!-- DIVIDER TIPIS ELEGAN -->
+        <div class="w-full h-px bg-[#AEC3B0]/25"></div>
+
+        <!-- BARIS BAWAH: FILTER WILAYAH (KECAMATAN & DESA) SERTA TOMBOL LAPOR BANJIR -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <!-- Filter Dropdown Form -->
-            <form method="GET" action="{{ route('public.map') }}" class="flex items-center gap-2">
+            <form method="GET" action="{{ route('public.map') }}" class="flex flex-wrap items-center gap-2">
                 <select name="district_id" onchange="this.form.submit()" 
                         class="pl-3.5 pr-8 py-2 rounded-2xl border border-[#AEC3B0]/60 text-xs md:text-sm font-semibold bg-[#F8FAF9] text-[#0F2A1D] hover:border-[#6B9071] focus:ring-2 focus:ring-[#6B9071]/30 transition-all cursor-pointer">
                     <option value="">Semua Kecamatan</option>
@@ -65,76 +148,107 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                 </svg>
-                <span>Lapor Banjir</span>
+                <span>+ Lapor Banjir</span>
             </a>
-
-            <!-- PROFIL PENGGUNA DI SUDUT KANAN ATAS LENGKAP DENGAN PENGATURAN & LOGOUT -->
-            @auth
-                <div class="relative inline-block text-left" id="profile-container">
-                    <button type="button" 
-                            onclick="toggleProfileDropdown(event)" 
-                            class="flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-2xl bg-[#F8FAF9] hover:bg-[#E3EED4]/60 border border-[#AEC3B0]/60 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_15px_rgba(174,195,176,0.35)] cursor-pointer outline-none">
-                        <!-- Inisial Avatar Bulat -->
-                        <div class="w-8 h-8 rounded-xl bg-[#0F2A1D] text-[#E3EED4] flex items-center justify-center text-xs font-bold shadow-xs">
-                            {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
-                        </div>
-                        <div class="text-left hidden sm:block">
-                            <p class="text-xs font-extrabold text-[#0F2A1D] leading-tight">{{ auth()->user()->name }}</p>
-                            <span class="text-[9px] uppercase font-bold text-[#6B9071] tracking-wider">{{ auth()->user()->role }}</span>
-                        </div>
-                        <svg class="w-3.5 h-3.5 text-[#6B9071] transition-transform duration-200" id="profile-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </button>
-
-                    <!-- Dropdown Menu Mengambang dengan Opsi Pengaturan & Logout -->
-                    <div id="profile-menu" 
-                         class="hidden absolute right-0 mt-2 w-60 bg-white border border-[#AEC3B0]/60 rounded-2xl shadow-xl py-2 z-50 transition-all duration-200">
-                        <!-- Info Ringkas Akun -->
-                        <div class="px-4 py-2.5 border-b border-[#AEC3B0]/20 bg-[#F8FAF9] rounded-t-xl">
-                            <p class="text-xs font-bold text-[#0F2A1D]">{{ auth()->user()->name }}</p>
-                            <p class="text-[10px] text-[#6B9071] truncate">{{ auth()->user()->email }}</p>
-                            <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#E3EED4] text-[#0F2A1D] text-[9px] font-extrabold uppercase border border-[#AEC3B0]/40">
-                                Role: {{ strtoupper(auth()->user()->role) }}
-                            </span>
-                        </div>
-
-                        <!-- Opsi 1: Pengaturan Profil -->
-                        <div class="py-1">
-                            <button type="button" 
-                                    onclick="alert('Pengaturan Profil:\nNama: {{ auth()->user()->name }}\nEmail: {{ auth()->user()->email }}\nRole: {{ auth()->user()->role }}')"
-                                    class="w-full text-left px-4 py-2 text-xs font-semibold text-[#0F2A1D] hover:bg-[#E3EED4]/50 flex items-center gap-2.5 transition-colors">
-                                <svg class="w-4 h-4 text-[#6B9071]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                </svg>
-                                <span>Pengaturan Profil</span>
-                            </button>
-                        </div>
-
-                        <!-- Opsi 2: Keluar (Logout) -->
-                        <div class="border-t border-[#AEC3B0]/20 pt-1">
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit" 
-                                        class="w-full text-left px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-2.5 transition-colors">
-                                    <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                                    </svg>
-                                    <span>Keluar (Logout)</span>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            @else
-                <a href="{{ route('login') }}" 
-                   class="px-4 py-2 rounded-2xl bg-[#E3EED4] text-[#0F2A1D] border border-[#AEC3B0] text-xs md:text-sm font-bold shadow-xs hover:bg-[#0F2A1D] hover:text-[#E3EED4] transition-all">
-                    Masuk
-                </a>
-            @endauth
         </div>
     </header>
+
+    <!-- MODAL PENGATURAN PROFIL & BEBAS GANTI PP (FOTO PROFIL / PILIHAN WARNA BEBAS) -->
+    @auth
+    <div id="profile-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs transition-opacity duration-300">
+        <div class="bg-white border border-[#AEC3B0]/60 rounded-3xl p-6 shadow-2xl max-w-md w-full space-y-5 animate-in fade-in zoom-in-95">
+            <!-- Header Modal -->
+            <div class="flex items-center justify-between pb-3 border-b border-[#AEC3B0]/30">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-[#E3EED4] text-[#0F2A1D] flex items-center justify-center font-bold">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-base font-extrabold text-[#0F2A1D]">Pengaturan Profil & Foto (PP)</h3>
+                </div>
+                <button type="button" onclick="closeProfileModal()" class="w-8 h-8 rounded-xl bg-[#F8FAF9] hover:bg-slate-200 text-slate-500 flex items-center justify-center text-lg font-bold transition-colors">
+                    &times;
+                </button>
+            </div>
+
+            <!-- Bagian 1: Preview Avatar & Upload PP -->
+            <div class="flex flex-col items-center gap-3 py-2 bg-[#F8FAF9] rounded-2xl p-4 border border-[#AEC3B0]/30">
+                <div id="modal-preview-avatar" 
+                     class="w-20 h-20 rounded-3xl bg-[#0F2A1D] text-[#E3EED4] flex items-center justify-center text-2xl font-black shadow-md overflow-hidden relative group border-2 border-white ring-2 ring-[#AEC3B0]/50 transition-all duration-300">
+                    <img id="modal-preview-img" class="w-full h-full object-cover hidden" src="" alt="Preview PP">
+                    <span id="modal-preview-initial">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <!-- Tombol Unggah Foto Baru -->
+                    <label class="px-3.5 py-1.5 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] text-xs font-bold shadow-xs cursor-pointer transition-all flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <span>Ganti Foto (PP)</span>
+                        <input type="file" id="pp-file-input" accept="image/*" class="hidden" onchange="handlePpFileSelect(event)">
+                    </label>
+
+                    <!-- Tombol Hapus Foto / Gunakan Inisial -->
+                    <button type="button" onclick="removePpPhoto()" class="px-3 py-1.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition-all">
+                        Hapus Foto
+                    </button>
+                </div>
+                <p class="text-[10px] text-slate-500 text-center">Bebas unggah foto profil (PNG/JPG/WEBP). Disimpan di browser Anda.</p>
+            </div>
+
+            <!-- Bagian 2: Pilihan Warna Bebas untuk Avatar -->
+            <div class="space-y-2">
+                <label class="block text-xs font-bold text-[#0F2A1D]">Pilihan Warna Bebas Avatar</label>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" onclick="setAvatarBgColor('#0F2A1D')" class="w-7 h-7 rounded-full bg-[#0F2A1D] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Hijau Gelap JageSambas"></button>
+                    <button type="button" onclick="setAvatarBgColor('#375534')" class="w-7 h-7 rounded-full bg-[#375534] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Hijau Hutan"></button>
+                    <button type="button" onclick="setAvatarBgColor('#6B9071')" class="w-7 h-7 rounded-full bg-[#6B9071] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Sage Green"></button>
+                    <button type="button" onclick="setAvatarBgColor('#AEC3B0')" class="w-7 h-7 rounded-full bg-[#AEC3B0] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Celadon"></button>
+                    <button type="button" onclick="setAvatarBgColor('#1E3A8A')" class="w-7 h-7 rounded-full bg-[#1E3A8A] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Navy Blue"></button>
+                    <button type="button" onclick="setAvatarBgColor('#D97706')" class="w-7 h-7 rounded-full bg-[#D97706] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Amber"></button>
+                    <button type="button" onclick="setAvatarBgColor('#BE123C')" class="w-7 h-7 rounded-full bg-[#BE123C] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Crimson"></button>
+                    <button type="button" onclick="setAvatarBgColor('#6D28D9')" class="w-7 h-7 rounded-full bg-[#6D28D9] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Purple"></button>
+                    
+                    <!-- Custom Color Picker Bebas -->
+                    <label class="relative flex items-center justify-center w-7 h-7 rounded-full bg-gradient-to-tr from-pink-500 via-amber-400 to-blue-500 cursor-pointer shadow-xs border-2 border-white hover:scale-110 transition-transform" title="Pilih Warna Custom Bebas">
+                        <input type="color" id="custom-avatar-color" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" onchange="setAvatarBgColor(this.value)">
+                        <span class="text-[9px] font-black text-white drop-shadow">+</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Bagian 3: Data Identitas Pengguna -->
+            <div class="space-y-2 pt-2 border-t border-[#AEC3B0]/30 text-xs">
+                <div class="flex justify-between items-center py-1">
+                    <span class="text-slate-500">Nama Lengkap:</span>
+                    <span class="font-bold text-[#0F2A1D]">{{ auth()->user()->name }}</span>
+                </div>
+                <div class="flex justify-between items-center py-1">
+                    <span class="text-slate-500">Email:</span>
+                    <span class="font-bold text-[#0F2A1D]">{{ auth()->user()->email }}</span>
+                </div>
+                <div class="flex justify-between items-center py-1">
+                    <span class="text-slate-500">Peran Akun:</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#E3EED4] text-[#0F2A1D] text-[10px] font-extrabold uppercase border border-[#AEC3B0]/40">
+                        {{ strtoupper(auth()->user()->role) }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Tombol Aksi Simpan & Batal -->
+            <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[#AEC3B0]/30">
+                <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors">
+                    Batal
+                </button>
+                <button type="button" onclick="saveProfileSettings()" class="px-4 py-2 rounded-xl bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold shadow-md hover:bg-[#375534] hover:shadow-[0_0_15px_rgba(227,238,212,0.6)] transition-all">
+                    Simpan Pengaturan
+                </button>
+            </div>
+        </div>
+    </div>
+    @endauth
 
     <!-- GRID UTAMA: MAPS HERO + SIDE CARDS (SESUAI GAMBAR 2) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -276,6 +390,99 @@
 
 @push('scripts')
 <script>
+// State Avatar Foto Profil (PP) & Pilihan Warna Bebas
+let currentAvatarPhoto = localStorage.getItem('jagesambas_user_pp') || '';
+let currentAvatarColor = localStorage.getItem('jagesambas_avatar_color') || '#0F2A1D';
+let tempAvatarPhoto = currentAvatarPhoto;
+let tempAvatarColor = currentAvatarColor;
+
+function applyAvatarToElement(imgId, initialId, badgeId, photo, color) {
+    const imgEl = document.getElementById(imgId);
+    const initialEl = document.getElementById(initialId);
+    const badgeEl = document.getElementById(badgeId);
+    if (!badgeEl) return;
+
+    if (color) {
+        badgeEl.style.backgroundColor = color;
+    }
+    if (photo && photo.trim() !== '') {
+        if (imgEl) {
+            imgEl.src = photo;
+            imgEl.classList.remove('hidden');
+        }
+        if (initialEl) initialEl.classList.add('hidden');
+    } else {
+        if (imgEl) {
+            imgEl.src = '';
+            imgEl.classList.add('hidden');
+        }
+        if (initialEl) initialEl.classList.remove('hidden');
+    }
+}
+
+function refreshAllAvatars() {
+    applyAvatarToElement('header-avatar-img', 'header-avatar-initial', 'header-avatar-badge', currentAvatarPhoto, currentAvatarColor);
+    applyAvatarToElement('menu-avatar-img', 'menu-avatar-initial', 'menu-avatar-badge', currentAvatarPhoto, currentAvatarColor);
+    applyAvatarToElement('modal-preview-img', 'modal-preview-initial', 'modal-preview-avatar', tempAvatarPhoto, tempAvatarColor);
+}
+
+function openProfileModal() {
+    // Tutup dropdown menu saat buka modal
+    const menu = document.getElementById('profile-menu');
+    const chevron = document.getElementById('profile-chevron');
+    if (menu) menu.classList.add('hidden');
+    if (chevron) chevron.style.transform = 'rotate(0deg)';
+
+    tempAvatarPhoto = currentAvatarPhoto;
+    tempAvatarColor = currentAvatarColor;
+    applyAvatarToElement('modal-preview-img', 'modal-preview-initial', 'modal-preview-avatar', tempAvatarPhoto, tempAvatarColor);
+
+    const modal = document.getElementById('profile-modal');
+    if (modal) modal.classList.remove('hidden');
+}
+
+function closeProfileModal() {
+    const modal = document.getElementById('profile-modal');
+    if (modal) modal.classList.add('hidden');
+}
+
+function handlePpFileSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+        alert('Harap pilih file gambar (JPG, PNG, atau WEBP).');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        tempAvatarPhoto = event.target.result;
+        applyAvatarToElement('modal-preview-img', 'modal-preview-initial', 'modal-preview-avatar', tempAvatarPhoto, tempAvatarColor);
+    };
+    reader.readAsDataURL(file);
+}
+
+function removePpPhoto() {
+    tempAvatarPhoto = '';
+    applyAvatarToElement('modal-preview-img', 'modal-preview-initial', 'modal-preview-avatar', '', tempAvatarColor);
+}
+
+function setAvatarBgColor(color) {
+    tempAvatarColor = color;
+    applyAvatarToElement('modal-preview-img', 'modal-preview-initial', 'modal-preview-avatar', tempAvatarPhoto, tempAvatarColor);
+}
+
+function saveProfileSettings() {
+    currentAvatarPhoto = tempAvatarPhoto;
+    currentAvatarColor = tempAvatarColor;
+    localStorage.setItem('jagesambas_user_pp', currentAvatarPhoto);
+    localStorage.setItem('jagesambas_avatar_color', currentAvatarColor);
+    refreshAllAvatars();
+    closeProfileModal();
+    alert('Pengaturan profil dan foto PP berhasil disimpan!');
+}
+
 // Fungsi Toggle Dropdown Profil di Pojok Kanan Atas
 function toggleProfileDropdown(e) {
     e.stopPropagation();
@@ -304,6 +511,8 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('DOMContentLoaded', async () => {
+    // Inisialisasi tampilan Avatar / PP
+    refreshAllAvatars();
     const center = [{{ $selectedVillage?->longitude ?? 109.304 }}, {{ $selectedVillage?->latitude ?? 1.362 }}];
     if (typeof maplibregl === 'undefined') return;
 
