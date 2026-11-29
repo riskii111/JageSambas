@@ -64,21 +64,44 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:150'],
             'phone' => ['required', 'string', 'max:30'],
             'village_id' => ['required', 'exists:villages,id'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ], [
+            'password.min' => 'Kata sandi minimal terdiri dari 6 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
-        $user = User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'phone' => $data['phone'],
-            'village_id' => $data['village_id'],
-            'role' => User::ROLE_WARGA,
-            'password' => $data['password'],
-            'is_active' => false,
-        ]);
+        $existing = User::where('email', $data['email'])->first();
+
+        if ($existing) {
+            if ($existing->is_active && $existing->email_verified_at !== null) {
+                return back()
+                    ->withInput($request->except(['password', 'password_confirmation']))
+                    ->withErrors(['email' => 'Alamat email ini sudah terdaftar dan aktif. Silakan masuk melalui halaman Login.']);
+            }
+
+            // Akun sudah dibuat sebelumnya namun belum selesai verifikasi OTP -> perbarui data & kirim OTP baru
+            $existing->update([
+                'name' => $data['name'],
+                'phone' => $data['phone'],
+                'village_id' => $data['village_id'],
+                'password' => $data['password'],
+                'is_active' => false,
+            ]);
+            $user = $existing;
+        } else {
+            $user = User::create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'phone' => $data['phone'],
+                'village_id' => $data['village_id'],
+                'role' => User::ROLE_WARGA,
+                'password' => $data['password'],
+                'is_active' => false,
+            ]);
+        }
 
         $this->generateAndSendOtp($user);
         $request->session()->put('otp_user_id', $user->id);
