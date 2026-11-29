@@ -17,7 +17,8 @@ class BpbdAdminController extends Controller
 {
     public function dashboard(): View
     {
-        $villages = Village::with(['district', 'latestWeather'])
+        $villages = Village::select(Village::LIST_COLUMNS)
+            ->with(['district', 'latestWeather'])
             ->withCount(['floodReports as verified_reports_count' => fn ($q) => $q->where('status', FloodReport::STATUS_TERVERIFIKASI)])
             ->orderBy('name')
             ->get();
@@ -90,7 +91,8 @@ class BpbdAdminController extends Controller
             'verified_reports' => FloodReport::where('status', FloodReport::STATUS_TERVERIFIKASI)->count(),
             'alert_villages' => Village::whereIn('official_alert_status', ['waspada', 'siaga', 'awas'])->count(),
         ];
-        $priorityVillages = Village::with('district')
+        $priorityVillages = Village::select(Village::LIST_COLUMNS)
+            ->with('district')
             ->orderByRaw("CASE official_alert_status WHEN 'awas' THEN 1 WHEN 'siaga' THEN 2 WHEN 'waspada' THEN 3 ELSE 4 END")
             ->orderBy('name')
             ->limit(12)
@@ -121,12 +123,12 @@ class BpbdAdminController extends Controller
 
     public function operators(): View
     {
-        $operators = User::with('village.district')
+        $operators = User::with(['village' => fn ($q) => $q->select(['id', 'district_id', 'code_adm4', 'name'])->with('district')])
             ->where('role', User::ROLE_OPERATOR_DESA)
             ->orderBy('name')
             ->get();
 
-        $villages = Village::with('district')->orderBy('name')->get();
+        $villages = Village::select(['id', 'district_id', 'code_adm4', 'name'])->with('district')->orderBy('name')->get();
 
         return view('bpbd.operator', compact('operators', 'villages'));
     }
@@ -170,15 +172,9 @@ class BpbdAdminController extends Controller
 
     public function auditLog(): View
     {
-        $logs = AuditLog::with('user.village')->latest()->limit(50)->get();
-        $operators = User::with('village.district')
-            ->where('role', User::ROLE_OPERATOR_DESA)
-            ->orderBy('name')
-            ->get();
-        $districts = District::orderBy('name')->get();
-        $villages = Village::with('district')->orderBy('name')->get();
+        $logs = AuditLog::with(['user.village' => fn ($q) => $q->select(['id', 'district_id', 'code_adm4', 'name'])])->latest()->limit(50)->get();
 
-        return view('bpbd.audit-log', compact('logs', 'operators', 'districts', 'villages'));
+        return view('bpbd.audit-log', compact('logs'));
     }
 
     public function exportCsv(): StreamedResponse

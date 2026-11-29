@@ -9,6 +9,24 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Village extends Model
 {
+    public const LIST_COLUMNS = [
+        'id',
+        'district_id',
+        'pcode_bps',
+        'code_adm4',
+        'name',
+        'is_coastal',
+        'elevasi_m',
+        'slope_deg',
+        'jarak_sungai_m',
+        'susceptibility_score',
+        'high_risk_area_pct',
+        'susceptibility_level',
+        'official_alert_status',
+        'latitude',
+        'longitude',
+    ];
+
     protected $fillable = [
         'district_id',
         'pcode_bps',

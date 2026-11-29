@@ -10,6 +10,7 @@ use App\Models\Village;
 use App\Services\SpatialVillageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class PublicMapController extends Controller
@@ -18,17 +19,21 @@ class PublicMapController extends Controller
 
     public function index(Request $request): View
     {
-        $districts = District::with(['villages' => fn ($q) => $q->orderBy('name')])
+        $districts = District::with(['villages' => fn ($q) => $q->select(Village::LIST_COLUMNS)->orderBy('name')])
             ->orderBy('name')
             ->get();
 
-        $villages = Village::with('district')
-            ->when($request->filled('district_id'), fn ($q) => $q->where('district_id', $request->integer('district_id')))
-            ->orderBy('name')
-            ->get();
+        $allVillages = $districts->flatMap(function (District $d) {
+            return $d->villages->each(fn (Village $v) => $v->setRelation('district', $d));
+        })->sortBy('name')->values();
+
+        $villages = $request->filled('district_id')
+            ? $allVillages->where('district_id', $request->integer('district_id'))->values()
+            : $allVillages;
 
         $selectedVillage = $request->filled('village_id')
-            ? Village::with(['district', 'latestWeather'])->find($request->integer('village_id'))
+            ? ($allVillages->firstWhere('id', $request->integer('village_id'))?->load('latestWeather')
+                ?? Village::select(Village::LIST_COLUMNS)->with(['district', 'latestWeather'])->find($request->integer('village_id')))
             : ($villages->firstWhere('name', 'Tebas Kuala')?->load('latestWeather')
                 ?? $villages->first()?->load('latestWeather'));
 
@@ -76,10 +81,13 @@ class PublicMapController extends Controller
     {
         $villageId = $request->integer('village_id');
 
-        $villageCollection = Village::with(['district', 'latestWeather'])
-            ->withCount(['floodReports as verified_reports_count' => fn ($q) => $q->where('status', FloodReport::STATUS_TERVERIFIKASI)])
-            ->when($villageId, fn ($q) => $q->where('id', $villageId))
-            ->get();
+        $villageCollection = Cache::remember("public_map_villages_v1_{$villageId}", 30, function () use ($villageId) {
+            return Village::select(Village::LIST_COLUMNS)
+                ->with(['district', 'latestWeather'])
+                ->withCount(['floodReports as verified_reports_count' => fn ($q) => $q->where('status', FloodReport::STATUS_TERVERIFIKASI)])
+                ->when($villageId, fn ($q) => $q->where('id', $villageId))
+                ->get();
+        });
 
         $districtWeather = $villageCollection
             ->filter(fn (Village $v) => $v->latestWeather !== null)

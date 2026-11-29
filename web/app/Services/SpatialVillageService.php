@@ -36,10 +36,11 @@ class SpatialVillageService
         }
 
         if (DB::connection()->getDriverName() === 'pgsql') {
-            $match = Village::whereRaw(
-                'geom IS NOT NULL AND ST_Contains(geom, ST_SetSRID(ST_MakePoint(?, ?), 4326))',
-                [$lng, $lat]
-            )->with('district')->first();
+            $match = Village::select(Village::LIST_COLUMNS)
+                ->whereRaw(
+                    'geom IS NOT NULL AND ST_Contains(geom, ST_SetSRID(ST_MakePoint(?, ?), 4326))',
+                    [$lng, $lat]
+                )->with('district')->first();
 
             if ($match) {
                 return $match;

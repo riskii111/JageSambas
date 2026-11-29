@@ -25,7 +25,7 @@ class CitizenReportController extends Controller
 
     public function create(Request $request): View
     {
-        $districts = District::with(['villages' => fn ($q) => $q->orderBy('name')])
+        $districts = District::with(['villages' => fn ($q) => $q->select(['id', 'district_id', 'code_adm4', 'name'])->orderBy('name')])
             ->orderBy('name')
             ->get();
 
