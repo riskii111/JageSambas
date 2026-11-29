@@ -16,7 +16,7 @@
 @endpush
 
 @section('content')
-<div class="space-y-6 w-full max-w-full">
+<div class="flex flex-col gap-6 w-full max-w-full">
 
     <!-- TOP HEADER BAR OPERATOR DESA (PALET MIST, PLUM & WINE) -->
     <header class="bg-white border border-[#E4E4EC] rounded-3xl p-3 md:py-3 md:px-5 shadow-xs flex items-center justify-between gap-3">
@@ -38,7 +38,7 @@
     </header>
 
     <!-- BARIS 1 (ATAS): 4 KARTU KPI RINGKAS BERLATAR PUTIH DENGAN AKSEN #642444 & #44142C -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 w-full">
         <!-- 1. Menunggu Verifikasi -->
         <div class="bg-white border-l-4 border-l-amber-500 border border-[#E4E4EC] rounded-2xl p-4 shadow-xs hover:shadow-sm transition-shadow">
             <div class="flex items-center justify-between">
@@ -80,85 +80,113 @@
         </div>
     </div>
 
-    <!-- BARIS 2 (TENGAH - GRID 12 KOLOM): PETA PANTAUAN (5 KOLOM) + GRAFIK STATISTIK (7 KOLOM) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        
-        <!-- KOLOM KIRI (lg:col-span-5): PETA SPASIAL PANTAUAN DESA (TINGGI 320px) -->
-        <div class="lg:col-span-5 bg-white border border-[#E4E4EC] rounded-3xl p-4 shadow-xs flex flex-col justify-between space-y-3">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#642444] animate-ping"></span>
-                    <h2 class="text-xs font-extrabold text-[#0C0C14] uppercase tracking-wider">Peta Pantauan Desa</h2>
-                </div>
-                <span class="px-2.5 py-0.5 rounded-full bg-[#E4E4EC] text-[#0C0C14] text-[10px] font-bold">
-                    Desa {{ $village->name }}
+    <!-- BARIS 2: PETA PANTAUAN DESA FULL-WIDTH (h-[360px]) -->
+    <div class="bg-white border border-[#E4E4EC] rounded-3xl p-5 shadow-xs space-y-3.5 w-full">
+        <!-- Header Kartu Peta -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[#E4E4EC]">
+            <div class="flex items-center gap-2.5">
+                <span class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#642444] opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-[#642444]"></span>
                 </span>
-            </div>
-
-            <!-- Kontainer Peta Tinggi Presisi 320px -->
-            <div class="relative w-full h-[320px] rounded-2xl overflow-hidden border border-[#E4E4EC] shadow-inner bg-[#F4F4F8]">
-                <div id="desa-map" class="w-full h-full"></div>
-                <div class="absolute top-2.5 left-2.5 z-10 px-2.5 py-1 rounded-xl bg-white/95 backdrop-blur-xs border border-[#E4E4EC] shadow-xs text-[11px] font-bold text-[#0C0C14]">
-                    📍 GPS: {{ number_format((float)$village->latitude, 4) }}, {{ number_format((float)$village->longitude, 4) }}
+                <div>
+                    <h2 class="text-sm font-black text-[#0C0C14] uppercase tracking-wider">Peta Spasial Pantauan Desa {{ $village->name }}</h2>
+                    <p class="text-xs text-slate-500">Visualisasi sebaran titik laporan banjir warga dan pusat komando wilayah desa</p>
                 </div>
             </div>
-
-            <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
-                <span class="flex items-center gap-1.5">
-                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#642444]"></span>
-                    Fokus Terkunci Wilayah Desa
+            <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-xl bg-[#E4E4EC] text-[#0C0C14] text-xs font-extrabold flex items-center gap-1.5 shadow-2xs">
+                    <span>📍 GPS: {{ number_format((float)$village->latitude, 4) }}, {{ number_format((float)$village->longitude, 4) }}</span>
                 </span>
-                <a href="{{ route('public.map') }}" target="_blank" class="text-[#642444] font-bold hover:underline flex items-center gap-1">
-                    Peta Publik &rarr;
+                <a href="{{ route('public.map') }}" target="_blank" class="px-3 py-1 rounded-xl bg-[#642444]/10 hover:bg-[#642444]/20 text-[#642444] text-xs font-bold transition-colors flex items-center gap-1">
+                    <span>Lihat di Peta Publik</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                    </svg>
                 </a>
             </div>
         </div>
 
-        <!-- KOLOM KANAN (lg:col-span-7): GRAFIK STATISTIK LAPORAN & KETINGGIAN AIR DESA -->
-        <div class="lg:col-span-7 bg-white border border-[#E4E4EC] rounded-3xl p-5 shadow-xs flex flex-col justify-between space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E4E4EC]">
-                <div>
-                    <h2 class="text-xs font-extrabold text-[#0C0C14] uppercase tracking-wider">Grafik Statistik Laporan &amp; Ketinggian Air Desa</h2>
-                    <p class="text-[11px] text-slate-500">Tren laporan 7 hari terakhir dan distribusi kedalaman genangan banjir</p>
-                </div>
-                <div class="flex items-center gap-1.5 text-[10px] font-bold">
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#642444]/10 text-[#642444]">
-                        <span class="w-2 h-2 rounded-full bg-[#642444]"></span> Tren Harian
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#44142C]/10 text-[#44142C]">
-                        <span class="w-2 h-2 rounded-full bg-[#44142C]"></span> Ketinggian Air
-                    </span>
-                </div>
+        <!-- Kontainer Peta Tinggi 360px -->
+        <div class="relative w-full h-[360px] rounded-2xl overflow-hidden border border-[#E4E4EC] shadow-inner bg-[#F4F4F8]">
+            <div id="desa-map" class="w-full h-full"></div>
+            <!-- Badge Fokus Wilayah -->
+            <div class="absolute bottom-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-xs border border-[#E4E4EC] shadow-md flex items-center gap-2 text-xs font-bold text-[#0C0C14]">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#642444]"></span>
+                <span>Fokus Terkunci: Desa {{ $village->name }} (Kec. {{ $village->district?->name ?? 'Sambas' }})</span>
             </div>
+        </div>
+    </div>
 
-            <!-- Kontainer Dual Chart -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 h-[320px] items-center">
-                <!-- Chart 1: Tren Harian (Line/Bar Chart) -->
-                <div class="w-full h-full flex flex-col justify-between p-2 rounded-2xl bg-[#F4F4F8]/60 border border-[#E4E4EC]">
-                    <p class="text-[11px] font-bold text-[#0C0C14] mb-1">Tren Jumlah Laporan (7 Hari)</p>
-                    <div class="relative w-full flex-1">
-                        <canvas id="trendChart"></canvas>
+    <!-- BARIS 3: GRAFIK & CHART DI BAWAH PETA (grid-cols-1 lg:grid-cols-2 gap-6 w-full) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full items-stretch">
+        
+        <!-- KARTU KIRI: TREN JUMLAH LAPORAN (7 HARI) -->
+        <div class="bg-white border border-[#E4E4EC] rounded-3xl p-5 md:p-6 shadow-xs flex flex-col justify-between space-y-4">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#E4E4EC]">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-[#642444]/10 text-[#642444] flex items-center justify-center font-bold shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xs md:text-sm font-black text-[#0C0C14] uppercase tracking-wider">Tren Jumlah Laporan (7 Hari)</h2>
+                        <p class="text-[11px] text-slate-500">Frekuensi pengiriman laporan banjir warga dalam sepekan terakhir</p>
                     </div>
                 </div>
-
-                <!-- Chart 2: Distribusi Ketinggian Air (Doughnut / Bar Chart) -->
-                <div class="w-full h-full flex flex-col justify-between p-2 rounded-2xl bg-[#F4F4F8]/60 border border-[#E4E4EC]">
-                    <p class="text-[11px] font-bold text-[#0C0C14] mb-1">Distribusi Ketinggian Genangan</p>
-                    <div class="relative w-full flex-1">
-                        <canvas id="waterChart"></canvas>
-                    </div>
-                </div>
+                <span class="px-2.5 py-1 rounded-full bg-[#642444]/10 text-[#642444] text-[10px] font-extrabold uppercase shrink-0">
+                    Wine #642444
+                </span>
             </div>
 
-            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
-                <span>Diperbarui otomatis berdasarkan data pelaporan warga Desa {{ $village->name }}</span>
-                <span class="font-bold text-[#642444]">Real-time Sync</span>
+            <!-- Kontainer Canvas Tinggi 260px -->
+            <div class="relative w-full h-[260px]">
+                <canvas id="trendChart"></canvas>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-[#E4E4EC]">
+                <span>Pembaruan otomatis data warga Desa {{ $village->name }}</span>
+                <span class="font-bold text-[#642444] flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-[#642444] animate-pulse"></span>
+                    Live Sync
+                </span>
+            </div>
+        </div>
+
+        <!-- KARTU KANAN: DISTRIBUSI KETINGGIAN GENANGAN -->
+        <div class="bg-white border border-[#E4E4EC] rounded-3xl p-5 md:p-6 shadow-xs flex flex-col justify-between space-y-4">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#E4E4EC]">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-[#44142C]/10 text-[#44142C] flex items-center justify-center font-bold shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xs md:text-sm font-black text-[#0C0C14] uppercase tracking-wider">Distribusi Ketinggian Genangan</h2>
+                        <p class="text-[11px] text-slate-500">Sebaran tingkat kedalaman air banjir berdasarkan laporan masuk</p>
+                    </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-[#44142C]/10 text-[#44142C] text-[10px] font-extrabold uppercase shrink-0">
+                    Plum #44142C
+                </span>
+            </div>
+
+            <!-- Kontainer Canvas Tinggi 260px -->
+            <div class="relative w-full h-[260px]">
+                <canvas id="waterChart"></canvas>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-[#E4E4EC]">
+                <span>Tingkat genangan dikelompokkan mendatar tanpa tumpang-tindih</span>
+                <span class="font-bold text-[#44142C]">Kategori Kedalaman</span>
             </div>
         </div>
 
     </div>
 
-    <!-- BARIS 3 (BAWAH - FULL WIDTH w-full): KARTU DAFTAR LAPORAN WARGA TERBARU -->
+    <!-- BARIS 4: LAPORAN WARGA TERBARU DI PALING BAWAH (w-full) -->
     <div class="bg-white border border-[#E4E4EC] rounded-3xl p-5 md:p-6 shadow-xs space-y-4 w-full">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E4E4EC]">
             <div>
@@ -311,7 +339,20 @@
             @endif
         @endforeach
 
-        // 2. Grafik Chart.js 1: Tren Harian
+        // Pastikan map.resize() dipanggil agar tampilan peta tidak terpotong
+        map.on('load', function () {
+            map.resize();
+        });
+
+        setTimeout(function () {
+            map.resize();
+        }, 300);
+
+        window.addEventListener('resize', function () {
+            map.resize();
+        });
+
+        // 2. Grafik Chart.js 1: Tren Harian (Wine #642444)
         const ctxTrend = document.getElementById('trendChart').getContext('2d');
         new Chart(ctxTrend, {
             type: 'line',
@@ -327,31 +368,39 @@
                     tension: 0.35,
                     pointBackgroundColor: '#44142C',
                     pointBorderColor: '#FFFFFF',
-                    pointBorderWidth: 1.5,
-                    pointRadius: 4,
+                    pointBorderWidth: 2,
+                    pointRadius: 4.5,
+                    pointHoverRadius: 6,
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { display: false }
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0C0C14',
+                        titleColor: '#FFFFFF',
+                        bodyColor: '#E4E4EC',
+                        padding: 10,
+                        cornerRadius: 10
+                    }
                 },
                 scales: {
                     y: {
                         beginAtZero: true,
-                        ticks: { stepSize: 1, font: { size: 10 } },
+                        ticks: { stepSize: 1, font: { size: 11, family: "'Plus Jakarta Sans', sans-serif" } },
                         grid: { color: '#E4E4EC' }
                     },
                     x: {
-                        ticks: { font: { size: 10 } },
+                        ticks: { maxRotation: 0, minRotation: 0, font: { size: 11, family: "'Plus Jakarta Sans', sans-serif" } },
                         grid: { display: false }
                     }
                 }
             }
         });
 
-        // 3. Grafik Chart.js 2: Distribusi Ketinggian Air
+        // 3. Grafik Chart.js 2: Distribusi Ketinggian Air (Plum #44142C & Wine #642444)
         const ctxWater = document.getElementById('waterChart').getContext('2d');
         new Chart(ctxWater, {
             type: 'bar',
@@ -363,27 +412,48 @@
                     backgroundColor: [
                         '#642444',
                         '#44142C',
-                        '#8C3843',
-                        '#A84A5B',
-                        '#C6B7A2'
+                        '#642444',
+                        '#44142C',
+                        '#642444'
                     ],
-                    borderRadius: 6,
+                    hoverBackgroundColor: [
+                        '#44142C',
+                        '#642444',
+                        '#44142C',
+                        '#642444',
+                        '#44142C'
+                    ],
+                    borderRadius: 8,
+                    maxBarThickness: 48
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { display: false }
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0C0C14',
+                        titleColor: '#FFFFFF',
+                        bodyColor: '#E4E4EC',
+                        padding: 10,
+                        cornerRadius: 10
+                    }
                 },
                 scales: {
                     y: {
                         beginAtZero: true,
-                        ticks: { stepSize: 1, font: { size: 10 } },
+                        ticks: { stepSize: 1, font: { size: 11, family: "'Plus Jakarta Sans', sans-serif" } },
                         grid: { color: '#E4E4EC' }
                     },
                     x: {
-                        ticks: { font: { size: 9 } },
+                        ticks: {
+                            maxRotation: 0,
+                            minRotation: 0,
+                            autoSkip: false,
+                            font: { size: 10, weight: 'bold', family: "'Plus Jakarta Sans', sans-serif" },
+                            color: '#0C0C14'
+                        },
                         grid: { display: false }
                     }
                 }
