@@ -11,6 +11,18 @@
             <p class="text-sm text-slate-500 mt-1">Satu pintu masuk untuk Warga, Operator Desa &amp; Admin BPBD</p>
         </div>
 
+        @if(request('restricted') || session('restricted') || (session('url.intended') && (str_contains(session('url.intended'), 'lapor'))))
+            <div class="p-3.5 rounded-2xl border-2 border-[#C6B7A2] bg-[#FAF6F0] text-xs text-[#531B24] font-semibold flex items-start gap-3 shadow-xs">
+                <span class="text-xl leading-none">🛡️</span>
+                <div class="space-y-0.5">
+                    <p class="font-bold text-sm">Fitur Khusus Warga</p>
+                    <p class="text-[11px] text-[#8C535B] leading-relaxed">
+                        Fitur pelaporan banjir hanya tersedia untuk akun Warga terverifikasi. Silakan Masuk terlebih dahulu.
+                    </p>
+                </div>
+            </div>
+        @endif
+
         <form method="POST" action="{{ route('login') }}" class="space-y-4">
             @csrf
             <div>

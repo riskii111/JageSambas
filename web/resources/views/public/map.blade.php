@@ -118,10 +118,16 @@
                     </div>
                 </div>
             @else
-                <a href="{{ route('login') }}" 
-                   class="px-3 py-1 rounded-xl bg-[#E3EED4] text-[#0F2A1D] border border-[#AEC3B0] text-xs font-bold shadow-xs hover:bg-[#0F2A1D] hover:text-[#E3EED4] transition-all">
-                    Masuk
-                </a>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-xl bg-[#E7D8C3] border border-[#C6B7A2] text-[#531B24] text-[11px] font-extrabold flex items-center gap-1.5 shadow-xs">
+                        <span class="w-2 h-2 rounded-full bg-[#531B24] animate-pulse"></span>
+                        <span>Mode Publik (Tamu)</span>
+                    </span>
+                    <a href="{{ route('login') }}" 
+                       class="px-3 py-1 rounded-xl border border-[#C6B7A2] text-xs font-bold shadow-xs hover:bg-[#E7D8C3] transition-all text-[#531B24]">
+                        Masuk Warga
+                    </a>
+                </div>
             @endauth
         </div>
 
@@ -149,14 +155,26 @@
                 </select>
             </form>
 
-            <!-- Tombol Lapor Banjir CTA Utama Desktop (Pada Mobile Sembunyi Karena Ada di Fixed Bottom Nav) -->
-            <a href="{{ auth()->check() && auth()->user()->isWarga() ? route('warga.lapor') : route('login') }}"
-               class="px-3.5 py-1.5 rounded-xl bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold shadow-xs hover:bg-[#375534] hover:shadow-[0_0_12px_rgba(227,238,212,0.6)] transition-all duration-300 transform hover:scale-[1.02] hidden md:flex items-center gap-1.5 shrink-0">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
-                </svg>
-                <span>+ Lapor Banjir</span>
-            </a>
+            <!-- Tombol Lapor Banjir CTA Utama Desktop -->
+            @auth
+                <a href="{{ auth()->user()->isWarga() ? route('warga.lapor') : '#' }}"
+                   class="px-3.5 py-1.5 rounded-xl bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold shadow-xs hover:bg-[#375534] hover:shadow-[0_0_12px_rgba(227,238,212,0.6)] transition-all duration-300 transform hover:scale-[1.02] hidden md:flex items-center gap-1.5 shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span>+ Lapor Banjir</span>
+                </a>
+            @else
+                <button type="button" 
+                        onclick="bukaModalGuest()" 
+                        class="px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-xs transition-all duration-300 transform hover:scale-[1.02] hidden md:flex items-center gap-1.5 shrink-0 cursor-pointer text-[#F3ECE2]"
+                        style="background: linear-gradient(135deg, #531B24 0%, #6A2931 100%);">
+                    <svg class="w-3.5 h-3.5 text-[#E7D8C3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span>+ Lapor Banjir</span>
+                </button>
+            @endauth
         </div>
     </header>
 
