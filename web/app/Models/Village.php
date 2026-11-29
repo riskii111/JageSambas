@@ -90,7 +90,11 @@ class Village extends Model
      */
     public function effectiveWeather(): ?WeatherObservation
     {
-        $own = $this->relationLoaded('latestWeather') ? $this->latestWeather : $this->latestWeather()->first();
+        if ($this->relationLoaded('latestWeather')) {
+            return $this->latestWeather;
+        }
+
+        $own = $this->latestWeather()->first();
         if ($own !== null) {
             return $own;
         }

@@ -34,10 +34,46 @@ class PublicMapController extends Controller
             : $allVillages;
 
         $selectedVillage = $request->filled('village_id')
-            ? ($allVillages->firstWhere('id', $request->integer('village_id'))?->load('latestWeather')
-                ?? Village::select(Village::LIST_COLUMNS)->with(['district', 'latestWeather'])->find($request->integer('village_id')))
-            : ($villages->firstWhere('name', 'Tebas Kuala')?->load('latestWeather')
-                ?? $villages->first()?->load('latestWeather'));
+            ? ($allVillages->firstWhere('id', $request->integer('village_id'))
+                ?? Village::select(Village::LIST_COLUMNS)->with('district')->find($request->integer('village_id')))
+            : ($villages->firstWhere('name', 'Tebas Kuala') ?? $villages->first());
+
+        $districtWeatherMap = Cache::remember('district_latest_weather_map_v3', 120, function () {
+            $rows = \App\Models\WeatherObservation::join('villages', 'villages.id', '=', 'weather_observations.village_id')
+                ->select([
+                    'weather_observations.id',
+                    'weather_observations.village_id',
+                    'weather_observations.forecast_time',
+                    'weather_observations.weather_condition',
+                    'weather_observations.rainfall_mm',
+                    'weather_observations.temperature_c',
+                    'weather_observations.humidity_pct',
+                    'weather_observations.source',
+                    'weather_observations.fetched_at',
+                    'villages.district_id',
+                ])
+                ->orderByDesc('weather_observations.forecast_time')
+                ->get();
+            $map = [];
+            foreach ($rows as $w) {
+                $did = $w->district_id;
+                if ($did && ! isset($map[$did])) {
+                    $map[$did] = [
+                        'weather_condition' => $w->weather_condition,
+                        'rainfall_mm' => $w->rainfall_mm,
+                        'forecast_time' => $w->forecast_time?->toIso8601String(),
+                        'source' => $w->source,
+                        'fetched_at' => $w->fetched_at?->toIso8601String(),
+                    ];
+                }
+            }
+            return $map;
+        });
+
+        if ($selectedVillage) {
+            $wArr = $districtWeatherMap[$selectedVillage->district_id] ?? null;
+            $selectedVillage->setRelation('latestWeather', $wArr ? new \App\Models\WeatherObservation($wArr) : null);
+        }
 
         $verifiedReportsCount = $selectedVillage
             ? FloodReport::where('village_id', $selectedVillage->id)
@@ -85,22 +121,49 @@ class PublicMapController extends Controller
     {
         $villageId = $request->integer('village_id');
 
-        $villageCollection = Cache::remember("public_map_villages_v1_{$villageId}", 30, function () use ($villageId) {
+        $villageCollection = Cache::remember("public_map_villages_v2_{$villageId}", 60, function () use ($villageId) {
             return Village::select(Village::LIST_COLUMNS)
-                ->with(['district', 'latestWeather'])
+                ->with('district')
                 ->withCount(['floodReports as verified_reports_count' => fn ($q) => $q->where('status', FloodReport::STATUS_TERVERIFIKASI)])
                 ->when($villageId, fn ($q) => $q->where('id', $villageId))
                 ->get();
         });
 
-        $districtWeather = $villageCollection
-            ->filter(fn (Village $v) => $v->latestWeather !== null)
-            ->keyBy('district_id')
-            ->map(fn (Village $v) => $v->latestWeather);
+        $districtWeather = Cache::remember('district_latest_weather_map_v3', 120, function () {
+            $rows = \App\Models\WeatherObservation::join('villages', 'villages.id', '=', 'weather_observations.village_id')
+                ->select([
+                    'weather_observations.id',
+                    'weather_observations.village_id',
+                    'weather_observations.forecast_time',
+                    'weather_observations.weather_condition',
+                    'weather_observations.rainfall_mm',
+                    'weather_observations.temperature_c',
+                    'weather_observations.humidity_pct',
+                    'weather_observations.source',
+                    'weather_observations.fetched_at',
+                    'villages.district_id',
+                ])
+                ->orderByDesc('weather_observations.forecast_time')
+                ->get();
+            $map = [];
+            foreach ($rows as $w) {
+                $did = $w->district_id;
+                if ($did && ! isset($map[$did])) {
+                    $map[$did] = [
+                        'weather_condition' => $w->weather_condition,
+                        'rainfall_mm' => $w->rainfall_mm,
+                        'forecast_time' => $w->forecast_time?->toIso8601String(),
+                        'source' => $w->source,
+                        'fetched_at' => $w->fetched_at?->toIso8601String(),
+                    ];
+                }
+            }
+            return $map;
+        });
 
         $villages = $villageCollection->map(function (Village $v) use ($districtWeather) {
-                $weather = $v->latestWeather ?? ($districtWeather[$v->district_id] ?? null);
-                $v->setRelation('latestWeather', $weather);
+                $wArr = $districtWeather[$v->district_id] ?? null;
+                $weather = $wArr ? (object) $wArr : null;
                 $sysAlert = $this->fastSystemAlert($v, $weather, (int) $v->verified_reports_count);
 
                 return [
@@ -115,12 +178,12 @@ class PublicMapController extends Controller
                     'susceptibility_level' => $v->susceptibility_level, // null = Belum dianalisis
                     'official_alert_status' => $v->official_alert_status,
                     'system_alert' => $sysAlert,
-                    'weather' => $weather ? [
-                        'condition' => $weather->weather_condition,
-                        'rainfall_mm' => $weather->rainfall_mm,
-                        'forecast_time' => $weather->forecast_time?->toIso8601String(),
-                        'source' => $weather->source,
-                        'fetched_at' => $weather->fetched_at?->toIso8601String(),
+                    'weather' => $wArr ? [
+                        'condition' => $wArr['weather_condition'],
+                        'rainfall_mm' => $wArr['rainfall_mm'],
+                        'forecast_time' => $wArr['forecast_time'],
+                        'source' => $wArr['source'],
+                        'fetched_at' => $wArr['fetched_at'],
                     ] : null,
                     'latitude' => $v->latitude,
                     'longitude' => $v->longitude,

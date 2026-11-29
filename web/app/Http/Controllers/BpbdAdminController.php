@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\Village;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -18,20 +19,42 @@ class BpbdAdminController extends Controller
     public function dashboard(): View
     {
         $villages = Village::select(Village::LIST_COLUMNS)
-            ->with(['district', 'latestWeather'])
+            ->with('district')
             ->withCount(['floodReports as verified_reports_count' => fn ($q) => $q->where('status', FloodReport::STATUS_TERVERIFIKASI)])
             ->orderBy('name')
             ->get();
 
-        $districtWeather = $villages
-            ->filter(fn (Village $v) => $v->latestWeather !== null)
-            ->keyBy('district_id')
-            ->map(fn (Village $v) => $v->latestWeather);
-
-        $villages->each(function (Village $v) use ($districtWeather): void {
-            if ($v->latestWeather === null && isset($districtWeather[$v->district_id])) {
-                $v->setRelation('latestWeather', $districtWeather[$v->district_id]);
+        $rows = Cache::remember('bpbd_weather_rows_v3', 60, function () {
+            return \App\Models\WeatherObservation::join('villages', 'villages.id', '=', 'weather_observations.village_id')
+                ->select([
+                    'weather_observations.id',
+                    'weather_observations.village_id',
+                    'weather_observations.forecast_time',
+                    'weather_observations.weather_condition',
+                    'weather_observations.rainfall_mm',
+                    'weather_observations.temperature_c',
+                    'weather_observations.humidity_pct',
+                    'weather_observations.source',
+                    'weather_observations.fetched_at',
+                    'villages.district_id',
+                ])
+                ->orderByDesc('weather_observations.forecast_time')
+                ->get();
+        });
+        $districtWeather = [];
+        $villageWeather = [];
+        foreach ($rows as $w) {
+            if (! isset($villageWeather[$w->village_id])) {
+                $villageWeather[$w->village_id] = $w;
             }
+            $did = $w->district_id;
+            if ($did && ! isset($districtWeather[$did])) {
+                $districtWeather[$did] = $w;
+            }
+        }
+
+        $villages->each(function (Village $v) use ($villageWeather, $districtWeather): void {
+            $v->setRelation('latestWeather', $villageWeather[$v->id] ?? ($districtWeather[$v->district_id] ?? null));
         });
 
         $publishedModel = SusceptibilityModel::where('status', 'published')->latest('published_at')->first();
