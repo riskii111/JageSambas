@@ -58,16 +58,16 @@
 <div class="space-y-6 w-full max-w-full print-container">
 
     <!-- 1. TOP HEADER BAR (HANYA DITAMPILKAN DI LAYAR, DISEMBUNYIKAN SAAT CETAK) -->
-    <header class="no-print bg-white border border-[#E4E4EC] rounded-3xl p-3 md:py-3 md:px-5 shadow-xs flex items-center justify-between gap-3">
+    <header class="no-print bg-white border border-[#C8CED6] rounded-3xl p-3 md:py-3 md:px-5 shadow-xs flex items-center justify-between gap-3">
         <!-- Sisi Kiri: Judul & Subjudul -->
         <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-2xl bg-[#E4E4EC] text-[#642444] flex items-center justify-center font-black shadow-inner shrink-0 border border-[#E4E4EC]">
-                <svg class="w-5 h-5 text-[#642444]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-9 h-9 rounded-2xl bg-[#C8CED6]/40 text-[#736A86] flex items-center justify-center font-black shadow-inner shrink-0 border border-[#C8CED6]">
+                <svg class="w-5 h-5 text-[#736A86]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
             </div>
             <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#0C0C14] tracking-tight leading-tight">Riwayat &amp; Rekapitulasi Laporan Banjir Desa</h1>
+                <h1 class="text-sm md:text-base font-extrabold text-[#272A3B] tracking-tight leading-tight">Riwayat &amp; Rekapitulasi Laporan Banjir Desa</h1>
                 <p class="text-[11px] text-slate-500 font-medium leading-none mt-0.5">Desa {{ $village->name }} · Kec. {{ $village->district?->name ?? 'Sambas' }} · Arsip data dan cetak laporan resmi</p>
             </div>
         </div>
@@ -104,27 +104,27 @@
     </div>
 
     <!-- 3. FILTER BAR & AKSI CETAK (no-print) -->
-    <div class="no-print bg-white border border-[#E4E4EC] rounded-3xl p-5 shadow-xs">
+    <div class="no-print bg-white border border-[#C8CED6] rounded-3xl p-5 shadow-xs">
         <form method="GET" action="{{ route('desa.rekap') }}" class="flex flex-wrap items-end justify-between gap-4">
             <div class="flex flex-wrap items-center gap-3">
                 <!-- Tanggal Mulai -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai</label>
                     <input type="date" name="start_date" value="{{ $startDate }}" 
-                           class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#642444] focus:border-[#642444] outline-none">
+                           class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#736A86] focus:border-[#736A86] outline-none">
                 </div>
 
                 <!-- Tanggal Akhir -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Akhir</label>
                     <input type="date" name="end_date" value="{{ $endDate }}" 
-                           class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#642444] focus:border-[#642444] outline-none">
+                           class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#736A86] focus:border-[#736A86] outline-none">
                 </div>
 
                 <!-- Filter Status -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Status Laporan</label>
-                    <select name="status" class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#642444] focus:border-[#642444] outline-none">
+                    <select name="status" class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#736A86] focus:border-[#736A86] outline-none">
                         <option value="">Semua Status</option>
                         @foreach($statusLabels as $k => $lbl)
                             <option value="{{ $k }}" @selected($selectedStatus === $k)>{{ $lbl }}</option>
@@ -135,7 +135,7 @@
                 <!-- Tombol Terapkan Filter -->
                 <div class="pt-5">
                     <button type="submit" 
-                            class="px-4 py-2 rounded-xl bg-[#44142C] hover:bg-[#0C0C14] text-white text-xs font-bold transition-all shadow-xs cursor-pointer">
+                            class="px-4 py-2 rounded-xl bg-[#272A3B] hover:bg-[#736A86] text-white text-xs font-bold transition-all shadow-xs cursor-pointer">
                         Terapkan Filter
                     </button>
                     @if($startDate || $endDate || $selectedStatus)
@@ -146,11 +146,11 @@
                 </div>
             </div>
 
-            <!-- Tombol Utama Cetak Rekap Laporan (#642444) -->
+            <!-- Tombol Utama Cetak Rekap Laporan (#736A86) -->
             <div>
                 <button type="button" 
                         onclick="window.print()" 
-                        class="px-5 py-2.5 rounded-xl bg-[#642444] hover:bg-[#44142C] text-white text-xs font-black shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer">
+                        class="px-5 py-2.5 rounded-xl bg-[#736A86] hover:bg-[#272A3B] text-white text-xs font-black shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer">
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                     </svg>
@@ -162,19 +162,19 @@
 
     <!-- 4. RINGKASAN REKAP PERIODE TERPILIH (3 KARTU KPI) -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-white border-l-4 border-l-[#44142C] border border-[#E4E4EC] rounded-2xl p-4 shadow-xs">
+        <div class="bg-white border-l-4 border-l-[#272A3B] border border-[#C8CED6] rounded-2xl p-4 shadow-xs">
             <p class="text-xs font-bold text-slate-500">Total Laporan Masuk</p>
-            <p class="text-2xl font-black text-[#0C0C14] mt-1">{{ $totalReports }} Laporan</p>
+            <p class="text-2xl font-black text-[#272A3B] mt-1">{{ $totalReports }} Laporan</p>
             <p class="text-[11px] text-slate-400 mt-0.5">Pada periode tanggal yang dipilih</p>
         </div>
 
-        <div class="bg-white border-l-4 border-l-[#642444] border border-[#E4E4EC] rounded-2xl p-4 shadow-xs">
+        <div class="bg-white border-l-4 border-l-[#736A86] border border-[#C8CED6] rounded-2xl p-4 shadow-xs">
             <p class="text-xs font-bold text-slate-500">Laporan Terverifikasi</p>
-            <p class="text-2xl font-black text-[#642444] mt-1">{{ $verifiedReports }} Laporan</p>
+            <p class="text-2xl font-black text-[#736A86] mt-1">{{ $verifiedReports }} Laporan</p>
             <p class="text-[11px] text-slate-400 mt-0.5">Divalidasi resmi oleh operator desa</p>
         </div>
 
-        <div class="bg-white border-l-4 border-l-amber-500 border border-[#E4E4EC] rounded-2xl p-4 shadow-xs">
+        <div class="bg-white border-l-4 border-l-amber-500 border border-[#C8CED6] rounded-2xl p-4 shadow-xs">
             <p class="text-xs font-bold text-slate-500">Kategori Tinggi Air Terbanyak</p>
             <p class="text-lg font-black text-amber-700 mt-1 truncate">{{ $mostFrequentWaterLevel }}</p>
             <p class="text-[11px] text-slate-400 mt-0.5">Karakteristik genangan paling dominan</p>
@@ -182,13 +182,13 @@
     </div>
 
     <!-- 5. TABEL HIMPUNAN LAPORAN WARGA -->
-    <div class="bg-white border border-[#E4E4EC] rounded-3xl p-5 md:p-6 shadow-xs space-y-4">
-        <div class="no-print flex items-center justify-between pb-3 border-b border-[#E4E4EC]">
+    <div class="bg-white border border-[#C8CED6] rounded-3xl p-5 md:p-6 shadow-xs space-y-4">
+        <div class="no-print flex items-center justify-between pb-3 border-b border-[#C8CED6]">
             <div>
-                <h2 class="text-sm md:text-base font-black text-[#0C0C14]">Tabel Himpunan Laporan Kejadian Banjir</h2>
+                <h2 class="text-sm md:text-base font-black text-[#272A3B]">Tabel Himpunan Laporan Kejadian Banjir</h2>
                 <p class="text-xs text-slate-500">Menampilkan seluruh arsip data laporan warga Desa {{ $village->name }}</p>
             </div>
-            <span class="px-3 py-1 rounded-full bg-[#E4E4EC] text-[#0C0C14] text-xs font-bold">
+            <span class="px-3 py-1 rounded-full bg-[#C8CED6]/40 text-[#272A3B] text-xs font-bold">
                 {{ $reports->count() }} Data Ditemukan
             </span>
         </div>
@@ -196,7 +196,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead>
-                    <tr class="text-slate-500 font-bold border-b border-[#E4E4EC] bg-[#F4F4F8]/60">
+                    <tr class="text-slate-500 font-bold border-b border-[#C8CED6] bg-[#F7F7F7]">
                         <th class="py-2.5 px-3 w-10 text-center">No</th>
                         <th class="py-2.5 px-3">Kode Laporan</th>
                         <th class="py-2.5 px-3">Tanggal &amp; Waktu</th>
@@ -207,13 +207,13 @@
                         <th class="py-2.5 px-3">Catatan Petugas</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-[#E4E4EC]">
+                <tbody class="divide-y divide-[#C8CED6]">
                     @forelse($reports as $index => $rep)
-                        <tr class="hover:bg-[#F4F4F8]/40 transition-colors">
+                        <tr class="hover:bg-[#F7F7F7] transition-colors">
                             <td class="py-3 px-3 text-center font-bold text-slate-500">
                                 {{ $index + 1 }}
                             </td>
-                            <td class="py-3 px-3 font-mono font-black text-[#0C0C14] whitespace-nowrap">
+                            <td class="py-3 px-3 font-mono font-black text-[#272A3B] whitespace-nowrap">
                                 {{ $rep->report_code }}
                             </td>
                             <td class="py-3 px-3 text-slate-600 whitespace-nowrap">
