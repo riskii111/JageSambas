@@ -218,17 +218,14 @@
     <header class="w-full sticky top-0 z-50 shadow-md border-b border-[#C6B7A2]/40" style="background: linear-gradient(135deg, #531B24 0%, #6A2931 100%);">
         <div class="w-full px-4 md:px-6 h-16 flex items-center justify-between gap-4">
             
-            <!-- Sisi Kiri: Logo JageSambas + Subjudul "Portal Publik Siaga Banjir Sambas" -->
+            <!-- Sisi Kiri: Logo JageSambas + Subjudul -->
             <a href="{{ route('public.map') }}" class="flex items-center gap-3 shrink-0 group outline-none">
                 <div class="w-10 h-10 rounded-xl bg-[#E7D8C3] p-1 flex items-center justify-center border border-[#C6B7A2]/70 shadow-xs transition-transform duration-200 group-hover:scale-105">
                     <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
                 </div>
                 <div>
-                    <h1 class="text-sm md:text-base font-extrabold text-[#F3ECE2] leading-tight tracking-tight flex items-center gap-2">
-                        <span>JageSambas</span>
-                        <span class="px-2 py-0.5 rounded-full bg-[#E7D8C3]/20 border border-[#E7D8C3]/30 text-[#E7D8C3] text-[9px] font-black uppercase tracking-wider hidden sm:inline-block">Portal Publik</span>
-                    </h1>
-                    <p class="text-[10px] md:text-[11px] text-[#C6B7A2] font-semibold leading-none">Portal Publik Siaga Banjir Sambas</p>
+                    <h1 class="text-sm md:text-base font-extrabold text-[#F3ECE2] leading-tight tracking-tight">JageSambas</h1>
+                    <p class="text-[10px] md:text-[11px] text-[#C6B7A2] font-semibold leading-none mt-0.5">Portal Siaga Banjir Sambas</p>
                 </div>
             </a>
 

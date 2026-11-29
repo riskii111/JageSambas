@@ -40,7 +40,8 @@ class ExampleTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('<body class="guest-mode', false);
-        $response->assertSee('Portal Publik Siaga Banjir Sambas');
+        $response->assertSee('Portal Siaga Banjir Sambas');
+        $response->assertDontSee('PORTAL PUBLIK');
         $response->assertSee('modal-guest-warning');
         $response->assertDontSee('id="main-sidebar"', false);
     }
