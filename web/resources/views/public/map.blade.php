@@ -19,44 +19,44 @@
 @section('content')
 <div class="space-y-4">
 
-    <!-- TOP HEADER BAR: DUA BARIS TERSTRUKTUR (BARIS 1: JUDUL & PROFIL DI POJOK KANAN ATAS; BARIS 2: FILTER & CTA) -->
-    <header class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 md:p-5 shadow-sm space-y-3.5">
+    <!-- TOP HEADER BAR: COMPACT, RAPAT & ELEGAN (JARAK DIRAPATKAN SESUAI INSTRUKSI KAK DEA) -->
+    <header class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm space-y-2">
         
-        <!-- BARIS ATAS: JUDUL DI KIRI & PROFIL PENGGUNA DI POJOK KANAN ATAS (SEJAJAR PERSIS LINGKARAN BIRU) -->
-        <div class="flex items-center justify-between gap-3">
-            <!-- Judul & Konteks Wilayah -->
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-[#E3EED4] text-[#0F2A1D] flex items-center justify-center font-extrabold shadow-inner shrink-0">
-                    <svg class="w-5 h-5 text-[#0F2A1D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <!-- BARIS ATAS: JUDUL DI KIRI & PROFIL PENGGUNA DI POJOK KANAN ATAS -->
+        <div class="flex items-center justify-between gap-2">
+            <!-- Judul & Konteks Wilayah Ringkas -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-[#E3EED4] text-[#0F2A1D] flex items-center justify-center font-extrabold shadow-inner shrink-0">
+                    <svg class="w-4 h-4 text-[#0F2A1D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-lg md:text-xl font-extrabold text-[#0F2A1D] tracking-tight">Kewaspadaan Geospasial Sambas</h1>
-                    <p class="text-xs text-[#6B9071] font-medium">Kabupaten Sambas · Kalbar · Peta Multi-Layer Terpadu</p>
+                    <h1 class="text-sm md:text-base font-extrabold text-[#0F2A1D] tracking-tight leading-tight">Kewaspadaan Geospasial Sambas</h1>
+                    <p class="text-[10px] md:text-[11px] text-[#6B9071] font-medium leading-none">Kabupaten Sambas · Kalbar · Peta Multi-Layer Terpadu</p>
                 </div>
             </div>
 
-            <!-- PROFIL PENGGUNA TEPAT DI SUDUT KANAN ATAS (PERSIS POSISI LINGKARAN BIRU) -->
+            <!-- PROFIL PENGGUNA TEPAT DI SUDUT KANAN ATAS -->
             @auth
                 <div class="relative inline-block text-left shrink-0" id="profile-container">
                     <button type="button" 
                             onclick="toggleProfileDropdown(event)" 
-                            class="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-2xl bg-[#F8FAF9] hover:bg-[#E3EED4]/60 border border-[#AEC3B0]/60 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_15px_rgba(174,195,176,0.35)] cursor-pointer outline-none">
+                            class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-xl bg-[#F8FAF9] hover:bg-[#E3EED4]/60 border border-[#AEC3B0]/60 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_12px_rgba(174,195,176,0.35)] cursor-pointer outline-none">
                         
                         <!-- Avatar Inisial / Foto Profil (PP) -->
                         <div id="header-avatar-badge" 
-                             class="w-8 h-8 rounded-xl bg-[#0F2A1D] text-[#E3EED4] flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0 transition-all duration-300">
+                             class="w-7 h-7 rounded-lg bg-[#0F2A1D] text-[#E3EED4] flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0 transition-all duration-300">
                             <img id="header-avatar-img" class="w-full h-full object-cover hidden" src="" alt="PP">
                             <span id="header-avatar-initial">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
                         </div>
                         
                         <div class="text-left hidden sm:block">
                             <p class="text-xs font-extrabold text-[#0F2A1D] leading-tight">{{ auth()->user()->name }}</p>
-                            <span class="text-[9px] uppercase font-bold text-[#6B9071] tracking-wider">{{ auth()->user()->role }}</span>
+                            <span class="text-[8px] uppercase font-bold text-[#6B9071] tracking-wider">{{ auth()->user()->role }}</span>
                         </div>
-                        <svg class="w-3.5 h-3.5 text-[#6B9071] transition-transform duration-200" id="profile-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-3 h-3 text-[#6B9071] transition-transform duration-200" id="profile-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                         </svg>
                     </button>
@@ -109,21 +109,18 @@
                 </div>
             @else
                 <a href="{{ route('login') }}" 
-                   class="px-4 py-2 rounded-2xl bg-[#E3EED4] text-[#0F2A1D] border border-[#AEC3B0] text-xs md:text-sm font-bold shadow-xs hover:bg-[#0F2A1D] hover:text-[#E3EED4] transition-all">
+                   class="px-3 py-1 rounded-xl bg-[#E3EED4] text-[#0F2A1D] border border-[#AEC3B0] text-xs font-bold shadow-xs hover:bg-[#0F2A1D] hover:text-[#E3EED4] transition-all">
                     Masuk
                 </a>
             @endauth
         </div>
 
-        <!-- DIVIDER TIPIS ELEGAN -->
-        <div class="w-full h-px bg-[#AEC3B0]/25"></div>
-
-        <!-- BARIS BAWAH: FILTER WILAYAH (KECAMATAN & DESA) SERTA TOMBOL LAPOR BANJIR -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- BARIS BAWAH: FILTER WILAYAH & TOMBOL LAPOR BANJIR (MERAPAT TANPA JEDA JAUH) -->
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-[#AEC3B0]/20">
             <!-- Filter Dropdown Form -->
             <form method="GET" action="{{ route('public.map') }}" class="flex flex-wrap items-center gap-2">
                 <select name="district_id" onchange="this.form.submit()" 
-                        class="pl-3.5 pr-8 py-2 rounded-2xl border border-[#AEC3B0]/60 text-xs md:text-sm font-semibold bg-[#F8FAF9] text-[#0F2A1D] hover:border-[#6B9071] focus:ring-2 focus:ring-[#6B9071]/30 transition-all cursor-pointer">
+                        class="pl-3 pr-7 py-1.5 rounded-xl border border-[#AEC3B0]/60 text-xs font-semibold bg-[#F8FAF9] text-[#0F2A1D] hover:border-[#6B9071] focus:ring-2 focus:ring-[#6B9071]/30 transition-all cursor-pointer">
                     <option value="">Semua Kecamatan</option>
                     @foreach($districts as $district)
                         <option value="{{ $district->id }}" @selected(request('district_id') == $district->id)>
@@ -133,7 +130,7 @@
                 </select>
 
                 <select name="village_id" onchange="this.form.submit()" 
-                        class="pl-3.5 pr-8 py-2 rounded-2xl border border-[#AEC3B0]/60 text-xs md:text-sm font-semibold bg-[#F8FAF9] text-[#0F2A1D] hover:border-[#6B9071] focus:ring-2 focus:ring-[#6B9071]/30 transition-all cursor-pointer">
+                        class="pl-3 pr-7 py-1.5 rounded-xl border border-[#AEC3B0]/60 text-xs font-semibold bg-[#F8FAF9] text-[#0F2A1D] hover:border-[#6B9071] focus:ring-2 focus:ring-[#6B9071]/30 transition-all cursor-pointer">
                     @foreach($villages as $village)
                         <option value="{{ $village->id }}" @selected($selectedVillage && $selectedVillage->id === $village->id)>
                             Desa {{ $village->name }}
@@ -142,10 +139,10 @@
                 </select>
             </form>
 
-            <!-- Tombol Lapor Banjir CTA Utama (#0F2A1D) dengan Glow Hover -->
+            <!-- Tombol Lapor Banjir CTA Utama Merapat Bersebelahan Langsung dengan Filter -->
             <a href="{{ auth()->check() && auth()->user()->isWarga() ? route('warga.lapor') : route('login') }}"
-               class="px-4 py-2 rounded-2xl bg-[#0F2A1D] text-[#E3EED4] text-xs md:text-sm font-bold shadow-md hover:bg-[#375534] hover:shadow-[0_0_18px_rgba(227,238,212,0.6)] transition-all duration-300 transform hover:scale-[1.02] flex items-center gap-1.5 shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+               class="px-3.5 py-1.5 rounded-xl bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold shadow-xs hover:bg-[#375534] hover:shadow-[0_0_12px_rgba(227,238,212,0.6)] transition-all duration-300 transform hover:scale-[1.02] flex items-center gap-1.5 shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                 </svg>
                 <span>+ Lapor Banjir</span>
