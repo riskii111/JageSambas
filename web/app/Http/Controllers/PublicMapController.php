@@ -8,13 +8,23 @@ use App\Models\FloodReport;
 use App\Models\SusceptibilityModel;
 use App\Models\Village;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PublicMapController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
+        // Pengalihan otomatis: Operator Desa dan Admin BPBD diarahkan langsung ke dashboard kerja masing-masing
+        if (auth()->check() && ! $request->has('public_view')) {
+            if (auth()->user()->isOperatorDesa()) {
+                return redirect()->route('desa.dashboard');
+            }
+            if (auth()->user()->isAdminBpbd()) {
+                return redirect()->route('bpbd.dashboard');
+            }
+        }
         $districts = District::with(['villages' => fn ($q) => $q->orderBy('name')])
             ->orderBy('name')
             ->get();

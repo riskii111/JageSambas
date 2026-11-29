@@ -19,7 +19,13 @@ class EnsureUserHasRole
             return redirect()->route('login');
         }
 
-        if (! $user->is_active || ! in_array($user->role, $roles, true)) {
+        $normalizedRoles = $roles;
+        if (in_array('admin_bpbd', $roles, true) || in_array('admin', $roles, true)) {
+            $normalizedRoles[] = 'admin_bpbd';
+            $normalizedRoles[] = 'admin';
+        }
+
+        if (! $user->is_active || ! in_array($user->role, $normalizedRoles, true)) {
             abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
         }
 

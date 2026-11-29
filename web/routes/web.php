@@ -22,6 +22,15 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
+// Pengalihan cerdas /dashboard sesuai role pengguna
+Route::get('/dashboard', function () {
+    $user = auth()->user();
+    if (! $user) {
+        return redirect()->route('login');
+    }
+    return redirect()->route($user->homeRouteName());
+})->middleware('auth')->name('dashboard');
+
 // 2. Role Warga Pelapor
 Route::middleware(['auth', 'role:warga'])->group(function () {
     Route::get('/lapor', [CitizenReportController::class, 'create'])->name('warga.lapor');
@@ -39,9 +48,12 @@ Route::prefix('desa')->name('desa.')->middleware(['auth', 'role:operator_desa'])
 });
 
 // 4. Role Admin BPBD (Kabupaten Sambas)
-Route::prefix('bpbd')->name('bpbd.')->middleware(['auth', 'role:admin_bpbd'])->group(function () {
+Route::prefix('bpbd')->name('bpbd.')->middleware(['auth', 'role:admin_bpbd,admin'])->group(function () {
     Route::get('/dashboard', [BpbdAdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/peta', [BpbdAdminController::class, 'peta'])->name('peta');
     Route::get('/laporan', [BpbdAdminController::class, 'laporan'])->name('laporan');
+    Route::get('/posko', [BpbdAdminController::class, 'poskoIndex'])->name('posko');
+    Route::post('/posko', [BpbdAdminController::class, 'poskoStore'])->name('posko.store');
     Route::patch('/status-siaga/{village}', [BpbdAdminController::class, 'updateAlertStatus'])->name('status-siaga.update');
     Route::get('/model-ai', [BpbdAdminController::class, 'modelAi'])->name('model-ai');
     Route::post('/model-ai/{model}/publish', [BpbdAdminController::class, 'publishModel'])->name('model-ai.publish');

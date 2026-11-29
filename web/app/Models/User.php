@@ -17,6 +17,7 @@ class User extends Authenticatable
     public const ROLE_WARGA = 'warga';
     public const ROLE_OPERATOR_DESA = 'operator_desa';
     public const ROLE_ADMIN_BPBD = 'admin_bpbd';
+    public const ROLE_ADMIN = 'admin';
 
     protected $fillable = [
         'name',
@@ -64,7 +65,7 @@ class User extends Authenticatable
 
     public function isAdminBpbd(): bool
     {
-        return $this->role === self::ROLE_ADMIN_BPBD;
+        return $this->role === self::ROLE_ADMIN_BPBD || $this->role === self::ROLE_ADMIN;
     }
 
     /**
@@ -73,9 +74,9 @@ class User extends Authenticatable
     public function homeRouteName(): string
     {
         return match ($this->role) {
-            self::ROLE_ADMIN_BPBD => 'bpbd.dashboard',
+            self::ROLE_ADMIN_BPBD, self::ROLE_ADMIN => 'bpbd.dashboard',
             self::ROLE_OPERATOR_DESA => 'desa.dashboard',
-            default => 'warga.laporan-saya',
+            default => 'public.map',
         };
     }
 }

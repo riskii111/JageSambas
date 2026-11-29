@@ -175,4 +175,107 @@ class JageSambasRbacTest extends TestCase
 
         $this->get('/bpbd/rekap/csv')->assertOk();
     }
+
+    public function test_role_redirection_on_root_and_dashboard(): void
+    {
+        // 1. Guest pada /dashboard diarahkan ke /login
+        $this->get('/dashboard')->assertRedirect('/login');
+
+        // 2. Warga pada /dashboard diarahkan ke public map (/)
+        $this->actingAs($this->warga);
+        $this->get('/dashboard')->assertRedirect('/');
+
+        // 3. Operator Desa pada / dan /dashboard diarahkan ke /desa/dashboard
+        $this->actingAs($this->operatorTebas);
+        $this->get('/')->assertRedirect('/desa/dashboard');
+        $this->get('/dashboard')->assertRedirect('/desa/dashboard');
+
+        // 4. Admin BPBD pada / dan /dashboard diarahkan ke /bpbd/dashboard
+        $this->actingAs($this->adminBpbd);
+        $this->get('/')->assertRedirect('/bpbd/dashboard');
+        $this->get('/dashboard')->assertRedirect('/bpbd/dashboard');
+    }
+
+    public function test_operator_desa_sees_isolated_sidebar_and_verifier_note_displays_for_warga(): void
+    {
+        // Buat laporan warga di Tebas Kuala
+        $report = FloodReport::create([
+            'report_code' => 'JS-TK-009',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.2190,
+            'longitude' => 109.1700,
+            'water_level' => 'sebetis',
+            'description' => 'Genangan di RT 01 Tebas Kuala.',
+            'status' => FloodReport::STATUS_MENUNGGU,
+        ]);
+
+        // Login sebagai Operator Desa Tebas Kuala
+        $this->actingAs($this->operatorTebas);
+
+        $response = $this->get('/desa/dashboard')->assertOk();
+        $response->assertSee('OPERATOR DESA · Tebas Kuala');
+        $response->assertSee('Pantauan Desa');
+        $response->assertSee('Verifikasi Laporan');
+        $response->assertSee('Kelola Posko');
+        $response->assertDontSee('Laporan Saya');
+        $response->assertDontSee('Pusdalops BPBD');
+
+        // Operator memverifikasi laporan dengan catatan petugas
+        $note = 'Petugas Posko Tebas Kuala telah melakukan pengecekan dan bantuan telah disalurkan.';
+        $this->patch("/desa/verifikasi/{$report->id}", [
+            'status' => FloodReport::STATUS_TERVERIFIKASI,
+            'water_level' => 'selutut',
+            'dusun' => 'Dusun Sejahtera',
+            'rt_rw' => 'RT 01 / RW 02',
+            'verifier_note' => $note,
+        ])->assertRedirect("/desa/verifikasi?report_id={$report->id}");
+
+        $report->refresh();
+        $this->assertEquals(FloodReport::STATUS_TERVERIFIKASI, $report->status);
+        $this->assertEquals($note, $report->verifier_note);
+
+        // Login kembali sebagai Warga: Catatan petugas harus tampil di Riwayat Laporan (/laporan-saya)
+        $this->actingAs($this->warga);
+        $wargaResponse = $this->get('/laporan-saya')->assertOk();
+        $wargaResponse->assertSee('JS-TK-009');
+        $wargaResponse->assertSee($note);
+    }
+
+    public function test_admin_bpbd_sees_isolated_sidebar_and_can_access_peta_and_posko(): void
+    {
+        $this->actingAs($this->adminBpbd);
+
+        $dashboardResponse = $this->get('/bpbd/dashboard')->assertOk();
+        $dashboardResponse->assertSee('ADMINISTRATOR · BPBD KAB. SAMBAS');
+        $dashboardResponse->assertSee('Dashboard Kabupaten');
+        $dashboardResponse->assertSee('Peta Sebaran');
+        $dashboardResponse->assertSee('Semua Laporan');
+        $dashboardResponse->assertSee('Data Posko');
+        $dashboardResponse->assertSee('Manajemen Operator');
+        $dashboardResponse->assertDontSee('Laporan Saya');
+
+        // Akses menu Peta Sebaran Kabupaten
+        $this->get('/bpbd/peta')->assertOk();
+
+        // Akses menu Data Posko & Wilayah
+        $this->get('/bpbd/posko')->assertOk();
+
+        // Admin dapat menambah titik posko evakuasi kabupaten
+        $this->post('/bpbd/posko', [
+            'village_id' => $this->tebasKuala->id,
+            'name' => 'Posko Induk Tebas Kuala BPBD',
+            'latitude' => 1.2195,
+            'longitude' => 109.1705,
+            'capacity' => 300,
+            'occupancy' => 45,
+            'status' => 'aktif',
+        ])->assertRedirect('/bpbd/posko');
+
+        $this->assertDatabaseHas('evacuation_posts', [
+            'name' => 'Posko Induk Tebas Kuala BPBD',
+            'village_id' => $this->tebasKuala->id,
+            'capacity' => 300,
+        ]);
+    }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\District;
+use App\Models\EvacuationPost;
 use App\Models\FloodReport;
 use App\Models\SusceptibilityModel;
 use App\Models\User;
@@ -168,5 +169,66 @@ class BpbdAdminController extends Controller
         }, 'rekap_banjir_jagesambas.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    /**
+     * Peta Sebaran Multi-Layer Kabupaten Sambas untuk Admin BPBD
+     */
+    public function peta(): View
+    {
+        $districts = District::with('villages')->orderBy('name')->get();
+        $publishedModel = SusceptibilityModel::where('status', 'published')->latest('published_at')->first();
+        $totalReports = FloodReport::count();
+        $verifiedReports = FloodReport::where('status', FloodReport::STATUS_TERVERIFIKASI)->count();
+        $totalPosts = EvacuationPost::count();
+
+        return view('bpbd.peta', compact('districts', 'publishedModel', 'totalReports', 'verifiedReports', 'totalPosts'));
+    }
+
+    /**
+     * Manajemen Posko & Wilayah Se-Kabupaten Sambas
+     */
+    public function poskoIndex(): View
+    {
+        $districts = District::with('villages')->orderBy('name')->get();
+        $posts = EvacuationPost::with('village.district')->latest()->get();
+
+        return view('bpbd.posko', compact('districts', 'posts'));
+    }
+
+    /**
+     * Simpan Posko Evakuasi oleh Admin BPBD
+     */
+    public function poskoStore(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'village_id' => ['required', 'exists:villages,id'],
+            'name' => ['required', 'string', 'max:150'],
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'capacity' => ['required', 'integer', 'min:1'],
+            'occupancy' => ['required', 'integer', 'min:0'],
+            'status' => ['required', 'in:aktif,penuh,nonaktif'],
+        ]);
+
+        $post = EvacuationPost::create([
+            'village_id' => $data['village_id'],
+            'name' => $data['name'],
+            'latitude' => $data['latitude'],
+            'longitude' => $data['longitude'],
+            'capacity' => $data['capacity'],
+            'occupancy' => $data['occupancy'],
+            'status' => $data['status'],
+            'updated_by' => $request->user()->id,
+        ]);
+
+        AuditLog::record(
+            $request->user()->id,
+            'create_evacuation_post_bpbd',
+            "Admin BPBD menambahkan posko evakuasi {$post->name}",
+            $post
+        );
+
+        return redirect()->route('bpbd.posko')->with('success', "Posko {$post->name} berhasil disimpan.");
     }
 }

@@ -1,66 +1,159 @@
 @extends('layouts.app')
 
-@section('title', 'Posko & Evakuasi — Operator Desa')
+@section('title', 'Kelola Posko Desa — Operator Desa')
 
 @section('content')
-<div class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-2 gap-5">
-    <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
-        <h1 class="text-lg font-extrabold text-slate-900">Posko Evakuasi — Desa {{ $village->name }}</h1>
-        <div class="space-y-2.5">
-            @forelse($posts as $post)
-                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+<div class="space-y-5 w-full">
+
+    <!-- 1. TOP HEADER BAR: KONSISTEN DENGAN IDENTITAS VISUAL JAGESAMBAS -->
+    <header class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
+        <!-- Sisi Kiri: Judul & Subjudul -->
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-[#E3EED4] text-[#0F2A1D] flex items-center justify-center font-extrabold shadow-inner shrink-0">
+                <svg class="w-4 h-4 text-[#0F2A1D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-sm md:text-base font-extrabold text-[#0F2A1D] tracking-tight leading-tight">Kelola Posko Evakuasi · Desa {{ $village->name }}</h1>
+                <p class="text-[10px] md:text-[11px] text-[#6B9071] font-medium leading-none">Kec. {{ $village->district?->name ?? 'Sambas' }} · Pembaruan daya tampung pengungsi dan kesiapsiagaan posko desa</p>
+            </div>
+        </div>
+
+        <!-- Sisi Kanan: Badge Identitas Operator Desa -->
+        <div class="flex items-center gap-2 pl-2 pr-3 py-1 rounded-xl bg-[#F8FAF9] border border-[#AEC3B0]/60 shrink-0">
+            <div class="w-7 h-7 rounded-lg bg-[#0F2A1D] text-[#E3EED4] flex items-center justify-center text-xs font-bold shadow-xs shrink-0">
+                <span>{{ strtoupper(substr(auth()->user()->name ?? 'OP', 0, 2)) }}</span>
+            </div>
+            <div class="text-left hidden sm:block">
+                <p class="text-xs font-extrabold text-[#0F2A1D] leading-tight">{{ auth()->user()->name }}</p>
+                <span class="text-[8px] uppercase font-bold text-[#1B6B3A] tracking-wider">OPERATOR DESA · {{ $village->name }}</span>
+            </div>
+        </div>
+    </header>
+
+    @if(session('success'))
+        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2 shadow-xs">
+            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
+
+    <!-- 2. TATA LETAK 2 KOLOM (grid-cols-12, gap-6) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- KOLOM KIRI (lg:col-span-7): DAFTAR POSKO DESA SAAT INI -->
+        <div class="lg:col-span-7 space-y-4">
+            <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-5 shadow-xs space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
-                        <p class="font-bold text-sm text-slate-900">{{ $post->name }}</p>
-                        <p class="text-xs text-slate-500">Terisi {{ $post->occupancy }} / {{ $post->capacity }} jiwa · Koordinat {{ $post->latitude }}, {{ $post->longitude }}</p>
+                        <h2 class="text-sm font-extrabold text-[#0F2A1D]">Daftar Titik Posko Evakuasi Desa</h2>
+                        <p class="text-[11px] text-slate-500">Tercatat {{ $posts->count() }} posko evakuasi di Desa {{ $village->name }}</p>
                     </div>
-                    <span class="px-2.5 py-1 rounded-full text-xs font-bold {{ $post->status === 'aktif' ? 'bg-[#E4F0E7] text-[#1B6B3A]' : 'bg-amber-100 text-amber-800' }}">
-                        {{ ucfirst($post->status) }}
+                    <span class="px-2.5 py-1 rounded-full bg-[#E3EED4] text-[#0F2A1D] text-xs font-bold border border-[#AEC3B0]/40">
+                        {{ $posts->where('status', 'aktif')->count() }} Posko Siaga
                     </span>
                 </div>
-            @empty
-                <p class="text-sm text-slate-500">Belum ada posko terdaftar di desa ini.</p>
-            @endforelse
+
+                <div class="space-y-3">
+                    @forelse($posts as $post)
+                        @php
+                            $percentage = $post->capacity > 0 ? min(100, round(($post->occupancy / $post->capacity) * 100)) : 0;
+                            $barColor = $percentage >= 90 ? 'bg-red-500' : ($percentage >= 70 ? 'bg-amber-500' : 'bg-emerald-600');
+                        @endphp
+                        <div class="p-4 rounded-2xl border border-slate-200 bg-[#F8FAF9] hover:border-[#1B6B3A]/40 transition-all space-y-3 shadow-2xs">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h3 class="font-extrabold text-sm text-[#0F2A1D]">{{ $post->name }}</h3>
+                                    <p class="text-[11px] text-slate-500 font-mono mt-0.5">GPS: {{ $post->latitude }}, {{ $post->longitude }}</p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider {{ $post->status === 'aktif' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : ($post->status === 'penuh' ? 'bg-red-100 text-red-800 border border-red-300' : 'bg-slate-100 text-slate-700') }}">
+                                    {{ $post->status }}
+                                </span>
+                            </div>
+
+                            <!-- Kapasitas & Progress Bar Pengungsi -->
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-semibold text-slate-600">Daya Tampung Pengungsi:</span>
+                                    <span class="font-extrabold text-[#0F2A1D]">{{ $post->occupancy }} / {{ $post->capacity }} Jiwa ({{ $percentage }}%)</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full {{ $barColor }} rounded-full transition-all duration-300" style="width: {{ $percentage }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-8 text-center text-slate-400 text-xs">
+                            Belum ada posko evakuasi yang didaftarkan untuk Desa {{ $village->name }}. Silakan tambahkan pada form di sisi kanan.
+                        </div>
+                    @endforelse
+                </div>
+            </div>
         </div>
+
+        <!-- KOLOM KANAN (lg:col-span-5): FORM TAMBAH / UPDATE POSKO DESA -->
+        <div class="lg:col-span-5 lg:sticky lg:top-4">
+            <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-5 md:p-6 shadow-xs space-y-4">
+                <div class="pb-2 border-b border-slate-100">
+                    <h2 class="text-sm font-extrabold text-[#0F2A1D]">Tambah / Perbarui Posko Desa</h2>
+                    <p class="text-[11px] text-slate-500">Daftarkan gedung fasilitas umum desa sebagai titik evakuasi siaga banjir</p>
+                </div>
+
+                <form method="POST" action="{{ route('desa.posko.store') }}" class="space-y-3.5">
+                    @csrf
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Posko / Gedung Evakuasi</label>
+                        <input type="text" name="name" required placeholder="Contoh: Gedung Serbaguna Desa {{ $village->name }}" 
+                               class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-[#1B6B3A] outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Latitude GPS</label>
+                            <input type="text" name="latitude" value="{{ $village->latitude }}" required 
+                                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono text-slate-800 focus:ring-2 focus:ring-[#1B6B3A] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Longitude GPS</label>
+                            <input type="text" name="longitude" value="{{ $village->longitude }}" required 
+                                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono text-slate-800 focus:ring-2 focus:ring-[#1B6B3A] outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Kapasitas Maksimal (Jiwa)</label>
+                            <input type="number" name="capacity" value="150" min="1" required 
+                                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-[#1B6B3A] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Terisi (Jiwa)</label>
+                            <input type="number" name="occupancy" value="0" min="0" required 
+                                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-[#1B6B3A] outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Status Kesiapsiagaan Posko</label>
+                        <select name="status" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 bg-white focus:ring-2 focus:ring-[#1B6B3A] outline-none">
+                            <option value="aktif">Aktif (Siaga Menampung Warga)</option>
+                            <option value="penuh">Penuh (Kapasitas Maksimal Terisi)</option>
+                            <option value="nonaktif">Nonaktif (Belum Dibuka)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" 
+                            class="w-full py-2.5 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] text-xs font-black shadow-sm transition-all cursor-pointer">
+                        Simpan Data Posko Desa
+                    </button>
+                </form>
+            </div>
+        </div>
+
     </div>
 
-    <div class="bg-white border border-slate-200 rounded-2xl p-5">
-        <h2 class="text-lg font-extrabold text-slate-900 mb-3">Tambah Posko Evakuasi Desa</h2>
-        <form method="POST" action="{{ route('desa.posko.store') }}" class="space-y-3">
-            @csrf
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Posko</label>
-                <input type="text" name="name" required placeholder="Contoh: Balai Desa Tebas Kuala" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Latitude</label>
-                    <input type="text" name="latitude" value="{{ $village->latitude }}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Longitude</label>
-                    <input type="text" name="longitude" value="{{ $village->longitude }}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
-                </div>
-            </div>
-            <div class="grid grid-cols-3 gap-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Kapasitas</label>
-                    <input type="number" name="capacity" value="100" min="1" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Terisi</label>
-                    <input type="number" name="occupancy" value="0" min="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Status</label>
-                    <select name="status" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
-                        <option value="aktif">Aktif</option>
-                        <option value="penuh">Penuh</option>
-                        <option value="nonaktif">Nonaktif</option>
-                    </select>
-                </div>
-            </div>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1B6B3A] text-white text-sm font-bold">Simpan Posko</button>
-        </form>
-    </div>
 </div>
 @endsection
