@@ -375,7 +375,7 @@
     </nav>
 
     <!-- MODAL PANDUAN SIAGA BANJIR KABUPATEN SAMBAS -->
-    <div id="modal-panduan-banjir" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs transition-opacity duration-300">
+    <div id="modal-panduan-banjir" style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs transition-opacity duration-300">
         <div class="bg-white border border-[#AEC3B0]/60 rounded-3xl p-6 shadow-2xl max-w-lg w-full space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-[#AEC3B0]/30">
                 <div class="flex items-center gap-2.5">
@@ -429,26 +429,6 @@
             </div>
         </div>
     </div>
-        
-        @if(session('success'))
-            <div class="rounded-2xl bg-[#E3EED4] border border-[#AEC3B0] text-[#0F2A1D] px-4 py-3 text-sm font-semibold shadow-sm flex items-center justify-between">
-                <span>{{ session('success') }}</span>
-                <button onclick="this.parentElement.remove()" class="text-[#375534] hover:text-black font-bold">&times;</button>
-            </div>
-        @endif
-
-        @if($errors->any())
-            <div class="rounded-2xl bg-red-50 border border-red-200 text-red-800 px-4 py-3 text-sm shadow-sm">
-                <ul class="list-disc pl-5 space-y-1">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        @yield('content')
-    </div>
 
     <!-- SCRIPT EXPANDABLE SIDEBAR -->
     <script>
@@ -471,11 +451,15 @@
 
         function bukaPanduanBanjir() {
             const modal = document.getElementById('modal-panduan-banjir');
-            if (modal) modal.classList.remove('hidden');
+            if (modal) {
+                modal.style.display = 'flex';
+            }
         }
         function tutupPanduanBanjir() {
             const modal = document.getElementById('modal-panduan-banjir');
-            if (modal) modal.classList.add('hidden');
+            if (modal) {
+                modal.style.display = 'none';
+            }
         }
 
         // Baca preferensi tersimpan & aktifkan pop-up saat icon diklik pada mode collapsed

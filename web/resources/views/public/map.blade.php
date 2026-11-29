@@ -162,7 +162,7 @@
 
     <!-- MODAL PENGATURAN PROFIL & BEBAS GANTI PP (FOTO PROFIL / PILIHAN WARNA BEBAS) -->
     @auth
-    <div id="profile-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs transition-opacity duration-300">
+    <div id="profile-modal" style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs transition-opacity duration-300">
         <div class="bg-white border border-[#AEC3B0]/60 rounded-3xl p-6 shadow-2xl max-w-md w-full space-y-5 animate-in fade-in zoom-in-95">
             <!-- Header Modal -->
             <div class="flex items-center justify-between pb-3 border-b border-[#AEC3B0]/30">
@@ -258,10 +258,10 @@
     @endauth
 
     <!-- GRID UTAMA: MAPS HERO + SIDE CARDS (MENUMPUK RAPI DI MOBILE, SIDE-BY-SIDE DI DESKTOP) -->
-    <div class="flex flex-col lg:grid lg:grid-cols-12 gap-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         
         <!-- KOLOM KIRI (PETA UTAMA LEBAR / HERO MAP CARD - 8 KOLOM) -->
-        <div class="w-full lg:col-span-8 bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm flex flex-col justify-between relative overflow-hidden">
+        <div class="lg:col-span-8 bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm flex flex-col justify-between relative overflow-hidden">
             
             <!-- Header Mini di Atas Peta -->
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -313,7 +313,7 @@
         </div>
 
         <!-- KOLOM KANAN: PANEL KARTU INFORMASI DESA (MENUMPUK RAPI DI MOBILE, 4 KOLOM DI DESKTOP) -->
-        <aside class="w-full lg:col-span-4 space-y-3.5">
+        <aside class="lg:col-span-4 space-y-3.5">
             @if($selectedVillage)
                 <!-- Kartu 1: Profil Desa Terpilih -->
                 <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm relative overflow-hidden">
@@ -458,12 +458,16 @@ function openProfileModal() {
     applyAvatarToElement('modal-preview-img', 'modal-preview-initial', 'modal-preview-avatar', tempAvatarPhoto, tempAvatarColor);
 
     const modal = document.getElementById('profile-modal');
-    if (modal) modal.classList.remove('hidden');
+    if (modal) {
+        modal.style.display = 'flex';
+    }
 }
 
 function closeProfileModal() {
     const modal = document.getElementById('profile-modal');
-    if (modal) modal.classList.add('hidden');
+    if (modal) {
+        modal.style.display = 'none';
+    }
 }
 
 function handlePpFileSelect(e) {
