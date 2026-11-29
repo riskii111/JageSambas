@@ -205,7 +205,7 @@ class JageSambasRbacTest extends TestCase
             'village_id' => $this->tebasKuala->id,
             'latitude' => 1.2190,
             'longitude' => 109.1700,
-            'water_level' => 'sebetis',
+            'water_level' => 'selutut',
             'description' => 'Genangan di RT 01 Tebas Kuala.',
             'status' => FloodReport::STATUS_MENUNGGU,
         ]);
@@ -218,8 +218,14 @@ class JageSambasRbacTest extends TestCase
         $response->assertSee('Pantauan Desa');
         $response->assertSee('Verifikasi Laporan');
         $response->assertSee('Kelola Posko');
+        $response->assertSee('Riwayat & Rekap');
         $response->assertDontSee('Laporan Saya');
         $response->assertDontSee('Pusdalops BPBD');
+
+        // Buka halaman Riwayat & Rekap (/desa/riwayat-rekap)
+        $rekapResponse = $this->get('/desa/riwayat-rekap')->assertOk();
+        $rekapResponse->assertSee('Riwayat & Rekapitulasi Laporan Banjir Desa');
+        $rekapResponse->assertSee('Cetak Rekap Laporan');
 
         // Operator memverifikasi laporan dengan catatan petugas
         $note = 'Petugas Posko Tebas Kuala telah melakukan pengecekan dan bantuan telah disalurkan.';

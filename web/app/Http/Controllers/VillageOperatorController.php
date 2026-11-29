@@ -24,11 +24,88 @@ class VillageOperatorController extends Controller
         ];
 
         $recentReports = FloodReport::where('village_id', $village->id)
+            ->with('reporter')
             ->latest()
-            ->limit(5)
+            ->limit(10)
             ->get();
 
-        return view('desa.dashboard', compact('village', 'counts', 'recentReports'));
+        // 1. Data Tren 7 Hari Terakhir
+        $trendLabels = [];
+        $trendCounts = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i);
+            $trendLabels[] = $date->translatedFormat('d M');
+            $trendCounts[] = FloodReport::where('village_id', $village->id)
+                ->whereDate('created_at', $date->toDateString())
+                ->count();
+        }
+
+        // 2. Data Distribusi Tingkat Ketinggian Air
+        $waterLabels = [];
+        $waterCounts = [];
+        foreach (FloodReport::waterLevelLabels() as $key => $lbl) {
+            $shortLabel = explode(' (', $lbl)[0];
+            $waterLabels[] = $shortLabel;
+            $waterCounts[] = FloodReport::where('village_id', $village->id)
+                ->where('water_level', $key)
+                ->count();
+        }
+
+        return view('desa.dashboard', compact(
+            'village', 
+            'counts', 
+            'recentReports', 
+            'trendLabels', 
+            'trendCounts', 
+            'waterLabels', 
+            'waterCounts'
+        ));
+    }
+
+    public function rekapIndex(Request $request): View
+    {
+        $village = $this->operatorVillage($request);
+
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+        $status = $request->input('status');
+
+        $query = FloodReport::with(['reporter', 'village.district'])
+            ->where('village_id', $village->id);
+
+        if ($startDate) {
+            $query->whereDate('created_at', '>=', $startDate);
+        }
+        if ($endDate) {
+            $query->whereDate('created_at', '<=', $endDate);
+        }
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        $reports = $query->latest('created_at')->get();
+
+        $totalReports = $reports->count();
+        $verifiedReports = $reports->where('status', FloodReport::STATUS_TERVERIFIKASI)->count();
+        
+        $waterLevelCounts = $reports->groupBy('water_level')->map->count();
+        $mostFrequentKey = $waterLevelCounts->sortDesc()->keys()->first();
+        $mostFrequentWaterLevel = $mostFrequentKey 
+            ? (FloodReport::waterLevelLabels()[$mostFrequentKey] ?? $mostFrequentKey)
+            : 'Belum Ada';
+
+        return view('desa.rekap', [
+            'village' => $village,
+            'reports' => $reports,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'selectedStatus' => $status,
+            'totalReports' => $totalReports,
+            'verifiedReports' => $verifiedReports,
+            'mostFrequentWaterLevel' => $mostFrequentWaterLevel,
+            'statusLabels' => FloodReport::statusLabels(),
+            'waterLevels' => FloodReport::waterLevelLabels(),
+        ]);
     }
 
     public function verifikasiIndex(Request $request): View

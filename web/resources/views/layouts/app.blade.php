@@ -206,10 +206,37 @@
         body.guest-mode .maplibregl-ctrl-group {
             border: 1px solid rgba(198, 183, 162, 0.8) !important;
         }
+        /* ======================================================== */
+        /* PALET WARNA KHUSUS PENGGUNA OPERATOR DESA (60/30/10 RULE) */
+        /* ======================================================== */
+        body.operator-mode {
+            background-color: #F4F4F8 !important;
+            color: #0C0C14 !important;
+        }
+        body.operator-mode .bg-white {
+            background-color: #FFFFFF !important;
+            border-color: #E4E4EC !important;
+        }
+        @media print {
+            #main-sidebar, nav, header:not(.print-header), button, .no-print {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            main {
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+            }
+        }
     </style>
     @stack('head')
 </head>
-<body class="{{ auth()->check() ? 'bg-[#F8FAF9] text-[#0F2A1D] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3' : 'guest-mode bg-[#F3ECE2] text-[#531B24] min-h-screen antialiased flex flex-col' }}">
+<body class="{{ auth()->check() ? (auth()->user()->isOperatorDesa() ? 'operator-mode bg-[#F4F4F8] text-[#0C0C14] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3' : 'bg-[#F8FAF9] text-[#0F2A1D] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3') : 'guest-mode bg-[#F3ECE2] text-[#531B24] min-h-screen antialiased flex flex-col' }}">
 
     @guest
     <!-- ======================================================== -->
@@ -291,12 +318,13 @@
     @auth
     <!-- SIDEBAR MENGAMBANG PRESISI DESKTOP (KHUSUS WARGA / ADMIN LOGIN) -->
     <aside id="main-sidebar" 
-           class="relative is-collapsed hidden md:flex flex-col bg-[#0F2A1D] text-white py-4 px-2.5 shadow-xl shrink-0 sticky top-3 z-40 select-none overflow-visible">
+           class="relative is-collapsed hidden md:flex flex-col {{ auth()->user()->isOperatorDesa() ? 'text-white' : 'bg-[#0F2A1D] text-white' }} py-4 px-2.5 shadow-xl shrink-0 sticky top-3 z-40 select-none overflow-visible no-print"
+           @if(auth()->user()->isOperatorDesa()) style="background: linear-gradient(180deg, #0C0C14 0%, #44142C 100%); border: 1px solid rgba(68, 20, 44, 0.4);" @endif>
         
         <!-- Tombol Toggle Collapse (< / >) Menempel Tepat di Garis Tepi Kanan Sidebar (-right-3.5 top-6, Ukuran 28px x 28px) -->
         <button type="button" 
                 onclick="toggleSidebar()"
-                class="absolute -right-3.5 top-6 w-7 h-7 rounded-full bg-[#0F2A1D] hover:bg-[#375534] border border-[#AEC3B0]/60 text-[#E3EED4] flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-md z-50 cursor-pointer outline-none"
+                class="absolute -right-3.5 top-6 w-7 h-7 rounded-full {{ auth()->user()->isOperatorDesa() ? 'bg-[#0C0C14] hover:bg-[#642444] border border-[#642444]/60 text-[#E4E4EC]' : 'bg-[#0F2A1D] hover:bg-[#375534] border border-[#AEC3B0]/60 text-[#E3EED4]' }} flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-md z-50 cursor-pointer outline-none no-print"
                 title="Buka / Tutup Sidebar">
             <svg id="toggle-icon" class="w-3.5 h-3.5 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
@@ -307,19 +335,19 @@
         <div class="flex flex-col gap-2">
             <div class="flex items-center gap-2.5 px-1 overflow-hidden">
                 <a href="{{ route('public.map') }}" class="flex items-center gap-2.5 overflow-hidden shrink-0 group outline-none">
-                    <!-- Logo dengan Background Cream (#E3EED4) & Animasi Glow -->
-                    <div class="w-10 h-10 rounded-xl bg-[#E3EED4] border border-[#AEC3B0]/60 p-1 flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_0_18px_rgba(227,238,212,0.7)] shadow-sm shrink-0">
+                    <!-- Logo dengan Background Cream / Mist & Animasi Glow -->
+                    <div class="w-10 h-10 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#E4E4EC] border border-[#642444]/40' : 'bg-[#E3EED4] border border-[#AEC3B0]/60' }} p-1 flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_0_18px_rgba(227,238,212,0.7)] shadow-sm shrink-0">
                         <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
                     </div>
                     <!-- Teks Judul (Muncul Saat Melebar) -->
                     <div class="sidebar-text whitespace-nowrap overflow-hidden">
-                        <h2 class="font-extrabold text-sm text-[#E3EED4] leading-tight tracking-tight">JageSambas</h2>
-                        <p class="text-[10px] text-[#AEC3B0] font-medium">Siaga Banjir Sambas</p>
+                        <h2 class="font-extrabold text-sm {{ auth()->user()->isOperatorDesa() ? 'text-[#E4E4EC]' : 'text-[#E3EED4]' }} leading-tight tracking-tight">JageSambas</h2>
+                        <p class="text-[10px] {{ auth()->user()->isOperatorDesa() ? 'text-[#E4E4EC]/70' : 'text-[#AEC3B0]' }} font-medium">Siaga Banjir Sambas</p>
                     </div>
                 </a>
             </div>
 
-            <div class="w-full h-px bg-[#AEC3B0]/20 my-1"></div>
+            <div class="w-full h-px {{ auth()->user()->isOperatorDesa() ? 'bg-[#642444]/30' : 'bg-[#AEC3B0]/20' }} my-1"></div>
         </div>
 
         <!-- BAGIAN FITUR/NAVIGASI BERDASARKAN ROLE PENGGUNA -->
@@ -435,7 +463,7 @@
                 <!-- ======================================================== -->
                 <!-- 1. Peta & Pantauan Desa -->
                 <a href="{{ route('desa.dashboard') }}" 
-                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.dashboard') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.dashboard') ? 'bg-[#642444] text-white ring-1 ring-[#642444] active-glow font-bold shadow-sm' : 'text-[#E4E4EC]/80 hover:text-white hover:bg-white/10' }}"
                    title="Peta & Pantauan Desa">
                     <div class="sidebar-icon-box shrink-0">
                         <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -443,19 +471,19 @@
                         </svg>
                     </div>
                     <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
-                        <span>Peta & Pantauan Desa</span>
+                        <span>Peta &amp; Pantauan Desa</span>
                     </div>
                     <div class="sidebar-popup">
-                        <div class="bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#AEC3B0]/50 relative">
-                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F2A1D] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
-                            <span>Peta & Pantauan Desa</span>
+                        <div class="bg-[#0C0C14] text-[#E4E4EC] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#642444]/60 relative">
+                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0C0C14] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                            <span>Peta &amp; Pantauan Desa</span>
                         </div>
                     </div>
                 </a>
 
                 <!-- 2. Verifikasi Laporan Masuk -->
                 <a href="{{ route('desa.verifikasi') }}" 
-                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.verifikasi') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.verifikasi') ? 'bg-[#642444] text-white ring-1 ring-[#642444] active-glow font-bold shadow-sm' : 'text-[#E4E4EC]/80 hover:text-white hover:bg-white/10' }}"
                    title="Verifikasi Laporan Masuk">
                     <div class="sidebar-icon-box shrink-0 text-emerald-300">
                         <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -466,8 +494,8 @@
                         <span>Verifikasi Laporan</span>
                     </div>
                     <div class="sidebar-popup">
-                        <div class="bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#AEC3B0]/50 relative">
-                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F2A1D] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                        <div class="bg-[#0C0C14] text-[#E4E4EC] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#642444]/60 relative">
+                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0C0C14] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
                             <span>Verifikasi Laporan</span>
                         </div>
                     </div>
@@ -475,7 +503,7 @@
 
                 <!-- 3. Kelola Posko Desa -->
                 <a href="{{ route('desa.posko') }}" 
-                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.posko') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.posko') ? 'bg-[#642444] text-white ring-1 ring-[#642444] active-glow font-bold shadow-sm' : 'text-[#E4E4EC]/80 hover:text-white hover:bg-white/10' }}"
                    title="Kelola Posko Desa">
                     <div class="sidebar-icon-box shrink-0">
                         <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -483,12 +511,32 @@
                         </svg>
                     </div>
                     <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
-                        <span>Kelola Posko Desa</span>
+                        <span>Kelola Posko</span>
                     </div>
                     <div class="sidebar-popup">
-                        <div class="bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#AEC3B0]/50 relative">
-                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F2A1D] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
-                            <span>Kelola Posko Desa</span>
+                        <div class="bg-[#0C0C14] text-[#E4E4EC] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#642444]/60 relative">
+                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0C0C14] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                            <span>Kelola Posko</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- 4. Riwayat & Rekap Laporan -->
+                <a href="{{ route('desa.rekap') }}" 
+                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.rekap') ? 'bg-[#642444] text-white ring-1 ring-[#642444] active-glow font-bold shadow-sm' : 'text-[#E4E4EC]/80 hover:text-white hover:bg-white/10' }}"
+                   title="Riwayat & Rekap Laporan">
+                    <div class="sidebar-icon-box shrink-0">
+                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
+                        <span>Riwayat &amp; Rekap</span>
+                    </div>
+                    <div class="sidebar-popup">
+                        <div class="bg-[#0C0C14] text-[#E4E4EC] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#642444]/60 relative">
+                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0C0C14] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                            <span>Riwayat &amp; Rekap</span>
                         </div>
                     </div>
                 </a>
@@ -685,10 +733,11 @@
         </nav>
         @elseif(auth()->user()->isOperatorDesa())
         <!-- MODE OPERATOR DESA -->
-        <nav class="md:hidden fixed bottom-0 inset-x-0 h-16 bg-[#0F2A1D] border-t border-[#AEC3B0]/30 shadow-2xl z-50 flex items-center justify-around px-2 select-none">
+        <nav class="md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#44142C]/40 shadow-2xl z-50 flex items-center justify-around px-2 select-none no-print"
+             style="background: linear-gradient(180deg, #0C0C14 0%, #44142C 100%);">
             <!-- 1. Pantauan Desa -->
             <a href="{{ route('desa.dashboard') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.dashboard') ? 'text-[#E3EED4] font-bold' : 'text-[#AEC3B0] hover:text-[#E3EED4]' }}">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.dashboard') ? 'text-white font-black' : 'text-[#E4E4EC]/70 hover:text-white' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                 </svg>
@@ -697,7 +746,7 @@
 
             <!-- 2. Verifikasi Laporan -->
             <a href="{{ route('desa.verifikasi') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.verifikasi') ? 'text-[#E3EED4] font-bold' : 'text-[#AEC3B0] hover:text-[#E3EED4]' }}">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.verifikasi') ? 'text-white font-black' : 'text-[#E4E4EC]/70 hover:text-white' }}">
                 <div class="relative">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -708,11 +757,20 @@
 
             <!-- 3. Kelola Posko Desa -->
             <a href="{{ route('desa.posko') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.posko') ? 'text-[#E3EED4] font-bold' : 'text-[#AEC3B0] hover:text-[#E3EED4]' }}">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.posko') ? 'text-white font-black' : 'text-[#E4E4EC]/70 hover:text-white' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
-                <span class="text-[10px] mt-0.5">Posko Desa</span>
+                <span class="text-[10px] mt-0.5">Posko</span>
+            </a>
+
+            <!-- 4. Riwayat & Rekap -->
+            <a href="{{ route('desa.rekap') }}" 
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.rekap') ? 'text-white font-black' : 'text-[#E4E4EC]/70 hover:text-white' }}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span class="text-[10px] mt-0.5">Rekap</span>
             </a>
         </nav>
         @elseif(auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin')
