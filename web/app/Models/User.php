@@ -24,6 +24,7 @@ class User extends Authenticatable
         'email_verified_at',
         'password',
         'role',
+        'officer_id',
         'phone',
         'village_id',
         'is_active',

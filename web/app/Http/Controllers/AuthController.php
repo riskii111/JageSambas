@@ -25,6 +25,8 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'string'],
             'password' => ['required', 'string'],
+            'officer_id' => ['nullable', 'string', 'max:60'],
+            'login_mode' => ['nullable', 'in:warga,petugas'],
         ]);
 
         $field = filter_var($credentials['email'], FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
@@ -40,9 +42,27 @@ class AuthController extends Controller
                 ->with('success', "Akun Anda belum diverifikasi. Kode OTP 6 digit baru telah dikirim ke {$candidate->email}.");
         }
 
+        // Validasi ID Resmi Petugas (NRP Pusdalops / Kode Operator Desa) untuk akun Petugas
+        if ($candidate && in_array($candidate->role, [User::ROLE_OPERATOR_DESA, User::ROLE_ADMIN_BPBD], true)) {
+            $inputOfficerId = strtoupper(trim((string) ($credentials['officer_id'] ?? '')));
+            $expectedOfficerId = strtoupper(trim((string) $candidate->officer_id));
+
+            if ($inputOfficerId === '') {
+                return back()
+                    ->withInput($request->only(['email', 'officer_id', 'login_mode']))
+                    ->withErrors(['officer_id' => 'Akun Petugas (Operator Desa / Admin BPBD) wajib mengisi ID Petugas Resmi (contoh: PUSDALOPS-6101-001 atau OPD-61.01.02.2001).']);
+            }
+
+            if ($expectedOfficerId !== '' && $inputOfficerId !== $expectedOfficerId) {
+                return back()
+                    ->withInput($request->only(['email', 'officer_id', 'login_mode']))
+                    ->withErrors(['officer_id' => 'ID Petugas Resmi (NRP Pusdalops / Kode Operator Desa) tidak cocok dengan akun petugas ini.']);
+            }
+        }
+
         if (! Auth::attempt([$field => $credentials['email'], 'password' => $credentials['password'], 'is_active' => true], $request->boolean('remember'))) {
             return back()
-                ->withInput($request->only('email'))
+                ->withInput($request->only(['email', 'officer_id', 'login_mode']))
                 ->withErrors(['email' => 'Email/nomor HP atau kata sandi tidak sesuai, atau akun nonaktif.']);
         }
 

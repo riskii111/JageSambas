@@ -74,6 +74,7 @@ class JageSambasRbacTest extends TestCase
             'name' => 'Operator Tebas',
             'email' => 'op.tebas@test.local',
             'role' => User::ROLE_OPERATOR_DESA,
+            'officer_id' => 'OPD-61.01.02.2001',
             'village_id' => $this->tebasKuala->id,
             'password' => 'password',
             'is_active' => true,
@@ -83,6 +84,7 @@ class JageSambasRbacTest extends TestCase
             'name' => 'Admin BPBD',
             'email' => 'bpbd@test.local',
             'role' => User::ROLE_ADMIN_BPBD,
+            'officer_id' => 'PUSDALOPS-6101-001',
             'password' => 'password',
             'is_active' => true,
         ]);
@@ -315,5 +317,31 @@ class JageSambasRbacTest extends TestCase
         $this->assertTrue($user->fresh()->is_active);
         $this->assertNotNull($user->fresh()->email_verified_at);
         $this->assertNull($user->fresh()->otp_code);
+    }
+
+    public function test_officer_login_requires_matching_official_officer_id(): void
+    {
+        // Petugas login tanpa officer_id -> ditolak
+        $this->post('/login', [
+            'email' => 'bpbd@test.local',
+            'password' => 'password',
+        ])->assertSessionHasErrors('officer_id');
+        $this->assertGuest();
+
+        // Petugas login dengan officer_id salah -> ditolak
+        $this->post('/login', [
+            'email' => 'bpbd@test.local',
+            'password' => 'password',
+            'officer_id' => 'NIP-SEMBARANG-999',
+        ])->assertSessionHasErrors('officer_id');
+        $this->assertGuest();
+
+        // Petugas login dengan officer_id resmi yang sesuai -> berhasil
+        $this->post('/login', [
+            'email' => 'bpbd@test.local',
+            'password' => 'password',
+            'officer_id' => 'PUSDALOPS-6101-001',
+        ])->assertRedirect('/bpbd/dashboard');
+        $this->assertAuthenticatedAs($this->adminBpbd);
     }
 }

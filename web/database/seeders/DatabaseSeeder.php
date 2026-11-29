@@ -109,24 +109,26 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $operatorTebas = User::firstOrCreate(
+        $operatorTebas = User::updateOrCreate(
             ['email' => 'operator.tebas@jagesambas.test'],
             [
                 'name' => 'Hendra Saputra (Operator Tebas Kuala)',
                 'phone' => '085211112222',
                 'role' => User::ROLE_OPERATOR_DESA,
+                'officer_id' => 'OPD-' . ($tebasKuala?->code_adm4 ?? '61.01.02.2001'),
                 'village_id' => $tebasKuala?->id,
                 'password' => 'password',
                 'is_active' => true,
             ]
         );
 
-        $bpbd = User::firstOrCreate(
+        $bpbd = User::updateOrCreate(
             ['email' => 'bpbd@jagesambas.test'],
             [
                 'name' => 'Rina Mariana (Pusdalops BPBD)',
                 'phone' => '085233334444',
                 'role' => User::ROLE_ADMIN_BPBD,
+                'officer_id' => 'PUSDALOPS-6101-001',
                 'village_id' => null,
                 'password' => 'password',
                 'is_active' => true,

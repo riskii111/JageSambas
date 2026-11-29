@@ -138,8 +138,14 @@ class BpbdAdminController extends Controller
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:30'],
             'village_id' => ['required', 'exists:villages,id'],
+            'officer_id' => ['nullable', 'string', 'max:60'],
             'password' => ['required', 'string', 'min:6'],
         ]);
+
+        $village = Village::findOrFail($data['village_id']);
+        $officerId = ! empty($data['officer_id'])
+            ? strtoupper(trim($data['officer_id']))
+            : 'OPD-' . ($village->code_adm4 ?? $village->id);
 
         $operator = User::create([
             'name' => $data['name'],
@@ -147,6 +153,7 @@ class BpbdAdminController extends Controller
             'phone' => $data['phone'] ?? null,
             'village_id' => $data['village_id'],
             'role' => User::ROLE_OPERATOR_DESA,
+            'officer_id' => $officerId,
             'password' => $data['password'],
             'is_active' => true,
         ]);
@@ -154,11 +161,11 @@ class BpbdAdminController extends Controller
         AuditLog::record(
             $request->user()->id,
             'create_operator_desa',
-            "Menambahkan akun Operator Desa {$operator->name}",
+            "Menambahkan akun Operator Desa {$operator->name} (ID: {$officerId})",
             $operator
         );
 
-        return redirect()->route('bpbd.operator')->with('success', "Akun Operator Desa {$operator->name} berhasil dibuat.");
+        return redirect()->route('bpbd.operator')->with('success', "Akun Operator Desa {$operator->name} berhasil dibuat dengan ID Petugas: {$officerId}.");
     }
 
     public function auditLog(): View
