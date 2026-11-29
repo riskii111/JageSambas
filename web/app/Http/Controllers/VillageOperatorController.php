@@ -8,6 +8,7 @@ use App\Models\FloodReport;
 use App\Models\Village;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class VillageOperatorController extends Controller
@@ -16,19 +17,7 @@ class VillageOperatorController extends Controller
     {
         $village = $this->operatorVillage($request);
 
-        $counts = [
-            'menunggu' => FloodReport::where('village_id', $village->id)->where('status', FloodReport::STATUS_MENUNGGU)->count(),
-            'ditinjau' => FloodReport::where('village_id', $village->id)->where('status', FloodReport::STATUS_DITINJAU)->count(),
-            'terverifikasi' => FloodReport::where('village_id', $village->id)->where('status', FloodReport::STATUS_TERVERIFIKASI)->count(),
-            'posko_aktif' => EvacuationPost::where('village_id', $village->id)->where('status', 'aktif')->count(),
-        ];
-
-        $recentReports = FloodReport::where('village_id', $village->id)
-            ->latest()
-            ->limit(5)
-            ->get();
-
-        return view('desa.dashboard', compact('village', 'counts', 'recentReports'));
+        return view('desa.dashboard', compact('village'));
     }
 
     public function verifikasiIndex(Request $request): View
@@ -147,11 +136,21 @@ class VillageOperatorController extends Controller
 
     private function operatorVillage(Request $request): Village
     {
-        $village = $request->user()->village;
+        $user = $request->user();
+        if (! $user || ! $user->village_id) {
+            abort(403, 'Akun Operator Desa belum dikaitkan dengan desa tugas.');
+        }
+
+        $village = Cache::remember("operator_village_v1_{$user->village_id}", 300, function () use ($user) {
+            return Village::select(Village::LIST_COLUMNS)->with('district')->find($user->village_id);
+        });
+
         if (! $village) {
             abort(403, 'Akun Operator Desa belum dikaitkan dengan desa tugas.');
         }
 
-        return $village->load('district');
+        $user->setRelation('village', $village);
+
+        return $village;
     }
 }

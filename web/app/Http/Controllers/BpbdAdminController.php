@@ -77,8 +77,8 @@ class BpbdAdminController extends Controller
 
     public function laporan(Request $request): View
     {
-        $districts = District::orderBy('name')->get();
-        $reports = FloodReport::with(['village.district', 'reporter'])
+        $districts = Cache::remember('districts_only_v1', 3600, fn () => District::orderBy('name')->get());
+        $reports = FloodReport::with(['village' => fn ($q) => $q->select(Village::LIST_COLUMNS)->with('district'), 'reporter'])
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
             ->when($request->filled('district_id'), function ($q) use ($request) {
                 $q->whereHas('village', fn ($vq) => $vq->where('district_id', $request->integer('district_id')));
@@ -116,21 +116,10 @@ class BpbdAdminController extends Controller
 
     public function modelAi(): View
     {
-        $models = SusceptibilityModel::with('publisher')->latest()->get();
+        $models = Cache::remember('bpbd_models_list_v1', 120, fn () => SusceptibilityModel::latest()->get());
         $publishedModel = $models->firstWhere('status', 'published') ?? $models->first();
-        $kpis = [
-            'total_reports' => FloodReport::count(),
-            'verified_reports' => FloodReport::where('status', FloodReport::STATUS_TERVERIFIKASI)->count(),
-            'alert_villages' => Village::whereIn('official_alert_status', ['waspada', 'siaga', 'awas'])->count(),
-        ];
-        $priorityVillages = Village::select(Village::LIST_COLUMNS)
-            ->with('district')
-            ->orderByRaw("CASE official_alert_status WHEN 'awas' THEN 1 WHEN 'siaga' THEN 2 WHEN 'waspada' THEN 3 ELSE 4 END")
-            ->orderBy('name')
-            ->limit(12)
-            ->get();
 
-        return view('bpbd.model-ai', compact('models', 'publishedModel', 'kpis', 'priorityVillages'));
+        return view('bpbd.model-ai', compact('models', 'publishedModel'));
     }
 
     public function publishModel(Request $request, SusceptibilityModel $model): RedirectResponse
@@ -142,6 +131,9 @@ class BpbdAdminController extends Controller
             'published_by' => $request->user()->id,
             'published_at' => now(),
         ]);
+
+        Cache::forget('bpbd_models_list_v1');
+        Cache::forget('published_susceptibility_model_v1');
 
         AuditLog::record(
             $request->user()->id,
@@ -160,7 +152,9 @@ class BpbdAdminController extends Controller
             ->orderBy('name')
             ->get();
 
-        $villages = Village::select(['id', 'district_id', 'code_adm4', 'name'])->with('district')->orderBy('name')->get();
+        $villages = Cache::remember('bpbd_operator_villages_slim_v1', 3600, function () {
+            return Village::select(['id', 'district_id', 'code_adm4', 'name'])->with('district')->orderBy('name')->get();
+        });
 
         return view('bpbd.operator', compact('operators', 'villages'));
     }
