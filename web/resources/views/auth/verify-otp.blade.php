@@ -24,6 +24,14 @@
                 </span>
             </div>
 
+            @if($user->officer_id)
+                <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-xs text-emerald-950">
+                    <span class="font-bold uppercase tracking-wider text-[10px] text-[#14492A] block">ID Petugas Resmi Anda ({{ $user->roleLabel() }})</span>
+                    <span class="font-mono-num text-sm font-bold text-slate-900 mt-1 block">{{ $user->officer_id }}</span>
+                    <span class="text-[11px] text-emerald-800 mt-0.5 block">Catat ID Petugas ini untuk digunakan saat masuk melalui Tab Petugas Desa / BPBD.</span>
+                </div>
+            @endif
+
             @if($isDevMailer)
                 <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-900">
                     <div class="flex items-center justify-between">

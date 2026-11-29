@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\District;
 use App\Models\User;
+use App\Models\Village;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -83,15 +84,45 @@ class AuthController extends Controller
     public function register(Request $request): RedirectResponse
     {
         $data = $request->validate([
+            'register_mode' => ['nullable', 'in:warga,petugas'],
+            'role' => ['nullable', 'in:warga,operator_desa,admin_bpbd'],
+            'officer_id' => ['nullable', 'string', 'max:60'],
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150'],
             'phone' => ['required', 'string', 'max:30'],
-            'village_id' => ['required', 'exists:villages,id'],
+            'village_id' => ['nullable', 'exists:villages,id'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ], [
             'password.min' => 'Kata sandi minimal terdiri dari 6 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
+
+        $mode = $data['register_mode'] ?? 'warga';
+        $role = $mode === 'petugas'
+            ? ($data['role'] ?? User::ROLE_OPERATOR_DESA)
+            : User::ROLE_WARGA;
+
+        if (in_array($role, [User::ROLE_WARGA, User::ROLE_OPERATOR_DESA], true) && empty($data['village_id'])) {
+            return back()
+                ->withInput($request->except(['password', 'password_confirmation']))
+                ->withErrors(['village_id' => 'Silakan pilih desa domisili / wilayah desa tugas di Kabupaten Sambas.']);
+        }
+
+        // Bangkitkan atau validasi ID Petugas Resmi (NRP Pusdalops / Kode Operator Desa)
+        $officerId = null;
+        if ($role === User::ROLE_OPERATOR_DESA) {
+            $village = Village::find($data['village_id']);
+            $officerId = ! empty($data['officer_id'])
+                ? strtoupper(trim($data['officer_id']))
+                : 'OPD-' . ($village?->code_adm4 ?? $data['village_id']);
+        } elseif ($role === User::ROLE_ADMIN_BPBD) {
+            if (! empty($data['officer_id'])) {
+                $officerId = strtoupper(trim($data['officer_id']));
+            } else {
+                $nextNum = User::where('role', User::ROLE_ADMIN_BPBD)->count() + 1;
+                $officerId = 'PUSDALOPS-6101-' . str_pad((string) $nextNum, 3, '0', STR_PAD_LEFT);
+            }
+        }
 
         $existing = User::where('email', $data['email'])->first();
 
@@ -106,7 +137,9 @@ class AuthController extends Controller
             $existing->update([
                 'name' => $data['name'],
                 'phone' => $data['phone'],
-                'village_id' => $data['village_id'],
+                'role' => $role,
+                'officer_id' => $officerId,
+                'village_id' => $role === User::ROLE_ADMIN_BPBD ? null : ($data['village_id'] ?? null),
                 'password' => $data['password'],
                 'is_active' => false,
             ]);
@@ -116,8 +149,9 @@ class AuthController extends Controller
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'phone' => $data['phone'],
-                'village_id' => $data['village_id'],
-                'role' => User::ROLE_WARGA,
+                'role' => $role,
+                'officer_id' => $officerId,
+                'village_id' => $role === User::ROLE_ADMIN_BPBD ? null : ($data['village_id'] ?? null),
                 'password' => $data['password'],
                 'is_active' => false,
             ]);
@@ -126,7 +160,7 @@ class AuthController extends Controller
         $this->generateAndSendOtp($user);
         $request->session()->put('otp_user_id', $user->id);
 
-        AuditLog::record($user->id, 'register_warga_otp_sent', "Registrasi warga baru (menunggu OTP email): {$user->email}", $user);
+        AuditLog::record($user->id, 'register_otp_sent', "Registrasi akun {$user->roleLabel()} (menunggu OTP email): {$user->email}", $user);
 
         return redirect()
             ->route('otp.show')
@@ -184,14 +218,18 @@ class AuthController extends Controller
 
         $request->session()->forget('otp_user_id');
 
-        AuditLog::record($user->id, 'verify_warga_otp', "Verifikasi OTP email berhasil untuk akun warga: {$user->email}", $user);
+        AuditLog::record($user->id, 'verify_warga_otp', "Verifikasi OTP email berhasil untuk akun {$user->roleLabel()}: {$user->email}", $user);
 
         Auth::login($user);
         $request->session()->regenerate();
 
+        $msg = $user->officer_id
+            ? "Verifikasi OTP berhasil! Akun {$user->roleLabel()} Anda aktif dengan ID Petugas Resmi: {$user->officer_id}."
+            : 'Verifikasi OTP berhasil! Akun warga Anda telah aktif.';
+
         return redirect()
-            ->route('warga.laporan-saya')
-            ->with('success', 'Verifikasi OTP berhasil! Akun warga Anda telah aktif.');
+            ->route($user->homeRouteName())
+            ->with('success', $msg);
     }
 
     public function resendOtp(Request $request): RedirectResponse
