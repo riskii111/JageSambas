@@ -13,6 +13,16 @@
         border: 1px solid #AEC3B0 !important;
         font-family: 'Plus Jakarta Sans', sans-serif !important;
     }
+    /* Posisi kontrol zoom (+ / -) tepat di bawah tombol GPS Lokasi Saya (40px + margin) */
+    .maplibregl-ctrl-top-right {
+        top: 58px !important;
+        right: 12px !important;
+    }
+    .maplibregl-ctrl-group {
+        border-radius: 12px !important;
+        border: 1px solid rgba(174, 195, 176, 0.6) !important;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+    }
 </style>
 @endpush
 
@@ -139,9 +149,9 @@
                 </select>
             </form>
 
-            <!-- Tombol Lapor Banjir CTA Utama Merapat Bersebelahan Langsung dengan Filter -->
+            <!-- Tombol Lapor Banjir CTA Utama Desktop (Pada Mobile Sembunyi Karena Ada di Fixed Bottom Nav) -->
             <a href="{{ auth()->check() && auth()->user()->isWarga() ? route('warga.lapor') : route('login') }}"
-               class="px-3.5 py-1.5 rounded-xl bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold shadow-xs hover:bg-[#375534] hover:shadow-[0_0_12px_rgba(227,238,212,0.6)] transition-all duration-300 transform hover:scale-[1.02] flex items-center gap-1.5 shrink-0">
+               class="px-3.5 py-1.5 rounded-xl bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold shadow-xs hover:bg-[#375534] hover:shadow-[0_0_12px_rgba(227,238,212,0.6)] transition-all duration-300 transform hover:scale-[1.02] hidden md:flex items-center gap-1.5 shrink-0">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                 </svg>
@@ -247,11 +257,11 @@
     </div>
     @endauth
 
-    <!-- GRID UTAMA: MAPS HERO + SIDE CARDS (SESUAI GAMBAR 2) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <!-- GRID UTAMA: MAPS HERO + SIDE CARDS (MENUMPUK RAPI DI MOBILE, SIDE-BY-SIDE DI DESKTOP) -->
+    <div class="flex flex-col lg:grid lg:grid-cols-12 gap-4">
         
         <!-- KOLOM KIRI (PETA UTAMA LEBAR / HERO MAP CARD - 8 KOLOM) -->
-        <div class="lg:col-span-8 bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm flex flex-col justify-between relative overflow-hidden">
+        <div class="w-full lg:col-span-8 bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm flex flex-col justify-between relative overflow-hidden">
             
             <!-- Header Mini di Atas Peta -->
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -272,7 +282,20 @@
 
             <!-- Kontainer Peta Responsif & Lapang -->
             <div class="rounded-2xl overflow-hidden border border-[#AEC3B0]/30 relative shadow-inner">
-                <div id="public-map" class="w-full h-[520px]"></div>
+                <div id="public-map" class="w-full h-[380px] md:h-[520px]"></div>
+
+                <!-- Tombol Deteksi Lokasi Saya (GPS) 40px x 40px Tepat di Atas Kontrol Zoom (+ / -) -->
+                <div class="absolute top-3 right-3 z-10 flex flex-col items-end pointer-events-auto">
+                    <button type="button" 
+                            onclick="geolocateMe()" 
+                            id="btn-lokasi-saya"
+                            class="w-10 h-10 bg-white hover:bg-[#E3EED4] text-[#0F2A1D] border border-[#AEC3B0]/60 rounded-xl shadow-md flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer group outline-none"
+                            title="Deteksi Lokasi Saya (GPS)">
+                        <svg class="w-5 h-5 text-[#375534] group-hover:text-[#0F2A1D] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>
+                        </svg>
+                    </button>
+                </div>
 
                 <!-- Floating Legenda di Atas Peta (Pojok Kiri Bawah) -->
                 <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur-md border border-[#AEC3B0]/50 rounded-2xl p-2.5 shadow-lg flex flex-wrap items-center gap-3 text-xs font-semibold text-[#0F2A1D] z-10">
@@ -289,8 +312,8 @@
             </div>
         </div>
 
-        <!-- KOLOM KANAN: PANEL KARTU INFORMASI DESA (STYLE GAMBAR 2 - 4 KOLOM) -->
-        <aside class="lg:col-span-4 space-y-3.5">
+        <!-- KOLOM KANAN: PANEL KARTU INFORMASI DESA (MENUMPUK RAPI DI MOBILE, 4 KOLOM DI DESKTOP) -->
+        <aside class="w-full lg:col-span-4 space-y-3.5">
             @if($selectedVillage)
                 <!-- Kartu 1: Profil Desa Terpilih -->
                 <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm relative overflow-hidden">
@@ -507,6 +530,64 @@ document.addEventListener('click', (e) => {
     }
 });
 
+// Variabel & Fungsi Geolokasi GPS (Tombol Lokasi Saya)
+let userGpsMarker = null;
+
+function geolocateMe() {
+    const btn = document.getElementById('btn-lokasi-saya');
+    if (!navigator.geolocation) {
+        alert('Browser Anda tidak mendukung layanan geolokasi GPS.');
+        return;
+    }
+
+    if (btn) {
+        btn.classList.add('animate-pulse');
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
+            if (btn) btn.classList.remove('animate-pulse');
+            const { latitude, longitude } = position.coords;
+            if (window.jageMap) {
+                window.jageMap.flyTo({
+                    center: [longitude, latitude],
+                    zoom: 14,
+                    speed: 1.2
+                });
+
+                if (userGpsMarker) {
+                    userGpsMarker.setLngLat([longitude, latitude]);
+                } else {
+                    // Marker khusus lokasi pengguna dengan style Forest Green
+                    const el = document.createElement('div');
+                    el.className = 'w-7 h-7 rounded-full bg-[#0F2A1D] border-2 border-[#E3EED4] shadow-xl flex items-center justify-center animate-bounce';
+                    el.innerHTML = '<div class="w-2.5 h-2.5 rounded-full bg-[#E3EED4]"></div>';
+
+                    userGpsMarker = new maplibregl.Marker({ element: el })
+                        .setLngLat([longitude, latitude])
+                        .setPopup(new maplibregl.Popup({ offset: 15 }).setHTML(
+                            '<div style="font-size:12px;font-weight:700;color:#0F2A1D;">📍 Lokasi Anda Saat Ini</div>'
+                        ))
+                        .addTo(window.jageMap);
+                }
+            }
+        },
+        (error) => {
+            if (btn) btn.classList.remove('animate-pulse');
+            let pesan = 'Tidak dapat mendeteksi lokasi GPS.';
+            if (error.code === error.PERMISSION_DENIED) {
+                pesan = 'Izin akses lokasi ditolak oleh peramban.';
+            } else if (error.code === error.POSITION_UNAVAILABLE) {
+                pesan = 'Informasi lokasi perangkat tidak tersedia saat ini.';
+            } else if (error.code === error.TIMEOUT) {
+                pesan = 'Waktu permintaan deteksi lokasi habis.';
+            }
+            alert(pesan);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
     // Inisialisasi tampilan Avatar / PP
     refreshAllAvatars();
@@ -530,6 +611,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         center: center,
         zoom: 11
     });
+
+    // Simpan referensi peta global untuk navigasi GPS
+    window.jageMap = map;
 
     map.addControl(new maplibregl.NavigationControl(), 'top-right');
 
