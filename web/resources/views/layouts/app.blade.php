@@ -65,14 +65,49 @@
         .active-glow {
             box-shadow: 0 0 14px rgba(107, 144, 113, 0.4);
         }
+
+        /* Pop-up kecil khusus saat sidebar collapsed (hanya icon saja) */
+        .sidebar-popup {
+            display: none;
+        }
+        #main-sidebar.is-collapsed .group:hover .sidebar-popup,
+        #main-sidebar.is-collapsed .group:focus .sidebar-popup,
+        #main-sidebar.is-collapsed .group.popup-active .sidebar-popup {
+            display: flex;
+            align-items: center;
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            margin-left: 0.75rem;
+            z-index: 9999;
+            white-space: nowrap;
+            animation: popupSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            pointer-events: none;
+        }
+        /* Saat sidebar expanded (ada tulisannya), pop-up TIDAK muncul sama sekali, dan hover glow tetap seperti biasa */
+        #main-sidebar.is-expanded .sidebar-popup {
+            display: none !important;
+        }
+
+        @keyframes popupSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50%) translateX(-6px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(-50%) translateX(0) scale(1);
+            }
+        }
     </style>
     @stack('head')
 </head>
 <body class="bg-[#F8FAF9] text-[#0F2A1D] min-h-screen antialiased flex flex-col md:flex-row p-3 md:p-4 gap-3 md:gap-4">
 
-    <!-- SIDEBAR MENGAMBANG DENGAN EFEK GLOW & ANIMASI (SLIM & EXPANDABLE) -->
+    <!-- SIDEBAR MENGAMBANG DENGAN EFEK GLOW & ANIMASI (COMPACT DOCK SESUAI JUMLAH FITUR) -->
     <aside id="main-sidebar" 
-           class="is-collapsed hidden md:flex flex-col justify-between bg-[#0F2A1D] text-white rounded-[28px] py-4 px-2.5 shadow-xl shrink-0 sticky top-3 h-[calc(100vh-1.5rem)] z-40 select-none">
+           class="is-collapsed hidden md:flex flex-col bg-[#0F2A1D] text-white rounded-[28px] py-3.5 px-2.5 shadow-xl shrink-0 sticky top-3 h-fit max-h-[calc(100vh-1.5rem)] z-40 select-none overflow-visible">
         
         <!-- BAGIAN ATAS: LOGO DENGAN GLOW HOVER & TOMBOL EXPAND -->
         <div class="flex flex-col gap-2">
@@ -103,12 +138,12 @@
             <div class="w-full h-px bg-[#AEC3B0]/20 my-1"></div>
         </div>
 
-        <!-- BAGIAN TENGAH: MENU NAVIGASI DENGAN EFEK GLOW HOVER & ANIMASI -->
-        <nav class="flex flex-col gap-2 w-full my-auto py-2 overflow-y-auto overflow-x-hidden">
+        <!-- BAGIAN FITUR/NAVIGASI: DI-NAIKKAN KE ATAS DENGAN JARAK RAPAT & COMPACT -->
+        <nav class="flex flex-col gap-1.5 w-full my-1 overflow-visible relative">
             
             <!-- 1. Peta Publik -->
             <a href="{{ route('public.map') }}" 
-               class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('public.map') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+               class="relative flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('public.map') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                title="Peta Kerawanan">
                 <div class="w-6 h-6 flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -118,13 +153,20 @@
                 <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
                     <span>Peta Kerawanan</span>
                 </div>
+                <!-- Pop-up Kecil Khusus Mode Icon / Collapsed -->
+                <div class="sidebar-popup">
+                    <div class="bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#AEC3B0]/50 flex items-center gap-1.5 backdrop-blur-md relative">
+                        <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F2A1D] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                        <span>Peta Kerawanan</span>
+                    </div>
+                </div>
             </a>
 
             @auth
                 @if(auth()->user()->isWarga())
                     <!-- Warga: Lapor Banjir -->
                     <a href="{{ route('warga.lapor') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('warga.lapor') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="relative flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('warga.lapor') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Lapor Banjir">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0 text-amber-300">
                             <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -134,11 +176,18 @@
                         <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
                             <span>+ Lapor Banjir</span>
                         </div>
+                        <!-- Pop-up Kecil Khusus Mode Icon / Collapsed -->
+                        <div class="sidebar-popup">
+                            <div class="bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#AEC3B0]/50 flex items-center gap-1.5 backdrop-blur-md relative">
+                                <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F2A1D] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                                <span>+ Lapor Banjir</span>
+                            </div>
+                        </div>
                     </a>
 
                     <!-- Warga: Laporan Saya -->
                     <a href="{{ route('warga.laporan-saya') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('warga.laporan-saya') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="relative flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('warga.laporan-saya') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Laporan Saya">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -148,12 +197,19 @@
                         <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
                             <span>Riwayat Laporan</span>
                         </div>
+                        <!-- Pop-up Kecil Khusus Mode Icon / Collapsed -->
+                        <div class="sidebar-popup">
+                            <div class="bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#AEC3B0]/50 flex items-center gap-1.5 backdrop-blur-md relative">
+                                <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F2A1D] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                                <span>Riwayat Laporan</span>
+                            </div>
+                        </div>
                     </a>
 
                 @elseif(auth()->user()->isOperatorDesa())
                     <!-- Desa: Dashboard -->
                     <a href="{{ route('desa.dashboard') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('desa.dashboard') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="relative flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('desa.dashboard') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Ringkasan Desa">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -163,11 +219,18 @@
                         <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
                             <span>Ringkasan Desa</span>
                         </div>
+                        <!-- Pop-up Kecil Khusus Mode Icon / Collapsed -->
+                        <div class="sidebar-popup">
+                            <div class="bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#AEC3B0]/50 flex items-center gap-1.5 backdrop-blur-md relative">
+                                <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F2A1D] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                                <span>Ringkasan Desa</span>
+                            </div>
+                        </div>
                     </a>
 
                     <!-- Desa: Verifikasi -->
                     <a href="{{ route('desa.verifikasi') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('desa.verifikasi') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="relative flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('desa.verifikasi') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Verifikasi Laporan">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0 text-emerald-300">
                             <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -177,11 +240,18 @@
                         <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
                             <span>Verifikasi Warga</span>
                         </div>
+                        <!-- Pop-up Kecil Khusus Mode Icon / Collapsed -->
+                        <div class="sidebar-popup">
+                            <div class="bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#AEC3B0]/50 flex items-center gap-1.5 backdrop-blur-md relative">
+                                <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F2A1D] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                                <span>Verifikasi Warga</span>
+                            </div>
+                        </div>
                     </a>
 
                     <!-- Desa: Posko -->
                     <a href="{{ route('desa.posko') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('desa.posko') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="relative flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('desa.posko') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Posko & Evakuasi">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -191,12 +261,19 @@
                         <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
                             <span>Posko Evakuasi</span>
                         </div>
+                        <!-- Pop-up Kecil Khusus Mode Icon / Collapsed -->
+                        <div class="sidebar-popup">
+                            <div class="bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#AEC3B0]/50 flex items-center gap-1.5 backdrop-blur-md relative">
+                                <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F2A1D] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                                <span>Posko Evakuasi</span>
+                            </div>
+                        </div>
                     </a>
 
                 @elseif(auth()->user()->isAdminBpbd())
                     <!-- BPBD: Komando -->
                     <a href="{{ route('bpbd.dashboard') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('bpbd.dashboard') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="relative flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('bpbd.dashboard') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Peta Komando BPBD">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -206,11 +283,18 @@
                         <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
                             <span>Komando BPBD</span>
                         </div>
+                        <!-- Pop-up Kecil Khusus Mode Icon / Collapsed -->
+                        <div class="sidebar-popup">
+                            <div class="bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#AEC3B0]/50 flex items-center gap-1.5 backdrop-blur-md relative">
+                                <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F2A1D] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                                <span>Komando BPBD</span>
+                            </div>
+                        </div>
                     </a>
 
                     <!-- BPBD: Semua Laporan -->
                     <a href="{{ route('bpbd.laporan') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('bpbd.laporan') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="relative flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('bpbd.laporan') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Semua Laporan">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -220,11 +304,18 @@
                         <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
                             <span>Rekap Laporan</span>
                         </div>
+                        <!-- Pop-up Kecil Khusus Mode Icon / Collapsed -->
+                        <div class="sidebar-popup">
+                            <div class="bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#AEC3B0]/50 flex items-center gap-1.5 backdrop-blur-md relative">
+                                <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F2A1D] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                                <span>Rekap Laporan</span>
+                            </div>
+                        </div>
                     </a>
 
                     <!-- BPBD: Model AI -->
                     <a href="{{ route('bpbd.model-ai') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('bpbd.model-ai') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="relative flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('bpbd.model-ai') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Analisis AI & Model">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0 text-sky-300">
                             <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -234,11 +325,18 @@
                         <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
                             <span>Analisis AI & ML</span>
                         </div>
+                        <!-- Pop-up Kecil Khusus Mode Icon / Collapsed -->
+                        <div class="sidebar-popup">
+                            <div class="bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#AEC3B0]/50 flex items-center gap-1.5 backdrop-blur-md relative">
+                                <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F2A1D] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                                <span>Analisis AI & ML</span>
+                            </div>
+                        </div>
                     </a>
 
                     <!-- BPBD: Operator Desa -->
                     <a href="{{ route('bpbd.operator') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('bpbd.operator') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="relative flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('bpbd.operator') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Kelola Akun Desa">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -248,11 +346,18 @@
                         <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
                             <span>Akun Pemdes</span>
                         </div>
+                        <!-- Pop-up Kecil Khusus Mode Icon / Collapsed -->
+                        <div class="sidebar-popup">
+                            <div class="bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#AEC3B0]/50 flex items-center gap-1.5 backdrop-blur-md relative">
+                                <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F2A1D] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                                <span>Akun Pemdes</span>
+                            </div>
+                        </div>
                     </a>
 
                     <!-- BPBD: Audit Log -->
                     <a href="{{ route('bpbd.audit-log') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('bpbd.audit-log') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="relative flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('bpbd.audit-log') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Audit Log">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -262,13 +367,20 @@
                         <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
                             <span>Audit Log</span>
                         </div>
+                        <!-- Pop-up Kecil Khusus Mode Icon / Collapsed -->
+                        <div class="sidebar-popup">
+                            <div class="bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#AEC3B0]/50 flex items-center gap-1.5 backdrop-blur-md relative">
+                                <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F2A1D] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                                <span>Audit Log</span>
+                            </div>
+                        </div>
                     </a>
                 @endif
             @endauth
         </nav>
 
-        <!-- BAGIAN BAWAH: STATUS BERSIH & RAPI (PROFIL SUDAH DIPINDAHKAN KE ATAS) -->
-        <div class="pt-3 border-t border-[#AEC3B0]/20 flex flex-col items-center">
+        <!-- BAGIAN BAWAH: STATUS BERSIH & RAPI (MERAPAT TEPAT DI BAWAH MENU TERAKHIR) -->
+        <div class="pt-2 border-t border-[#AEC3B0]/20 flex flex-col items-center">
             <div class="w-full flex items-center justify-center gap-2 py-1.5 px-2 rounded-2xl bg-white/5 border border-white/5 text-[10px] text-[#AEC3B0]">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span class="sidebar-text font-semibold">Sistem Siaga Aktif</span>
@@ -338,7 +450,7 @@
             }
         }
 
-        // Baca preferensi tersimpan
+        // Baca preferensi tersimpan & aktifkan pop-up saat icon diklik pada mode collapsed
         document.addEventListener('DOMContentLoaded', () => {
             const savedState = localStorage.getItem('sidebar_state');
             const sidebar = document.getElementById('main-sidebar');
@@ -348,6 +460,18 @@
                 sidebar.classList.add('is-expanded');
                 if (icon) icon.style.transform = 'rotate(180deg)';
             }
+
+            // Aktifkan pop-up saat icon diklik khusus mode collapsed
+            document.querySelectorAll('#main-sidebar nav a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    if (sidebar && sidebar.classList.contains('is-collapsed')) {
+                        link.classList.add('popup-active');
+                        setTimeout(() => {
+                            link.classList.remove('popup-active');
+                        }, 1200);
+                    }
+                });
+            });
         });
     </script>
     @stack('scripts')
