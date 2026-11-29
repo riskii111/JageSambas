@@ -191,6 +191,27 @@
                 </div>
             </a>
 
+            <!-- 2. + Lapor Banjir (Fitur Buat Laporan) -->
+            <a href="{{ auth()->check() && auth()->user()->isWarga() ? route('warga.lapor') : route('login') }}" 
+               class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('warga.lapor') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+               title="Lapor Banjir">
+                <div class="sidebar-icon-box shrink-0 text-amber-300">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                </div>
+                <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
+                    <span>+ Lapor Banjir</span>
+                </div>
+                <!-- Pop-up Kecil Khusus Mode Icon / Collapsed -->
+                <div class="sidebar-popup">
+                    <div class="bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#AEC3B0]/50 flex items-center gap-1.5 backdrop-blur-md relative">
+                        <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F2A1D] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                        <span>+ Lapor Banjir</span>
+                    </div>
+                </div>
+            </a>
+
             <!-- 2. Riwayat Laporan -->
             <a href="{{ auth()->check() ? route('warga.laporan-saya') : route('login') }}" 
                class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('warga.laporan-saya') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
