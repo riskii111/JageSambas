@@ -65,22 +65,22 @@
         <!-- BAGIAN ATAS: LOGO & TOMBOL EXPAND/COLLAPSE -->
         <div class="flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2 px-1">
-                <a href="{{ route('public.map') }}" class="flex items-center gap-3 overflow-hidden shrink-0 group" title="JageSambas">
-                    <!-- Logo Bersih & Transparan -->
-                    <div class="w-10 h-10 rounded-2xl bg-white/10 group-hover:bg-white/20 p-1.5 flex items-center justify-center transition-all shrink-0">
-                        <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain filter drop-shadow">
+                <a href="{{ route('public.map') }}" class="flex items-center gap-2.5 overflow-hidden shrink-0 group outline-none focus:outline-none">
+                    <!-- Logo dengan Background Cream (#E3EED4) agar terlihat jelas dan kontras -->
+                    <div class="w-10 h-10 rounded-2xl bg-[#E3EED4] border border-[#AEC3B0]/60 p-1 flex items-center justify-center transition-transform group-hover:scale-105 shadow-sm shrink-0">
+                        <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
                     </div>
                     <!-- Teks Judul (Muncul Saat Melebar) -->
                     <div class="sidebar-text whitespace-nowrap overflow-hidden">
                         <h2 class="font-extrabold text-sm text-[#E3EED4] leading-tight tracking-tight">JageSambas</h2>
-                        <p class="text-[10px] text-[#AEC3B0] font-medium">Siaga Banjir Kab. Sambas</p>
+                        <p class="text-[10px] text-[#AEC3B0] font-medium">Siaga Banjir Sambas</p>
                     </div>
                 </a>
 
                 <!-- Tombol Toggle Panah Melebar/Mengecil -->
                 <button type="button" 
                         onclick="toggleSidebar()"
-                        class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-[#AEC3B0] hover:text-white flex items-center justify-center transition-colors shrink-0"
+                        class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-[#AEC3B0] hover:text-white flex items-center justify-center transition-colors shrink-0 outline-none focus:outline-none"
                         title="Klik untuk membuka/menutup menu">
                     <svg id="toggle-icon" class="w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
@@ -302,7 +302,9 @@
     <!-- HEADER MOBILE (KHUSUS TAMPILAN HP) -->
     <header class="md:hidden bg-white border border-[#AEC3B0]/40 rounded-2xl p-3 flex items-center justify-between shadow-sm">
         <a href="{{ route('public.map') }}" class="flex items-center gap-2 font-extrabold text-sm text-[#0F2A1D]">
-            <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="h-8 w-8 object-contain">
+            <div class="w-8 h-8 rounded-xl bg-[#E3EED4] border border-[#AEC3B0]/60 p-1 flex items-center justify-center shrink-0">
+                <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
+            </div>
             <span>JageSambas</span>
         </a>
         <div class="flex items-center gap-2">
