@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Route;
 // 1. Role Publik (Tanpa Login)
 Route::get('/', [PublicMapController::class, 'index'])->name('public.map');
 Route::get('/api/public/map-data', [PublicMapController::class, 'mapData'])->name('public.map-data');
+Route::get('/posko-evakuasi', [PublicMapController::class, 'poskoIndex'])->name('posko.index');
+Route::get('/panduan-siaga', [PublicMapController::class, 'panduanIndex'])->name('panduan.index');
 
 // Autentikasi (Masuk & Daftar Warga)
 Route::middleware('guest')->group(function () {

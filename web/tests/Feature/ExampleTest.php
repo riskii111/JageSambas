@@ -17,4 +17,20 @@ class ExampleTest extends TestCase
 
         $response->assertStatus(200);
     }
+
+    public function test_posko_evakuasi_page_is_accessible(): void
+    {
+        $response = $this->get(route('posko.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Info Posko & Evakuasi');
+    }
+
+    public function test_panduan_siaga_page_is_accessible(): void
+    {
+        $response = $this->get(route('panduan.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Panduan Siaga & Keselamatan Banjir');
+    }
 }

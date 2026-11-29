@@ -234,8 +234,8 @@
             </a>
 
             <!-- 3. Info Posko & Evakuasi -->
-            <a href="{{ route('public.map') }}#posko-evakuasi" 
-               class="sidebar-nav-item relative flex items-center glow-hover group text-[#AEC3B0] hover:text-white hover:bg-white/10"
+            <a href="{{ route('posko.index') }}" 
+               class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('posko.index') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                title="Info Posko & Evakuasi">
                 <div class="sidebar-icon-box shrink-0">
                     <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -254,11 +254,10 @@
                 </div>
             </a>
 
-            <!-- 4. Panduan Siaga Banjir (Membuka Modal Edukasi) -->
-            <button type="button" 
-                    onclick="bukaPanduanBanjir()"
-                    class="sidebar-nav-item relative flex items-center glow-hover group text-[#AEC3B0] hover:text-white hover:bg-white/10 w-full text-left outline-none cursor-pointer"
-                    title="Panduan Siaga Banjir">
+            <!-- 4. Panduan Siaga Banjir -->
+            <a href="{{ route('panduan.index') }}" 
+               class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('panduan.index') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+               title="Panduan Siaga Banjir">
                 <div class="sidebar-icon-box shrink-0">
                     <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
@@ -274,7 +273,7 @@
                         <span>Panduan Siaga Banjir</span>
                     </div>
                 </div>
-            </button>
+            </a>
 
             <!-- MENU KHUSUS PERAN ADMINISTRASI (OPERATOR DESA / BPBD) -->
             @auth
@@ -386,8 +385,8 @@
         </a>
 
         <!-- 4. Posko -->
-        <a href="{{ route('public.map') }}#posko-evakuasi" 
-           class="flex flex-col items-center justify-center flex-1 py-1 transition-colors text-[#AEC3B0] hover:text-[#E3EED4]">
+        <a href="{{ route('posko.index') }}" 
+           class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('posko.index') ? 'text-[#E3EED4] font-bold' : 'text-[#AEC3B0] hover:text-[#E3EED4]' }}">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
             </svg>
