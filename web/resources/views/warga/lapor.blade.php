@@ -332,8 +332,12 @@ let reportMarker = null;
 
 // Sinkronisasi Avatar Pengguna
 function syncUserAvatar() {
-    const savedPhoto = localStorage.getItem('jagesambas_user_pp');
-    const savedColor = localStorage.getItem('jagesambas_avatar_color');
+    if (typeof refreshAllAvatars === 'function') {
+        refreshAllAvatars();
+        return;
+    }
+    const savedPhoto = localStorage.getItem('jagesambas_pp_{{ auth()->id() }}');
+    const savedColor = localStorage.getItem('jagesambas_avatar_color_{{ auth()->id() }}');
     const avatarBadge = document.getElementById('header-avatar-badge');
     const avatarImg = document.getElementById('header-avatar-img');
     const avatarInitial = document.getElementById('header-avatar-initial');
@@ -347,6 +351,12 @@ function syncUserAvatar() {
             avatarImg.classList.remove('hidden');
         }
         if (avatarInitial) avatarInitial.classList.add('hidden');
+    } else {
+        if (avatarImg) {
+            avatarImg.src = '';
+            avatarImg.classList.add('hidden');
+        }
+        if (avatarInitial) avatarInitial.classList.remove('hidden');
     }
 }
 

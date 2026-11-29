@@ -20,19 +20,18 @@
                             100: '#E3EED4',
                             50: '#F5F9F2',
                         },
-                        burgundy: {
-                            900: '#3D1219',
-                            800: '#531B24',
-                            700: '#6A2931',
-                            600: '#8C3843',
-                            100: '#F5EBEB',
+                        dusk: {
+                            900: '#181A24',
+                            800: '#272A3B',
+                            700: '#3A3F55',
+                            500: '#736A86',
+                            300: '#9E94B3',
+                            100: '#E8E5EE',
                         },
-                        sand: {
-                            900: '#75634E',
-                            500: '#C6B7A2',
-                            300: '#E7D8C3',
-                            100: '#F3ECE2',
-                            50: '#FAF6F0',
+                        mist: {
+                            500: '#C8CED6',
+                            300: '#D4CAC5',
+                            100: '#F7F7F7',
                         }
                     }
                 }
@@ -145,66 +144,74 @@
         }
 
         /* ======================================================== */
-        /* PALET WARNA KHUSUS PENGGUNA GUEST (BURGUNDY & WARM SAND) */
+        /* PALET WARNA KHUSUS PENGGUNA GUEST (SLATE-LAVENDER & DUSK)*/
         /* ======================================================== */
         body.guest-mode {
-            background-color: #F3ECE2 !important;
-            color: #531B24 !important;
+            background-color: #F7F7F7 !important;
+            color: #272A3B !important;
         }
 
         /* Card Backgrounds & Borders */
         body.guest-mode .bg-white {
             background-color: #FFFFFF !important;
-            border-color: #C6B7A2 !important;
+            border-color: #C8CED6 !important;
         }
         body.guest-mode .border-\[\#AEC3B0\]\/40,
         body.guest-mode .border-\[\#AEC3B0\]\/60,
         body.guest-mode .border-\[\#AEC3B0\]\/30,
         body.guest-mode .border-\[\#AEC3B0\]\/20,
-        body.guest-mode .border-\[\#AEC3B0\] {
-            border-color: #C6B7A2 !important;
+        body.guest-mode .border-\[\#AEC3B0\],
+        body.guest-mode .border-\[\#C6B7A2\] {
+            border-color: #C8CED6 !important;
         }
 
         /* Text Accents Khusus Guest */
-        body.guest-mode .text-\[\#0F2A1D\] {
-            color: #531B24 !important;
+        body.guest-mode .text-\[\#0F2A1D\],
+        body.guest-mode .text-\[\#531B24\] {
+            color: #272A3B !important;
         }
-        body.guest-mode .text-\[\#375534\] {
-            color: #6A2931 !important;
+        body.guest-mode .text-\[\#375534\],
+        body.guest-mode .text-\[\#6A2931\] {
+            color: #736A86 !important;
         }
-        body.guest-mode .text-\[\#6B9071\] {
-            color: #8C535B !important;
+        body.guest-mode .text-\[\#6B9071\],
+        body.guest-mode .text-\[\#8C535B\] {
+            color: #736A86 !important;
         }
 
         /* Surface Backgrounds Khusus Guest */
-        body.guest-mode .bg-\[\#E3EED4\] {
-            background-color: #E7D8C3 !important;
-            color: #531B24 !important;
+        body.guest-mode .bg-\[\#E3EED4\],
+        body.guest-mode .bg-\[\#E7D8C3\] {
+            background: linear-gradient(135deg, #C8CED6 0%, #D4CAC5 100%) !important;
+            color: #272A3B !important;
         }
-        body.guest-mode .bg-\[\#F8FAF9\] {
-            background-color: #FAF6F0 !important;
+        body.guest-mode .bg-\[\#F8FAF9\],
+        body.guest-mode .bg-\[\#FAF6F0\] {
+            background-color: #F7F7F7 !important;
         }
-        body.guest-mode .bg-\[\#0F2A1D\] {
-            background: linear-gradient(135deg, #531B24 0%, #6A2931 100%) !important;
-            color: #F3ECE2 !important;
+        body.guest-mode .bg-\[\#0F2A1D\],
+        body.guest-mode .bg-\[\#531B24\] {
+            background: #736A86 !important;
+            color: #F7F7F7 !important;
         }
-        body.guest-mode .hover\:bg-\[\#375534\]:hover {
-            background: #6A2931 !important;
+        body.guest-mode .hover\:bg-\[\#375534\]:hover,
+        body.guest-mode .hover\:bg-\[\#6A2931\]:hover {
+            background: #272A3B !important;
         }
 
-        /* Gradient Grids Khusus Guest */
+        /* Gradient Grids & Popups Khusus Guest */
         body.guest-mode .from-\[\#0F2A1D\] {
-            --tw-gradient-from: #531B24 var(--tw-gradient-from-position) !important;
+            --tw-gradient-from: #272A3B var(--tw-gradient-from-position) !important;
         }
         body.guest-mode .to-\[\#375534\] {
-            --tw-gradient-to: #6A2931 var(--tw-gradient-to-position) !important;
+            --tw-gradient-to: #736A86 var(--tw-gradient-to-position) !important;
         }
         body.guest-mode .maplibregl-popup-content {
-            border: 1px solid #C6B7A2 !important;
-            box-shadow: 0 10px 25px -5px rgba(83, 27, 36, 0.15) !important;
+            border: 1px solid #C8CED6 !important;
+            box-shadow: 0 10px 25px -5px rgba(39, 42, 59, 0.15) !important;
         }
         body.guest-mode .maplibregl-ctrl-group {
-            border: 1px solid rgba(198, 183, 162, 0.8) !important;
+            border: 1px solid rgba(200, 206, 214, 0.8) !important;
         }
         /* ======================================================== */
         /* PALET WARNA KHUSUS PENGGUNA OPERATOR DESA (60/30/10 RULE) */
@@ -236,23 +243,23 @@
     </style>
     @stack('head')
 </head>
-<body class="{{ auth()->check() ? (auth()->user()->isOperatorDesa() ? 'operator-mode bg-[#F4F4F8] text-[#0C0C14] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3' : 'bg-[#F8FAF9] text-[#0F2A1D] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3') : 'guest-mode bg-[#F3ECE2] text-[#531B24] min-h-screen antialiased flex flex-col' }}">
+<body class="{{ auth()->check() ? (auth()->user()->isOperatorDesa() ? 'operator-mode bg-[#F4F4F8] text-[#0C0C14] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3' : 'bg-[#F8FAF9] text-[#0F2A1D] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3') : 'guest-mode bg-[#F7F7F7] text-[#272A3B] min-h-screen antialiased flex flex-col' }}">
 
     @guest
     <!-- ======================================================== -->
-    <!-- TOP NAVIGATION BAR PENUH KHUSUS MODE GUEST (BURGUNDY & WARM SAND) -->
+    <!-- TOP NAVIGATION BAR PENUH KHUSUS MODE GUEST (SLATE-LAVENDER & DUSK) -->
     <!-- ======================================================== -->
-    <header class="w-full sticky top-0 z-50 shadow-md border-b border-[#C6B7A2]/40" style="background: linear-gradient(135deg, #531B24 0%, #6A2931 100%);">
+    <header class="w-full sticky top-0 z-50 shadow-md border-b border-[#C8CED6]/40" style="background: linear-gradient(135deg, #272A3B 0%, #736A86 100%);">
         <div class="w-full px-4 md:px-6 h-16 flex items-center justify-between gap-4">
             
             <!-- Sisi Kiri: Logo JageSambas + Subjudul -->
             <a href="{{ route('public.map') }}" class="flex items-center gap-3 shrink-0 group outline-none">
-                <div class="w-10 h-10 rounded-xl bg-[#E7D8C3] p-1 flex items-center justify-center border border-[#C6B7A2]/70 shadow-xs transition-transform duration-200 group-hover:scale-105">
+                <div class="w-10 h-10 rounded-xl bg-white/15 p-1 flex items-center justify-center border border-[#C8CED6]/40 shadow-xs transition-transform duration-200 group-hover:scale-105">
                     <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
                 </div>
                 <div>
-                    <h1 class="text-sm md:text-base font-extrabold text-[#F3ECE2] leading-tight tracking-tight">JageSambas</h1>
-                    <p class="text-[10px] md:text-[11px] text-[#C6B7A2] font-semibold leading-none mt-0.5">Portal Siaga Banjir Sambas</p>
+                    <h1 class="text-sm md:text-base font-extrabold text-[#F7F7F7] leading-tight tracking-tight">JageSambas</h1>
+                    <p class="text-[10px] md:text-[11px] text-[#C8CED6] font-semibold leading-none mt-0.5">Portal Siaga Banjir Sambas</p>
                 </div>
             </a>
 
@@ -260,7 +267,7 @@
             <nav class="hidden md:flex items-center gap-1.5 font-bold text-xs">
                 <!-- 1. Peta Kerawanan (Aktif) -->
                 <a href="{{ route('public.map') }}" 
-                   class="px-3.5 py-2 rounded-xl transition-all flex items-center gap-2 {{ request()->routeIs('public.map') ? 'bg-[#E7D8C3] text-[#531B24] shadow-xs font-black ring-1 ring-[#C6B7A2]/60' : 'text-[#F3ECE2] hover:bg-white/10 hover:text-white' }}">
+                   class="px-3.5 py-2 rounded-xl transition-all flex items-center gap-2 {{ request()->routeIs('public.map') ? 'bg-[#736A86] text-[#F7F7F7] shadow-xs font-black ring-1 ring-[#C8CED6]/60' : 'text-[#F7F7F7]/90 hover:bg-white/10 hover:text-white' }}">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                     </svg>
@@ -269,7 +276,7 @@
 
                 <!-- 2. Info Posko & Evakuasi -->
                 <a href="{{ route('posko.index') }}" 
-                   class="px-3.5 py-2 rounded-xl transition-all flex items-center gap-2 {{ request()->routeIs('posko.index') ? 'bg-[#E7D8C3] text-[#531B24] shadow-xs font-black ring-1 ring-[#C6B7A2]/60' : 'text-[#F3ECE2] hover:bg-white/10 hover:text-white' }}">
+                   class="px-3.5 py-2 rounded-xl transition-all flex items-center gap-2 {{ request()->routeIs('posko.index') ? 'bg-[#736A86] text-[#F7F7F7] shadow-xs font-black ring-1 ring-[#C8CED6]/60' : 'text-[#F7F7F7]/90 hover:bg-white/10 hover:text-white' }}">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                     </svg>
@@ -278,7 +285,7 @@
 
                 <!-- 3. Panduan Siaga Banjir -->
                 <a href="{{ route('panduan.index') }}" 
-                   class="px-3.5 py-2 rounded-xl transition-all flex items-center gap-2 {{ request()->routeIs('panduan.index') ? 'bg-[#E7D8C3] text-[#531B24] shadow-xs font-black ring-1 ring-[#C6B7A2]/60' : 'text-[#F3ECE2] hover:bg-white/10 hover:text-white' }}">
+                   class="px-3.5 py-2 rounded-xl transition-all flex items-center gap-2 {{ request()->routeIs('panduan.index') ? 'bg-[#736A86] text-[#F7F7F7] shadow-xs font-black ring-1 ring-[#C8CED6]/60' : 'text-[#F7F7F7]/90 hover:bg-white/10 hover:text-white' }}">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                     </svg>
@@ -288,25 +295,25 @@
 
             <!-- Sisi Kanan: Tombol CTA "+ Lapor Banjir" & "Masuk" / "Daftar" -->
             <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                <!-- CTA "+ Lapor Banjir" (Background #E7D8C3, Teks #531B24) -->
+                <!-- CTA "+ Lapor Banjir" -->
                 <button type="button" 
                         onclick="bukaModalGuest()" 
-                        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E7D8C3] hover:bg-[#F3ECE2] text-[#531B24] font-black text-xs shadow-sm hover:shadow-[0_0_14px_rgba(231,216,195,0.7)] transition-all cursor-pointer">
-                    <svg class="w-4 h-4 text-[#531B24]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#736A86] hover:bg-[#272A3B] text-[#F7F7F7] font-black text-xs shadow-sm transition-all cursor-pointer border border-[#C8CED6]/40">
+                    <svg class="w-4 h-4 text-[#F7F7F7]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                     </svg>
                     <span>+ Lapor Banjir</span>
                 </button>
 
-                <!-- Tombol Masuk (Outline #E7D8C3) -->
+                <!-- Tombol Masuk -->
                 <a href="{{ route('login') }}" 
-                   class="px-3.5 py-2 rounded-xl border border-[#E7D8C3] text-[#F3ECE2] hover:bg-[#E7D8C3] hover:text-[#531B24] text-xs font-extrabold transition-all">
+                   class="px-3.5 py-2 rounded-xl bg-[#736A86] hover:bg-[#272A3B] text-[#F7F7F7] text-xs font-extrabold transition-all border border-[#C8CED6]/40">
                     Masuk
                 </a>
 
                 <!-- Tombol Daftar -->
                 <a href="{{ route('register') }}" 
-                   class="hidden sm:inline-block px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#F3ECE2] border border-white/10 text-xs font-bold transition-all">
+                   class="hidden sm:inline-block px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#F7F7F7] border border-white/20 text-xs font-bold transition-all">
                     Daftar
                 </a>
             </div>
@@ -880,12 +887,12 @@
         </nav>
         @endif
     @else
-    <!-- MODE GUEST: PALET GRADASI BURGUNDY & WARM SAND (PETA, POSKO, PANDUAN, + LAPOR) -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#C6B7A2]/40 shadow-2xl z-50 flex items-center justify-around px-2 select-none"
-         style="background: linear-gradient(135deg, #531B24 0%, #6A2931 100%);">
+    <!-- MODE GUEST: PALET SLATE-LAVENDER & DUSK (PETA, POSKO, PANDUAN, + LAPOR) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#C8CED6]/40 shadow-2xl z-50 flex items-center justify-around px-2 select-none"
+         style="background: linear-gradient(135deg, #272A3B 0%, #736A86 100%);">
         <!-- 1. Peta -->
         <a href="{{ route('public.map') }}" 
-           class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('public.map') ? 'text-[#E7D8C3] font-bold' : 'text-[#C6B7A2] hover:text-[#F3ECE2]' }}">
+           class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('public.map') ? 'text-[#F7F7F7] font-bold' : 'text-[#C8CED6] hover:text-[#F7F7F7]' }}">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
             </svg>
@@ -894,7 +901,7 @@
 
         <!-- 2. Posko -->
         <a href="{{ route('posko.index') }}" 
-           class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('posko.index') ? 'text-[#E7D8C3] font-bold' : 'text-[#C6B7A2] hover:text-[#F3ECE2]' }}">
+           class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('posko.index') ? 'text-[#F7F7F7] font-bold' : 'text-[#C8CED6] hover:text-[#F7F7F7]' }}">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
             </svg>
@@ -903,7 +910,7 @@
 
         <!-- 3. Panduan -->
         <a href="{{ route('panduan.index') }}" 
-           class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('panduan.index') ? 'text-[#E7D8C3] font-bold' : 'text-[#C6B7A2] hover:text-[#F3ECE2]' }}">
+           class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('panduan.index') ? 'text-[#F7F7F7] font-bold' : 'text-[#C8CED6] hover:text-[#F7F7F7]' }}">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
             </svg>
@@ -913,42 +920,42 @@
         <!-- 4. + Lapor (Memicu Modal Peringatan Tamu) -->
         <button type="button" 
                 onclick="bukaModalGuest()" 
-                class="flex flex-col items-center justify-center flex-1 py-1 transition-colors text-[#E7D8C3] hover:text-white cursor-pointer">
-            <div class="w-8 h-8 rounded-full bg-[#E7D8C3] text-[#531B24] flex items-center justify-center shadow-md">
+                class="flex flex-col items-center justify-center flex-1 py-1 transition-colors text-[#F7F7F7] hover:text-white cursor-pointer">
+            <div class="w-8 h-8 rounded-full bg-[#736A86] text-[#F7F7F7] flex items-center justify-center shadow-md border border-[#C8CED6]/40">
                 <svg class="w-4 h-4 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                 </svg>
             </div>
-            <span class="text-[10px] font-bold text-[#E7D8C3] mt-0.5">+ Lapor</span>
+            <span class="text-[10px] font-bold text-[#F7F7F7] mt-0.5">+ Lapor</span>
         </button>
     </nav>
     @endauth
 
-    <!-- MODAL PERINGATAN FITUR TAMU (BURGUNDY & WARM SAND) -->
+    <!-- MODAL PERINGATAN FITUR TAMU (SLATE-LAVENDER & DUSK) -->
     <div id="modal-guest-warning" style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs transition-opacity duration-300">
-        <div class="bg-white border-2 border-[#C6B7A2] rounded-3xl p-6 shadow-2xl max-w-md w-full space-y-4 animate-in fade-in zoom-in-95">
+        <div class="bg-white border-2 border-[#C8CED6] rounded-3xl p-6 shadow-2xl max-w-md w-full space-y-4 animate-in fade-in zoom-in-95">
             <!-- Header Modal -->
             <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-2xl bg-[#E7D8C3] text-[#531B24] flex items-center justify-center text-xl shadow-inner shrink-0 border border-[#C6B7A2]/60">
+                    <div class="w-11 h-11 rounded-2xl bg-[#C8CED6]/40 text-[#272A3B] flex items-center justify-center text-xl shadow-inner shrink-0 border border-[#C8CED6]">
                         🛡️
                     </div>
                     <div>
-                        <h3 class="text-base font-extrabold text-[#531B24] leading-tight">Fitur Khusus Warga</h3>
-                        <p class="text-[11px] text-[#8C535B] font-semibold">Verifikasi Pelaporan Banjir</p>
+                        <h3 class="text-base font-extrabold text-[#272A3B] leading-tight">Fitur Khusus Warga</h3>
+                        <p class="text-[11px] text-[#736A86] font-semibold">Verifikasi Pelaporan Banjir</p>
                     </div>
                 </div>
-                <button type="button" onclick="tutupModalGuest()" class="w-8 h-8 rounded-xl bg-[#FAF6F0] hover:bg-[#E7D8C3] text-[#531B24] flex items-center justify-center text-lg font-bold transition-colors cursor-pointer">
+                <button type="button" onclick="tutupModalGuest()" class="w-8 h-8 rounded-xl bg-[#F7F7F7] hover:bg-[#C8CED6]/40 text-[#272A3B] flex items-center justify-center text-lg font-bold transition-colors cursor-pointer">
                     &times;
                 </button>
             </div>
 
             <!-- Pesan Peringatan Wajib Sesuai Permintaan -->
-            <div class="p-4 rounded-2xl bg-[#FAF6F0] border border-[#C6B7A2]/50 text-xs text-[#531B24] space-y-2">
+            <div class="p-4 rounded-2xl bg-[#F7F7F7] border border-[#C8CED6] text-xs text-[#272A3B] space-y-2">
                 <p class="font-bold leading-relaxed text-sm">
                     Fitur pelaporan banjir hanya tersedia untuk akun Warga terverifikasi. Silakan Masuk terlebih dahulu.
                 </p>
-                <p class="text-[11px] text-[#8C535B] leading-normal">
+                <p class="text-[11px] text-[#736A86] leading-normal">
                     Verifikasi akun diperlukan untuk memastikan keabsahan data laporan titik genangan banjir di wilayah Kabupaten Sambas.
                 </p>
             </div>
@@ -957,18 +964,18 @@
             <div class="space-y-2 pt-1">
                 <a href="{{ route('login') }}" 
                    class="w-full py-2.5 rounded-xl text-white font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-2 hover:opacity-90"
-                   style="background: linear-gradient(135deg, #531B24 0%, #6A2931 100%);">
-                    <svg class="w-4 h-4 text-[#E7D8C3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   style="background: linear-gradient(135deg, #272A3B 0%, #736A86 100%);">
+                    <svg class="w-4 h-4 text-[#F7F7F7]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
                     </svg>
                     <span>Masuk ke Akun Warga</span>
                 </a>
 
                 <div class="flex items-center justify-between text-xs px-1 pt-1">
-                    <a href="{{ route('register') }}" class="font-bold text-[#6A2931] hover:text-[#531B24] underline">
+                    <a href="{{ route('register') }}" class="font-bold text-[#736A86] hover:text-[#272A3B] underline">
                         Belum punya akun? Daftar Warga
                     </a>
-                    <button type="button" onclick="tutupModalGuest()" class="font-semibold text-slate-500 hover:text-[#531B24] cursor-pointer">
+                    <button type="button" onclick="tutupModalGuest()" class="font-semibold text-slate-500 hover:text-[#272A3B] cursor-pointer">
                         Nanti Saja
                     </button>
                 </div>
@@ -1143,15 +1150,32 @@
 
     <!-- SCRIPT EXPANDABLE SIDEBAR, PROFIL & GUEST MODAL -->
     <script>
-        // State Avatar Foto Profil (PP) & Pilihan Warna Bebas
-        let currentAvatarPhoto = localStorage.getItem('jagesambas_user_pp') || '';
-        let currentAvatarColor = localStorage.getItem('jagesambas_avatar_color') || '{{ auth()->check() && auth()->user()->isOperatorDesa() ? "#642444" : "#0F2A1D" }}';
+        // State Avatar Foto Profil (PP) & Pilihan Warna Bebas Berdasarkan Akun User
+        @auth
+        const currentUserId = '{{ auth()->id() }}';
+        const userPpKey = 'jagesambas_pp_' + currentUserId;
+        const userColorKey = 'jagesambas_avatar_color_' + currentUserId;
+        const defaultRoleColor = '{{ auth()->user()->isOperatorDesa() ? "#642444" : "#0F2A1D" }}';
+
+        let currentAvatarPhoto = localStorage.getItem(userPpKey) || '';
+        let currentAvatarColor = localStorage.getItem(userColorKey) || defaultRoleColor;
         let tempAvatarPhoto = currentAvatarPhoto;
         let tempAvatarColor = currentAvatarColor;
+        @else
+        const currentUserId = null;
+        const userPpKey = null;
+        const userColorKey = null;
+        const defaultRoleColor = '#0F2A1D';
+        let currentAvatarPhoto = '';
+        let currentAvatarColor = '';
+        let tempAvatarPhoto = '';
+        let tempAvatarColor = '';
+        @endauth
 
         function refreshAllAvatars() {
+            @auth
             document.querySelectorAll('.header-avatar-badge').forEach(badgeEl => {
-                if (currentAvatarColor) badgeEl.style.backgroundColor = currentAvatarColor;
+                badgeEl.style.backgroundColor = currentAvatarColor || defaultRoleColor;
                 const imgEl = badgeEl.querySelector('.header-avatar-img');
                 const initialEl = badgeEl.querySelector('.header-avatar-initial');
                 if (currentAvatarPhoto && currentAvatarPhoto.trim() !== '') {
@@ -1167,7 +1191,7 @@
             const modalImg = document.getElementById('modal-preview-img');
             const modalInitial = document.getElementById('modal-preview-initial');
             if (modalBadge) {
-                if (tempAvatarColor) modalBadge.style.backgroundColor = tempAvatarColor;
+                modalBadge.style.backgroundColor = tempAvatarColor || defaultRoleColor;
                 if (tempAvatarPhoto && tempAvatarPhoto.trim() !== '') {
                     if (modalImg) { modalImg.src = tempAvatarPhoto; modalImg.classList.remove('hidden'); }
                     if (modalInitial) modalInitial.classList.add('hidden');
@@ -1176,6 +1200,7 @@
                     if (modalInitial) modalInitial.classList.remove('hidden');
                 }
             }
+            @endauth
         }
 
         function openProfileModal() {
@@ -1235,13 +1260,23 @@
         }
 
         function saveProfileSettings() {
+            @auth
             currentAvatarPhoto = tempAvatarPhoto;
             currentAvatarColor = tempAvatarColor;
-            localStorage.setItem('jagesambas_user_pp', currentAvatarPhoto);
-            localStorage.setItem('jagesambas_avatar_color', currentAvatarColor);
+            if (currentAvatarPhoto && currentAvatarPhoto.trim() !== '') {
+                localStorage.setItem(userPpKey, currentAvatarPhoto);
+            } else {
+                localStorage.removeItem(userPpKey);
+            }
+            if (currentAvatarColor) {
+                localStorage.setItem(userColorKey, currentAvatarColor);
+            } else {
+                localStorage.removeItem(userColorKey);
+            }
             refreshAllAvatars();
             closeProfileModal();
             alert('Pengaturan profil dan foto PP berhasil disimpan!');
+            @endauth
         }
 
         function toggleProfileDropdown(e, btn) {
@@ -1313,6 +1348,9 @@
 
         // Baca preferensi tersimpan & aktifkan pop-up saat icon diklik pada mode collapsed (khusus auth)
         document.addEventListener('DOMContentLoaded', () => {
+            @auth
+            refreshAllAvatars();
+            @endauth
             const savedState = localStorage.getItem('sidebar_state');
             const sidebar = document.getElementById('main-sidebar');
             const icon = document.getElementById('toggle-icon');
