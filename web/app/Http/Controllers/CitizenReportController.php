@@ -60,10 +60,14 @@ class CitizenReportController extends Controller
 
         $lat = (float) $data['latitude'];
         $lng = (float) $data['longitude'];
-        $selectedVillage = Village::with('district')->findOrFail($data['village_id']);
+        $selectedVillage = Village::select(Village::LIST_COLUMNS)->with('district')->findOrFail($data['village_id']);
 
         // Validasi spasial: bila poligon desa tersedia, cek apakah titik berada dalam poligon desa terpilih
-        if (! empty($selectedVillage->boundary_geojson) && ! $this->spatial->isPointInsideVillage($lat, $lng, $selectedVillage)) {
+        $hasBoundary = DB::connection()->getDriverName() === 'pgsql'
+            ? Village::where('id', $selectedVillage->id)->whereNotNull('geom')->exists()
+            : Village::where('id', $selectedVillage->id)->whereNotNull('boundary_geojson')->exists();
+
+        if ($hasBoundary && ! $this->spatial->isPointInsideVillage($lat, $lng, $selectedVillage)) {
             $detected = $this->spatial->detectVillage($lat, $lng);
             $hint = $detected
                 ? "Titik koordinat terdeteksi berada di Desa {$detected->name} (Kec. {$detected->district?->name})."

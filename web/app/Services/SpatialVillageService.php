@@ -68,11 +68,12 @@ class SpatialVillageService
             }
         }
 
-        if (empty($village->boundary_geojson)) {
+        $boundaryJson = $village->boundary_geojson ?? Village::where('id', $village->id)->value('boundary_geojson');
+        if (empty($boundaryJson)) {
             return false;
         }
 
-        $geom = json_decode($village->boundary_geojson, true);
+        $geom = json_decode($boundaryJson, true);
         if (! is_array($geom) || ! isset($geom['type'], $geom['coordinates'])) {
             return false;
         }

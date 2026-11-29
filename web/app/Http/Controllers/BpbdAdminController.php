@@ -18,11 +18,13 @@ class BpbdAdminController extends Controller
 {
     public function dashboard(): View
     {
-        $villages = Village::select(Village::LIST_COLUMNS)
-            ->with('district')
-            ->withCount(['floodReports as verified_reports_count' => fn ($q) => $q->where('status', FloodReport::STATUS_TERVERIFIKASI)])
-            ->orderBy('name')
-            ->get();
+        $villages = Cache::remember('bpbd_dashboard_villages_v2', 20, function () {
+            return Village::select(Village::LIST_COLUMNS)
+                ->with('district')
+                ->withCount(['floodReports as verified_reports_count' => fn ($q) => $q->where('status', FloodReport::STATUS_TERVERIFIKASI)])
+                ->orderBy('name')
+                ->get();
+        });
 
         $rows = Cache::remember('bpbd_weather_rows_v3', 60, function () {
             return \App\Models\WeatherObservation::join('villages', 'villages.id', '=', 'weather_observations.village_id')
@@ -57,14 +59,18 @@ class BpbdAdminController extends Controller
             $v->setRelation('latestWeather', $villageWeather[$v->id] ?? ($districtWeather[$v->district_id] ?? null));
         });
 
-        $publishedModel = SusceptibilityModel::where('status', 'published')->latest('published_at')->first();
+        $publishedModel = Cache::remember('published_susceptibility_model_v1', 300, function () {
+            return SusceptibilityModel::where('status', 'published')->latest('published_at')->first();
+        });
 
-        $kpis = [
-            'total_reports' => FloodReport::count(),
-            'verified_reports' => FloodReport::where('status', FloodReport::STATUS_TERVERIFIKASI)->count(),
-            'alert_villages' => Village::whereIn('official_alert_status', ['waspada', 'siaga', 'awas'])->count(),
-            'active_operators' => User::where('role', User::ROLE_OPERATOR_DESA)->where('is_active', true)->count(),
-        ];
+        $kpis = Cache::remember('bpbd_dashboard_kpis_v2', 20, function () {
+            return [
+                'total_reports' => FloodReport::count(),
+                'verified_reports' => FloodReport::where('status', FloodReport::STATUS_TERVERIFIKASI)->count(),
+                'alert_villages' => Village::whereIn('official_alert_status', ['waspada', 'siaga', 'awas'])->count(),
+                'active_operators' => User::where('role', User::ROLE_OPERATOR_DESA)->where('is_active', true)->count(),
+            ];
+        });
 
         return view('bpbd.dashboard', compact('villages', 'publishedModel', 'kpis'));
     }
@@ -94,6 +100,9 @@ class BpbdAdminController extends Controller
         ]);
 
         $village->update(['official_alert_status' => $data['official_alert_status']]);
+        Cache::forget('bpbd_dashboard_villages_v2');
+        Cache::forget('bpbd_dashboard_kpis_v2');
+        Cache::forget('public_map_villages_v2_0');
 
         AuditLog::record(
             $request->user()->id,

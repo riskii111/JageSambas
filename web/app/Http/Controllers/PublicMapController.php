@@ -75,10 +75,11 @@ class PublicMapController extends Controller
             $selectedVillage->setRelation('latestWeather', $wArr ? new \App\Models\WeatherObservation($wArr) : null);
         }
 
+        $selectedVillageId = $selectedVillage?->id ?? 0;
         $verifiedReportsCount = $selectedVillage
-            ? FloodReport::where('village_id', $selectedVillage->id)
+            ? Cache::remember("village_verified_cnt_{$selectedVillageId}", 20, fn () => FloodReport::where('village_id', $selectedVillageId)
                 ->where('status', FloodReport::STATUS_TERVERIFIKASI)
-                ->count()
+                ->count())
             : 0;
 
         $systemAlert = $selectedVillage
@@ -86,7 +87,7 @@ class PublicMapController extends Controller
             : null;
 
         $activePosts = $selectedVillage
-            ? EvacuationPost::where('village_id', $selectedVillage->id)->get()
+            ? Cache::remember("village_posts_{$selectedVillageId}", 30, fn () => EvacuationPost::where('village_id', $selectedVillageId)->get())
             : collect();
 
         $publishedModel = Cache::remember('published_susceptibility_model_v1', 300, function () {
@@ -190,41 +191,44 @@ class PublicMapController extends Controller
                 ];
             });
 
-        $verifiedReports = FloodReport::with('village.district')
-            ->where('status', FloodReport::STATUS_TERVERIFIKASI)
-            ->when($villageId, fn ($q) => $q->where('village_id', $villageId))
-            ->latest('verified_at')
-            ->get()
-            ->map(fn (FloodReport $r) => [
-                'id' => $r->id,
-                'report_code' => $r->report_code,
-                'village_id' => $r->village_id,
-                'village_name' => $r->village?->name,
-                'district_name' => $r->village?->district?->name,
-                // Koordinat dibulatkan ~1.1 km untuk publik agar lokasi persis rumah pelapor tidak terungkap
-                'latitude' => $this->spatial->roundForPublic((float) $r->latitude),
-                'longitude' => $this->spatial->roundForPublic((float) $r->longitude),
-                'water_level' => $r->water_level,
-                'water_level_label' => $r->waterLevelLabel(),
-                'photo_url' => $r->photo_path ? route('reports.photo', $r) : null,
-                'verified_at' => $r->verified_at?->toIso8601String(),
-            ]);
+        $verifiedReports = Cache::remember("public_map_reports_v2_{$villageId}", 20, function () use ($villageId) {
+            return FloodReport::with(['village' => fn ($q) => $q->select(Village::LIST_COLUMNS)->with('district')])
+                ->where('status', FloodReport::STATUS_TERVERIFIKASI)
+                ->when($villageId, fn ($q) => $q->where('village_id', $villageId))
+                ->latest('verified_at')
+                ->get()
+                ->map(fn (FloodReport $r) => [
+                    'id' => $r->id,
+                    'report_code' => $r->report_code,
+                    'village_id' => $r->village_id,
+                    'village_name' => $r->village?->name,
+                    'district_name' => $r->village?->district?->name,
+                    'latitude' => $this->spatial->roundForPublic((float) $r->latitude),
+                    'longitude' => $this->spatial->roundForPublic((float) $r->longitude),
+                    'water_level' => $r->water_level,
+                    'water_level_label' => $r->waterLevelLabel(),
+                    'photo_url' => $r->photo_path ? route('reports.photo', $r) : null,
+                    'verified_at' => $r->verified_at?->toIso8601String(),
+                ]);
+        });
 
-        $evacuationPosts = EvacuationPost::with('village')
-            ->when($villageId, fn ($q) => $q->where('village_id', $villageId))
-            ->where('status', '!=', 'nonaktif')
-            ->get()
-            ->map(fn (EvacuationPost $p) => [
-                'id' => $p->id,
-                'village_id' => $p->village_id,
-                'village_name' => $p->village?->name,
-                'name' => $p->name,
-                'latitude' => $p->latitude,
-                'longitude' => $p->longitude,
-                'capacity' => $p->capacity,
-                'occupancy' => $p->occupancy,
-                'status' => $p->status,
-            ]);
+        $evacuationPosts = Cache::remember("public_map_posts_v2_{$villageId}", 30, function () use ($villageId) {
+            return EvacuationPost::with(['village' => fn ($q) => $q->select(Village::LIST_COLUMNS)])
+                ->when($villageId, fn ($q) => $q->where('village_id', $villageId))
+                ->where('status', '!=', 'nonaktif')
+                ->get()
+                ->map(fn (EvacuationPost $p) => [
+                    'id' => $p->id,
+                    'village_id' => $p->village_id,
+                    'village_name' => $p->village?->name,
+                    'name' => $p->name,
+                    'latitude' => $p->latitude,
+                    'longitude' => $p->longitude,
+                    'capacity' => $p->capacity,
+                    'occupancy' => $p->occupancy,
+                    'status' => $p->status,
+                ]);
+        });
 
         return response()->json([
             'villages' => $villages,
