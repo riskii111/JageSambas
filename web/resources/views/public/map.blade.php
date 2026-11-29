@@ -19,7 +19,7 @@
 @section('content')
 <div class="space-y-4">
 
-    <!-- TOP HEADER BAR: FILTER WILAYAH & STATUS KABUPATEN (STYLE GAMBAR 2) -->
+    <!-- TOP HEADER BAR: FILTER WILAYAH & PROFIL DI SUDUT KANAN ATAS (SESUAI INSTRUKSI KAK DEA) -->
     <header class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <!-- Judul & Konteks Wilayah -->
         <div class="flex items-center gap-3">
@@ -35,9 +35,10 @@
             </div>
         </div>
 
-        <!-- Filter Dropdown & Aksi Cepat -->
-        <form method="GET" action="{{ route('public.map') }}" class="flex flex-wrap items-center gap-2.5">
-            <div class="relative">
+        <!-- Filter Dropdown, Tombol Lapor & Profil Sudut Kanan Atas -->
+        <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Filter Dropdown Form -->
+            <form method="GET" action="{{ route('public.map') }}" class="flex items-center gap-2">
                 <select name="district_id" onchange="this.form.submit()" 
                         class="pl-3.5 pr-8 py-2 rounded-2xl border border-[#AEC3B0]/60 text-xs md:text-sm font-semibold bg-[#F8FAF9] text-[#0F2A1D] hover:border-[#6B9071] focus:ring-2 focus:ring-[#6B9071]/30 transition-all cursor-pointer">
                     <option value="">Semua Kecamatan</option>
@@ -47,9 +48,7 @@
                         </option>
                     @endforeach
                 </select>
-            </div>
 
-            <div class="relative">
                 <select name="village_id" onchange="this.form.submit()" 
                         class="pl-3.5 pr-8 py-2 rounded-2xl border border-[#AEC3B0]/60 text-xs md:text-sm font-semibold bg-[#F8FAF9] text-[#0F2A1D] hover:border-[#6B9071] focus:ring-2 focus:ring-[#6B9071]/30 transition-all cursor-pointer">
                     @foreach($villages as $village)
@@ -58,17 +57,83 @@
                         </option>
                     @endforeach
                 </select>
-            </div>
+            </form>
 
-            <!-- Tombol Lapor Banjir CTA Utama (#0F2A1D) -->
+            <!-- Tombol Lapor Banjir CTA Utama (#0F2A1D) dengan Glow Hover -->
             <a href="{{ auth()->check() && auth()->user()->isWarga() ? route('warga.lapor') : route('login') }}"
-               class="px-4 py-2 rounded-2xl bg-[#0F2A1D] text-[#E3EED4] text-xs md:text-sm font-bold shadow-md hover:bg-[#375534] transition-all flex items-center gap-1.5 shrink-0">
+               class="px-4 py-2 rounded-2xl bg-[#0F2A1D] text-[#E3EED4] text-xs md:text-sm font-bold shadow-md hover:bg-[#375534] hover:shadow-[0_0_18px_rgba(227,238,212,0.6)] transition-all duration-300 transform hover:scale-[1.02] flex items-center gap-1.5 shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                 </svg>
                 <span>Lapor Banjir</span>
             </a>
-        </form>
+
+            <!-- PROFIL PENGGUNA DI SUDUT KANAN ATAS LENGKAP DENGAN PENGATURAN & LOGOUT -->
+            @auth
+                <div class="relative inline-block text-left" id="profile-container">
+                    <button type="button" 
+                            onclick="toggleProfileDropdown(event)" 
+                            class="flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-2xl bg-[#F8FAF9] hover:bg-[#E3EED4]/60 border border-[#AEC3B0]/60 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_15px_rgba(174,195,176,0.35)] cursor-pointer outline-none">
+                        <!-- Inisial Avatar Bulat -->
+                        <div class="w-8 h-8 rounded-xl bg-[#0F2A1D] text-[#E3EED4] flex items-center justify-center text-xs font-bold shadow-xs">
+                            {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
+                        </div>
+                        <div class="text-left hidden sm:block">
+                            <p class="text-xs font-extrabold text-[#0F2A1D] leading-tight">{{ auth()->user()->name }}</p>
+                            <span class="text-[9px] uppercase font-bold text-[#6B9071] tracking-wider">{{ auth()->user()->role }}</span>
+                        </div>
+                        <svg class="w-3.5 h-3.5 text-[#6B9071] transition-transform duration-200" id="profile-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+
+                    <!-- Dropdown Menu Mengambang dengan Opsi Pengaturan & Logout -->
+                    <div id="profile-menu" 
+                         class="hidden absolute right-0 mt-2 w-60 bg-white border border-[#AEC3B0]/60 rounded-2xl shadow-xl py-2 z-50 transition-all duration-200">
+                        <!-- Info Ringkas Akun -->
+                        <div class="px-4 py-2.5 border-b border-[#AEC3B0]/20 bg-[#F8FAF9] rounded-t-xl">
+                            <p class="text-xs font-bold text-[#0F2A1D]">{{ auth()->user()->name }}</p>
+                            <p class="text-[10px] text-[#6B9071] truncate">{{ auth()->user()->email }}</p>
+                            <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#E3EED4] text-[#0F2A1D] text-[9px] font-extrabold uppercase border border-[#AEC3B0]/40">
+                                Role: {{ strtoupper(auth()->user()->role) }}
+                            </span>
+                        </div>
+
+                        <!-- Opsi 1: Pengaturan Profil -->
+                        <div class="py-1">
+                            <button type="button" 
+                                    onclick="alert('Pengaturan Profil:\nNama: {{ auth()->user()->name }}\nEmail: {{ auth()->user()->email }}\nRole: {{ auth()->user()->role }}')"
+                                    class="w-full text-left px-4 py-2 text-xs font-semibold text-[#0F2A1D] hover:bg-[#E3EED4]/50 flex items-center gap-2.5 transition-colors">
+                                <svg class="w-4 h-4 text-[#6B9071]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <span>Pengaturan Profil</span>
+                            </button>
+                        </div>
+
+                        <!-- Opsi 2: Keluar (Logout) -->
+                        <div class="border-t border-[#AEC3B0]/20 pt-1">
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" 
+                                        class="w-full text-left px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-2.5 transition-colors">
+                                    <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                    </svg>
+                                    <span>Keluar (Logout)</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            @else
+                <a href="{{ route('login') }}" 
+                   class="px-4 py-2 rounded-2xl bg-[#E3EED4] text-[#0F2A1D] border border-[#AEC3B0] text-xs md:text-sm font-bold shadow-xs hover:bg-[#0F2A1D] hover:text-[#E3EED4] transition-all">
+                    Masuk
+                </a>
+            @endauth
+        </div>
     </header>
 
     <!-- GRID UTAMA: MAPS HERO + SIDE CARDS (SESUAI GAMBAR 2) -->
@@ -211,6 +276,33 @@
 
 @push('scripts')
 <script>
+// Fungsi Toggle Dropdown Profil di Pojok Kanan Atas
+function toggleProfileDropdown(e) {
+    e.stopPropagation();
+    const menu = document.getElementById('profile-menu');
+    const chevron = document.getElementById('profile-chevron');
+    if (!menu) return;
+
+    if (menu.classList.contains('hidden')) {
+        menu.classList.remove('hidden');
+        if (chevron) chevron.style.transform = 'rotate(180deg)';
+    } else {
+        menu.classList.add('hidden');
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
+    }
+}
+
+// Tutup dropdown jika klik di luar
+document.addEventListener('click', (e) => {
+    const container = document.getElementById('profile-container');
+    const menu = document.getElementById('profile-menu');
+    const chevron = document.getElementById('profile-chevron');
+    if (container && !container.contains(e.target) && menu && !menu.classList.contains('hidden')) {
+        menu.classList.add('hidden');
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
+    }
+});
+
 document.addEventListener('DOMContentLoaded', async () => {
     const center = [{{ $selectedVillage?->longitude ?? 109.304 }}, {{ $selectedVillage?->latitude ?? 1.362 }}];
     if (typeof maplibregl === 'undefined') return;

@@ -53,21 +53,33 @@
             opacity: 1;
             transform: translateX(0);
         }
+
+        /* Animasi Glow */
+        .glow-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glow-hover:hover {
+            box-shadow: 0 0 16px rgba(227, 238, 212, 0.35);
+            transform: scale(1.02);
+        }
+        .active-glow {
+            box-shadow: 0 0 14px rgba(107, 144, 113, 0.4);
+        }
     </style>
     @stack('head')
 </head>
 <body class="bg-[#F8FAF9] text-[#0F2A1D] min-h-screen antialiased flex flex-col md:flex-row p-3 md:p-4 gap-3 md:gap-4">
 
-    <!-- SIDEBAR MENGAMBANG EXPANDABLE (DEFAULT SLIM ~68px, BISA MELEBAR JADI 256px PAS DIKLIK) -->
+    <!-- SIDEBAR MENGAMBANG DENGAN EFEK GLOW & ANIMASI (SLIM & EXPANDABLE) -->
     <aside id="main-sidebar" 
            class="is-collapsed hidden md:flex flex-col justify-between bg-[#0F2A1D] text-white rounded-[28px] py-4 px-2.5 shadow-xl shrink-0 sticky top-3 h-[calc(100vh-1.5rem)] z-40 select-none">
         
-        <!-- BAGIAN ATAS: LOGO & TOMBOL EXPAND/COLLAPSE -->
+        <!-- BAGIAN ATAS: LOGO DENGAN GLOW HOVER & TOMBOL EXPAND -->
         <div class="flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2 px-1">
-                <a href="{{ route('public.map') }}" class="flex items-center gap-2.5 overflow-hidden shrink-0 group outline-none focus:outline-none">
-                    <!-- Logo dengan Background Cream (#E3EED4) agar terlihat jelas dan kontras -->
-                    <div class="w-10 h-10 rounded-2xl bg-[#E3EED4] border border-[#AEC3B0]/60 p-1 flex items-center justify-center transition-transform group-hover:scale-105 shadow-sm shrink-0">
+                <a href="{{ route('public.map') }}" class="flex items-center gap-2.5 overflow-hidden shrink-0 group outline-none">
+                    <!-- Logo dengan Background Cream (#E3EED4) & Animasi Glow -->
+                    <div class="w-10 h-10 rounded-2xl bg-[#E3EED4] border border-[#AEC3B0]/60 p-1 flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_0_18px_rgba(227,238,212,0.7)] shadow-sm shrink-0">
                         <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
                     </div>
                     <!-- Teks Judul (Muncul Saat Melebar) -->
@@ -80,7 +92,7 @@
                 <!-- Tombol Toggle Panah Melebar/Mengecil -->
                 <button type="button" 
                         onclick="toggleSidebar()"
-                        class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-[#AEC3B0] hover:text-white flex items-center justify-center transition-colors shrink-0 outline-none focus:outline-none"
+                        class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-[#AEC3B0] hover:text-white flex items-center justify-center transition-all duration-300 hover:scale-105 hover:shadow-[0_0_10px_rgba(227,238,212,0.3)] shrink-0 outline-none"
                         title="Klik untuk membuka/menutup menu">
                     <svg id="toggle-icon" class="w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
@@ -91,15 +103,15 @@
             <div class="w-full h-px bg-[#AEC3B0]/20 my-1"></div>
         </div>
 
-        <!-- BAGIAN TENGAH: MENU NAVIGASI (IKON + TEKS KETERANGAN) -->
-        <nav class="flex flex-col gap-1.5 w-full my-auto py-2 overflow-y-auto overflow-x-hidden">
+        <!-- BAGIAN TENGAH: MENU NAVIGASI DENGAN EFEK GLOW HOVER & ANIMASI -->
+        <nav class="flex flex-col gap-2 w-full my-auto py-2 overflow-y-auto overflow-x-hidden">
             
             <!-- 1. Peta Publik -->
             <a href="{{ route('public.map') }}" 
-               class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl transition-all group {{ request()->routeIs('public.map') ? 'bg-[#375534] text-[#E3EED4] shadow-sm ring-1 ring-[#AEC3B0]/40 font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
-               title="Peta Publik">
+               class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('public.map') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+               title="Peta Kerawanan">
                 <div class="w-6 h-6 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                     </svg>
                 </div>
@@ -112,10 +124,10 @@
                 @if(auth()->user()->isWarga())
                     <!-- Warga: Lapor Banjir -->
                     <a href="{{ route('warga.lapor') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl transition-all group {{ request()->routeIs('warga.lapor') ? 'bg-[#375534] text-[#E3EED4] shadow-sm ring-1 ring-[#AEC3B0]/40 font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('warga.lapor') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Lapor Banjir">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0 text-amber-300">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                             </svg>
                         </div>
@@ -126,10 +138,10 @@
 
                     <!-- Warga: Laporan Saya -->
                     <a href="{{ route('warga.laporan-saya') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl transition-all group {{ request()->routeIs('warga.laporan-saya') ? 'bg-[#375534] text-[#E3EED4] shadow-sm ring-1 ring-[#AEC3B0]/40 font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('warga.laporan-saya') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Laporan Saya">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
                             </svg>
                         </div>
@@ -141,10 +153,10 @@
                 @elseif(auth()->user()->isOperatorDesa())
                     <!-- Desa: Dashboard -->
                     <a href="{{ route('desa.dashboard') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl transition-all group {{ request()->routeIs('desa.dashboard') ? 'bg-[#375534] text-[#E3EED4] shadow-sm ring-1 ring-[#AEC3B0]/40 font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('desa.dashboard') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Ringkasan Desa">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
                             </svg>
                         </div>
@@ -155,10 +167,10 @@
 
                     <!-- Desa: Verifikasi -->
                     <a href="{{ route('desa.verifikasi') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl transition-all group {{ request()->routeIs('desa.verifikasi') ? 'bg-[#375534] text-[#E3EED4] shadow-sm ring-1 ring-[#AEC3B0]/40 font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('desa.verifikasi') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Verifikasi Laporan">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0 text-emerald-300">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                         </div>
@@ -169,10 +181,10 @@
 
                     <!-- Desa: Posko -->
                     <a href="{{ route('desa.posko') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl transition-all group {{ request()->routeIs('desa.posko') ? 'bg-[#375534] text-[#E3EED4] shadow-sm ring-1 ring-[#AEC3B0]/40 font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('desa.posko') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Posko & Evakuasi">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                             </svg>
                         </div>
@@ -184,10 +196,10 @@
                 @elseif(auth()->user()->isAdminBpbd())
                     <!-- BPBD: Komando -->
                     <a href="{{ route('bpbd.dashboard') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl transition-all group {{ request()->routeIs('bpbd.dashboard') ? 'bg-[#375534] text-[#E3EED4] shadow-sm ring-1 ring-[#AEC3B0]/40 font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('bpbd.dashboard') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Peta Komando BPBD">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                             </svg>
                         </div>
@@ -198,10 +210,10 @@
 
                     <!-- BPBD: Semua Laporan -->
                     <a href="{{ route('bpbd.laporan') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl transition-all group {{ request()->routeIs('bpbd.laporan') ? 'bg-[#375534] text-[#E3EED4] shadow-sm ring-1 ring-[#AEC3B0]/40 font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('bpbd.laporan') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Semua Laporan">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                             </svg>
                         </div>
@@ -212,10 +224,10 @@
 
                     <!-- BPBD: Model AI -->
                     <a href="{{ route('bpbd.model-ai') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl transition-all group {{ request()->routeIs('bpbd.model-ai') ? 'bg-[#375534] text-[#E3EED4] shadow-sm ring-1 ring-[#AEC3B0]/40 font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('bpbd.model-ai') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Analisis AI & Model">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0 text-sky-300">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                             </svg>
                         </div>
@@ -226,10 +238,10 @@
 
                     <!-- BPBD: Operator Desa -->
                     <a href="{{ route('bpbd.operator') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl transition-all group {{ request()->routeIs('bpbd.operator') ? 'bg-[#375534] text-[#E3EED4] shadow-sm ring-1 ring-[#AEC3B0]/40 font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('bpbd.operator') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Kelola Akun Desa">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
                             </svg>
                         </div>
@@ -240,10 +252,10 @@
 
                     <!-- BPBD: Audit Log -->
                     <a href="{{ route('bpbd.audit-log') }}" 
-                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl transition-all group {{ request()->routeIs('bpbd.audit-log') ? 'bg-[#375534] text-[#E3EED4] shadow-sm ring-1 ring-[#AEC3B0]/40 font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
+                       class="flex items-center gap-3.5 px-2.5 py-2.5 rounded-2xl glow-hover group {{ request()->routeIs('bpbd.audit-log') ? 'bg-[#375534] text-[#E3EED4] ring-1 ring-[#AEC3B0]/60 active-glow font-bold' : 'text-[#AEC3B0] hover:text-white hover:bg-white/10' }}"
                        title="Audit Log">
                         <div class="w-6 h-6 flex items-center justify-center shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                         </div>
@@ -255,47 +267,12 @@
             @endauth
         </nav>
 
-        <!-- BAGIAN BAWAH: USER PROFILE & LOGOUT -->
-        <div class="pt-2 border-t border-[#AEC3B0]/20 flex flex-col gap-2">
-            @auth
-                <div class="flex items-center gap-3 px-1 py-1 overflow-hidden">
-                    <!-- Avatar Lingkaran Inisial -->
-                    <div class="w-9 h-9 rounded-2xl bg-[#375534] border border-[#AEC3B0]/40 flex items-center justify-center text-xs font-bold text-[#E3EED4] shrink-0 shadow-sm">
-                        {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
-                    </div>
-                    <!-- Info Nama & Role Saat Melebar -->
-                    <div class="sidebar-text text-left overflow-hidden">
-                        <p class="text-xs font-bold text-white truncate leading-tight">{{ auth()->user()->name }}</p>
-                        <p class="text-[10px] text-[#AEC3B0] uppercase tracking-wider font-semibold">{{ auth()->user()->role }}</p>
-                    </div>
-                </div>
-
-                <!-- Tombol Logout -->
-                <form method="POST" action="{{ route('logout') }}" class="w-full">
-                    @csrf
-                    <button type="submit" 
-                            class="w-full flex items-center gap-3 px-2 py-2 rounded-xl text-[#AEC3B0] hover:text-red-300 hover:bg-red-950/40 transition-colors"
-                            title="Keluar dari akun">
-                        <div class="w-6 h-6 flex items-center justify-center shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                            </svg>
-                        </div>
-                        <span class="sidebar-text text-xs font-semibold whitespace-nowrap">Keluar</span>
-                    </button>
-                </form>
-            @else
-                <a href="{{ route('login') }}" 
-                   class="flex items-center gap-3 px-2 py-2 rounded-xl bg-[#375534] hover:bg-[#6B9071] text-[#E3EED4] transition-colors"
-                   title="Masuk Akun">
-                    <div class="w-6 h-6 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
-                        </svg>
-                    </div>
-                    <span class="sidebar-text text-xs font-bold whitespace-nowrap">Masuk Akun</span>
-                </a>
-            @endauth
+        <!-- BAGIAN BAWAH: STATUS BERSIH & RAPI (PROFIL SUDAH DIPINDAHKAN KE ATAS) -->
+        <div class="pt-3 border-t border-[#AEC3B0]/20 flex flex-col items-center">
+            <div class="w-full flex items-center justify-center gap-2 py-1.5 px-2 rounded-2xl bg-white/5 border border-white/5 text-[10px] text-[#AEC3B0]">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="sidebar-text font-semibold">Sistem Siaga Aktif</span>
+            </div>
         </div>
     </aside>
 
