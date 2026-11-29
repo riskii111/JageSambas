@@ -20,26 +20,29 @@
             </div>
         </div>
 
-        <!-- Sisi Kanan: Tombol CTA Lapor Banjir -->
-        @auth
-            <a href="{{ route('warga.lapor') }}" 
-               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] text-xs font-bold transition-all shadow-sm shrink-0">
-                <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                </svg>
-                <span>Lapor Banjir Cepat</span>
-            </a>
-        @else
-            <button type="button" 
-                    onclick="bukaModalGuest()" 
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-sm shrink-0 cursor-pointer text-[#F3ECE2]"
-                    style="background: linear-gradient(135deg, #531B24 0%, #6A2931 100%);">
-                <svg class="w-3.5 h-3.5 text-[#E7D8C3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                </svg>
-                <span>Lapor Banjir Cepat</span>
-            </button>
-        @endauth
+        <!-- Sisi Kanan: Tombol CTA Lapor Banjir & Profil -->
+        <div class="flex items-center gap-2 shrink-0">
+            @auth
+                <a href="{{ route('warga.lapor') }}" 
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] text-xs font-bold transition-all shadow-sm shrink-0">
+                    <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span>Lapor Banjir Cepat</span>
+                </a>
+                @include('components.profile-badge')
+            @else
+                <button type="button" 
+                        onclick="bukaModalGuest()" 
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-sm shrink-0 cursor-pointer text-[#F3ECE2]"
+                        style="background: linear-gradient(135deg, #531B24 0%, #6A2931 100%);">
+                    <svg class="w-3.5 h-3.5 text-[#E7D8C3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span>Lapor Banjir Cepat</span>
+                </button>
+            @endauth
+        </div>
     </header>
 
     <!-- 2. LAYOUT GRID 2 KOLOM (Desktop lg:grid-cols-12, gap-6) -->

@@ -32,10 +32,13 @@
             </div>
         </div>
 
-        <!-- Sisi Kanan: Status Siaga 24 Jam -->
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#E3EED4] border border-[#AEC3B0]/60 text-[#0F2A1D] shrink-0">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span class="text-xs font-black tracking-tight hidden sm:inline">Siaga 24 Jam BPBD</span>
+        <!-- Sisi Kanan: Status Siaga 24 Jam & Profil -->
+        <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#E3EED4] border border-[#AEC3B0]/60 text-[#0F2A1D]">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-xs font-black tracking-tight hidden sm:inline">Siaga 24 Jam BPBD</span>
+            </div>
+            @include('components.profile-badge')
         </div>
     </header>
 

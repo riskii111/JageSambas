@@ -72,16 +72,8 @@
             </div>
         </div>
 
-        <!-- Sisi Kanan: Badge Identitas Operator Desa -->
-        <div class="flex items-center gap-2.5 pl-2.5 pr-3.5 py-1.5 rounded-2xl bg-[#F4F4F8] border border-[#E4E4EC] shrink-0">
-            <div class="w-7 h-7 rounded-xl bg-[#642444] text-white flex items-center justify-center text-xs font-black shadow-xs shrink-0">
-                <span>{{ strtoupper(substr(auth()->user()->name ?? 'OP', 0, 2)) }}</span>
-            </div>
-            <div class="text-left hidden sm:block">
-                <p class="text-xs font-black text-[#0C0C14] leading-tight">{{ auth()->user()->name }}</p>
-                <span class="text-[9px] uppercase font-extrabold text-[#642444] tracking-wider">OPERATOR DESA · {{ $village->name }}</span>
-            </div>
-        </div>
+        <!-- Sisi Kanan: Badge Identitas Operator Desa & Profil Dropdown -->
+        @include('components.profile-badge')
     </header>
 
     <!-- 2. KOP SURAT RESMI CETAK REKAPITULASI (HANYA MUNCUL DI PRINT) -->

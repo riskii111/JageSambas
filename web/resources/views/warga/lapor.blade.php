@@ -33,16 +33,7 @@
         </div>
 
         <!-- Sisi Kanan: Badge Profil Pelapor -->
-        <div class="flex items-center gap-2 pl-2 pr-3 py-1 rounded-xl bg-[#F8FAF9] border border-[#AEC3B0]/60 shrink-0">
-            <div id="header-avatar-badge" class="w-7 h-7 rounded-lg bg-[#0F2A1D] text-[#E3EED4] flex items-center justify-center text-xs font-bold shadow-xs shrink-0 overflow-hidden">
-                <img id="header-avatar-img" class="w-full h-full object-cover hidden" src="" alt="PP">
-                <span id="header-avatar-initial">{{ strtoupper(substr(auth()->user()->name ?? 'AF', 0, 2)) }}</span>
-            </div>
-            <div class="text-left hidden sm:block">
-                <p class="text-xs font-extrabold text-[#0F2A1D] leading-tight">{{ auth()->user()->name ?? 'Ahmad Fauzan' }}</p>
-                <span class="text-[8px] uppercase font-bold text-[#6B9071] tracking-wider">{{ auth()->user()->role ?? 'WARGA' }}</span>
-            </div>
-        </div>
+        @include('components.profile-badge')
     </header>
 
     <!-- 2. LAYOUT GRID 2 KOLOM (Desktop lg:grid-cols-12, gap-6) -->

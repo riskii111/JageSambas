@@ -31,15 +31,7 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-2 pl-2 pr-3 py-1 rounded-xl bg-[#F8FAF9] border border-[#AEC3B0]/60 shrink-0">
-            <div class="w-7 h-7 rounded-lg bg-[#0F2A1D] text-[#E3EED4] flex items-center justify-center text-xs font-bold shadow-xs shrink-0">
-                <span>{{ strtoupper(substr(auth()->user()->name ?? 'AD', 0, 2)) }}</span>
-            </div>
-            <div class="text-left hidden sm:block">
-                <p class="text-xs font-extrabold text-[#0F2A1D] leading-tight">{{ auth()->user()->name }}</p>
-                <span class="text-[8px] uppercase font-bold text-red-700 tracking-wider">ADMINISTRATOR · BPBD KAB. SAMBAS</span>
-            </div>
-        </div>
+        @include('components.profile-badge')
     </header>
 
     <!-- 2. RINGKASAN METRIK SEBARAN (4 KARTU) -->
