@@ -17,6 +17,8 @@ use Throwable;
 
 class AuthController extends Controller
 {
+    public const AGENCY_ACCESS_CODE = 'BPBD-SAMBAS-2026';
+
     public function showLogin(): View
     {
         return view('auth.login');
@@ -90,6 +92,7 @@ class AuthController extends Controller
             'register_mode' => ['nullable', 'in:warga,petugas'],
             'role' => ['nullable', 'in:warga,operator_desa,admin_bpbd'],
             'officer_id' => ['nullable', 'string', 'max:60'],
+            'agency_code' => ['nullable', 'string', 'max:60'],
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150'],
             'phone' => ['required', 'string', 'max:30'],
@@ -104,6 +107,20 @@ class AuthController extends Controller
         $role = $mode === 'petugas'
             ? ($data['role'] ?? User::ROLE_OPERATOR_DESA)
             : User::ROLE_WARGA;
+
+        // Kunci keamanan Opsi A: Pendaftaran Petugas Desa / Admin BPBD wajib menyertakan Kode Otorisasi Instansi BPBD
+        if ($mode === 'petugas' || in_array($role, [User::ROLE_OPERATOR_DESA, User::ROLE_ADMIN_BPBD], true)) {
+            $expectedAgencyCode = strtoupper((string) env('OFFICER_REGISTRATION_CODE', self::AGENCY_ACCESS_CODE));
+            $inputAgencyCode = strtoupper(trim((string) ($data['agency_code'] ?? '')));
+
+            if ($inputAgencyCode === '' || $inputAgencyCode !== $expectedAgencyCode) {
+                return back()
+                    ->withInput($request->except(['password', 'password_confirmation', 'agency_code']))
+                    ->withErrors([
+                        'agency_code' => 'Kode Otorisasi Instansi BPBD tidak valid. Pendaftaran akun Petugas hanya diizinkan bagi pemegang SK resmi Pusdalops BPBD Kab. Sambas.',
+                    ]);
+            }
+        }
 
         if (in_array($role, [User::ROLE_WARGA, User::ROLE_OPERATOR_DESA], true) && empty($data['village_id'])) {
             return back()

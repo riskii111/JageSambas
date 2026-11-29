@@ -2,7 +2,7 @@
 
 @section('content')
 @php
-    $initialRegMode = old('register_mode', 'warga');
+    $initialRegMode = old('register_mode', $errors->has('agency_code') ? 'petugas' : 'warga');
     $initialRole = old('role', 'operator_desa');
 @endphp
 
@@ -40,7 +40,7 @@
             <input type="hidden" name="register_mode" id="register-mode-input" value="{{ $initialRegMode }}">
 
             {{-- Officer Role & Generated Officer ID Panel (Visible only in Petugas Mode) --}}
-            <div id="petugas-config-wrap" class="{{ $initialRegMode === 'petugas' ? '' : 'hidden' }} bg-emerald-50/60 border border-emerald-200 rounded-xl p-4 space-y-3">
+            <div id="petugas-config-wrap" class="{{ $initialRegMode === 'petugas' ? '' : 'hidden' }} bg-emerald-50/60 border border-emerald-200 rounded-xl p-4 space-y-3.5">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-[#14492A] mb-1">Jabatan / Peran Petugas <span class="text-rose-500">*</span></label>
@@ -64,9 +64,33 @@
                         >
                     </div>
                 </div>
-                <p class="text-[11px] text-slate-600 leading-snug">
-                    ID Petugas Resmi otomatis mengikuti Kode Wilayah Kemendagri desa yang Anda pilih (<strong class="font-mono-num">OPD-61.01.xx.xxxx</strong>) atau kode Pusdalops BPBD (<strong class="font-mono-num">PUSDALOPS-6101-XXX</strong>).
-                </p>
+
+                <div class="pt-2 border-t border-emerald-200/80">
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="reg-agency-code" class="block text-xs font-bold text-[#14492A]">
+                            Kode Otorisasi Instansi BPBD (Kunci Keamanan SK Petugas) <span class="text-rose-500">*</span>
+                        </label>
+                        <button type="button" onclick="document.getElementById('reg-agency-code').value='BPBD-SAMBAS-2026'" class="text-[10px] font-bold text-[#1B5E37] hover:underline">
+                            Isi Kode Pengujian (BPBD-SAMBAS-2026)
+                        </button>
+                    </div>
+                    <div class="relative">
+                        <input
+                            type="password"
+                            name="agency_code"
+                            id="reg-agency-code"
+                            placeholder="Masukkan Kode Otorisasi Resmi Pusdalops BPBD"
+                            class="w-full rounded-lg border-slate-300 text-xs font-mono-num uppercase pl-3 pr-10 py-2.5 border bg-white focus:border-[#1B5E37] focus:outline-none"
+                        >
+                        <button type="button" onclick="togglePassword('reg-agency-code', this)" aria-label="Lihat Kode Otorisasi" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 transition">
+                            <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-600 mt-1 leading-snug">
+                        Mencegah masyarakat umum mendaftar sebagai petugas. Hanya pemegang Kode Otorisasi SK BPBD (<code class="font-mono-num font-bold text-[#14492A]">BPBD-SAMBAS-2026</code>) yang dapat membuat akun Operator Desa atau Admin BPBD.
+                    </p>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -151,8 +175,11 @@
         const desc = document.getElementById('reg-heading-desc');
         const villageLabel = document.getElementById('reg-village-label');
 
+        const agencyInput = document.getElementById('reg-agency-code');
+
         if (isPetugas) {
             wrap.classList.remove('hidden');
+            if (agencyInput) agencyInput.required = true;
             btnPetugas.className = 'py-2 px-3 rounded-md transition flex items-center justify-center gap-1.5 bg-[#1B5E37] text-white shadow-sm';
             btnWarga.className = 'py-2 px-3 rounded-md transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
             badge.textContent = 'Registrasi Petugas Resmi';
@@ -162,6 +189,10 @@
             syncRegOfficerPreview();
         } else {
             wrap.classList.add('hidden');
+            if (agencyInput) {
+                agencyInput.required = false;
+                agencyInput.value = '';
+            }
             btnWarga.className = 'py-2 px-3 rounded-md transition flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm';
             btnPetugas.className = 'py-2 px-3 rounded-md transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
             badge.textContent = 'Registrasi Warga Pelapor';

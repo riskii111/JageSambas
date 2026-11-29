@@ -344,4 +344,39 @@ class JageSambasRbacTest extends TestCase
         ])->assertRedirect('/bpbd/dashboard');
         $this->assertAuthenticatedAs($this->adminBpbd);
     }
+
+    public function test_officer_registration_requires_valid_bpbd_agency_code(): void
+    {
+        // Daftar sebagai Admin BPBD tanpa / dengan agency_code salah -> ditolak
+        $this->post('/register', [
+            'register_mode' => 'petugas',
+            'role' => 'admin_bpbd',
+            'agency_code' => 'KODE-NGASAL-123',
+            'name' => 'Penipu Ngaku BPBD',
+            'email' => 'penipu@test.local',
+            'phone' => '081200001111',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('agency_code');
+
+        $this->assertDatabaseMissing('users', ['email' => 'penipu@test.local']);
+
+        // Daftar sebagai Operator Desa dengan agency_code resmi BPBD-SAMBAS-2026 -> berhasil lanjut ke OTP
+        $this->post('/register', [
+            'register_mode' => 'petugas',
+            'role' => 'operator_desa',
+            'agency_code' => 'BPBD-SAMBAS-2026',
+            'village_id' => $this->tebasKuala->id,
+            'name' => 'Petugas Resmi Tebas',
+            'email' => 'petugas.resmi@test.local',
+            'phone' => '081200002222',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect('/verify-otp');
+
+        $officer = User::where('email', 'petugas.resmi@test.local')->firstOrFail();
+        $this->assertSame(User::ROLE_OPERATOR_DESA, $officer->role);
+        $this->assertSame('OPD-61.01.02.2001', $officer->officer_id);
+        $this->assertFalse($officer->is_active);
+    }
 }
