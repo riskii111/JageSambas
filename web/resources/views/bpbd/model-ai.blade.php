@@ -16,7 +16,7 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <h2 class="text-lg font-extrabold text-slate-900">{{ $model->version }} · {{ $model->algorithm }}</h2>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase {{ $model->status === 'published' ? 'bg-[#E4F0E7] text-[#1B6B3A]' : 'bg-amber-100 text-amber-800' }}">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase {{ $model->status === 'published' ? 'bg-[#E1F2FA] text-[#0F5E83] border border-[#98D5EE]/60' : 'bg-amber-100 text-amber-800' }}">
                                 {{ $model->status }}
                             </span>
                         </div>
@@ -26,7 +26,7 @@
                     @if($model->status !== 'published')
                         <form method="POST" action="{{ route('bpbd.model-ai.publish', $model) }}">
                             @csrf
-                            <button type="submit" class="px-4 py-2 rounded-xl bg-[#1B6B3A] text-white text-xs font-bold">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-[#1786B4] hover:bg-[#0A3C55] text-white text-xs font-bold transition-all cursor-pointer">
                                 Review &amp; Publikasikan
                             </button>
                         </form>

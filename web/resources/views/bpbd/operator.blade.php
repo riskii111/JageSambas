@@ -6,16 +6,16 @@
 <div class="space-y-5 w-full">
 
     <!-- 1. TOP HEADER BAR: KONSISTEN DENGAN IDENTITAS VISUAL JAGESAMBAS -->
-    <header class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
+    <header class="bg-white border border-[#C8E4F2] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#0F2A1D] text-[#E3EED4] flex items-center justify-center font-extrabold shadow-inner shrink-0">
-                <svg class="w-4 h-4 text-[#E3EED4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-8 h-8 rounded-xl bg-[#0F5E83] text-[#E1F2FA] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#4FB3DA]/40">
+                <svg class="w-4 h-4 text-[#E1F2FA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
                 </svg>
             </div>
             <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#0F2A1D] tracking-tight leading-tight">Manajemen Akun Operator Desa</h1>
-                <p class="text-[10px] md:text-[11px] text-[#6B9071] font-medium leading-none">Kelola akses, kredensial, dan penugasan operator verifikasi tingkat desa</p>
+                <h1 class="text-sm md:text-base font-extrabold text-[#04202E] tracking-tight leading-tight">Manajemen Akun Operator Desa</h1>
+                <p class="text-[10px] md:text-[11px] text-[#1786B4] font-medium leading-none">Kelola akses, kredensial, dan penugasan operator verifikasi tingkat desa</p>
             </div>
         </div>
 
@@ -44,13 +44,13 @@
         
         <!-- KOLOM KIRI (lg:col-span-7): DAFTAR OPERATOR DESA -->
         <div class="lg:col-span-7 space-y-4">
-            <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-5 shadow-xs space-y-4">
+            <div class="bg-white border border-[#C8E4F2] rounded-3xl p-5 shadow-xs space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
-                        <h2 class="text-sm font-extrabold text-[#0F2A1D]">Daftar Operator Desa Terdaftar</h2>
+                        <h2 class="text-sm font-extrabold text-[#04202E]">Daftar Operator Desa Terdaftar</h2>
                         <p class="text-[11px] text-slate-500">Total {{ $operators->count() }} operator aktif di Kabupaten Sambas</p>
                     </div>
-                    <span class="px-2.5 py-1 rounded-full bg-[#E3EED4] text-[#0F2A1D] text-xs font-bold border border-[#AEC3B0]/40">
+                    <span class="px-2.5 py-1 rounded-full bg-[#E1F2FA] text-[#0F5E83] text-xs font-bold border border-[#98D5EE]/60">
                         {{ $operators->where('is_active', true)->count() }} Akun Aktif
                     </span>
                 </div>
@@ -127,7 +127,7 @@
                     </div>
 
                     <button type="submit" 
-                            class="w-full py-2.5 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] text-xs font-black shadow-sm transition-all cursor-pointer">
+                            class="w-full py-2.5 rounded-xl bg-[#1786B4] hover:bg-[#0A3C55] text-white text-xs font-black shadow-sm transition-all cursor-pointer">
                         Buat Akun Operator Desa
                     </button>
                 </form>

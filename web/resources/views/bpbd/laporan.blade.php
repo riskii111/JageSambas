@@ -6,16 +6,16 @@
 <div class="space-y-5 w-full">
 
     <!-- 1. TOP HEADER BAR: KONSISTEN DENGAN IDENTITAS VISUAL JAGESAMBAS -->
-    <header class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
+    <header class="bg-white border border-[#C8E4F2] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#0F2A1D] text-[#E3EED4] flex items-center justify-center font-extrabold shadow-inner shrink-0">
-                <svg class="w-4 h-4 text-[#E3EED4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-8 h-8 rounded-xl bg-[#0F5E83] text-[#E1F2FA] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#4FB3DA]/40">
+                <svg class="w-4 h-4 text-[#E1F2FA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                 </svg>
             </div>
             <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#0F2A1D] tracking-tight leading-tight">Semua Laporan Banjir Se-Kabupaten Sambas</h1>
-                <p class="text-[10px] md:text-[11px] text-[#6B9071] font-medium leading-none">Rekap, pengawasan, dan riwayat validasi laporan warga lintas kecamatan</p>
+                <h1 class="text-sm md:text-base font-extrabold text-[#04202E] tracking-tight leading-tight">Semua Laporan Banjir Se-Kabupaten Sambas</h1>
+                <p class="text-[10px] md:text-[11px] text-[#1786B4] font-medium leading-none">Rekap, pengawasan, dan riwayat validasi laporan warga lintas kecamatan</p>
             </div>
         </div>
 
@@ -23,20 +23,20 @@
     </header>
 
     <!-- 2. KARTU FILTER & PENCARIAN -->
-    <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-5 shadow-xs space-y-4">
+    <div class="bg-white border border-[#C8E4F2] rounded-3xl p-5 shadow-xs space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <div>
-                <h2 class="text-sm font-extrabold text-[#0F2A1D]">Daftar Pengawasan Laporan Masuk</h2>
+                <h2 class="text-sm font-extrabold text-[#04202E]">Daftar Pengawasan Laporan Masuk</h2>
                 <p class="text-[11px] text-slate-500">Ditemukan {{ $reports->count() }} laporan sesuai filter</p>
             </div>
             <form method="GET" class="flex flex-wrap items-center gap-2">
-                <select name="district_id" onchange="this.form.submit()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#1B6B3A] outline-none">
+                <select name="district_id" onchange="this.form.submit()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#1786B4] outline-none">
                     <option value="">Semua Kecamatan</option>
                     @foreach($districts as $d)
                         <option value="{{ $d->id }}" @selected(request('district_id') == $d->id)>Kec. {{ $d->name }}</option>
                     @endforeach
                 </select>
-                <select name="status" onchange="this.form.submit()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#1B6B3A] outline-none">
+                <select name="status" onchange="this.form.submit()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#1786B4] outline-none">
                     <option value="">Semua Status</option>
                     @foreach($statusLabels as $k => $lbl)
                         <option value="{{ $k }}" @selected(request('status') === $k)>{{ $lbl }}</option>

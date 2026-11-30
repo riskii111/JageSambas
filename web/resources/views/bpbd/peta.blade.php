@@ -18,16 +18,16 @@
 <div class="space-y-5 w-full">
 
     <!-- 1. TOP HEADER BAR: KONSISTEN DENGAN IDENTITAS VISUAL JAGESAMBAS -->
-    <header class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
+    <header class="bg-white border border-[#C8E4F2] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#0F2A1D] text-[#E3EED4] flex items-center justify-center font-extrabold shadow-inner shrink-0">
-                <svg class="w-4 h-4 text-[#E3EED4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-8 h-8 rounded-xl bg-[#0F5E83] text-[#E1F2FA] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#4FB3DA]/40">
+                <svg class="w-4 h-4 text-[#E1F2FA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                 </svg>
             </div>
             <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#0F2A1D] tracking-tight leading-tight">Peta Sebaran Multi-Layer Kabupaten Sambas</h1>
-                <p class="text-[10px] md:text-[11px] text-[#6B9071] font-medium leading-none">Pemantauan geospasial real-time seluruh kecamatan, sebaran titik posko, dan laporan valid</p>
+                <h1 class="text-sm md:text-base font-extrabold text-[#04202E] tracking-tight leading-tight">Peta Sebaran Multi-Layer Kabupaten Sambas</h1>
+                <p class="text-[10px] md:text-[11px] text-[#1786B4] font-medium leading-none">Pemantauan geospasial real-time seluruh kecamatan, sebaran titik posko, dan laporan valid</p>
             </div>
         </div>
 
@@ -36,22 +36,22 @@
 
     <!-- 2. RINGKASAN METRIK SEBARAN (4 KARTU) -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div class="bg-white border-l-4 border-l-[#0F2A1D] border border-[#AEC3B0]/40 rounded-2xl p-4 shadow-xs">
+        <div class="bg-white border-l-4 border-l-[#04202E] border border-[#C8E4F2] rounded-2xl p-4 shadow-xs">
             <p class="text-xs font-bold text-slate-500">Cakupan Kecamatan</p>
-            <p class="text-2xl font-black text-[#0F2A1D] mt-1">{{ $districts->count() }} Kecamatan</p>
+            <p class="text-2xl font-black text-[#04202E] mt-1">{{ $districts->count() }} Kecamatan</p>
             <p class="text-[10px] text-slate-400 mt-0.5">Kabupaten Sambas, Kalimantan Barat</p>
         </div>
-        <div class="bg-white border-l-4 border-l-emerald-600 border border-[#AEC3B0]/40 rounded-2xl p-4 shadow-xs">
+        <div class="bg-white border-l-4 border-l-[#1786B4] border border-[#C8E4F2] rounded-2xl p-4 shadow-xs">
             <p class="text-xs font-bold text-slate-500">Laporan Terverifikasi</p>
-            <p class="text-2xl font-black text-emerald-600 mt-1">{{ $verifiedReports }} Laporan</p>
+            <p class="text-2xl font-black text-[#1786B4] mt-1">{{ $verifiedReports }} Laporan</p>
             <p class="text-[10px] text-slate-400 mt-0.5">Dari total {{ $totalReports }} laporan masyarakat</p>
         </div>
-        <div class="bg-white border-l-4 border-l-sky-600 border border-[#AEC3B0]/40 rounded-2xl p-4 shadow-xs">
+        <div class="bg-white border-l-4 border-l-[#4FB3DA] border border-[#C8E4F2] rounded-2xl p-4 shadow-xs">
             <p class="text-xs font-bold text-slate-500">Titik Posko Evakuasi</p>
-            <p class="text-2xl font-black text-sky-600 mt-1">{{ $totalPosts }} Posko</p>
+            <p class="text-2xl font-black text-[#0F5E83] mt-1">{{ $totalPosts }} Posko</p>
             <p class="text-[10px] text-slate-400 mt-0.5">Tersebar di wilayah siaga</p>
         </div>
-        <div class="bg-white border-l-4 border-l-amber-500 border border-[#AEC3B0]/40 rounded-2xl p-4 shadow-xs">
+        <div class="bg-white border-l-4 border-l-amber-500 border border-[#C8E4F2] rounded-2xl p-4 shadow-xs">
             <p class="text-xs font-bold text-slate-500">Model Spasial Aktif</p>
             <p class="text-lg font-black text-amber-700 mt-1 truncate">{{ $publishedModel?->version ?? 'RF-v1.2 (Random Forest)' }}</p>
             <p class="text-[10px] text-slate-400 mt-0.5">Klasifikasi kerawanan desa</p>
@@ -61,23 +61,23 @@
     <!-- 3. TATA LETAK 2 KOLOM (grid-cols-12, gap-6) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- KOLOM KIRI (lg:col-span-8): PETA KABUPATEN -->
-        <div class="lg:col-span-8 bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-xs space-y-3">
+        <div class="lg:col-span-8 bg-white border border-[#C8E4F2] rounded-3xl p-4 shadow-xs space-y-3">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
-                    <h2 class="text-sm font-extrabold text-[#0F2A1D]">Peta Spasial Kabupaten Sambas</h2>
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#1786B4] animate-ping"></span>
+                    <h2 class="text-sm font-extrabold text-[#04202E]">Peta Spasial Kabupaten Sambas</h2>
                 </div>
                 <div class="flex items-center gap-2 text-xs">
-                    <span class="px-2.5 py-1 rounded-full bg-[#E3EED4] text-[#0F2A1D] font-bold border border-[#AEC3B0]/40">
+                    <span class="px-2.5 py-1 rounded-full bg-[#E1F2FA] text-[#0F5E83] font-bold border border-[#98D5EE]/60">
                         GeoJSON &amp; OSM Tiles
                     </span>
                 </div>
             </div>
 
             <!-- Kontainer Peta MapLibre -->
-            <div class="relative w-full h-[520px] rounded-2xl overflow-hidden border border-[#AEC3B0]/40 shadow-inner bg-slate-100">
+            <div class="relative w-full h-[520px] rounded-2xl overflow-hidden border border-[#C8E4F2] shadow-inner bg-slate-100">
                 <div id="bpbd-map" class="w-full h-full"></div>
-                <div class="absolute top-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-xs border border-[#AEC3B0]/60 shadow-sm text-xs font-bold text-[#0F2A1D]">
+                <div class="absolute top-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-xs border border-[#C8E4F2] shadow-sm text-xs font-bold text-[#04202E]">
                     🗺️ Kabupaten Sambas (01.30° N, 109.30° E)
                 </div>
             </div>
@@ -93,11 +93,11 @@
                         Laporan Terverifikasi
                     </span>
                     <span class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-full bg-[#0F2A1D] inline-block"></span>
+                        <span class="w-3 h-3 rounded-full bg-[#04202E] inline-block"></span>
                         Ibukota Kecamatan
                     </span>
                 </div>
-                <a href="{{ route('public.map') }}" target="_blank" class="text-[#1B6B3A] font-bold hover:underline">
+                <a href="{{ route('public.map') }}" target="_blank" class="text-[#1786B4] font-bold hover:underline">
                     Buka Versi Publik &rarr;
                 </a>
             </div>
@@ -106,10 +106,10 @@
         <!-- KOLOM KANAN (lg:col-span-4): DAFTAR KECAMATAN & JENDELA PENGENDALIAN -->
         <div class="lg:col-span-4 space-y-4 lg:sticky lg:top-4">
             <!-- Jendela Kecamatan & Titik Pantau -->
-            <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-5 shadow-xs space-y-3.5">
+            <div class="bg-white border border-[#C8E4F2] rounded-3xl p-5 shadow-xs space-y-3.5">
                 <div class="pb-2 border-b border-slate-100 flex items-center justify-between">
                     <div>
-                        <h3 class="text-sm font-extrabold text-[#0F2A1D]">Daftar Wilayah Kecamatan</h3>
+                        <h3 class="text-sm font-extrabold text-[#04202E]">Daftar Wilayah Kecamatan</h3>
                         <p class="text-[11px] text-slate-500">Klik kecamatan untuk fokus peta</p>
                     </div>
                     <span class="text-xs font-bold text-slate-400">{{ $districts->count() }} Wilayah</span>
@@ -117,9 +117,9 @@
 
                 <div class="space-y-2 max-h-[380px] overflow-y-auto pr-1">
                     @foreach($districts as $district)
-                        <div class="p-3 rounded-2xl border border-slate-200 bg-[#F8FAF9] hover:border-[#1B6B3A]/40 transition-all space-y-1">
+                        <div class="p-3 rounded-2xl border border-slate-200 bg-[#F0F8FC] hover:border-[#1786B4]/40 transition-all space-y-1">
                             <div class="flex items-center justify-between">
-                                <h4 class="text-xs font-extrabold text-[#0F2A1D]">Kec. {{ $district->name }}</h4>
+                                <h4 class="text-xs font-extrabold text-[#04202E]">Kec. {{ $district->name }}</h4>
                                 <span class="text-[10px] font-bold text-slate-500">{{ $district->villages->count() }} Desa</span>
                             </div>
                             <p class="text-[10px] text-slate-500">Desa: {{ $district->villages->pluck('name')->take(3)->implode(', ') }}...</p>
@@ -129,13 +129,13 @@
             </div>
 
             <!-- Tautan Tindakan Admin Cepat -->
-            <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-xs space-y-2">
-                <p class="text-xs font-extrabold text-[#0F2A1D]">Aksi Cepat Pengendalian</p>
+            <div class="bg-white border border-[#C8E4F2] rounded-3xl p-4 shadow-xs space-y-2">
+                <p class="text-xs font-extrabold text-[#04202E]">Aksi Cepat Pengendalian</p>
                 <div class="grid grid-cols-2 gap-2 text-xs">
-                    <a href="{{ route('bpbd.laporan') }}" class="p-2.5 rounded-xl bg-slate-100 hover:bg-[#E3EED4] text-[#0F2A1D] font-bold text-center transition-all">
+                    <a href="{{ route('bpbd.laporan') }}" class="p-2.5 rounded-xl bg-[#E1F2FA] hover:bg-[#1786B4] text-[#0F5E83] hover:text-white font-bold text-center transition-all">
                         Rekap Laporan
                     </a>
-                    <a href="{{ route('bpbd.posko') }}" class="p-2.5 rounded-xl bg-slate-100 hover:bg-[#E3EED4] text-[#0F2A1D] font-bold text-center transition-all">
+                    <a href="{{ route('bpbd.posko') }}" class="p-2.5 rounded-xl bg-[#E1F2FA] hover:bg-[#1786B4] text-[#0F5E83] hover:text-white font-bold text-center transition-all">
                         Kelola Posko
                     </a>
                 </div>
@@ -181,7 +181,7 @@
             @endphp
             @if($firstVillage && $firstVillage->latitude && $firstVillage->longitude)
                 const marker{{ $d->id }} = document.createElement('div');
-                marker{{ $d->id }}.className = 'w-6 h-6 rounded-full bg-[#0F2A1D] border-2 border-white shadow-lg flex items-center justify-center text-white text-[10px] font-bold cursor-pointer';
+                marker{{ $d->id }}.className = 'w-6 h-6 rounded-full bg-[#1786B4] border-2 border-white shadow-lg flex items-center justify-center text-white text-[10px] font-bold cursor-pointer';
                 marker{{ $d->id }}.innerHTML = '🏛️';
 
                 new maplibregl.Marker({ element: marker{{ $d->id }} })

@@ -6,16 +6,16 @@
 <div class="space-y-5 w-full">
 
     <!-- 1. TOP HEADER BAR: KONSISTEN DENGAN IDENTITAS VISUAL JAGESAMBAS -->
-    <header class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
+    <header class="bg-white border border-[#C8E4F2] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#0F2A1D] text-[#E3EED4] flex items-center justify-center font-extrabold shadow-inner shrink-0">
-                <svg class="w-4 h-4 text-[#E3EED4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-8 h-8 rounded-xl bg-[#0F5E83] text-[#E1F2FA] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#4FB3DA]/40">
+                <svg class="w-4 h-4 text-[#E1F2FA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
             </div>
             <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#0F2A1D] tracking-tight leading-tight">Data Posko Evakuasi &amp; Wilayah Kabupaten Sambas</h1>
-                <p class="text-[10px] md:text-[11px] text-[#6B9071] font-medium leading-none">Pengelolaan titik kumpul aman dan daya tampung pengungsi lintas kecamatan</p>
+                <h1 class="text-sm md:text-base font-extrabold text-[#04202E] tracking-tight leading-tight">Data Posko Evakuasi &amp; Wilayah Kabupaten Sambas</h1>
+                <p class="text-[10px] md:text-[11px] text-[#1786B4] font-medium leading-none">Pengelolaan titik kumpul aman dan daya tampung pengungsi lintas kecamatan</p>
             </div>
         </div>
 
@@ -36,13 +36,13 @@
         
         <!-- KOLOM KIRI (lg:col-span-7): DAFTAR POSKO EVAKUASI SE-KABUPATEN -->
         <div class="lg:col-span-7 space-y-4">
-            <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-5 shadow-xs space-y-4">
+            <div class="bg-white border border-[#C8E4F2] rounded-3xl p-5 shadow-xs space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
-                        <h2 class="text-sm font-extrabold text-[#0F2A1D]">Daftar Titik Posko Evakuasi</h2>
+                        <h2 class="text-sm font-extrabold text-[#04202E]">Daftar Titik Posko Evakuasi</h2>
                         <p class="text-[11px] text-slate-500">Total {{ $posts->count() }} posko terdaftar di seluruh kecamatan</p>
                     </div>
-                    <span class="px-2.5 py-1 rounded-full bg-[#E3EED4] text-[#0F2A1D] text-xs font-bold border border-[#AEC3B0]/40">
+                    <span class="px-2.5 py-1 rounded-full bg-[#E1F2FA] text-[#0F5E83] text-xs font-bold border border-[#98D5EE]/60">
                         {{ $posts->where('status', 'aktif')->count() }} Posko Siaga Aktif
                     </span>
                 </div>
@@ -152,7 +152,7 @@
                     </div>
 
                     <button type="submit" 
-                            class="w-full py-2.5 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] text-xs font-black shadow-sm transition-all cursor-pointer">
+                            class="w-full py-2.5 rounded-xl bg-[#1786B4] hover:bg-[#0A3C55] text-white text-xs font-black shadow-sm transition-all cursor-pointer">
                         Simpan Posko Evakuasi
                     </button>
                 </form>
