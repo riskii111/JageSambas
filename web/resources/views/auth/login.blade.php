@@ -12,11 +12,11 @@
         </div>
 
         @if(request('restricted') || session('restricted') || (session('url.intended') && (str_contains(session('url.intended'), 'lapor'))))
-            <div class="p-3.5 rounded-2xl border-2 border-[#C8CED6] bg-[#F7F7F7] text-xs text-[#272A3B] font-semibold flex items-start gap-3 shadow-xs">
+            <div class="p-3.5 rounded-2xl border-2 border-[#88E2DD] bg-[#DEF0F2]/60 text-xs text-[#0B263D] font-semibold flex items-start gap-3 shadow-xs">
                 <span class="text-xl leading-none">🛡️</span>
                 <div class="space-y-0.5">
-                    <p class="font-bold text-sm text-[#272A3B]">Fitur Khusus Warga</p>
-                    <p class="text-[11px] text-[#736A86] leading-relaxed">
+                    <p class="font-bold text-sm text-[#0B263D]">Fitur Khusus Warga</p>
+                    <p class="text-[11px] text-[#1E6A88] leading-relaxed">
                         Fitur pelaporan banjir hanya tersedia untuk akun Warga terverifikasi. Silakan Masuk terlebih dahulu.
                     </p>
                 </div>

@@ -34,8 +34,8 @@
             @else
                 <button type="button" 
                         onclick="bukaModalGuest()" 
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-sm shrink-0 cursor-pointer text-[#F7F7F7] bg-[#736A86] hover:bg-[#272A3B] border border-[#C8CED6]/40">
-                    <svg class="w-3.5 h-3.5 text-[#F7F7F7]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-sm shrink-0 cursor-pointer text-[#DEF0F2] bg-[#1E6A88] hover:bg-[#0B263D] border border-[#88E2DD]/40">
+                    <svg class="w-3.5 h-3.5 text-[#DEF0F2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                     </svg>
                     <span>Lapor Banjir Cepat</span>
