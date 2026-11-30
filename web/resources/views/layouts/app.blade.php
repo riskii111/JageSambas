@@ -214,17 +214,17 @@
             border: 1px solid rgba(200, 206, 214, 0.8) !important;
         }
         /* ======================================================== */
-        /* PALET WARNA KHUSUS PENGGUNA OPERATOR DESA (GRADIENT 01 60% DOMINAN) */
+        /* PALET WARNA KHUSUS PENGGUNA OPERATOR DESA (60% DR. WHITE, COLD BLUE, LAGUNA & DARK KNIGHT) */
         /* ======================================================== */
         body.operator-mode {
-            background-color: #F7F7F7 !important;
-            background-image: linear-gradient(180deg, #F7F7F7 0%, #C8CED6 100%) !important;
+            background-color: #F9FAFB !important;
+            background-image: linear-gradient(180deg, #F9FAFB 0%, #EEF2F6 100%) !important;
             background-attachment: fixed !important;
-            color: #272A3B !important;
+            color: #1A1D2E !important;
         }
         body.operator-mode .bg-white {
             background-color: #FFFFFF !important;
-            border-color: #C8CED6 !important;
+            border-color: #E2E8F0 !important;
         }
         @media print {
             #main-sidebar, nav, header:not(.print-header), button, .no-print {
@@ -245,7 +245,7 @@
     </style>
     @stack('head')
 </head>
-<body class="{{ auth()->check() ? (auth()->user()->isOperatorDesa() ? 'operator-mode bg-[#F7F7F7] text-[#272A3B] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3' : 'bg-[#F8FAF9] text-[#0F2A1D] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3') : 'guest-mode bg-[#F7F7F7] text-[#272A3B] min-h-screen antialiased flex flex-col' }}">
+<body class="{{ auth()->check() ? (auth()->user()->isOperatorDesa() ? 'operator-mode bg-[#F9FAFB] text-[#1A1D2E] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3' : 'bg-[#F8FAF9] text-[#0F2A1D] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3') : 'guest-mode bg-[#F7F7F7] text-[#272A3B] min-h-screen antialiased flex flex-col' }}">
 
     @guest
     <!-- ======================================================== -->
@@ -328,12 +328,12 @@
     <!-- SIDEBAR MENGAMBANG PRESISI DESKTOP (KHUSUS WARGA / ADMIN LOGIN) -->
     <aside id="main-sidebar" 
            class="relative is-collapsed hidden md:flex flex-col {{ auth()->user()->isOperatorDesa() ? 'text-white' : 'bg-[#0F2A1D] text-white' }} py-4 px-2.5 shadow-xl shrink-0 sticky top-3 z-40 select-none overflow-visible no-print"
-           @if(auth()->user()->isOperatorDesa()) style="background: linear-gradient(180deg, #272A3B 0%, #736A86 100%); border: 1px solid rgba(200, 206, 214, 0.35);" @endif>
+           @if(auth()->user()->isOperatorDesa()) style="background: linear-gradient(180deg, #1A1D2E 0%, #111320 100%); border: 1px solid rgba(125, 226, 223, 0.2);" @endif>
         
         <!-- Tombol Toggle Collapse (< / >) Menempel Tepat di Garis Tepi Kanan Sidebar (-right-3.5 top-6, Ukuran 28px x 28px) -->
         <button type="button" 
                 onclick="toggleSidebar()"
-                class="absolute -right-3.5 top-6 w-7 h-7 rounded-full {{ auth()->user()->isOperatorDesa() ? 'bg-[#272A3B] hover:bg-[#736A86] border border-[#C8CED6]/40 text-[#F7F7F7]' : 'bg-[#0F2A1D] hover:bg-[#375534] border border-[#AEC3B0]/60 text-[#E3EED4]' }} flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-md z-50 cursor-pointer outline-none no-print"
+                class="absolute -right-3.5 top-6 w-7 h-7 rounded-full {{ auth()->user()->isOperatorDesa() ? 'bg-[#1A1D2E] hover:bg-[#35ACBE] border border-[#7DE2DF]/40 text-[#F9FAFB]' : 'bg-[#0F2A1D] hover:bg-[#375534] border border-[#AEC3B0]/60 text-[#E3EED4]' }} flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-md z-50 cursor-pointer outline-none no-print"
                 title="Buka / Tutup Sidebar">
             <svg id="toggle-icon" class="w-3.5 h-3.5 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
@@ -345,18 +345,18 @@
             <div class="flex items-center gap-2.5 px-1 overflow-hidden">
                 <a href="{{ route('public.map') }}" class="flex items-center gap-2.5 overflow-hidden shrink-0 group outline-none">
                     <!-- Logo dengan Background Cream / Mist & Animasi Glow -->
-                    <div class="w-10 h-10 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-white/20 border border-[#C8CED6]/40 shadow-inner' : 'bg-[#E3EED4] border border-[#AEC3B0]/60' }} p-1 flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_0_18px_rgba(200,206,214,0.7)] shadow-sm shrink-0">
+                    <div class="w-10 h-10 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-white/10 border border-[#7DE2DF]/40 shadow-inner' : 'bg-[#E3EED4] border border-[#AEC3B0]/60' }} p-1 flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_0_18px_rgba(125,226,223,0.5)] shadow-sm shrink-0">
                         <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
                     </div>
                     <!-- Teks Judul (Muncul Saat Melebar) -->
                     <div class="sidebar-text whitespace-nowrap overflow-hidden">
-                        <h2 class="font-extrabold text-sm {{ auth()->user()->isOperatorDesa() ? 'text-[#F7F7F7]' : 'text-[#E3EED4]' }} leading-tight tracking-tight">JageSambas</h2>
-                        <p class="text-[10px] {{ auth()->user()->isOperatorDesa() ? 'text-[#C8CED6]' : 'text-[#AEC3B0]' }} font-medium">Siaga Banjir Sambas</p>
+                        <h2 class="font-extrabold text-sm {{ auth()->user()->isOperatorDesa() ? 'text-[#F9FAFB]' : 'text-[#E3EED4]' }} leading-tight tracking-tight">JageSambas</h2>
+                        <p class="text-[10px] {{ auth()->user()->isOperatorDesa() ? 'text-[#7DE2DF]' : 'text-[#AEC3B0]' }} font-medium">Siaga Banjir Sambas</p>
                     </div>
                 </a>
             </div>
 
-            <div class="w-full h-px {{ auth()->user()->isOperatorDesa() ? 'bg-[#C8CED6]/25' : 'bg-[#AEC3B0]/20' }} my-1"></div>
+            <div class="w-full h-px {{ auth()->user()->isOperatorDesa() ? 'bg-[#7DE2DF]/20' : 'bg-[#AEC3B0]/20' }} my-1"></div>
         </div>
 
         <!-- BAGIAN FITUR/NAVIGASI BERDASARKAN ROLE PENGGUNA -->
@@ -472,7 +472,7 @@
                 <!-- ======================================================== -->
                 <!-- 1. Peta & Pantauan Desa -->
                 <a href="{{ route('desa.dashboard') }}" 
-                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.dashboard') ? 'bg-gradient-to-r from-[#736A86] to-[#554C68] text-[#F7F7F7] ring-1 ring-[#C8CED6]/40 active-glow font-bold shadow-md' : 'text-[#C8CED6] hover:text-white hover:bg-white/10' }}"
+                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.dashboard') ? 'bg-gradient-to-r from-[#35ACBE] to-[#258B9B] text-white ring-1 ring-[#7DE2DF]/50 active-glow font-bold shadow-md' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
                    title="Peta & Pantauan Desa">
                     <div class="sidebar-icon-box shrink-0">
                         <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -483,8 +483,8 @@
                         <span>Peta &amp; Pantauan Desa</span>
                     </div>
                     <div class="sidebar-popup">
-                        <div class="bg-[#272A3B] text-[#F7F7F7] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#C8CED6]/40 relative">
-                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#272A3B] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                        <div class="bg-[#1A1D2E] text-[#F9FAFB] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#7DE2DF]/40 relative">
+                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#1A1D2E] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
                             <span>Peta &amp; Pantauan Desa</span>
                         </div>
                     </div>
@@ -492,9 +492,9 @@
 
                 <!-- 2. Verifikasi Laporan Masuk -->
                 <a href="{{ route('desa.verifikasi') }}" 
-                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.verifikasi') ? 'bg-gradient-to-r from-[#736A86] to-[#554C68] text-[#F7F7F7] ring-1 ring-[#C8CED6]/40 active-glow font-bold shadow-md' : 'text-[#C8CED6] hover:text-white hover:bg-white/10' }}"
+                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.verifikasi') ? 'bg-gradient-to-r from-[#35ACBE] to-[#258B9B] text-white ring-1 ring-[#7DE2DF]/50 active-glow font-bold shadow-md' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
                    title="Verifikasi Laporan Masuk">
-                    <div class="sidebar-icon-box shrink-0 text-emerald-300">
+                    <div class="sidebar-icon-box shrink-0 text-[#7DE2DF]">
                         <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
@@ -503,8 +503,8 @@
                         <span>Verifikasi Laporan</span>
                     </div>
                     <div class="sidebar-popup">
-                        <div class="bg-[#272A3B] text-[#F7F7F7] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#C8CED6]/40 relative">
-                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#272A3B] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                        <div class="bg-[#1A1D2E] text-[#F9FAFB] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#7DE2DF]/40 relative">
+                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#1A1D2E] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
                             <span>Verifikasi Laporan</span>
                         </div>
                     </div>
@@ -512,7 +512,7 @@
 
                 <!-- 3. Kelola Posko Desa -->
                 <a href="{{ route('desa.posko') }}" 
-                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.posko') ? 'bg-gradient-to-r from-[#736A86] to-[#554C68] text-[#F7F7F7] ring-1 ring-[#C8CED6]/40 active-glow font-bold shadow-md' : 'text-[#C8CED6] hover:text-white hover:bg-white/10' }}"
+                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.posko') ? 'bg-gradient-to-r from-[#35ACBE] to-[#258B9B] text-white ring-1 ring-[#7DE2DF]/50 active-glow font-bold shadow-md' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
                    title="Kelola Posko Desa">
                     <div class="sidebar-icon-box shrink-0">
                         <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -523,8 +523,8 @@
                         <span>Kelola Posko</span>
                     </div>
                     <div class="sidebar-popup">
-                        <div class="bg-[#272A3B] text-[#F7F7F7] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#C8CED6]/40 relative">
-                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#272A3B] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                        <div class="bg-[#1A1D2E] text-[#F9FAFB] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#7DE2DF]/40 relative">
+                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#1A1D2E] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
                             <span>Kelola Posko</span>
                         </div>
                     </div>
@@ -532,7 +532,7 @@
 
                 <!-- 4. Riwayat & Rekap Laporan -->
                 <a href="{{ route('desa.rekap') }}" 
-                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.rekap') ? 'bg-gradient-to-r from-[#736A86] to-[#554C68] text-[#F7F7F7] ring-1 ring-[#C8CED6]/40 active-glow font-bold shadow-md' : 'text-[#C8CED6] hover:text-white hover:bg-white/10' }}"
+                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.rekap') ? 'bg-gradient-to-r from-[#35ACBE] to-[#258B9B] text-white ring-1 ring-[#7DE2DF]/50 active-glow font-bold shadow-md' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
                    title="Riwayat & Rekap Laporan">
                     <div class="sidebar-icon-box shrink-0">
                         <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -543,8 +543,8 @@
                         <span>Riwayat &amp; Rekap</span>
                     </div>
                     <div class="sidebar-popup">
-                        <div class="bg-[#272A3B] text-[#F7F7F7] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#C8CED6]/40 relative">
-                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#272A3B] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                        <div class="bg-[#1A1D2E] text-[#F9FAFB] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#7DE2DF]/40 relative">
+                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#1A1D2E] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
                             <span>Riwayat &amp; Rekap</span>
                         </div>
                     </div>
@@ -657,20 +657,20 @@
         </nav>
 
         <!-- BAGIAN BAWAH: STATUS & PROFIL AKUN INTERAKTIF -->
-        <div class="mt-auto pt-3 pb-3 border-t {{ auth()->user()->isOperatorDesa() ? 'border-[#C8CED6]/25' : 'border-[#AEC3B0]/20' }} flex flex-col items-center gap-2 w-full select-none">
+        <div class="mt-auto pt-3 pb-3 border-t {{ auth()->user()->isOperatorDesa() ? 'border-[#7DE2DF]/20' : 'border-[#AEC3B0]/20' }} flex flex-col items-center gap-2 w-full select-none">
             <!-- Profil Card di Sidebar -->
             <div class="w-full flex items-center justify-between p-1.5 rounded-2xl bg-white/5 border border-white/10 hover:border-white/20 transition-all group relative">
                 <button type="button" 
                         onclick="openProfileModal()" 
                         class="flex items-center gap-2 overflow-hidden text-left cursor-pointer outline-none flex-1 min-w-0"
                         title="Klik untuk Pengaturan Profil">
-                    <div class="w-8 h-8 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#736A86] text-white' : 'bg-[#E3EED4] text-[#0F2A1D]' }} flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden shadow-xs header-avatar-badge">
+                    <div class="w-8 h-8 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#35ACBE] text-white' : 'bg-[#E3EED4] text-[#0F2A1D]' }} flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden shadow-xs header-avatar-badge">
                         <img class="w-full h-full object-cover hidden header-avatar-img" src="" alt="PP">
                         <span class="header-avatar-initial">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
                     </div>
                     <div class="sidebar-text whitespace-nowrap overflow-hidden">
                         <p class="text-xs font-extrabold text-white truncate max-w-[110px]">{{ auth()->user()->name }}</p>
-                        <p class="text-[9px] {{ auth()->user()->isOperatorDesa() ? 'text-[#C8CED6]' : 'text-[#AEC3B0]' }} truncate font-semibold uppercase tracking-wider">
+                        <p class="text-[9px] {{ auth()->user()->isOperatorDesa() ? 'text-[#7DE2DF]' : 'text-[#AEC3B0]' }} truncate font-semibold uppercase tracking-wider">
                             @if(auth()->user()->isOperatorDesa())
                                 Operator Desa
                             @elseif(auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin')
@@ -799,11 +799,11 @@
         </nav>
         @elseif(auth()->user()->isOperatorDesa())
         <!-- MODE OPERATOR DESA -->
-        <nav class="md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#C8CED6]/30 shadow-2xl z-50 flex items-center justify-around px-2 select-none no-print"
-             style="background: linear-gradient(180deg, #272A3B 0%, #736A86 100%);">
+        <nav class="md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#7DE2DF]/30 shadow-2xl z-50 flex items-center justify-around px-2 select-none no-print"
+             style="background: linear-gradient(180deg, #1A1D2E 0%, #111320 100%);">
             <!-- 1. Pantauan Desa -->
             <a href="{{ route('desa.dashboard') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.dashboard') ? 'text-[#F7F7F7] font-black' : 'text-[#C8CED6] hover:text-[#F7F7F7]' }}">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.dashboard') ? 'text-[#7DE2DF] font-black' : 'text-slate-400 hover:text-white' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                 </svg>
@@ -812,7 +812,7 @@
 
             <!-- 2. Verifikasi Laporan -->
             <a href="{{ route('desa.verifikasi') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.verifikasi') ? 'text-[#F7F7F7] font-black' : 'text-[#C8CED6] hover:text-[#F7F7F7]' }}">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.verifikasi') ? 'text-[#7DE2DF] font-black' : 'text-slate-400 hover:text-white' }}">
                 <div class="relative">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -823,7 +823,7 @@
 
             <!-- 3. Kelola Posko Desa -->
             <a href="{{ route('desa.posko') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.posko') ? 'text-[#F7F7F7] font-black' : 'text-[#C8CED6] hover:text-[#F7F7F7]' }}">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.posko') ? 'text-[#7DE2DF] font-black' : 'text-slate-400 hover:text-white' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
@@ -832,7 +832,7 @@
 
             <!-- 4. Riwayat & Rekap -->
             <a href="{{ route('desa.rekap') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.rekap') ? 'text-[#F7F7F7] font-black' : 'text-[#C8CED6] hover:text-[#F7F7F7]' }}">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.rekap') ? 'text-[#7DE2DF] font-black' : 'text-slate-400 hover:text-white' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
@@ -1048,7 +1048,7 @@
             <!-- Header Modal -->
             <div class="flex items-center justify-between pb-3 border-b border-[#AEC3B0]/30">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#E4E4EC] text-[#642444]' : 'bg-[#E3EED4] text-[#0F2A1D]' }} flex items-center justify-center font-bold">
+                    <div class="w-8 h-8 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#7DE2DF]/20 text-[#35ACBE]' : 'bg-[#E3EED4] text-[#0F2A1D]' }} flex items-center justify-center font-bold">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                         </svg>
@@ -1063,14 +1063,14 @@
             <!-- Bagian 1: Preview Avatar & Upload PP -->
             <div class="flex flex-col items-center gap-3 py-2 bg-[#F8FAF9] rounded-2xl p-4 border border-[#AEC3B0]/30">
                 <div id="modal-preview-avatar" 
-                     class="w-20 h-20 rounded-3xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#642444] text-white' : 'bg-[#0F2A1D] text-[#E3EED4]' }} flex items-center justify-center text-2xl font-black shadow-md overflow-hidden relative group border-2 border-white ring-2 ring-[#AEC3B0]/50 transition-all duration-300">
+                     class="w-20 h-20 rounded-3xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#35ACBE] text-white' : 'bg-[#0F2A1D] text-[#E3EED4]' }} flex items-center justify-center text-2xl font-black shadow-md overflow-hidden relative group border-2 border-white ring-2 ring-[#AEC3B0]/50 transition-all duration-300">
                     <img id="modal-preview-img" class="w-full h-full object-cover hidden" src="" alt="Preview PP">
                     <span id="modal-preview-initial">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-center gap-2">
                     <!-- Tombol Unggah Foto Baru -->
-                    <label class="px-3.5 py-1.5 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#642444] hover:bg-[#44142C] text-white' : 'bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4]' }} text-xs font-bold shadow-xs cursor-pointer transition-all flex items-center gap-1.5">
+                    <label class="px-3.5 py-1.5 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#35ACBE] hover:bg-[#1A1D2E] text-white' : 'bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4]' }} text-xs font-bold shadow-xs cursor-pointer transition-all flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
@@ -1090,10 +1090,11 @@
             <div class="space-y-2">
                 <label class="block text-xs font-bold text-[#0F2A1D]">Pilihan Warna Bebas Avatar</label>
                 <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" onclick="setAvatarBgColor('#35ACBE')" class="w-7 h-7 rounded-full bg-[#35ACBE] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Laguna"></button>
+                    <button type="button" onclick="setAvatarBgColor('#1A1D2E')" class="w-7 h-7 rounded-full bg-[#1A1D2E] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Dark Knight"></button>
+                    <button type="button" onclick="setAvatarBgColor('#7DE2DF')" class="w-7 h-7 rounded-full bg-[#7DE2DF] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Cold Blue"></button>
                     <button type="button" onclick="setAvatarBgColor('#0F2A1D')" class="w-7 h-7 rounded-full bg-[#0F2A1D] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Hijau Gelap"></button>
                     <button type="button" onclick="setAvatarBgColor('#375534')" class="w-7 h-7 rounded-full bg-[#375534] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Hijau Hutan"></button>
-                    <button type="button" onclick="setAvatarBgColor('#642444')" class="w-7 h-7 rounded-full bg-[#642444] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Wine Operator"></button>
-                    <button type="button" onclick="setAvatarBgColor('#44142C')" class="w-7 h-7 rounded-full bg-[#44142C] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Plum"></button>
                     <button type="button" onclick="setAvatarBgColor('#6B9071')" class="w-7 h-7 rounded-full bg-[#6B9071] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Sage Green"></button>
                     <button type="button" onclick="setAvatarBgColor('#1E3A8A')" class="w-7 h-7 rounded-full bg-[#1E3A8A] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Navy Blue"></button>
                     <button type="button" onclick="setAvatarBgColor('#D97706')" class="w-7 h-7 rounded-full bg-[#D97706] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Amber"></button>
@@ -1125,7 +1126,7 @@
                 @endif
                 <div class="flex justify-between items-center py-1">
                     <span class="text-slate-500">Peran Akun:</span>
-                    <span class="px-2 py-0.5 rounded-full {{ auth()->user()->isOperatorDesa() ? 'bg-[#C8CED6]/40 text-[#736A86]' : 'bg-[#E3EED4] text-[#0F2A1D]' }} text-[10px] font-extrabold uppercase border border-slate-200">
+                    <span class="px-2 py-0.5 rounded-full {{ auth()->user()->isOperatorDesa() ? 'bg-[#7DE2DF]/20 text-[#35ACBE]' : 'bg-[#E3EED4] text-[#0F2A1D]' }} text-[10px] font-extrabold uppercase border border-slate-200">
                         {{ strtoupper(auth()->user()->role) }}
                     </span>
                 </div>
@@ -1142,7 +1143,7 @@
                 <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
                     Batal
                 </button>
-                <button type="button" onclick="saveProfileSettings()" class="px-4 py-2 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#736A86] text-white hover:bg-[#272A3B]' : 'bg-[#0F2A1D] text-[#E3EED4] hover:bg-[#375534]' }} text-xs font-bold shadow-md transition-all cursor-pointer">
+                <button type="button" onclick="saveProfileSettings()" class="px-4 py-2 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#35ACBE] text-white hover:bg-[#1A1D2E]' : 'bg-[#0F2A1D] text-[#E3EED4] hover:bg-[#375534]' }} text-xs font-bold shadow-md transition-all cursor-pointer">
                     Simpan Pengaturan
                 </button>
             </div>
@@ -1157,7 +1158,7 @@
         const currentUserId = '{{ auth()->id() }}';
         const userPpKey = 'jagesambas_pp_' + currentUserId;
         const userColorKey = 'jagesambas_avatar_color_' + currentUserId;
-        const defaultRoleColor = '{{ auth()->user()->isOperatorDesa() ? "#736A86" : "#0F2A1D" }}';
+        const defaultRoleColor = '{{ auth()->user()->isOperatorDesa() ? "#35ACBE" : "#0F2A1D" }}';
 
         let currentAvatarPhoto = localStorage.getItem(userPpKey) || '';
         let currentAvatarColor = localStorage.getItem(userColorKey) || defaultRoleColor;
