@@ -256,7 +256,7 @@
             
             <!-- Sisi Kiri: Logo JageSambas + Subjudul -->
             <a href="{{ route('public.map') }}" class="flex items-center gap-3 shrink-0 group outline-none">
-                <div class="w-10 h-10 rounded-xl bg-white/15 p-1 flex items-center justify-center border border-[#C8CED6]/40 shadow-xs transition-transform duration-200 group-hover:scale-105">
+                <div class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center border border-white/60 shadow-sm transition-transform duration-200 group-hover:scale-105">
                     <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
                 </div>
                 <div>
@@ -344,8 +344,8 @@
         <div class="flex flex-col gap-2">
             <div class="flex items-center gap-2.5 px-1 overflow-hidden">
                 <a href="{{ route('public.map') }}" class="flex items-center gap-2.5 overflow-hidden shrink-0 group outline-none">
-                    <!-- Logo dengan Background Cream / Mist & Animasi Glow -->
-                    <div class="w-10 h-10 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-white/10 border border-[#7DE2DF]/40 shadow-inner' : 'bg-[#E3EED4] border border-[#AEC3B0]/60' }} p-1 flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_0_18px_rgba(125,226,223,0.5)] shadow-sm shrink-0">
+                    <!-- Logo dengan Background Putih Bersih & Animasi Glow -->
+                    <div class="w-10 h-10 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-white border border-[#7DE2DF]/50 shadow-md' : 'bg-[#E3EED4] border border-[#AEC3B0]/60' }} p-1.5 flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_0_18px_rgba(125,226,223,0.5)] shadow-sm shrink-0">
                         <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
                     </div>
                     <!-- Teks Judul (Muncul Saat Melebar) -->
