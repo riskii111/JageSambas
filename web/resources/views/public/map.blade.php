@@ -238,11 +238,19 @@
                         <span class="text-[10px] font-semibold text-[#6B9071] bg-white px-2 py-0.5 rounded-md border border-[#AEC3B0]/30">Live Sync</span>
                     </div>
                     <div class="bg-white rounded-2xl p-3 border border-[#AEC3B0]/30 space-y-1.5">
+                        @php $lw = $selectedVillage->latestWeather; @endphp
                         <p class="text-xs text-[#0F2A1D] font-bold">
-                            Cuaca Hari Ini: <span class="text-[#375534] font-extrabold">{{ $selectedVillage->weather_summary ?? 'Cerah Berawan' }}</span>
+                            Cuaca BMKG:
+                            <span class="text-[#375534] font-extrabold">
+                                @if($lw)
+                                    {{ $lw->weather_condition }} ({{ number_format((float) $lw->rainfall_mm, 1) }} mm)
+                                @else
+                                    Data cuaca belum tersedia
+                                @endif
+                            </span>
                         </p>
                         <p class="text-[11px] text-[#6B9071]">
-                            Pasang Surut: {{ $selectedVillage->is_coastal ? ($selectedVillage->tide_summary ?? 'Pasang Aman') : 'Wilayah Pedalaman (Tidak Terdampak Pasut Laut Langsung)' }}
+                            Pasang Surut: {{ $selectedVillage->is_coastal ? 'Wilayah Pesisir / Zona III Rob (pantau BIG Pemangkat)' : 'Wilayah Pedalaman (Tidak Terdampak Pasut Laut Langsung)' }}
                         </p>
                     </div>
                 </div>
