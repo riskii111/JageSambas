@@ -387,4 +387,62 @@ class JageSambasRbacTest extends TestCase
         $this->assertSame('OPD-61.01.02.2001', $officer->officer_id);
         $this->assertFalse($officer->is_active);
     }
+
+    public function test_renkon_thresholds_and_upstream_downstream_das_banjir_kiriman(): void
+    {
+        $kecSubah = District::create(['code' => '61.01.10', 'name' => 'Subah', 'das_zone' => 'hulu']);
+        $kecSambas = District::create(['code' => '61.01.01', 'name' => 'Sambas', 'das_zone' => 'tengah_hilir']);
+
+        $desaSubah = Village::create([
+            'district_id' => $kecSubah->id,
+            'code_adm4' => '61.01.10.2004',
+            'name' => 'Tebuah Elok',
+            'susceptibility_level' => 'tinggi',
+            'latitude' => 1.10,
+            'longitude' => 109.52,
+        ]);
+
+        $desaSambas = Village::create([
+            'district_id' => $kecSambas->id,
+            'code_adm4' => '61.01.01.2001',
+            'name' => 'Dalam Kaum',
+            'susceptibility_level' => 'tinggi',
+            'latitude' => 1.36,
+            'longitude' => 109.32,
+        ]);
+
+        // Hulu (Subah) hujan lebat 85 mm (ambang Siaga 1 Renkon), Hilir (Sambas) cerah 0 mm
+        WeatherObservation::create([
+            'village_id' => $desaSubah->id,
+            'forecast_time' => now(),
+            'weather_condition' => 'Hujan Lebat',
+            'rainfall_mm' => 85.0,
+            'source' => 'BMKG',
+            'fetched_at' => now(),
+        ]);
+        WeatherObservation::create([
+            'village_id' => $desaSambas->id,
+            'forecast_time' => now(),
+            'weather_condition' => 'Cerah Berawan',
+            'rainfall_mm' => 0.0,
+            'source' => 'BMKG',
+            'fetched_at' => now(),
+        ]);
+
+        // Di hilir (Sambas), tanpa hujan lokal tetap muncul Waspada Banjir Kiriman bila hulu hujan lebat
+        $kirimanAlert = $desaSambas->fresh('district')->computedSystemAlert(0, 'Kec. Subah (85 mm)');
+        $this->assertSame('waspada', $kirimanAlert['code']);
+        $this->assertTrue($kirimanAlert['is_banjir_kiriman']);
+
+        // Ambang Siaga 2 (101-150 mm) & Siaga 3 (>150 mm)
+        $siagaAlert = Village::evaluateAlertMatrix($desaSubah, (object) ['rainfall_mm' => 120.0, 'weather_condition' => 'Hujan Sangat Lebat'], 0);
+        $this->assertSame('siaga', $siagaAlert['code']);
+
+        $awasAlert = Village::evaluateAlertMatrix($desaSubah, (object) ['rainfall_mm' => 165.0, 'weather_condition' => 'Hujan Ekstrem'], 0);
+        $this->assertSame('awas', $awasAlert['code']);
+
+        // Moda evakuasi sesuai karakteristik wilayah Renkon
+        $this->assertStringContainsString('Truk', $desaSubah->evacuationGuidance('waspada')['evacuation_mode']);
+        $this->assertStringContainsString('Perahu', $desaSambas->evacuationGuidance('waspada')['evacuation_mode']);
+    }
 }

@@ -75,14 +75,23 @@ class PublicMapController extends Controller
             $selectedVillage->setRelation('latestWeather', $wArr ? new \App\Models\WeatherObservation($wArr) : null);
         }
 
-        $verifiedReportsCount = $selectedVillage
+        $upstreamHeavySummary = $this->resolveUpstreamHeavySummary($districts, $districtWeatherMap);
+
+        $verifiedReportsQuery = $selectedVillage
             ? FloodReport::where('village_id', $selectedVillage->id)
                 ->where('status', FloodReport::STATUS_TERVERIFIKASI)
-                ->count()
-            : 0;
+            : null;
+        $verifiedReportsCount = $verifiedReportsQuery ? (clone $verifiedReportsQuery)->count() : 0;
+        $maxWaterLevel = ($verifiedReportsQuery && $verifiedReportsCount > 0)
+            ? (clone $verifiedReportsQuery)->latest('verified_at')->value('water_level')
+            : null;
 
         $systemAlert = $selectedVillage
-            ? $selectedVillage->computedSystemAlert($verifiedReportsCount)
+            ? $selectedVillage->computedSystemAlert($verifiedReportsCount, $upstreamHeavySummary, $maxWaterLevel)
+            : null;
+
+        $evacuationGuidance = $selectedVillage
+            ? $selectedVillage->evacuationGuidance($systemAlert['ampd_level'] ?? 'normal')
             : null;
 
         $activePosts = $selectedVillage
@@ -108,6 +117,8 @@ class PublicMapController extends Controller
             'selectedVillage' => $selectedVillage,
             'verifiedReportsCount' => $verifiedReportsCount,
             'systemAlert' => $systemAlert,
+            'evacuationGuidance' => $evacuationGuidance,
+            'upstreamHeavySummary' => $upstreamHeavySummary,
             'activePosts' => $activePosts,
             'publishedModel' => $publishedModel,
             'rasterBounds' => $rasterBounds,
@@ -161,10 +172,13 @@ class PublicMapController extends Controller
             return $map;
         });
 
-        $villages = $villageCollection->map(function (Village $v) use ($districtWeather) {
+        $allDistricts = District::select(['id', 'name'])->get();
+        $upstreamHeavySummary = $this->resolveUpstreamHeavySummary($allDistricts, $districtWeather);
+
+        $villages = $villageCollection->map(function (Village $v) use ($districtWeather, $upstreamHeavySummary) {
                 $wArr = $districtWeather[$v->district_id] ?? null;
                 $weather = $wArr ? (object) $wArr : null;
-                $sysAlert = $this->fastSystemAlert($v, $weather, (int) $v->verified_reports_count);
+                $sysAlert = Village::evaluateAlertMatrix($v, $weather, (int) $v->verified_reports_count, $upstreamHeavySummary);
 
                 return [
                     'id' => $v->id,
@@ -233,42 +247,25 @@ class PublicMapController extends Controller
         ]);
     }
 
-    private function fastSystemAlert(Village $v, mixed $weather, int $verifiedCount): array
+    private function resolveUpstreamHeavySummary(iterable $districts, array $districtWeatherMap): ?string
     {
-        if ($verifiedCount > 0) {
-            return [
-                'code' => 'kejadian_terlaporkan',
-                'label' => 'Kejadian Terlaporkan',
-                'reason' => "{$verifiedCount} laporan kejadian terverifikasi aktif di desa ini.",
-            ];
+        $heavyUpstream = [];
+        foreach ($districts as $d) {
+            if (! in_array(strtolower((string) $d->name), Village::UPSTREAM_DAS_DISTRICTS, true)) {
+                continue;
+            }
+            $w = $districtWeatherMap[$d->id] ?? null;
+            if (! $w) {
+                continue;
+            }
+            $rain = (float) ($w['rainfall_mm'] ?? 0.0);
+            $cond = strtolower((string) ($w['weather_condition'] ?? ''));
+            if ($rain >= 50.0 || str_contains($cond, 'lebat') || str_contains($cond, 'petir')) {
+                $heavyUpstream[] = "Kec. {$d->name} ({$rain} mm)";
+            }
         }
 
-        if ($v->susceptibility_level === null || $weather === null) {
-            return [
-                'code' => 'belum_tersedia',
-                'label' => 'Informasi Belum Tersedia',
-                'reason' => 'Data kerawanan model atau observasi cuaca BMKG belum tersedia/diperbarui.',
-            ];
-        }
-
-        $rain = (float) $weather->rainfall_mm;
-        $cond = strtolower((string) $weather->weather_condition);
-        $isHeavyRain = $rain >= 15.0 || str_contains($cond, 'lebat') || str_contains($cond, 'petir');
-        $isModerateRain = $rain >= 5.0 || str_contains($cond, 'sedang');
-
-        if (($v->susceptibility_level === 'tinggi' && $isModerateRain) || ($v->susceptibility_level === 'sedang' && $isHeavyRain)) {
-            return [
-                'code' => 'waspada',
-                'label' => 'Waspada (Indikator Sistem)',
-                'reason' => "Kombinasi kerawanan {$v->susceptibility_level} dengan prakiraan {$weather->weather_condition} ({$rain} mm).",
-            ];
-        }
-
-        return [
-            'code' => 'normal_indikator',
-            'label' => 'Normal Berdasarkan Indikator Tersedia',
-            'reason' => 'Belum terdeteksi peningkatan indikator kewaspadaan (bukan jaminan bebas banjir).',
-        ];
+        return empty($heavyUpstream) ? null : implode(', ', $heavyUpstream);
     }
 
     /**

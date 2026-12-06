@@ -77,5 +77,79 @@
             </div>
         @endforeach
     </div>
+
+    @if(!empty($krbVillages) && $krbVillages->isNotEmpty())
+        <div class="bg-white border border-[#C2CCDF]/80 rounded-3xl p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-[#1F2C5D]">Validasi Silang 193 Desa: Model ML vs KRB Resmi BPBD 2024–2028</h2>
+                    <p class="text-xs text-[#64748B] mt-0.5">
+                        Perbandingan kelas kerawanan relatif model ({{ $publishedModel?->version ?? 'RF-v2.0' }}) terhadap Indeks Bahaya, Kapasitas, &amp; Risiko Banjir KRB BPBD.
+                    </p>
+                </div>
+                @if(!empty($krbValidation))
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="px-3 py-1 rounded-full bg-[#EEF2F8] text-[#1F2C5D] font-bold border border-[#C2CCDF]">
+                            Terpetakan: {{ $krbValidation['villages_matched'] ?? $krbVillages->count() }}/193 Desa
+                        </span>
+                        <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
+                            Selisih &le;1 Kelas: {{ $krbValidation['within_one_class_pct'] ?? 0 }}%
+                        </span>
+                    </div>
+                @endif
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <div class="lg:col-span-4 bg-[#F7F9FC] border border-[#C2CCDF]/80 rounded-2xl p-3 space-y-2">
+                    <p class="text-xs font-bold text-[#1F2C5D]">Peta Pratinjau FABDEM 30m + Curah Hujan BPBD</p>
+                    <a href="{{ asset('data/peta_kerawanan_sambas_preview.png') }}" target="_blank" class="block overflow-hidden rounded-xl border border-[#C2CCDF]">
+                        <img src="{{ asset('data/peta_kerawanan_sambas_preview.png') }}" alt="Peta Kerawanan FABDEM 30m" class="w-full h-auto object-cover">
+                    </a>
+                    <p class="text-[11px] text-[#64748B]">Klik gambar untuk memperbesar pratinjau resolusi penuh.</p>
+                </div>
+
+                <div class="lg:col-span-8 space-y-2.5">
+                    <input type="text" id="krb-search" placeholder="Cari nama desa atau kecamatan..."
+                           oninput="filterKrbTable(this.value)"
+                           class="w-full px-3.5 py-2 rounded-xl border border-[#C2CCDF] text-xs text-[#1F2C5D] bg-[#F7F9FC] focus:outline-none focus:ring-2 focus:ring-[#3A539F]/30">
+
+                    <div class="max-h-96 overflow-y-auto rounded-2xl border border-[#C2CCDF]/80">
+                        <table class="w-full text-left text-xs" id="krb-table">
+                            <thead class="bg-[#1F2C5D] text-white sticky top-0">
+                                <tr>
+                                    <th class="px-3 py-2 font-bold">Kecamatan</th>
+                                    <th class="px-3 py-2 font-bold">Desa</th>
+                                    <th class="px-3 py-2 font-bold">Model ML</th>
+                                    <th class="px-3 py-2 font-bold">KRB Bahaya</th>
+                                    <th class="px-3 py-2 font-bold">Kapasitas</th>
+                                    <th class="px-3 py-2 font-bold">Risiko KRB</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[#EEF2F8]">
+                                @foreach($krbVillages as $kv)
+                                    <tr class="hover:bg-[#F7F9FC] krb-row" data-search="{{ strtolower(($kv->district?->name ?? '') . ' ' . $kv->name) }}">
+                                        <td class="px-3 py-2 text-[#475569]">{{ $kv->district?->name }}</td>
+                                        <td class="px-3 py-2 font-semibold text-[#1F2C5D]">{{ $kv->name }}</td>
+                                        <td class="px-3 py-2 uppercase font-bold">{{ $kv->susceptibility_level ?? '-' }}</td>
+                                        <td class="px-3 py-2 uppercase font-bold">{{ $kv->krb_bahaya_kelas ?? '-' }}</td>
+                                        <td class="px-3 py-2 uppercase text-[#475569]">{{ $kv->krb_kapasitas_kelas ?? '-' }}</td>
+                                        <td class="px-3 py-2 uppercase text-[#475569]">{{ $kv->krb_risiko_kelas ?? '-' }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+        function filterKrbTable(q) {
+            const term = (q || '').trim().toLowerCase();
+            document.querySelectorAll('#krb-table .krb-row').forEach(tr => {
+                tr.style.display = !term || tr.dataset.search.includes(term) ? '' : 'none';
+            });
+        }
+        </script>
+    @endif
 </div>
 @endsection

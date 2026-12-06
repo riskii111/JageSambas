@@ -125,8 +125,14 @@
                     </span>
                     <span class="text-xs text-[#6B9071] hidden sm:inline">• Live Koordinat Sambas</span>
                 </div>
-                <div class="text-xs font-semibold text-[#0F2A1D] bg-[#F8FAF9] px-3 py-1 rounded-xl border border-[#AEC3B0]/30">
-                    MapLibre OSM
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btn-toggle-das" onclick="toggleDasLayer()"
+                            class="px-2.5 py-1 rounded-xl text-xs font-bold border border-[#AEC3B0]/50 bg-[#F8FAF9] text-[#0F2A1D] hover:bg-[#E3EED4] transition-colors cursor-pointer">
+                        Layer DAS
+                    </button>
+                    <div class="text-xs font-semibold text-[#0F2A1D] bg-[#F8FAF9] px-3 py-1 rounded-xl border border-[#AEC3B0]/30">
+                        MapLibre OSM
+                    </div>
                 </div>
             </div>
 
@@ -251,7 +257,52 @@
                             <p class="text-xs text-[#AEC3B0]/80 mt-0.5">Belum ada posko aktif terdaftar di desa ini.</p>
                         @endforelse
                     </div>
+                    <div class="pt-2 border-t border-[#AEC3B0]/20 text-[11px] text-[#AEC3B0] space-y-0.5">
+                        <p class="font-bold text-white">Pusdalops BPBD Kab. Sambas</p>
+                        <p>WA/Telp: <span class="font-mono text-[#E3EED4]">0821-4930-0028</span> · VHF <span class="font-mono text-[#E3EED4]">145,100 MHz</span></p>
+                    </div>
                 </div>
+
+                @if(!empty($systemAlert) || !empty($evacuationGuidance))
+                    <!-- Kartu 6: Peringatan Dini Renkon, Banjir Kiriman DAS & Aksi AMPD -->
+                    <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm space-y-2.5">
+                        @if(!empty($systemAlert))
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-[#375534]">4. Indikator Kewaspadaan &amp; DAS</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border {{ ($systemAlert['is_banjir_kiriman'] ?? false) || in_array($systemAlert['code'], ['waspada','siaga','awas','kejadian_terlaporkan']) ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-[#E3EED4] text-[#0F2A1D] border-[#AEC3B0]' }}">
+                                    {{ $systemAlert['label'] }}
+                                </span>
+                            </div>
+                            <p class="text-xs text-[#0F2A1D]/80 leading-relaxed">{{ $systemAlert['reason'] }}</p>
+                        @endif
+
+                        @if(!empty($evacuationGuidance))
+                            <div class="bg-[#F8FAF9] border border-[#AEC3B0]/40 rounded-2xl p-3 space-y-1.5">
+                                <p class="text-[11px] font-extrabold text-[#0F2A1D]">
+                                    Moda Evakuasi ({{ $evacuationGuidance['zone_label'] }}):
+                                </p>
+                                <p class="text-xs text-[#375534] font-semibold">{{ $evacuationGuidance['evacuation_mode'] }}</p>
+                                <ul class="text-[11px] text-[#0F2A1D]/80 list-disc pl-4 space-y-0.5">
+                                    @foreach($evacuationGuidance['ampd_actions'] as $act)
+                                        <li>{{ $act }}</li>
+                                    @endforeach
+                                </ul>
+                                <p class="text-[10px] text-[#6B9071] pt-1 border-t border-[#AEC3B0]/30">
+                                    <strong>Ambang Lokal Para-Para:</strong> {{ $evacuationGuidance['para_para_rule'] }}
+                                </p>
+                            </div>
+                        @endif
+
+                        @if($selectedVillage->krb_bahaya_kelas)
+                            <div class="flex items-center justify-between text-[11px] pt-1 border-t border-[#AEC3B0]/30 text-[#0F2A1D]/80">
+                                <span>KRB BPBD 2024–2028:</span>
+                                <span class="font-bold uppercase">
+                                    Bahaya {{ $selectedVillage->krb_bahaya_kelas }} · Kapasitas {{ $selectedVillage->krb_kapasitas_kelas ?? '-' }} · Risiko {{ $selectedVillage->krb_risiko_kelas ?? '-' }}
+                                </span>
+                            </div>
+                        @endif
+                    </div>
+                @endif
             @endif
         </aside>
     </div>
@@ -346,6 +397,46 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.jageMap = map;
 
     map.addControl(new maplibregl.NavigationControl(), 'top-right');
+
+    window.dasLayerVisible = false;
+    window.toggleDasLayer = async function () {
+        if (!window.jageMap) return;
+        const btn = document.getElementById('btn-toggle-das');
+        if (!window.jageMap.getSource('batas-das-sambas')) {
+            try {
+                const res = await fetch('/data/batas_das_sambas.geojson');
+                const dasGj = await res.json();
+                window.jageMap.addSource('batas-das-sambas', { type: 'geojson', data: dasGj });
+                window.jageMap.addLayer({
+                    id: 'batas-das-fill',
+                    type: 'fill',
+                    source: 'batas-das-sambas',
+                    paint: { 'fill-color': '#0284C7', 'fill-opacity': 0.10 }
+                });
+                window.jageMap.addLayer({
+                    id: 'batas-das-line',
+                    type: 'line',
+                    source: 'batas-das-sambas',
+                    paint: { 'line-color': '#0369A1', 'line-width': 2.2, 'line-dasharray': [3, 2] }
+                });
+                window.dasLayerVisible = true;
+            } catch (err) {
+                console.warn('Gagal memuat layer DAS Sambas:', err);
+                return;
+            }
+        } else {
+            window.dasLayerVisible = !window.dasLayerVisible;
+            const vis = window.dasLayerVisible ? 'visible' : 'none';
+            window.jageMap.setLayoutProperty('batas-das-fill', 'visibility', vis);
+            window.jageMap.setLayoutProperty('batas-das-line', 'visibility', vis);
+        }
+        if (btn) {
+            btn.classList.toggle('bg-[#0284C7]', window.dasLayerVisible);
+            btn.classList.toggle('text-white', window.dasLayerVisible);
+            btn.classList.toggle('bg-[#F8FAF9]', !window.dasLayerVisible);
+            btn.classList.toggle('text-[#0F2A1D]', !window.dasLayerVisible);
+        }
+    };
 
     try {
         const res = await fetch("{{ route('public.map-data') }}");

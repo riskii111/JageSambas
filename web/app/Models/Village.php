@@ -134,52 +134,186 @@ class Village extends Model
         ];
     }
 
+    public const UPSTREAM_DAS_DISTRICTS = ['subah', 'sajingan besar'];
+
+    public const DOWNSTREAM_DAS_DISTRICTS = [
+        'sejangkung',
+        'sambas',
+        'teluk keramat',
+        'tebas',
+        'sebawi',
+        'sajad',
+    ];
+
     /**
-     * Matriks Kewaspadaan Sistem (Bab 3.3) — dihitung terpisah dari status resmi BPBD.
+     * Matriks Kewaspadaan Sistem (Bab 3.3 + Ambang Batas Renkon BPBD 2026–2028 + Konektivitas DAS Hulu–Hilir).
      * Tidak pernah menampilkan "Normal" jika data cuaca atau analisis kerawanan belum tersedia.
      */
-    public function computedSystemAlert(?int $verifiedReportsCount = null): array
+    public function computedSystemAlert(?int $verifiedReportsCount = null, ?string $upstreamHeavySummary = null, ?string $maxWaterLevel = null): array
     {
         $verifiedCount = $verifiedReportsCount
             ?? $this->floodReports()->where('status', FloodReport::STATUS_TERVERIFIKASI)->count();
-
-        if ($verifiedCount > 0) {
-            return [
-                'code' => 'kejadian_terlaporkan',
-                'label' => 'Kejadian Terlaporkan',
-                'reason' => "{$verifiedCount} laporan kejadian terverifikasi aktif di desa ini.",
-            ];
-        }
 
         $weather = $this->relationLoaded('latestWeather') && $this->latestWeather !== null
             ? $this->latestWeather
             : $this->effectiveWeather();
 
-        if ($this->susceptibility_level === null || $weather === null) {
+        return self::evaluateAlertMatrix($this, $weather, $verifiedCount, $upstreamHeavySummary, $maxWaterLevel);
+    }
+
+    public static function evaluateAlertMatrix(
+        self $v,
+        ?object $weather,
+        int $verifiedCount,
+        ?string $upstreamHeavySummary = null,
+        ?string $maxWaterLevel = null,
+    ): array {
+        if ($verifiedCount > 0) {
+            $paraGuide = match ($maxWaterLevel) {
+                'sedada', 'di_atas_kepala' => ' Ketinggian air >60 cm (Siaga 3 / Awas): warga mulai mengungsi ke posko.',
+                'sepinggang' => ' Ketinggian air 30–60 cm (Siaga 2): tinggikan para-para/panggung & evakuasi kelompok rentan.',
+                default => ' Pantau ketinggian air (siapkan para-para jika air 10–30 cm dari lantai rumah).',
+            };
+
+            return [
+                'code' => 'kejadian_terlaporkan',
+                'label' => 'Kejadian Terlaporkan',
+                'ampd_level' => in_array($maxWaterLevel, ['sedada', 'di_atas_kepala'], true) ? 'awas' : ($maxWaterLevel === 'sepinggang' ? 'siaga' : 'waspada'),
+                'is_banjir_kiriman' => false,
+                'reason' => "{$verifiedCount} laporan kejadian terverifikasi aktif di desa ini.{$paraGuide}",
+            ];
+        }
+
+        if ($v->susceptibility_level === null || $weather === null) {
             return [
                 'code' => 'belum_tersedia',
                 'label' => 'Informasi Belum Tersedia',
+                'ampd_level' => 'normal',
+                'is_banjir_kiriman' => false,
                 'reason' => 'Data kerawanan model atau observasi cuaca BMKG belum tersedia/diperbarui.',
             ];
         }
 
-        $rain = (float) $weather->rainfall_mm;
-        $cond = strtolower($weather->weather_condition);
+        $rain = (float) ($weather->rainfall_mm ?? 0.0);
+        $cond = strtolower((string) ($weather->weather_condition ?? ''));
         $isHeavyRain = $rain >= 15.0 || str_contains($cond, 'lebat') || str_contains($cond, 'petir');
         $isModerateRain = $rain >= 5.0 || str_contains($cond, 'sedang');
+        $districtLower = strtolower((string) ($v->district?->name ?? ''));
 
-        if (($this->susceptibility_level === 'tinggi' && $isModerateRain) || ($this->susceptibility_level === 'sedang' && $isHeavyRain)) {
+        // Ambang batas resmi curah hujan Renkon BPBD Sambas 2026–2028 (Hal. 22)
+        if ($rain > 150.0) {
+            return [
+                'code' => 'awas',
+                'label' => 'Awas — Hujan Ekstrem (>150 mm)',
+                'ampd_level' => 'awas',
+                'is_banjir_kiriman' => false,
+                'reason' => "Curah hujan ekstrem {$rain} mm melampaui ambang batas Siaga 3 Renkon (>150 mm). Risiko banjir besar/longsor; aktifkan evakuasi.",
+            ];
+        }
+
+        if ($rain >= 101.0) {
+            return [
+                'code' => 'siaga',
+                'label' => 'Siaga — Hujan Sangat Lebat (101–150 mm)',
+                'ampd_level' => 'siaga',
+                'is_banjir_kiriman' => false,
+                'reason' => "Curah hujan sangat lebat {$rain} mm (ambang Siaga 2 Renkon). Potensi banjir meluas; siapkan posko & evakuasi kelompok rentan.",
+            ];
+        }
+
+        if ($rain >= 50.0) {
+            return [
+                'code' => 'waspada',
+                'label' => 'Waspada — Hujan Lebat (50–100 mm)',
+                'ampd_level' => 'waspada',
+                'is_banjir_kiriman' => false,
+                'reason' => "Curah hujan lebat {$rain} mm (ambang Siaga 1 Renkon). Potensi genangan lokal; aktifkan posko siaga.",
+            ];
+        }
+
+        // Aturan Konektivitas Hulu–Hilir DAS Sambas (Renkon Hal. 21)
+        if (
+            $upstreamHeavySummary !== null
+            && in_array($districtLower, self::DOWNSTREAM_DAS_DISTRICTS, true)
+            && in_array($v->susceptibility_level, ['tinggi', 'sedang'], true)
+        ) {
+            return [
+                'code' => 'waspada',
+                'label' => 'Waspada Potensi Banjir Kiriman (Hulu DAS)',
+                'ampd_level' => 'waspada',
+                'is_banjir_kiriman' => true,
+                'reason' => "Terdeteksi hujan lebat di wilayah hulu DAS Sambas ({$upstreamHeavySummary}) yang berpotensi meluap ke wilayah tengah/hilir meski cuaca lokal sedang tidak hujan lebat.",
+            ];
+        }
+
+        if (($v->susceptibility_level === 'tinggi' && $isModerateRain) || ($v->susceptibility_level === 'sedang' && $isHeavyRain)) {
             return [
                 'code' => 'waspada',
                 'label' => 'Waspada (Indikator Sistem)',
-                'reason' => "Kombinasi kerawanan {$this->susceptibility_level} dengan prakiraan {$weather->weather_condition} ({$rain} mm).",
+                'ampd_level' => 'waspada',
+                'is_banjir_kiriman' => false,
+                'reason' => "Kombinasi kerawanan {$v->susceptibility_level} dengan prakiraan {$weather->weather_condition} ({$rain} mm).",
             ];
         }
+
+        $robNote = $v->is_coastal ? ' Wilayah pesisir/Zona Rob: tetap pantau pasang laut (BIG Pemangkat).' : '';
 
         return [
             'code' => 'normal_indikator',
             'label' => 'Normal Berdasarkan Indikator Tersedia',
-            'reason' => 'Belum terdeteksi peningkatan indikator kewaspadaan (bukan jaminan bebas banjir).',
+            'ampd_level' => 'normal',
+            'is_banjir_kiriman' => false,
+            'reason' => "Belum terdeteksi peningkatan indikator kewaspadaan (bukan jaminan bebas banjir).{$robNote}",
+        ];
+    }
+
+    /**
+     * Rekomendasi moda evakuasi & Aksi Merespon Peringatan Dini (AMPD) sesuai Renkon BPBD 2026–2028.
+     */
+    public function evacuationGuidance(string $ampdLevel = 'normal'): array
+    {
+        $districtLower = strtolower((string) ($this->district?->name ?? ''));
+        $zone = $this->district?->das_zone;
+
+        if ($zone === 'hulu' || in_array($districtLower, self::UPSTREAM_DAS_DISTRICTS, true)) {
+            $zoneLabel = 'Wilayah Hulu / Perbukitan';
+            $mode = 'Jalur darat menuju dataran lebih tinggi (Truk, Pick Up, Motor Trail).';
+            $threat = 'Limpasan cepat hulu DAS & arus deras.';
+        } elseif ($zone === 'pesisir' || $this->is_coastal) {
+            $zoneLabel = 'Wilayah Pesisir & Muara (Zona III Rob)';
+            $mode = 'Evakuasi darat menjauhi kawasan pantai dan muara dengan memantau pasang surut.';
+            $threat = 'Kombinasi hujan lokal & luapan pasang air laut (Rob).';
+        } else {
+            $zoneLabel = 'Wilayah Bantaran Sungai (Tengah–Hilir DAS)';
+            $mode = 'Perahu lokal, perahu karet BPBD, atau speedboat sesuai kondisi genangan & akses jalan.';
+            $threat = 'Luapan Sungai Sambas Besar / banjir kiriman dari hulu.';
+        }
+
+        $ampdActions = match ($ampdLevel) {
+            'awas' => [
+                'Status Tanggap Darurat: Evakuasi segera warga terdampak (prioritas lansia, balita, ibu hamil, & disabilitas).',
+                'Batas lokal (>60 cm dari lantai): Tinggalkan rumah menuju posko resmi & aktifkan dapur umum/layanan medis.',
+            ],
+            'siaga' => [
+                'Status Siaga Darurat: Aktivasi penuh AMPD & penyiapan posko pengungsian beserta perahu/armada evakuasi.',
+                'Batas lokal (30–60 cm): Tinggikan para-para/panggung darurat & mulai evakuasi kelompok rentan.',
+            ],
+            'waspada' => [
+                'Masa Kesiapsiagaan: Sampaikan peringatan dini ke RT/dusun & periksa kesiapan perahu, pompa, serta logistik awal.',
+                'Batas lokal (10–30 cm): Siapkan para-para/panggung darurat untuk mengamankan barang berharga & keluarga.',
+            ],
+            default => [
+                'Pemantauan harian curah hujan BMKG & sosialisasi kesiapsiagaan ke desa rawan.',
+                'Kenali titik posko terdekat & simpan kontak Pusdalops BPBD (0821-4930-0028).',
+            ],
+        };
+
+        return [
+            'zone_label' => $zoneLabel,
+            'evacuation_mode' => $mode,
+            'threat_character' => $threat,
+            'ampd_actions' => $ampdActions,
+            'para_para_rule' => '10–30 cm: siapkan para-para · 30–60 cm: tinggikan para-para & evakuasi rentan · >60 cm: mengungsi ke posko.',
         ];
     }
 }

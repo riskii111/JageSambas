@@ -130,7 +130,18 @@ class BpbdAdminController extends Controller
             ->limit(12)
             ->get();
 
-        return view('bpbd.model-ai', compact('models', 'publishedModel', 'kpis', 'priorityVillages'));
+        $metaPath = public_path('data/model_metadata_seed.json');
+        $metaJson = is_file($metaPath) ? (json_decode((string) file_get_contents($metaPath), true) ?: []) : [];
+        $krbValidation = $metaJson['krb_cross_validation'] ?? null;
+
+        $krbVillages = Village::select(Village::LIST_COLUMNS)
+            ->with('district')
+            ->whereNotNull('krb_bahaya_kelas')
+            ->orderBy('district_id')
+            ->orderBy('name')
+            ->get();
+
+        return view('bpbd.model-ai', compact('models', 'publishedModel', 'kpis', 'priorityVillages', 'krbValidation', 'krbVillages'));
     }
 
     public function publishModel(Request $request, SusceptibilityModel $model): RedirectResponse
