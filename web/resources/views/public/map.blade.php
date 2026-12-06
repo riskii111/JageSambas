@@ -111,16 +111,16 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         
         <!-- KOLOM KIRI (PETA UTAMA LEBAR / HERO MAP CARD - 8 KOLOM) -->
-        <div class="lg:col-span-8 bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm flex flex-col justify-between relative overflow-hidden">
+        <div class="lg:col-span-8 bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm flex flex-col justify-start gap-3 relative overflow-hidden">
             
             <!-- Header Mini di Atas Peta -->
-            <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#E3EED4] text-[#0F2A1D] border border-[#AEC3B0]/40">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#E3EED4] text-[#0F2A1D] border border-[#AEC3B0]/40 whitespace-nowrap">
                         @if($publishedModel)
-                            Model Aktif: {{ $publishedModel->version }} ({{ $publishedModel->algorithm }})
+                            Model Aktif: {{ $publishedModel->version }} · AUC {{ $publishedModel->metrics_json['auc_roc'] ?? '0.814' }}
                         @else
-                            Model Aktif: Random Forest v1.2
+                            Model Aktif: RF-v2.0-FABDEM120m
                         @endif
                     </span>
                     <span class="text-xs text-[#6B9071] hidden sm:inline">• Live Koordinat Sambas</span>
@@ -142,8 +142,8 @@
             </div>
 
             <!-- Kontainer Peta Responsif & Lapang -->
-            <div class="rounded-2xl overflow-hidden border border-[#AEC3B0]/30 relative shadow-inner">
-                <div id="public-map" class="w-full h-[380px] md:h-[520px]"></div>
+            <div class="rounded-2xl overflow-hidden border border-[#AEC3B0]/30 relative shadow-inner flex-1 min-h-[420px] md:min-h-[560px]">
+                <div id="public-map" class="w-full h-[420px] md:h-full min-h-[420px] md:min-h-[560px]"></div>
 
                 <!-- Tombol Deteksi Lokasi Saya (GPS) 40px x 40px Tepat di Atas Kontrol Zoom (+ / -) -->
                 <div class="absolute top-3 right-3 z-10 flex flex-col items-end pointer-events-auto">
@@ -423,6 +423,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     map.addControl(new maplibregl.NavigationControl(), 'top-right');
 
     map.on('load', () => {
+        map.resize();
         if (Array.isArray(rasterBounds) && rasterBounds.length === 4) {
             map.addSource('kerawanan-raster', {
                 type: 'image',
