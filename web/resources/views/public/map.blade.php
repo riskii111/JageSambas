@@ -125,14 +125,19 @@
                     </span>
                     <span class="text-xs text-[#6B9071] hidden sm:inline">• Live Koordinat Sambas</span>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" id="btn-toggle-kerawanan" onclick="toggleKerawananLayer()"
+                            class="px-2.5 py-1 rounded-xl text-xs font-bold border border-[#375534]/30 bg-[#375534] text-white hover:bg-[#0F2A1D] transition-colors cursor-pointer">
+                        Zona Kerawanan
+                    </button>
                     <button type="button" id="btn-toggle-das" onclick="toggleDasLayer()"
                             class="px-2.5 py-1 rounded-xl text-xs font-bold border border-[#AEC3B0]/50 bg-[#F8FAF9] text-[#0F2A1D] hover:bg-[#E3EED4] transition-colors cursor-pointer">
                         Layer DAS
                     </button>
-                    <div class="text-xs font-semibold text-[#0F2A1D] bg-[#F8FAF9] px-3 py-1 rounded-xl border border-[#AEC3B0]/30">
-                        MapLibre OSM
-                    </div>
+                    <button type="button" id="btn-route-nearest" onclick="routeToNearestPost()"
+                            class="px-2.5 py-1 rounded-xl text-xs font-bold border border-sky-600/30 bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer">
+                        Rute Posko Terdekat
+                    </button>
                 </div>
             </div>
 
@@ -162,8 +167,24 @@
                         <span class="w-3 h-3 rounded-full bg-sky-600 shadow-sm"></span> Posko Evakuasi
                     </span>
                     <span class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-md bg-[#E3EED4] border border-[#6B9071]"></span> Zona Kerawanan
+                        <span class="w-3 h-3 rounded-sm bg-red-500/80 border border-red-700/40"></span> Tinggi
                     </span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-sm bg-amber-400/85 border border-amber-600/40"></span> Sedang
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-sm bg-emerald-500/80 border border-emerald-700/40"></span> Rendah
+                    </span>
+                </div>
+
+                <!-- Floating Panel Info Rute Evakuasi (Muncul saat Rute Aktif) -->
+                <div id="evac-route-panel" class="hidden absolute top-3 left-3 max-w-xs bg-white/95 backdrop-blur-md border border-sky-300 rounded-2xl p-3 shadow-lg z-10 text-xs space-y-1">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Rute Evakuasi Jalan Nyata</span>
+                        <button type="button" onclick="clearEvacRoute()" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button>
+                    </div>
+                    <p id="evac-route-target" class="font-extrabold text-[#0F2A1D] leading-snug"></p>
+                    <p id="evac-route-meta" class="font-semibold text-sky-700"></p>
                 </div>
             </div>
         </div>
@@ -393,10 +414,134 @@ document.addEventListener('DOMContentLoaded', async () => {
         zoom: 11
     });
 
-    // Simpan referensi peta global untuk navigasi GPS
+    // Simpan referensi peta global untuk navigasi GPS & Rute Evakuasi
     window.jageMap = map;
+    window.jagePosts = [];
+    window.kerawananVisible = true;
+    const rasterBounds = @json($rasterBounds);
 
     map.addControl(new maplibregl.NavigationControl(), 'top-right');
+
+    map.on('load', () => {
+        if (Array.isArray(rasterBounds) && rasterBounds.length === 4) {
+            map.addSource('kerawanan-raster', {
+                type: 'image',
+                url: '/data/kerawanan_raster_sambas.png',
+                coordinates: rasterBounds
+            });
+            map.addLayer({
+                id: 'kerawanan-raster-layer',
+                type: 'raster',
+                source: 'kerawanan-raster',
+                paint: {
+                    'raster-opacity': 0.48,
+                    'raster-resampling': 'nearest'
+                }
+            });
+        }
+    });
+
+    window.toggleKerawananLayer = function () {
+        if (!window.jageMap || !window.jageMap.getLayer('kerawanan-raster-layer')) return;
+        window.kerawananVisible = !window.kerawananVisible;
+        window.jageMap.setLayoutProperty('kerawanan-raster-layer', 'visibility', window.kerawananVisible ? 'visible' : 'none');
+        const btn = document.getElementById('btn-toggle-kerawanan');
+        if (btn) {
+            btn.classList.toggle('bg-[#375534]', window.kerawananVisible);
+            btn.classList.toggle('text-white', window.kerawananVisible);
+            btn.classList.toggle('bg-[#F8FAF9]', !window.kerawananVisible);
+            btn.classList.toggle('text-[#0F2A1D]', !window.kerawananVisible);
+        }
+    };
+
+    window.clearEvacRoute = function () {
+        if (window.jageMap && window.jageMap.getSource('evac-route')) {
+            window.jageMap.getSource('evac-route').setData({ type: 'FeatureCollection', features: [] });
+        }
+        document.getElementById('evac-route-panel')?.classList.add('hidden');
+    };
+
+    window.drawEvacRouteTo = async function (destLng, destLat, destName) {
+        if (!window.jageMap) return;
+        let startLng = {{ $selectedVillage?->longitude ?? 109.304 }};
+        let startLat = {{ $selectedVillage?->latitude ?? 1.362 }};
+        if (userGpsMarker) {
+            const ll = userGpsMarker.getLngLat();
+            startLng = ll.lng;
+            startLat = ll.lat;
+        }
+
+        let routeGeom = { type: 'LineString', coordinates: [[startLng, startLat], [destLng, destLat]] };
+        let distKm = 0;
+        let etaMin = 0;
+        let modeNote = 'Estimasi garis lurus';
+
+        try {
+            const url = `https://router.project-osrm.org/route/v1/driving/${startLng},${startLat};${destLng},${destLat}?overview=full&geometries=geojson`;
+            const res = await fetch(url);
+            const json = await res.json();
+            if (json.code === 'Ok' && json.routes?.length) {
+                routeGeom = json.routes[0].geometry;
+                distKm = (json.routes[0].distance / 1000).toFixed(2);
+                etaMin = Math.max(1, Math.round(json.routes[0].duration / 60));
+                modeNote = 'Jaringan jalan OSRM';
+            }
+        } catch (err) {
+            const dx = (destLng - startLng) * 111.32 * Math.cos(startLat * Math.PI / 180);
+            const dy = (destLat - startLat) * 111.32;
+            distKm = Math.sqrt(dx * dx + dy * dy).toFixed(2);
+            etaMin = Math.max(1, Math.round((distKm / 30) * 60));
+        }
+
+        const fc = { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: routeGeom }] };
+        if (window.jageMap.getSource('evac-route')) {
+            window.jageMap.getSource('evac-route').setData(fc);
+        } else {
+            window.jageMap.addSource('evac-route', { type: 'geojson', data: fc });
+            window.jageMap.addLayer({
+                id: 'evac-route-casing',
+                type: 'line',
+                source: 'evac-route',
+                paint: { 'line-color': '#FFFFFF', 'line-width': 7, 'line-opacity': 0.9 }
+            });
+            window.jageMap.addLayer({
+                id: 'evac-route-line',
+                type: 'line',
+                source: 'evac-route',
+                paint: { 'line-color': '#0284C7', 'line-width': 4 }
+            });
+        }
+
+        const coords = routeGeom.coordinates;
+        const bounds = coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]));
+        window.jageMap.fitBounds(bounds, { padding: 60, maxZoom: 14 });
+
+        const panel = document.getElementById('evac-route-panel');
+        document.getElementById('evac-route-target').textContent = destName;
+        document.getElementById('evac-route-meta').textContent = `${distKm} km · ~${etaMin} menit (${modeNote})`;
+        panel?.classList.remove('hidden');
+    };
+
+    window.routeToNearestPost = function () {
+        if (!window.jagePosts.length) return;
+        let refLng = {{ $selectedVillage?->longitude ?? 109.304 }};
+        let refLat = {{ $selectedVillage?->latitude ?? 1.362 }};
+        if (userGpsMarker) {
+            const ll = userGpsMarker.getLngLat();
+            refLng = ll.lng;
+            refLat = ll.lat;
+        }
+        let best = window.jagePosts[0];
+        let bestD2 = Infinity;
+        window.jagePosts.forEach(p => {
+            const d2 = Math.pow(p.longitude - refLng, 2) + Math.pow(p.latitude - refLat, 2);
+            if (d2 < bestD2) {
+                bestD2 = d2;
+                best = p;
+            }
+        });
+        window.drawEvacRouteTo(best.longitude, best.latitude, best.name);
+    };
 
     window.dasLayerVisible = false;
     window.toggleDasLayer = async function () {
@@ -455,14 +600,17 @@ document.addEventListener('DOMContentLoaded', async () => {
                 .addTo(map);
         });
 
-        data.evacuation_posts.forEach(p => {
+        window.jagePosts = data.evacuation_posts || [];
+        window.jagePosts.forEach(p => {
+            const safeName = String(p.name || '').replace(/'/g, "\\'");
             new maplibregl.Marker({ color: '#0284C7' })
                 .setLngLat([p.longitude, p.latitude])
                 .setPopup(new maplibregl.Popup({ offset: 25 }).setHTML(
-                    `<div style="font-size:12px;">
+                    `<div style="font-size:12px;space-y:4px;">
                         <strong style="color:#0F2A1D;font-size:13px;">Posko: ${p.name}</strong><br>
                         <span style="color:#0284C7;font-weight:700;">Kapasitas: ${p.occupancy}/${p.capacity} Jiwa</span><br>
-                        <small style="color:#6B9071;">Status: ${p.status}</small>
+                        <small style="color:#6B9071;">Status: ${p.status}</small><br>
+                        <button type="button" onclick="drawEvacRouteTo(${p.longitude}, ${p.latitude}, '${safeName}')" style="margin-top:6px;padding:4px 8px;border-radius:8px;background:#0284C7;color:#fff;font-weight:700;font-size:11px;border:none;cursor:pointer;">Rute ke Posko Ini</button>
                     </div>`
                 ))
                 .addTo(map);
