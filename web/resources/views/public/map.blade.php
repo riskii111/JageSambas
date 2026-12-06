@@ -53,56 +53,51 @@
                 @include('components.profile-badge')
             @else
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-xl bg-[#DEF0F2] border border-[#88E2DD]/60 text-[#0B263D] text-[11px] font-extrabold flex items-center gap-1.5 shadow-xs">
-                        <span class="w-2 h-2 rounded-full bg-[#37CACF] animate-pulse"></span>
+                    <span class="px-2.5 py-1 rounded-xl bg-[#E1F2FA] border border-[#98D5EE]/70 text-[#04202E] text-[11px] font-extrabold flex items-center gap-1.5 shadow-xs">
+                        <span class="w-2 h-2 rounded-full bg-[#1786B4] animate-pulse"></span>
                         <span>Mode Publik (Tamu)</span>
                     </span>
                     <a href="{{ route('login') }}" 
-                       class="px-3 py-1 rounded-xl bg-[#1E6A88] hover:bg-[#0B263D] border border-[#88E2DD]/40 text-xs font-bold shadow-xs transition-all text-[#DEF0F2]">
+                       class="px-3 py-1 rounded-xl bg-[#0A3C55] hover:bg-[#04202E] border border-[#98D5EE]/35 text-xs font-bold shadow-xs transition-all text-[#E1F2FA]">
                         Masuk Warga
                     </a>
                 </div>
             @endauth
         </div>
 
-        <!-- BARIS BAWAH: FILTER WILAYAH & TOMBOL LAPOR BANJIR (MERAPAT TANPA JEDA JAUH) -->
-        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-[#AEC3B0]/20">
-            <!-- Filter Dropdown Form -->
-            <form method="GET" action="{{ route('public.map') }}" class="flex flex-wrap items-center gap-2">
-                <select name="district_id" onchange="this.form.submit()" 
-                        class="pl-3 pr-7 py-1.5 rounded-xl border border-[#AEC3B0]/60 text-xs font-semibold bg-[#F8FAF9] text-[#0F2A1D] hover:border-[#6B9071] focus:ring-2 focus:ring-[#6B9071]/30 transition-all cursor-pointer">
-                    <option value="">Semua Kecamatan</option>
-                    @foreach($districts as $district)
-                        <option value="{{ $district->id }}" @selected(request('district_id') == $district->id)>
-                            Kec. {{ $district->name }}
-                        </option>
-                    @endforeach
-                </select>
-
-                <select name="village_id" onchange="this.form.submit()" 
-                        class="pl-3 pr-7 py-1.5 rounded-xl border border-[#AEC3B0]/60 text-xs font-semibold bg-[#F8FAF9] text-[#0F2A1D] hover:border-[#6B9071] focus:ring-2 focus:ring-[#6B9071]/30 transition-all cursor-pointer">
-                    @foreach($villages as $village)
-                        <option value="{{ $village->id }}" @selected($selectedVillage && $selectedVillage->id === $village->id)>
-                            Desa {{ $village->name }}
-                        </option>
-                    @endforeach
-                </select>
+        <!-- BARIS BAWAH: PENCARIAN DESA KAB. SAMBAS & TOMBOL LAPOR BANJIR -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 pt-2 border-t border-[#AEC3B0]/20">
+            <!-- Pencarian Tunggal Desa Kab. Sambas (Lebar Penuh & Nyaman) -->
+            <form method="GET" action="{{ route('public.map') }}" class="flex-1 min-w-[240px]">
+                @include('components.village-search', [
+                    'id' => 'public-map-village',
+                    'name' => 'village_id',
+                    'villages' => $villages,
+                    'selected' => $selectedVillage?->id,
+                    'isLarge' => true,
+                    'autoSubmit' => true,
+                    'theme' => auth()->check() && auth()->user()->isWarga() ? 'warga' : (auth()->check() && auth()->user()->isAdminBpbd() ? 'bpbd' : 'guest'),
+                    'wrapperClass' => 'w-full',
+                    'placeholder' => 'Cari desa atau kecamatan di Kabupaten Sambas (misal: Sepantai, Tebas, Pemangkat)...',
+                ])
             </form>
 
             <!-- Tombol Lapor Banjir CTA Utama Desktop -->
             @auth
-                <a href="{{ auth()->user()->isWarga() ? route('warga.lapor') : '#' }}"
-                   class="px-3.5 py-1.5 rounded-xl bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold shadow-xs hover:bg-[#375534] hover:shadow-[0_0_12px_rgba(227,238,212,0.6)] transition-all duration-300 transform hover:scale-[1.02] hidden md:flex items-center gap-1.5 shrink-0">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
-                    </svg>
-                    <span>+ Lapor Banjir</span>
-                </a>
+                @if(auth()->user()->isWarga())
+                    <a href="{{ route('warga.lapor') }}"
+                       class="px-4 py-2.5 rounded-2xl bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold shadow-xs hover:bg-[#375534] hover:shadow-[0_0_12px_rgba(227,238,212,0.6)] transition-all duration-300 transform hover:scale-[1.02] hidden md:flex items-center gap-1.5 shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span>+ Lapor Banjir</span>
+                    </a>
+                @endif
             @else
                 <button type="button" 
                         onclick="bukaModalGuest()" 
-                        class="px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-xs transition-all duration-300 transform hover:scale-[1.02] hidden md:flex items-center gap-1.5 shrink-0 cursor-pointer text-[#DEF0F2] bg-[#1E6A88] hover:bg-[#0B263D] border border-[#88E2DD]/40">
-                    <svg class="w-3.5 h-3.5 text-[#DEF0F2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xs transition-all duration-300 transform hover:scale-[1.02] hidden md:flex items-center gap-1.5 shrink-0 cursor-pointer text-[#E1F2FA] bg-[#0F5E83] hover:bg-[#04202E] border border-[#98D5EE]/35">
+                    <svg class="w-3.5 h-3.5 text-[#E1F2FA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                     </svg>
                     <span>+ Lapor Banjir</span>

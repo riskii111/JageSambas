@@ -6,16 +6,16 @@
 <div class="space-y-5 w-full">
 
     <!-- 1. TOP HEADER BAR: KONSISTEN DENGAN IDENTITAS VISUAL JAGESAMBAS -->
-    <header class="bg-white border border-[#C8E4F2] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
+    <header class="bg-white border border-[#C2CCDF] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#0F5E83] text-[#E1F2FA] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#4FB3DA]/40">
-                <svg class="w-4 h-4 text-[#E1F2FA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-8 h-8 rounded-xl bg-[#1F2C5D] text-white flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#3A539F]/40">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
             </div>
             <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#04202E] tracking-tight leading-tight">Data Posko Evakuasi &amp; Wilayah Kabupaten Sambas</h1>
-                <p class="text-[10px] md:text-[11px] text-[#1786B4] font-medium leading-none">Pengelolaan titik kumpul aman dan daya tampung pengungsi lintas kecamatan</p>
+                <h1 class="text-sm md:text-base font-extrabold text-[#1F2C5D] tracking-tight leading-tight">Data Posko Evakuasi &amp; Wilayah Kabupaten Sambas</h1>
+                <p class="text-[10px] md:text-[11px] text-[#829FB6] font-medium leading-none">Pengelolaan titik kumpul aman dan daya tampung pengungsi lintas kecamatan</p>
             </div>
         </div>
 
@@ -36,13 +36,13 @@
         
         <!-- KOLOM KIRI (lg:col-span-7): DAFTAR POSKO EVAKUASI SE-KABUPATEN -->
         <div class="lg:col-span-7 space-y-4">
-            <div class="bg-white border border-[#C8E4F2] rounded-3xl p-5 shadow-xs space-y-4">
-                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div class="bg-white border border-[#C2CCDF] rounded-3xl p-5 shadow-xs space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-[#EEF2F8]">
                     <div>
-                        <h2 class="text-sm font-extrabold text-[#04202E]">Daftar Titik Posko Evakuasi</h2>
-                        <p class="text-[11px] text-slate-500">Total {{ $posts->count() }} posko terdaftar di seluruh kecamatan</p>
+                        <h2 class="text-sm font-extrabold text-[#1F2C5D]">Daftar Titik Posko Evakuasi</h2>
+                        <p class="text-[11px] text-[#829FB6]">Total {{ $posts->count() }} posko terdaftar di seluruh kecamatan</p>
                     </div>
-                    <span class="px-2.5 py-1 rounded-full bg-[#E1F2FA] text-[#0F5E83] text-xs font-bold border border-[#98D5EE]/60">
+                    <span class="px-2.5 py-1 rounded-full bg-[#EEF2F8] text-[#3A539F] text-xs font-bold border border-[#C2CCDF]">
                         {{ $posts->where('status', 'aktif')->count() }} Posko Siaga Aktif
                     </span>
                 </div>
@@ -51,34 +51,34 @@
                     @forelse($posts as $post)
                         @php
                             $percentage = $post->capacity > 0 ? min(100, round(($post->occupancy / $post->capacity) * 100)) : 0;
-                            $barColor = $percentage >= 90 ? 'bg-red-500' : ($percentage >= 70 ? 'bg-amber-500' : 'bg-emerald-600');
+                            $barColor = $percentage >= 90 ? 'bg-red-500' : ($percentage >= 70 ? 'bg-amber-500' : 'bg-[#3A539F]');
                         @endphp
-                        <div class="p-4 rounded-2xl border border-slate-200 bg-[#F8FAF9] hover:border-[#1B6B3A]/40 transition-all space-y-3 shadow-2xs">
+                        <div class="p-4 rounded-2xl border border-[#C2CCDF]/80 bg-[#F7F9FC] hover:border-[#3A539F]/60 hover:bg-white transition-all space-y-3 shadow-2xs">
                             <div class="flex items-start justify-between gap-2">
                                 <div>
-                                    <h3 class="font-extrabold text-sm text-[#0F2A1D]">{{ $post->name }}</h3>
+                                    <h3 class="font-extrabold text-sm text-[#1F2C5D]">{{ $post->name }}</h3>
                                     <p class="text-xs text-slate-600">
                                         Desa {{ $post->village?->name }} · Kec. {{ $post->village?->district?->name }}
                                     </p>
-                                    <p class="text-[10px] text-slate-400 font-mono mt-0.5">GPS: {{ $post->latitude }}, {{ $post->longitude }}</p>
+                                    <p class="text-[10px] text-[#829FB6] font-mono mt-0.5">GPS: {{ $post->latitude }}, {{ $post->longitude }}</p>
                                 </div>
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider {{ $post->status === 'aktif' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : ($post->status === 'penuh' ? 'bg-red-100 text-red-800 border border-red-300' : 'bg-slate-100 text-slate-700') }}">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider {{ $post->status === 'aktif' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : ($post->status === 'penuh' ? 'bg-red-100 text-red-800 border border-red-300' : 'bg-[#EEF2F8] text-[#829FB6] border border-[#C2CCDF]') }}">
                                     {{ $post->status }}
                                 </span>
                             </div>
 
                             <div class="space-y-1.5">
                                 <div class="flex items-center justify-between text-xs">
-                                    <span class="font-semibold text-slate-600">Kapasitas Pengungsi:</span>
-                                    <span class="font-extrabold text-[#0F2A1D]">{{ $post->occupancy }} / {{ $post->capacity }} Jiwa ({{ $percentage }}%)</span>
+                                    <span class="font-semibold text-[#829FB6]">Kapasitas Pengungsi:</span>
+                                    <span class="font-extrabold text-[#1F2C5D]">{{ $post->occupancy }} / {{ $post->capacity }} Jiwa ({{ $percentage }}%)</span>
                                 </div>
-                                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                <div class="w-full h-2.5 bg-[#EEF2F8] rounded-full overflow-hidden">
                                     <div class="h-full {{ $barColor }} rounded-full transition-all duration-300" style="width: {{ $percentage }}%"></div>
                                 </div>
                             </div>
                         </div>
                     @empty
-                        <div class="p-8 text-center text-slate-400 text-xs">
+                        <div class="p-8 text-center text-[#829FB6] text-xs">
                             Belum ada posko evakuasi yang didaftarkan. Silakan gunakan form di sisi kanan.
                         </div>
                     @endforelse
@@ -88,63 +88,63 @@
 
         <!-- KOLOM KANAN (lg:col-span-5): FORM TAMBAH POSKO OLEH ADMIN -->
         <div class="lg:col-span-5 lg:sticky lg:top-4">
-            <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-5 md:p-6 shadow-xs space-y-4">
-                <div class="pb-2 border-b border-slate-100">
-                    <h2 class="text-sm font-extrabold text-[#0F2A1D]">Tambah Titik Posko Evakuasi</h2>
-                    <p class="text-[11px] text-slate-500">Daftarkan gedung fasilitas umum sebagai posko evakuasi kabupaten</p>
+            <div class="bg-white border border-[#C2CCDF] rounded-3xl p-5 md:p-6 shadow-xs space-y-4">
+                <div class="pb-2 border-b border-[#EEF2F8]">
+                    <h2 class="text-sm font-extrabold text-[#1F2C5D]">Tambah Titik Posko Evakuasi</h2>
+                    <p class="text-[11px] text-[#829FB6]">Daftarkan gedung fasilitas umum sebagai posko evakuasi kabupaten</p>
                 </div>
 
                 <form method="POST" action="{{ route('bpbd.posko.store') }}" class="space-y-3.5">
                     @csrf
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Desa / Wilayah Penugasan</label>
-                        <select name="village_id" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#1B6B3A] outline-none">
-                            <option value="">-- Pilih Desa --</option>
-                            @foreach($districts as $dist)
-                                <optgroup label="Kecamatan {{ $dist->name }}">
-                                    @foreach($dist->villages as $vil)
-                                        <option value="{{ $vil->id }}">Desa {{ $vil->name }}</option>
-                                    @endforeach
-                                </optgroup>
-                            @endforeach
-                        </select>
+                        <label for="bpbd-posko-village_search" class="block text-xs font-bold text-[#1F2C5D] mb-1">Pilih Desa / Wilayah Penugasan (Kab. Sambas)</label>
+                        @include('components.village-search', [
+                            'id' => 'bpbd-posko-village',
+                            'name' => 'village_id',
+                            'districts' => $districts,
+                            'selected' => old('village_id'),
+                            'required' => true,
+                            'theme' => 'bpbd',
+                            'onSelect' => 'syncBpbdPoskoCoords',
+                            'placeholder' => 'Cari desa di Kabupaten Sambas...',
+                        ])
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Posko Evakuasi</label>
+                        <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Nama Posko Evakuasi</label>
                         <input type="text" name="name" required placeholder="Contoh: Gedung Serbaguna Kantor Camat Sambas" 
-                               class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-[#1B6B3A] outline-none">
+                               class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] placeholder:text-[#829FB6] focus:ring-2 focus:ring-[#3A539F] outline-none">
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Latitude GPS</label>
-                            <input type="text" name="latitude" value="1.3620" required 
-                                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono text-slate-800 focus:ring-2 focus:ring-[#1B6B3A] outline-none">
+                            <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Latitude GPS</label>
+                            <input type="text" id="bpbd-posko-lat" name="latitude" value="1.3620" required 
+                                   class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs font-mono text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Longitude GPS</label>
-                            <input type="text" name="longitude" value="109.3050" required 
-                                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono text-slate-800 focus:ring-2 focus:ring-[#1B6B3A] outline-none">
+                            <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Longitude GPS</label>
+                            <input type="text" id="bpbd-posko-lng" name="longitude" value="109.3050" required 
+                                   class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs font-mono text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Kapasitas Maksimal</label>
+                            <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Kapasitas Maksimal</label>
                             <input type="number" name="capacity" value="200" min="1" required 
-                                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-[#1B6B3A] outline-none">
+                                   class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Terisi</label>
+                            <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Jumlah Terisi</label>
                             <input type="number" name="occupancy" value="0" min="0" required 
-                                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-[#1B6B3A] outline-none">
+                                   class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Status Kesiapsiagaan Posko</label>
-                        <select name="status" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 bg-white focus:ring-2 focus:ring-[#1B6B3A] outline-none">
+                        <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Status Kesiapsiagaan Posko</label>
+                        <select name="status" class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] bg-white focus:ring-2 focus:ring-[#3A539F] outline-none">
                             <option value="aktif">Aktif (Siaga)</option>
                             <option value="penuh">Penuh</option>
                             <option value="nonaktif">Nonaktif</option>
@@ -152,7 +152,7 @@
                     </div>
 
                     <button type="submit" 
-                            class="w-full py-2.5 rounded-xl bg-[#1786B4] hover:bg-[#0A3C55] text-white text-xs font-black shadow-sm transition-all cursor-pointer">
+                            class="w-full py-2.5 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-black shadow-sm transition-all cursor-pointer">
                         Simpan Posko Evakuasi
                     </button>
                 </form>
@@ -162,4 +162,20 @@
     </div>
 
 </div>
+
+@push('scripts')
+<script>
+    function syncBpbdPoskoCoords(village) {
+        if (!village) return;
+        const latInput = document.getElementById('bpbd-posko-lat');
+        const lngInput = document.getElementById('bpbd-posko-lng');
+        if (latInput && village.lat !== null && village.lat !== undefined) {
+            latInput.value = Number(village.lat).toFixed(4);
+        }
+        if (lngInput && village.lng !== null && village.lng !== undefined) {
+            lngInput.value = Number(village.lng).toFixed(4);
+        }
+    }
+</script>
+@endpush
 @endsection
