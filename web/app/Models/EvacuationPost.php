@@ -10,11 +10,14 @@ class EvacuationPost extends Model
     protected $fillable = [
         'village_id',
         'name',
+        'post_category',
         'latitude',
         'longitude',
         'capacity',
         'occupancy',
         'status',
+        'access_mode',
+        'source_note',
         'route_geojson',
         'updated_by',
     ];
