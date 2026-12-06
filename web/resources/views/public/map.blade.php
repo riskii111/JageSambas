@@ -126,6 +126,20 @@
                     <span class="text-xs text-[#6B9071] hidden sm:inline">• Live Koordinat Sambas</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
+                    <div class="inline-flex rounded-xl border border-[#AEC3B0]/60 bg-[#F8FAF9] p-0.5 text-[11px] font-bold">
+                        <button type="button" data-basemap="osm" onclick="setBasemap('osm')"
+                                class="basemap-btn px-2 py-0.5 rounded-lg bg-[#0F2A1D] text-white cursor-pointer transition-colors">
+                            Default
+                        </button>
+                        <button type="button" data-basemap="satelit" onclick="setBasemap('satelit')"
+                                class="basemap-btn px-2 py-0.5 rounded-lg text-[#0F2A1D] hover:bg-[#E3EED4] cursor-pointer transition-colors">
+                            Satelit
+                        </button>
+                        <button type="button" data-basemap="medan" onclick="setBasemap('medan')"
+                                class="basemap-btn px-2 py-0.5 rounded-lg text-[#0F2A1D] hover:bg-[#E3EED4] cursor-pointer transition-colors">
+                            Medan
+                        </button>
+                    </div>
                     <button type="button" id="btn-toggle-kerawanan" onclick="toggleKerawananLayer()"
                             class="px-2.5 py-1 rounded-xl text-xs font-bold border border-[#375534]/30 bg-[#375534] text-white hover:bg-[#0F2A1D] transition-colors cursor-pointer">
                         Zona Kerawanan
@@ -414,9 +428,25 @@ document.addEventListener('DOMContentLoaded', async () => {
                     tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
                     tileSize: 256,
                     attribution: '&copy; OpenStreetMap contributors'
+                },
+                satelit: {
+                    type: 'raster',
+                    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+                    tileSize: 256,
+                    attribution: 'Tiles &copy; Esri World Imagery'
+                },
+                medan: {
+                    type: 'raster',
+                    tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
+                    tileSize: 256,
+                    attribution: '&copy; OpenTopoMap'
                 }
             },
-            layers: [{ id: 'osm', type: 'raster', source: 'osm' }]
+            layers: [
+                { id: 'osm', type: 'raster', source: 'osm' },
+                { id: 'satelit', type: 'raster', source: 'satelit', layout: { visibility: 'none' } },
+                { id: 'medan', type: 'raster', source: 'medan', layout: { visibility: 'none' } }
+            ]
         },
         center: center,
         zoom: 11
@@ -427,6 +457,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.jagePosts = [];
     window.kerawananVisible = true;
     const rasterBounds = @json($rasterBounds);
+
+    window.setBasemap = function (mode) {
+        if (!window.jageMap) return;
+        ['osm', 'satelit', 'medan'].forEach(id => {
+            if (window.jageMap.getLayer(id)) {
+                window.jageMap.setLayoutProperty(id, 'visibility', id === mode ? 'visible' : 'none');
+            }
+        });
+        document.querySelectorAll('.basemap-btn').forEach(btn => {
+            const active = btn.dataset.basemap === mode;
+            btn.classList.toggle('bg-[#0F2A1D]', active);
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('text-[#0F2A1D]', !active);
+        });
+    };
 
     map.addControl(new maplibregl.NavigationControl(), 'top-right');
 
