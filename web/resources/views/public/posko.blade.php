@@ -11,6 +11,28 @@
         padding: 10px 14px !important;
         font-family: 'Plus Jakarta Sans', sans-serif !important;
     }
+    @media (min-width: 1024px) {
+        .posko-scroll-pane {
+            max-height: calc(100vh - 116px);
+            overflow-y: auto;
+            padding-right: 6px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(90, 122, 154, 0.35) transparent;
+        }
+        .posko-scroll-pane::-webkit-scrollbar {
+            width: 6px;
+        }
+        .posko-scroll-pane::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .posko-scroll-pane::-webkit-scrollbar-thumb {
+            background-color: rgba(90, 122, 154, 0.32);
+            border-radius: 9999px;
+        }
+        .posko-scroll-pane::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(21, 28, 75, 0.55);
+        }
+    }
 </style>
 @endpush
 
@@ -43,12 +65,12 @@
     </header>
 
     <!-- 2. LAYOUT GRID 2 KOLOM (Desktop lg:grid-cols-12, gap-6) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
         <!-- ======================================================== -->
         <!-- KOLOM KIRI (lg:col-span-7): DAFTAR POSKO & FILTER CEPAT  -->
         <!-- ======================================================== -->
-        <div class="lg:col-span-7 space-y-4">
+        <div id="posko-left-pane" class="lg:col-span-7 space-y-4 posko-scroll-pane pb-4">
             
             <!-- Bilah Pencarian & Filter Cepat Kecamatan -->
             <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-3.5 shadow-sm space-y-3">
@@ -117,7 +139,10 @@
                             <div class="space-y-1">
                                 <h3 class="text-sm font-extrabold text-[#0F2A1D] leading-snug">{{ $posko['name'] }}</h3>
                                 <p class="text-xs text-[#6B9071] flex items-center gap-1.5 flex-wrap font-medium">
-                                    <span>📍 {{ $posko['address'] }}</span>
+                                    <span class="inline-flex items-center gap-1">
+                                        <svg class="w-3 h-3 text-[#6B9071] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/></svg>
+                                        <span>{{ $posko['address'] }}</span>
+                                    </span>
                                     <span class="text-slate-300">•</span>
                                     <span class="font-bold text-[#375534]">Kec. {{ $posko['district_name'] }}</span>
                                     <span class="text-slate-300">•</span>
@@ -183,7 +208,9 @@
 
                 <!-- State Kosong Jika Pencarian Tidak Ada -->
                 <div id="posko-empty" class="hidden bg-white border border-[#AEC3B0]/40 rounded-3xl p-8 text-center space-y-2">
-                    <div class="text-3xl">🔍</div>
+                    <div class="w-10 h-10 rounded-xl bg-[#F8FAF9] text-[#6B9071] mx-auto flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/></svg>
+                    </div>
                     <h3 class="text-xs font-extrabold text-[#0F2A1D]">Tidak Ditemukan Posko yang Sesuai</h3>
                     <p class="text-[11px] text-[#6B9071]">Coba gunakan kata kunci pencarian lain atau pilih Semua Kecamatan.</p>
                 </div>
@@ -193,87 +220,93 @@
         <!-- ======================================================== -->
         <!-- KOLOM KANAN (lg:col-span-5): KONTAK DARURAT & PETA MINI  -->
         <!-- ======================================================== -->
-        <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-4">
+        <div id="posko-right-pane" class="lg:col-span-5 space-y-4 posko-scroll-pane pb-4">
             
-            <!-- Kartu 1: Kontak Darurat 24 Jam Kabupaten Sambas -->
+            <!-- Kartu 1: Kontak Darurat 24 Jam Kabupaten Sambas (Nomor Resmi Instansi) -->
             <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-5 shadow-sm space-y-3.5">
                 <div class="flex items-center justify-between pb-2.5 border-b border-[#AEC3B0]/30">
-                    <div class="flex items-center gap-2">
-                        <div class="w-7 h-7 rounded-lg bg-red-100 text-red-700 flex items-center justify-center font-bold text-xs">
-                            🚨
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                            </svg>
                         </div>
                         <div>
                             <h3 class="text-xs font-extrabold text-[#0F2A1D]">Kontak Darurat 24 Jam Sambas</h3>
-                            <p class="text-[10px] text-[#6B9071]">Panggilan cepat & koordinasi penanganan</p>
+                            <p class="text-[10px] text-[#6B9071]">Nomor resmi instansi &amp; koordinasi darurat</p>
                         </div>
                     </div>
-                    <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">
-                        Bebas Pulsa / Lokal
+                    <span class="text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">
+                        Layanan Resmi
                     </span>
                 </div>
 
-                <!-- Daftar Kontak Cepat -->
+                <!-- Daftar Kontak Resmi Instansi -->
                 <div class="space-y-2 text-xs">
-                    <!-- BPBD Sambas -->
+                    <!-- 1. Pusdalops BPBD Kab. Sambas (Resmi sambas.go.id & Renkon Tabel 6.4) -->
                     <div class="p-3 rounded-2xl bg-[#F8FAF9] border border-[#AEC3B0]/40 flex items-center justify-between gap-2">
                         <div class="space-y-0.5">
-                            <span class="font-extrabold text-[#0F2A1D] block">BPBD Kab. Sambas</span>
-                            <span class="text-[11px] text-[#375534] font-mono font-bold block">(0562) 392112 / 112</span>
+                            <span class="font-extrabold text-[#0F2A1D] block">Pusdalops BPBD Kab. Sambas</span>
+                            <span class="text-[11px] text-[#375534] font-mono font-bold block">0821-4930-0028 · Darurat 112</span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="salinNomor('(0562) 392112', this)" class="p-2 rounded-xl border border-slate-200 hover:bg-white text-slate-600 transition-colors" title="Salin Nomor">
-                                📋
+                            <button type="button" onclick="salinNomor('082149300028', this)" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer" title="Salin Nomor">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
                             </button>
-                            <a href="tel:0562392112" class="px-3 py-2 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] font-bold text-[11px] transition-all flex items-center gap-1">
-                                📞 Panggil
+                            <a href="tel:082149300028" class="px-3 py-2 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] font-bold text-[11px] transition-all flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                                <span>Panggil</span>
                             </a>
                         </div>
                     </div>
 
-                    <!-- Puskesmas & IGD RSUD Sambas -->
+                    <!-- 2. RSUD Sambas (Resmi sambas.go.id) -->
                     <div class="p-3 rounded-2xl bg-[#F8FAF9] border border-[#AEC3B0]/40 flex items-center justify-between gap-2">
                         <div class="space-y-0.5">
-                            <span class="font-extrabold text-[#0F2A1D] block">IGD RSUD Sambas</span>
-                            <span class="text-[11px] text-[#375534] font-mono font-bold block">(0562) 392118</span>
+                            <span class="font-extrabold text-[#0F2A1D] block">IGD &amp; Informasi RSUD Sambas</span>
+                            <span class="text-[11px] text-[#375534] font-mono font-bold block">(0562) 391020</span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="salinNomor('(0562) 392118', this)" class="p-2 rounded-xl border border-slate-200 hover:bg-white text-slate-600 transition-colors" title="Salin Nomor">
-                                📋
+                            <button type="button" onclick="salinNomor('(0562) 391020', this)" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer" title="Salin Nomor">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
                             </button>
-                            <a href="tel:0562392118" class="px-3 py-2 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] font-bold text-[11px] transition-all flex items-center gap-1">
-                                📞 Panggil
+                            <a href="tel:0562391020" class="px-3 py-2 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] font-bold text-[11px] transition-all flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                                <span>Panggil</span>
                             </a>
                         </div>
                     </div>
 
-                    <!-- Damkar Sambas -->
+                    <!-- 3. Pemadam Kebakaran (Damkar / BPKS Sambas) -->
                     <div class="p-3 rounded-2xl bg-[#F8FAF9] border border-[#AEC3B0]/40 flex items-center justify-between gap-2">
                         <div class="space-y-0.5">
-                            <span class="font-extrabold text-[#0F2A1D] block">Pemadam Kebakaran (Damkar)</span>
-                            <span class="text-[11px] text-[#375534] font-mono font-bold block">(0562) 391113</span>
+                            <span class="font-extrabold text-[#0F2A1D] block">Pemadam Kebakaran (BPKS Sambas)</span>
+                            <span class="text-[11px] text-[#375534] font-mono font-bold block">(0562) 391113 · Darurat 113</span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="salinNomor('(0562) 391113', this)" class="p-2 rounded-xl border border-slate-200 hover:bg-white text-slate-600 transition-colors" title="Salin Nomor">
-                                📋
+                            <button type="button" onclick="salinNomor('(0562) 391113', this)" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer" title="Salin Nomor">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
                             </button>
-                            <a href="tel:0562391113" class="px-3 py-2 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] font-bold text-[11px] transition-all flex items-center gap-1">
-                                📞 Panggil
+                            <a href="tel:0562391113" class="px-3 py-2 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] font-bold text-[11px] transition-all flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                                <span>Panggil</span>
                             </a>
                         </div>
                     </div>
 
-                    <!-- Basarnas Pos SAR Sintete -->
+                    <!-- 4. Basarnas Pos SAR Sintete (Resmi basarnas.go.id) -->
                     <div class="p-3 rounded-2xl bg-[#F8FAF9] border border-[#AEC3B0]/40 flex items-center justify-between gap-2">
                         <div class="space-y-0.5">
                             <span class="font-extrabold text-[#0F2A1D] block">Basarnas Pos SAR Sintete</span>
-                            <span class="text-[11px] text-[#375534] font-mono font-bold block">(0562) 241115</span>
+                            <span class="text-[11px] text-[#375534] font-mono font-bold block">(0562) 4245906 · SAR 115</span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="salinNomor('(0562) 241115', this)" class="p-2 rounded-xl border border-slate-200 hover:bg-white text-slate-600 transition-colors" title="Salin Nomor">
-                                📋
+                            <button type="button" onclick="salinNomor('(0562) 4245906', this)" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer" title="Salin Nomor">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
                             </button>
-                            <a href="tel:0562241115" class="px-3 py-2 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] font-bold text-[11px] transition-all flex items-center gap-1">
-                                📞 Panggil
+                            <a href="tel:05624245906" class="px-3 py-2 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] font-bold text-[11px] transition-all flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                                <span>Panggil</span>
                             </a>
                         </div>
                     </div>
@@ -281,11 +314,11 @@
             </div>
 
             <!-- Kartu 2: Peta Sebaran Titik Kumpul Aman -->
-            <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm space-y-3">
+            <div id="posko-map-card" class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm space-y-3">
                 <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <div class="w-7 h-7 rounded-lg bg-[#E3EED4] text-[#0F2A1D] flex items-center justify-center font-bold text-xs">
-                            🗺️
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-[#E3EED4] text-[#0F2A1D] flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
                         </div>
                         <div>
                             <h3 class="text-xs font-extrabold text-[#0F2A1D]">Peta Sebaran Titik Kumpul</h3>
@@ -377,15 +410,15 @@ function initPoskoMap() {
 
     poskoMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
-    // Tambahkan Marker untuk Tiap Posko
+    // Tambahkan Marker Merah (gaya Google Maps) untuk Tiap Posko
     mapPoskoData.forEach(p => {
-        const marker = new maplibregl.Marker({ color: '#0284C7' })
+        const marker = new maplibregl.Marker({ color: '#EA4335' })
             .setLngLat([p.lng, p.lat])
-            .setPopup(new maplibregl.Popup({ offset: 20 }).setHTML(
+            .setPopup(new maplibregl.Popup({ offset: 22 }).setHTML(
                 `<div style="font-size:12px;font-family:'Plus Jakarta Sans',sans-serif;">
-                    <strong style="color:#0F2A1D;">${p.name}</strong><br>
-                    <span style="color:#6B9071;font-size:11px;">${p.address}</span><br>
-                    <span style="color:#0284C7;font-weight:700;">Tampung: ${p.occupancy}/${p.capacity} Jiwa</span>
+                    <strong style="color:#151C4B;">${p.name}</strong><br>
+                    <span style="color:#5A7A9A;font-size:11px;">${p.address}</span><br>
+                    <span style="color:#EA4335;font-weight:700;">Tampung: ${p.occupancy}/${p.capacity} Jiwa</span>
                 </div>`
             ))
             .addTo(poskoMap);
@@ -397,6 +430,11 @@ function initPoskoMap() {
 // Fokus Peta ke Posko Tertentu
 function focusPoskoMap(id, lat, lng, name) {
     if (poskoMap) {
+        // Tutup popup lain yang masih terbuka
+        Object.values(poskoMarkers).forEach(m => {
+            if (m.getPopup()?.isOpen()) m.togglePopup();
+        });
+
         poskoMap.flyTo({
             center: [lng, lat],
             zoom: 14,
@@ -408,7 +446,15 @@ function focusPoskoMap(id, lat, lng, name) {
         }
 
         const barName = document.getElementById('selected-posko-name');
-        if (barName) barName.textContent = `📍 ${name}`;
+        if (barName) barName.textContent = name;
+
+        const rightPane = document.getElementById('posko-right-pane');
+        const mapCard = document.getElementById('posko-map-card');
+        if (rightPane && mapCard && window.innerWidth >= 1024) {
+            rightPane.scrollTo({ top: mapCard.offsetTop - 8, behavior: 'smooth' });
+        } else if (mapCard) {
+            mapCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
     }
 }
 

@@ -73,16 +73,24 @@ class BpbdAdminController extends Controller
     public function laporan(Request $request): View
     {
         $districts = District::orderBy('name')->get();
+        $villages = Village::select(['id', 'district_id', 'code_adm4', 'name'])
+            ->with('district')
+            ->when($request->filled('district_id'), fn ($q) => $q->where('district_id', $request->integer('district_id')))
+            ->orderBy('name')
+            ->get();
+
         $reports = FloodReport::with(['village.district', 'reporter'])
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
             ->when($request->filled('district_id'), function ($q) use ($request) {
                 $q->whereHas('village', fn ($vq) => $vq->where('district_id', $request->integer('district_id')));
             })
+            ->when($request->filled('village_id'), fn ($q) => $q->where('village_id', $request->integer('village_id')))
             ->latest()
             ->get();
 
         return view('bpbd.laporan', [
             'districts' => $districts,
+            'villages' => $villages,
             'reports' => $reports,
             'statusLabels' => FloodReport::statusLabels(),
         ]);

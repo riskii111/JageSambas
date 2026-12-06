@@ -26,8 +26,8 @@ class CitizenReportController extends Controller
 
     public function create(Request $request): View
     {
-        $districts = Cache::remember('districts_with_villages_slim_v1', 3600, function () {
-            return District::with(['villages' => fn ($q) => $q->select(['id', 'district_id', 'code_adm4', 'name'])->orderBy('name')])
+        $districts = Cache::remember('districts_with_villages_slim_v2', 3600, function () {
+            return District::with(['villages' => fn ($q) => $q->select(['id', 'district_id', 'code_adm4', 'name', 'latitude', 'longitude'])->orderBy('name')])
                 ->orderBy('name')
                 ->get();
         });
