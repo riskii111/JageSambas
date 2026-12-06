@@ -8,7 +8,6 @@ use App\Models\FloodReport;
 use App\Models\Village;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class VillageOperatorController extends Controller
@@ -17,7 +16,47 @@ class VillageOperatorController extends Controller
     {
         $village = $this->operatorVillage($request);
 
-        return view('desa.dashboard', compact('village'));
+        $counts = [
+            'menunggu' => FloodReport::where('village_id', $village->id)->where('status', FloodReport::STATUS_MENUNGGU)->count(),
+            'ditinjau' => FloodReport::where('village_id', $village->id)->where('status', FloodReport::STATUS_DITINJAU)->count(),
+            'terverifikasi' => FloodReport::where('village_id', $village->id)->where('status', FloodReport::STATUS_TERVERIFIKASI)->count(),
+            'posko_aktif' => EvacuationPost::where('village_id', $village->id)->where('status', 'aktif')->count(),
+        ];
+
+        $recentReports = FloodReport::where('village_id', $village->id)
+            ->with('reporter')
+            ->latest()
+            ->limit(10)
+            ->get();
+
+        $trendLabels = [];
+        $trendCounts = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i);
+            $trendLabels[] = $date->translatedFormat('d M');
+            $trendCounts[] = FloodReport::where('village_id', $village->id)
+                ->whereDate('created_at', $date->toDateString())
+                ->count();
+        }
+
+        $waterLabels = [];
+        $waterCounts = [];
+        foreach (FloodReport::waterLevelLabels() as $key => $lbl) {
+            $waterLabels[] = explode(' (', $lbl)[0];
+            $waterCounts[] = FloodReport::where('village_id', $village->id)
+                ->where('water_level', $key)
+                ->count();
+        }
+
+        return view('desa.dashboard', compact(
+            'village',
+            'counts',
+            'recentReports',
+            'trendLabels',
+            'trendCounts',
+            'waterLabels',
+            'waterCounts'
+        ));
     }
 
     public function verifikasiIndex(Request $request): View
@@ -136,21 +175,60 @@ class VillageOperatorController extends Controller
 
     private function operatorVillage(Request $request): Village
     {
-        $user = $request->user();
-        if (! $user || ! $user->village_id) {
-            abort(403, 'Akun Operator Desa belum dikaitkan dengan desa tugas.');
-        }
-
-        $village = Cache::remember("operator_village_v1_{$user->village_id}", 300, function () use ($user) {
-            return Village::select(Village::LIST_COLUMNS)->with('district')->find($user->village_id);
-        });
-
+        $village = $request->user()->village;
         if (! $village) {
             abort(403, 'Akun Operator Desa belum dikaitkan dengan desa tugas.');
         }
 
-        $user->setRelation('village', $village);
+        return $village->load('district');
+    }
 
-        return $village;
+    /**
+     * Halaman Rekapitulasi & Cetak Kop Desa untuk Operator Desa
+     */
+    public function rekapIndex(Request $request): View
+    {
+        $village = $this->operatorVillage($request);
+
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+        $status = $request->input('status');
+
+        $query = FloodReport::with(['reporter', 'village.district'])
+            ->where('village_id', $village->id);
+
+        if ($startDate) {
+            $query->whereDate('created_at', '>=', $startDate);
+        }
+        if ($endDate) {
+            $query->whereDate('created_at', '<=', $endDate);
+        }
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        $reports = $query->latest('created_at')->get();
+
+        $totalReports = $reports->count();
+        $verifiedReports = $reports->where('status', FloodReport::STATUS_TERVERIFIKASI)->count();
+
+        $waterLevelCounts = $reports->groupBy('water_level')->map->count();
+        $mostFrequentKey = $waterLevelCounts->sortDesc()->keys()->first();
+        $mostFrequentWaterLevel = $mostFrequentKey
+            ? (FloodReport::waterLevelLabels()[$mostFrequentKey] ?? $mostFrequentKey)
+            : 'Belum Ada';
+
+        return view('desa.rekap', [
+            'village' => $village,
+            'reports' => $reports,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'selectedStatus' => $status,
+            'totalReports' => $totalReports,
+            'verifiedReports' => $verifiedReports,
+            'mostFrequentWaterLevel' => $mostFrequentWaterLevel,
+            'statusLabels' => FloodReport::statusLabels(),
+            'waterLevels' => FloodReport::waterLevelLabels(),
+        ]);
     }
 }

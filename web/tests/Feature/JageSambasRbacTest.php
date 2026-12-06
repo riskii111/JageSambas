@@ -141,6 +141,8 @@ class JageSambasRbacTest extends TestCase
         ]);
 
         $this->get('/')->assertOk();
+        $this->get('/posko-evakuasi')->assertOk();
+        $this->get('/panduan-siaga')->assertOk();
 
         $response = $this->getJson('/api/public/map-data')->assertOk();
         $json = $response->getContent();
@@ -163,6 +165,9 @@ class JageSambasRbacTest extends TestCase
 
         Storage::fake('local');
         $this->actingAs($this->warga);
+
+        $this->get('/lapor')->assertOk();
+        $this->get('/laporan-saya')->assertOk();
 
         // Tolak koordinat di luar Kab. Sambas (mis. Jakarta)
         $this->post('/lapor', [
@@ -218,6 +223,7 @@ class JageSambasRbacTest extends TestCase
         $this->get('/desa/dashboard')->assertOk();
         $this->get('/desa/verifikasi')->assertOk();
         $this->get('/desa/posko')->assertOk();
+        $this->get('/desa/riwayat-rekap')->assertOk();
         $this->get('/bpbd/dashboard')->assertForbidden();
         $this->patch("/desa/verifikasi/{$otherVillageReport->id}", [
             'status' => FloodReport::STATUS_TERVERIFIKASI,
@@ -233,7 +239,9 @@ class JageSambasRbacTest extends TestCase
         $this->actingAs($this->adminBpbd);
 
         $this->get('/bpbd/dashboard')->assertOk();
+        $this->get('/bpbd/peta')->assertOk();
         $this->get('/bpbd/laporan')->assertOk();
+        $this->get('/bpbd/posko')->assertOk();
         $this->get('/bpbd/model-ai')->assertOk();
         $this->get('/bpbd/operator')->assertOk();
         $this->get('/bpbd/audit-log')->assertOk();

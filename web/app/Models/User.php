@@ -50,7 +50,7 @@ class User extends Authenticatable
 
     public function village(): BelongsTo
     {
-        return $this->belongsTo(Village::class)->select(Village::LIST_COLUMNS);
+        return $this->belongsTo(Village::class);
     }
 
     public function floodReports(): HasMany

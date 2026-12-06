@@ -5,292 +5,329 @@
 @push('head')
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+    .maplibregl-popup-content {
+        border-radius: 16px !important;
+        padding: 14px 16px !important;
+        box-shadow: 0 10px 25px -5px rgba(15, 42, 29, 0.15) !important;
+        border: 1px solid #AEC3B0 !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+    }
+    /* Posisi kontrol zoom (+ / -) tepat di bawah tombol GPS Lokasi Saya (40px + margin) */
+    .maplibregl-ctrl-top-right {
+        top: 58px !important;
+        right: 12px !important;
+    }
+    .maplibregl-ctrl-group {
+        border-radius: 12px !important;
+        border: 1px solid rgba(174, 195, 176, 0.6) !important;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+    }
+</style>
 @endpush
 
 @section('content')
-<div class="flex-1 flex flex-col">
-    <!-- Single-Line 56px Top Toolbar (Tidak turun jadi 2 baris berantakan di layar laptop) -->
-    <header class="bg-white border-b border-slate-200 px-3 sm:px-4 h-14 flex items-center justify-between gap-2 z-20 overflow-x-auto no-scrollbar">
-        <!-- Kiri: Brand + Pemilih Desa & Kecamatan Terpadu -->
-        <form method="GET" action="{{ route('public.map') }}" class="flex items-center gap-2 shrink-0">
-            <a href="{{ route('public.map') }}" class="flex items-center gap-2 pr-1">
-                <img src="{{ asset('images/logo-jagesambas.png') }}" alt="JageSambas" class="w-7 h-7 object-contain">
-                <span class="font-bold text-sm text-slate-900 tracking-tight">JageSambas</span>
-            </a>
+<div class="space-y-4">
 
-            <div class="flex items-center rounded-lg border border-slate-200 bg-slate-50 divide-x divide-slate-200">
-                <div class="relative flex items-center">
-                    <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                    <select name="village_id" onchange="this.form.submit()" aria-label="Pilih Desa"
-                            class="pl-7 pr-2 py-1.5 bg-transparent text-xs font-medium text-slate-700 focus:outline-none max-w-[190px] truncate">
-                        @foreach($villages as $village)
-                            <option value="{{ $village->id }}" @selected($selectedVillage && $selectedVillage->id === $village->id)>
-                                Desa {{ $village->name }}
-                            </option>
-                        @endforeach
-                    </select>
+    <!-- TOP HEADER BAR: COMPACT, RAPAT & ELEGAN (JARAK DIRAPATKAN SESUAI INSTRUKSI KAK DEA) -->
+    <header class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm space-y-2">
+        
+        <!-- BARIS ATAS: JUDUL DI KIRI & PROFIL PENGGUNA DI POJOK KANAN ATAS -->
+        <div class="flex items-center justify-between gap-2">
+            <!-- Judul & Konteks Wilayah Ringkas -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-[#E3EED4] text-[#0F2A1D] flex items-center justify-center font-extrabold shadow-inner shrink-0">
+                    <svg class="w-4 h-4 text-[#0F2A1D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
                 </div>
+                <div>
+                    <h1 class="text-sm md:text-base font-extrabold text-[#0F2A1D] tracking-tight leading-tight">Kewaspadaan Geospasial Sambas</h1>
+                    <p class="text-[10px] md:text-[11px] text-[#6B9071] font-medium leading-none">Kabupaten Sambas · Kalbar · Peta Multi-Layer Terpadu</p>
+                </div>
+            </div>
 
-                <select name="district_id" onchange="this.form.submit()" aria-label="Pilih Kecamatan"
-                        class="px-2.5 py-1.5 bg-transparent text-xs font-medium text-slate-600 focus:outline-none max-w-[155px] truncate">
-                    <option value="">Semua Kec. (19)</option>
+            <!-- PROFIL PENGGUNA TEPAT DI SUDUT KANAN ATAS -->
+            @auth
+                @include('components.profile-badge')
+            @else
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-xl bg-[#DEF0F2] border border-[#88E2DD]/60 text-[#0B263D] text-[11px] font-extrabold flex items-center gap-1.5 shadow-xs">
+                        <span class="w-2 h-2 rounded-full bg-[#37CACF] animate-pulse"></span>
+                        <span>Mode Publik (Tamu)</span>
+                    </span>
+                    <a href="{{ route('login') }}" 
+                       class="px-3 py-1 rounded-xl bg-[#1E6A88] hover:bg-[#0B263D] border border-[#88E2DD]/40 text-xs font-bold shadow-xs transition-all text-[#DEF0F2]">
+                        Masuk Warga
+                    </a>
+                </div>
+            @endauth
+        </div>
+
+        <!-- BARIS BAWAH: FILTER WILAYAH & TOMBOL LAPOR BANJIR (MERAPAT TANPA JEDA JAUH) -->
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-[#AEC3B0]/20">
+            <!-- Filter Dropdown Form -->
+            <form method="GET" action="{{ route('public.map') }}" class="flex flex-wrap items-center gap-2">
+                <select name="district_id" onchange="this.form.submit()" 
+                        class="pl-3 pr-7 py-1.5 rounded-xl border border-[#AEC3B0]/60 text-xs font-semibold bg-[#F8FAF9] text-[#0F2A1D] hover:border-[#6B9071] focus:ring-2 focus:ring-[#6B9071]/30 transition-all cursor-pointer">
+                    <option value="">Semua Kecamatan</option>
                     @foreach($districts as $district)
                         <option value="{{ $district->id }}" @selected(request('district_id') == $district->id)>
                             Kec. {{ $district->name }}
                         </option>
                     @endforeach
                 </select>
-            </div>
-        </form>
 
-        <!-- Tengah: Segmented Layer Control Rapi (1 Baris) -->
-        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200/80 text-[11px] font-semibold shrink-0">
-            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md cursor-pointer select-none transition has-[:checked]:bg-white has-[:checked]:text-slate-900 has-[:checked]:shadow-sm text-slate-600">
-                <input type="checkbox" id="toggle-kerawanan" checked class="sr-only">
-                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                <span>Kerawanan ML</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md cursor-pointer select-none transition has-[:checked]:bg-white has-[:checked]:text-slate-900 has-[:checked]:shadow-sm text-slate-600">
-                <input type="checkbox" id="toggle-raster" checked class="sr-only">
-                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                <span>Raster ~120m</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md cursor-pointer select-none transition has-[:checked]:bg-white has-[:checked]:text-slate-900 has-[:checked]:shadow-sm text-slate-600">
-                <input type="checkbox" id="toggle-aktual" checked class="sr-only">
-                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-                <span>Banjir Aktual</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md cursor-pointer select-none transition has-[:checked]:bg-white has-[:checked]:text-slate-900 has-[:checked]:shadow-sm text-slate-600">
-                <input type="checkbox" id="toggle-posko" checked class="sr-only">
-                <span class="w-2 h-2 rounded-full bg-sky-600"></span>
-                <span>Posko</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md cursor-pointer select-none transition has-[:checked]:bg-white has-[:checked]:text-slate-900 has-[:checked]:shadow-sm text-slate-600">
-                <input type="checkbox" id="toggle-sungai" checked class="sr-only">
-                <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
-                <span>Sungai</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md cursor-pointer select-none transition has-[:checked]:bg-white has-[:checked]:text-slate-900 has-[:checked]:shadow-sm text-slate-600">
-                <input type="checkbox" id="toggle-historis" class="sr-only">
-                <span class="w-2 h-2 rounded-full bg-slate-700"></span>
-                <span>Historis</span>
-            </label>
-        </div>
+                <select name="village_id" onchange="this.form.submit()" 
+                        class="pl-3 pr-7 py-1.5 rounded-xl border border-[#AEC3B0]/60 text-xs font-semibold bg-[#F8FAF9] text-[#0F2A1D] hover:border-[#6B9071] focus:ring-2 focus:ring-[#6B9071]/30 transition-all cursor-pointer">
+                    @foreach($villages as $village)
+                        <option value="{{ $village->id }}" @selected($selectedVillage && $selectedVillage->id === $village->id)>
+                            Desa {{ $village->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </form>
 
-        <!-- Kanan: Tombol Lapor Banjir & Masuk -->
-        <div class="flex items-center gap-1.5 shrink-0">
-            <a href="{{ auth()->check() && auth()->user()->isWarga() ? route('warga.lapor') : route('login') }}"
-               class="px-3 py-1.5 rounded-lg bg-[#1B6B3A] text-white text-xs font-semibold hover:bg-[#14532D] transition">
-                Lapor Banjir
-            </a>
+            <!-- Tombol Lapor Banjir CTA Utama Desktop -->
             @auth
-                @if(auth()->user()->isAdminBpbd())
-                    <a href="{{ route('bpbd.dashboard') }}" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                        Panel BPBD
-                    </a>
-                @elseif(auth()->user()->isOperatorDesa())
-                    <a href="{{ route('desa.verifikasi') }}" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                        Panel Desa
-                    </a>
-                @else
-                    <a href="{{ route('warga.laporan-saya') }}" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                        Laporan Saya
-                    </a>
-                @endif
-            @else
-                <a href="{{ route('login') }}" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                    Masuk
+                <a href="{{ auth()->user()->isWarga() ? route('warga.lapor') : '#' }}"
+                   class="px-3.5 py-1.5 rounded-xl bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold shadow-xs hover:bg-[#375534] hover:shadow-[0_0_12px_rgba(227,238,212,0.6)] transition-all duration-300 transform hover:scale-[1.02] hidden md:flex items-center gap-1.5 shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span>+ Lapor Banjir</span>
                 </a>
+            @else
+                <button type="button" 
+                        onclick="bukaModalGuest()" 
+                        class="px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-xs transition-all duration-300 transform hover:scale-[1.02] hidden md:flex items-center gap-1.5 shrink-0 cursor-pointer text-[#DEF0F2] bg-[#1E6A88] hover:bg-[#0B263D] border border-[#88E2DD]/40">
+                    <svg class="w-3.5 h-3.5 text-[#DEF0F2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span>+ Lapor Banjir</span>
+                </button>
             @endauth
         </div>
     </header>
 
-    <!-- Kanvas Peta Penuh dengan Floating Legend & Inspector Panel -->
-    <div class="relative flex-1 w-full bg-slate-100 overflow-hidden" style="min-height: 580px; height: calc(100vh - 96px);">
-        <div id="public-map" class="w-full h-full" style="width: 100%; height: calc(100vh - 96px); min-height: 580px;"></div>
 
-        <!-- Floating Legend (Kiri Bawah) -->
-        <div class="hidden sm:block absolute bottom-4 left-4 z-10 bg-white/95 backdrop-blur-sm border border-slate-200 rounded-xl p-3.5 shadow-md max-w-md">
-            <div class="grid grid-cols-2 gap-4 text-[11px]">
-                <div class="space-y-1.5">
-                    <p class="font-bold text-slate-800">Zona Kerawanan (ML)</p>
-                    <div class="flex items-center gap-2 text-slate-600">
-                        <span class="w-3 h-3 rounded-sm bg-emerald-500/80 inline-block"></span>
-                        <span>Rendah (Kuantil Bawah)</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-slate-600">
-                        <span class="w-3 h-3 rounded-sm bg-amber-400/90 inline-block"></span>
-                        <span>Sedang (Kuantil Tengah)</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-slate-600">
-                        <span class="w-3 h-3 rounded-sm bg-red-500/85 inline-block"></span>
-                        <span>Tinggi (Kuantil Atas)</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-slate-500">
-                        <span class="w-3 h-3 rounded-sm bg-slate-400/70 inline-block"></span>
-                        <span>Belum dianalisis</span>
-                    </div>
+    <!-- GRID UTAMA: MAPS HERO + SIDE CARDS (MENUMPUK RAPI DI MOBILE, SIDE-BY-SIDE DI DESKTOP) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        
+        <!-- KOLOM KIRI (PETA UTAMA LEBAR / HERO MAP CARD - 8 KOLOM) -->
+        <div class="lg:col-span-8 bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm flex flex-col justify-between relative overflow-hidden">
+            
+            <!-- Header Mini di Atas Peta -->
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#E3EED4] text-[#0F2A1D] border border-[#AEC3B0]/40">
+                        @if($publishedModel)
+                            Model Aktif: {{ $publishedModel->version }} ({{ $publishedModel->algorithm }})
+                        @else
+                            Model Aktif: Random Forest v1.2
+                        @endif
+                    </span>
+                    <span class="text-xs text-[#6B9071] hidden sm:inline">• Live Koordinat Sambas</span>
+                </div>
+                <div class="text-xs font-semibold text-[#0F2A1D] bg-[#F8FAF9] px-3 py-1 rounded-xl border border-[#AEC3B0]/30">
+                    MapLibre OSM
+                </div>
+            </div>
+
+            <!-- Kontainer Peta Responsif & Lapang -->
+            <div class="rounded-2xl overflow-hidden border border-[#AEC3B0]/30 relative shadow-inner">
+                <div id="public-map" class="w-full h-[380px] md:h-[520px]"></div>
+
+                <!-- Tombol Deteksi Lokasi Saya (GPS) 40px x 40px Tepat di Atas Kontrol Zoom (+ / -) -->
+                <div class="absolute top-3 right-3 z-10 flex flex-col items-end pointer-events-auto">
+                    <button type="button" 
+                            onclick="geolocateMe()" 
+                            id="btn-lokasi-saya"
+                            class="w-10 h-10 bg-white hover:bg-[#E3EED4] text-[#0F2A1D] border border-[#AEC3B0]/60 rounded-xl shadow-md flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer group outline-none"
+                            title="Deteksi Lokasi Saya (GPS)">
+                        <svg class="w-5 h-5 text-[#375534] group-hover:text-[#0F2A1D] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>
+                        </svg>
+                    </button>
                 </div>
 
-                <div class="space-y-1.5 border-l border-slate-200 pl-3.5">
-                    <p class="font-bold text-slate-800">Banjir Aktual (Terverifikasi)</p>
-                    <div class="flex items-center gap-2 text-slate-600">
-                        <span class="w-3 h-3 rounded-full bg-red-600 inline-block"></span>
-                        <span>Titik Banjir (~1 km)</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-slate-600">
-                        <span class="w-3 h-3 rounded-full bg-sky-600 inline-block"></span>
-                        <span>Posko Evakuasi</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-slate-600">
-                        <span class="w-3 h-0.5 bg-sky-600 inline-block"></span>
-                        <span>Sungai HydroRIVERS</span>
-                    </div>
-                    @if($publishedModel)
-                        <p class="text-[10px] font-mono-num text-slate-500 pt-0.5">
-                            Layer: {{ $publishedModel->version }}
-                        </p>
-                    @endif
+                <!-- Floating Legenda di Atas Peta (Pojok Kiri Bawah) -->
+                <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur-md border border-[#AEC3B0]/50 rounded-2xl p-2.5 shadow-lg flex flex-wrap items-center gap-3 text-xs font-semibold text-[#0F2A1D] z-10">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-red-600 shadow-sm animate-pulse"></span> Titik Banjir Terverifikasi
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-sky-600 shadow-sm"></span> Posko Evakuasi
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-md bg-[#E3EED4] border border-[#6B9071]"></span> Zona Kerawanan
+                    </span>
                 </div>
             </div>
         </div>
 
-        <!-- Floating Village Inspector Panel (Kanan) -->
-        @if($selectedVillage)
-        @php
-            $lvl = $selectedVillage->susceptibility_level;
-            $lvlBadge = match($lvl) {
-                'tinggi' => 'bg-rose-50 text-rose-700 border-rose-200',
-                'sedang' => 'bg-amber-50 text-amber-800 border-amber-200',
-                'rendah' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                default => 'bg-slate-100 text-slate-600 border-slate-200',
-            };
-            $effectiveWeather = $selectedVillage->relationLoaded('latestWeather') ? $selectedVillage->latestWeather : $selectedVillage->effectiveWeather();
-            $offStatus = $selectedVillage->official_alert_status;
-            $offBadge = match($offStatus) {
-                'awas' => 'bg-red-600 text-white',
-                'siaga' => 'bg-orange-500 text-white',
-                'waspada' => 'bg-amber-400 text-slate-900',
-                default => 'bg-emerald-50 text-[#1B6B3A] border border-emerald-200',
-            };
-        @endphp
-        <aside id="village-detail-panel"
-               class="lg:absolute lg:top-3.5 lg:right-3.5 lg:bottom-3.5 lg:w-[320px] z-10 bg-white/95 backdrop-blur-sm border border-slate-200 lg:rounded-xl p-3.5 shadow-lg overflow-y-auto space-y-2.5">
-            <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
-                <div>
-                    <h1 class="text-base font-bold text-slate-900 leading-tight">Desa {{ $selectedVillage->name }}</h1>
-                    <p class="text-[11px] text-slate-500 mt-0.5">Kecamatan {{ $selectedVillage->district?->name }} · Kab. Sambas</p>
+        <!-- KOLOM KANAN: PANEL KARTU INFORMASI DESA (MENUMPUK RAPI DI MOBILE, 4 KOLOM DI DESKTOP) -->
+        <aside class="lg:col-span-4 space-y-3.5">
+            @if($selectedVillage)
+                <!-- Kartu 1: Profil Desa Terpilih -->
+                <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm relative overflow-hidden">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-[#6B9071] bg-[#E3EED4] px-2.5 py-1 rounded-lg inline-block mb-1.5">
+                                Wilayah Terpilih
+                            </span>
+                            <h2 class="text-xl font-extrabold text-[#0F2A1D]">Desa {{ $selectedVillage->name }}</h2>
+                            <p class="text-xs text-[#6B9071] mt-0.5">Kec. {{ $selectedVillage->district?->name }}, Kabupaten Sambas</p>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-[#F8FAF9] border border-[#AEC3B0]/40 flex items-center justify-center text-[#0F2A1D] shadow-xs">
+                            🏛️
+                        </div>
+                    </div>
                 </div>
-                <button type="button" onclick="document.getElementById('village-detail-panel').classList.toggle('hidden')"
-                        class="hidden lg:inline-flex w-6 h-6 rounded-md hover:bg-slate-100 items-center justify-center text-slate-400 hover:text-slate-700"
-                        title="Tutup panel">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
 
-            <!-- 1. Kerawanan Spasial ML -->
-            <div class="p-3 rounded-lg border border-slate-200 bg-white space-y-1.5">
-                <div class="flex items-center justify-between">
-                    <p class="text-[11px] font-semibold text-slate-500">Kerawanan Spasial ML</p>
-                    @if($selectedVillage->susceptibility_score !== null)
-                        <span class="text-[11px] font-mono-num text-slate-500">Skor {{ number_format($selectedVillage->susceptibility_score, 2) }}</span>
-                    @endif
+                <!-- Kartu 2: Kerawanan Spasial Machine Learning (Clean Card Style) -->
+                <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm space-y-2 hover:border-[#6B9071] transition-colors">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-[#6B9071]">1. Kerawanan Spasial (ML)</span>
+                        @php
+                            $level = strtolower($selectedVillage->susceptibility_level);
+                            $badgeColor = match($level) {
+                                'tinggi' => 'bg-red-100 text-red-800 border-red-200',
+                                'sedang' => 'bg-amber-100 text-amber-800 border-amber-200',
+                                default => 'bg-[#E3EED4] text-[#0F2A1D] border-[#AEC3B0]'
+                            };
+                        @endphp
+                        <span class="px-3 py-1 rounded-full text-xs font-extrabold border {{ $badgeColor }} uppercase">
+                            {{ $selectedVillage->susceptibility_level }}
+                        </span>
+                    </div>
+                    <p class="text-xs text-[#0F2A1D]/80 leading-relaxed">
+                        Tingkat kerawanan historis wilayah berbasis tutupan lahan, kemiringan lereng, dan jarak aliran sungai Sambas.
+                    </p>
                 </div>
-                <div class="flex items-center justify-between gap-2">
-                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold border capitalize {{ $lvlBadge }}">
-                        {{ $lvl ? ucfirst($lvl) : 'Belum dianalisis' }}
-                    </span>
-                    @if($selectedVillage->high_risk_area_pct !== null)
-                        <span class="text-[11px] font-mono-num text-slate-500">{{ number_format($selectedVillage->high_risk_area_pct, 1) }}% area tinggi</span>
-                    @endif
-                </div>
-                <p class="text-[11px] text-slate-500 tabular-nums">
-                    Elevasi {{ $selectedVillage->elevasi_m !== null ? $selectedVillage->elevasi_m . ' mdpl' : '-' }}
-                    · {{ $selectedVillage->jarak_sungai_m !== null ? number_format($selectedVillage->jarak_sungai_m, 0) . ' m dari sungai' : '-' }}
-                </p>
-            </div>
 
-            <!-- 2. Kondisi Harian (BMKG & Pasut BIG) -->
-            <div class="p-3 rounded-lg border border-slate-200 bg-white space-y-1.5">
-                <p class="text-[11px] font-semibold text-slate-500">Kondisi Harian</p>
-                <div class="flex items-center gap-2 text-xs font-semibold text-slate-800">
-                    <svg class="w-4 h-4 text-sky-600 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
-                    @if($effectiveWeather)
-                        <span>{{ $effectiveWeather->weather_condition }} · {{ $effectiveWeather->rainfall_mm }} mm (BMKG)</span>
-                    @else
-                        <span class="text-slate-500">Informasi cuaca belum tersedia</span>
-                    @endif
+                <!-- Kartu 3: Kondisi Cuaca BMKG & Pasut BIG (Highlight Cream #E3EED4) -->
+                <div class="bg-[#F8FAF9] border border-[#AEC3B0]/50 rounded-3xl p-4 shadow-sm space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-[#375534] flex items-center gap-1.5">
+                            <span>🌦️</span> 2. Kondisi Harian (BMKG &amp; BIG)
+                        </span>
+                        <span class="text-[10px] font-semibold text-[#6B9071] bg-white px-2 py-0.5 rounded-md border border-[#AEC3B0]/30">Live Sync</span>
+                    </div>
+                    <div class="bg-white rounded-2xl p-3 border border-[#AEC3B0]/30 space-y-1.5">
+                        <p class="text-xs text-[#0F2A1D] font-bold">
+                            Cuaca Hari Ini: <span class="text-[#375534] font-extrabold">{{ $selectedVillage->weather_summary ?? 'Cerah Berawan' }}</span>
+                        </p>
+                        <p class="text-[11px] text-[#6B9071]">
+                            Pasang Surut: {{ $selectedVillage->is_coastal ? ($selectedVillage->tide_summary ?? 'Pasang Aman') : 'Wilayah Pedalaman (Tidak Terdampak Pasut Laut Langsung)' }}
+                        </p>
+                    </div>
                 </div>
-                <div class="flex items-center gap-2 text-[11px] text-slate-600">
-                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17c3-2 6-2 9 0s6 2 9 0M3 12c3-2 6-2 9 0s6 2 9 0"/></svg>
-                    <span>{{ $selectedVillage->is_coastal ? 'Pesisir/Muara (Pantau Pasut BIG)' : 'Daratan/Hulu (Non-pesisir)' }}</span>
-                </div>
-            </div>
 
-            <!-- 3. Kejadian Terverifikasi & Indikator Sistem (Bab 3.3) -->
-            <div class="p-3 rounded-lg border border-slate-200 bg-white space-y-1.5">
-                <p class="text-[11px] font-semibold text-slate-500">Kejadian Terverifikasi</p>
-                <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-[#1B6B3A] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span class="text-xs font-bold text-slate-900 tabular-nums">{{ $verifiedReportsCount }} Laporan Aktif</span>
+                <!-- Kartu 4: Laporan Aktual Terverifikasi -->
+                <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-[#6B9071]">3. Laporan Warga Aktif</span>
+                        <p class="text-xl font-extrabold text-red-600 mt-0.5">{{ $verifiedReportsCount }} Laporan</p>
+                        <p class="text-[10px] text-[#6B9071]">Diverifikasi oleh perangkat desa setempat</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center font-bold text-lg border border-red-100 shadow-xs">
+                        ⚠️
+                    </div>
                 </div>
-                <div class="pt-1.5 border-t border-slate-100">
-                    <p class="text-[11px] font-semibold text-slate-700">Indikator Sistem: <span class="text-amber-800">{{ $systemAlert['label'] ?? 'Informasi Belum Tersedia' }}</span></p>
-                    <p class="text-[11px] text-slate-500 leading-snug mt-0.5">{{ $systemAlert['reason'] ?? '' }}</p>
-                </div>
-            </div>
 
-            <!-- 4. Status Resmi BPBD -->
-            <div class="p-3 rounded-lg border border-slate-200 bg-white space-y-1.5">
-                <div class="flex items-center justify-between">
-                    <p class="text-[11px] font-semibold text-slate-500">Status Resmi BPBD</p>
-                    <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold capitalize {{ $offBadge }}">
-                        {{ $offStatus }}
-                    </span>
+                <!-- Kartu 5: Status Resmi BPBD Sambas & Posko Evakuasi -->
+                <div class="bg-[#0F2A1D] text-[#E3EED4] rounded-3xl p-4 shadow-md space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-[#AEC3B0]">Status Resmi BPBD</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#375534] text-white border border-[#AEC3B0]/30 uppercase">
+                            {{ $selectedVillage->official_alert_status ?? 'NORMAL' }}
+                        </span>
+                    </div>
+                    <div class="pt-2 border-t border-[#AEC3B0]/20">
+                        <p class="text-[11px] text-[#AEC3B0] font-semibold">Posko Evakuasi Desa:</p>
+                        @forelse($activePosts as $post)
+                            <p class="text-xs font-bold text-white mt-1 flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                {{ $post->name }} ({{ $post->occupancy }}/{{ $post->capacity }} Jiwa)
+                            </p>
+                        @empty
+                            <p class="text-xs text-[#AEC3B0]/80 mt-0.5">Belum ada posko aktif terdaftar di desa ini.</p>
+                        @endforelse
+                    </div>
                 </div>
-                <p class="text-[11px] text-slate-500">Wewenang manual Pusdalops BPBD Kab. Sambas.</p>
-            </div>
-
-            <!-- Posko Evakuasi -->
-            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
-                <p class="text-[11px] font-semibold text-slate-700">Posko Evakuasi Desa</p>
-                @forelse($activePosts as $post)
-                    <p class="text-xs font-semibold text-slate-900">{{ $post->name }} <span class="text-[11px] font-normal text-slate-500">({{ ucfirst($post->status) }} · {{ $post->occupancy }}/{{ $post->capacity }} jiwa)</span></p>
-                @empty
-                    <p class="text-[11px] text-slate-500">Belum ada posko aktif di desa ini.</p>
-                @endforelse
-            </div>
+            @endif
         </aside>
-        @endif
     </div>
 </div>
 @endsection
 
 @push('scripts')
 <script>
-function createSafePopupNode(title, lines) {
-    const wrap = document.createElement('div');
-    wrap.className = 'text-xs space-y-1 max-w-[230px] p-0.5';
+// Variabel & Fungsi Geolokasi GPS (Tombol Lokasi Saya)
+let userGpsMarker = null;
 
-    const strong = document.createElement('strong');
-    strong.className = 'block text-slate-900 font-bold';
-    strong.textContent = title || '-';
-    wrap.appendChild(strong);
+function geolocateMe() {
+    const btn = document.getElementById('btn-lokasi-saya');
+    if (!navigator.geolocation) {
+        alert('Browser Anda tidak mendukung layanan geolokasi GPS.');
+        return;
+    }
 
-    (lines || []).forEach(line => {
-        if (!line) return;
-        const p = document.createElement('p');
-        p.className = 'text-slate-600 m-0';
-        p.textContent = String(line);
-        wrap.appendChild(p);
-    });
+    if (btn) {
+        btn.classList.add('animate-pulse');
+    }
 
-    return wrap;
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
+            if (btn) btn.classList.remove('animate-pulse');
+            const { latitude, longitude } = position.coords;
+            if (window.jageMap) {
+                window.jageMap.flyTo({
+                    center: [longitude, latitude],
+                    zoom: 14,
+                    speed: 1.2
+                });
+
+                if (userGpsMarker) {
+                    userGpsMarker.setLngLat([longitude, latitude]);
+                } else {
+                    // Marker khusus lokasi pengguna dengan style Forest Green
+                    const el = document.createElement('div');
+                    el.className = 'w-7 h-7 rounded-full bg-[#0F2A1D] border-2 border-[#E3EED4] shadow-xl flex items-center justify-center animate-bounce';
+                    el.innerHTML = '<div class="w-2.5 h-2.5 rounded-full bg-[#E3EED4]"></div>';
+
+                    userGpsMarker = new maplibregl.Marker({ element: el })
+                        .setLngLat([longitude, latitude])
+                        .setPopup(new maplibregl.Popup({ offset: 15 }).setHTML(
+                            '<div style="font-size:12px;font-weight:700;color:#0F2A1D;">📍 Lokasi Anda Saat Ini</div>'
+                        ))
+                        .addTo(window.jageMap);
+                }
+            }
+        },
+        (error) => {
+            if (btn) btn.classList.remove('animate-pulse');
+            let pesan = 'Tidak dapat mendeteksi lokasi GPS.';
+            if (error.code === error.PERMISSION_DENIED) {
+                pesan = 'Izin akses lokasi ditolak oleh peramban.';
+            } else if (error.code === error.POSITION_UNAVAILABLE) {
+                pesan = 'Informasi lokasi perangkat tidak tersedia saat ini.';
+            } else if (error.code === error.TIMEOUT) {
+                pesan = 'Waktu permintaan deteksi lokasi habis.';
+            }
+            alert(pesan);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+    // Inisialisasi tampilan Avatar / PP
+    refreshAllAvatars();
+    const center = [{{ $selectedVillage?->longitude ?? 109.304 }}, {{ $selectedVillage?->latitude ?? 1.362 }}];
     if (typeof maplibregl === 'undefined') return;
-    const center = [{{ $selectedVillage?->longitude ?? 109.25 }}, {{ $selectedVillage?->latitude ?? 1.38 }}];
 
     const map = new maplibregl.Map({
         container: 'public-map',
@@ -307,180 +344,46 @@ document.addEventListener('DOMContentLoaded', async () => {
             layers: [{ id: 'osm', type: 'raster', source: 'osm' }]
         },
         center: center,
-        zoom: {{ $selectedVillage ? 11.3 : 9.4 }}
+        zoom: 11
     });
 
-    map.addControl(new maplibregl.NavigationControl(), 'bottom-right');
+    // Simpan referensi peta global untuk navigasi GPS
+    window.jageMap = map;
 
-    const actualMarkers = [];
-    const postMarkers = [];
+    map.addControl(new maplibregl.NavigationControl(), 'top-right');
 
-    map.on('load', async () => {
-        map.resize();
+    try {
+        const res = await fetch("{{ route('public.map-data') }}");
+        const data = await res.json();
 
-        map.addSource('kerawanan-raster-src', {
-            type: 'image',
-            url: "{{ asset('data/kerawanan_raster_sambas.png') }}",
-            coordinates: {!! json_encode($rasterBounds ?? [[108.902764, 2.081578], [109.750542, 2.081578], [109.750542, 0.9638], [108.902764, 0.9638]]) !!}
+        data.verified_reports.forEach(r => {
+            new maplibregl.Marker({ color: '#DC2626' })
+                .setLngLat([r.longitude, r.latitude])
+                .setPopup(new maplibregl.Popup({ offset: 25 }).setHTML(
+                    `<div style="font-size:12px;">
+                        <strong style="color:#0F2A1D;font-size:13px;">${r.village_name}</strong><br>
+                        <span style="color:#DC2626;font-weight:700;">${r.water_level_label}</span><br>
+                        <small style="color:#6B9071;">${r.description ?? ''}</small>
+                    </div>`
+                ))
+                .addTo(map);
         });
 
-        map.addLayer({
-            id: 'kerawanan-raster',
-            type: 'raster',
-            source: 'kerawanan-raster-src',
-            paint: {
-                'raster-opacity': 0.80,
-                'raster-resampling': 'nearest'
-            }
+        data.evacuation_posts.forEach(p => {
+            new maplibregl.Marker({ color: '#0284C7' })
+                .setLngLat([p.longitude, p.latitude])
+                .setPopup(new maplibregl.Popup({ offset: 25 }).setHTML(
+                    `<div style="font-size:12px;">
+                        <strong style="color:#0F2A1D;font-size:13px;">Posko: ${p.name}</strong><br>
+                        <span style="color:#0284C7;font-weight:700;">Kapasitas: ${p.occupancy}/${p.capacity} Jiwa</span><br>
+                        <small style="color:#6B9071;">Status: ${p.status}</small>
+                    </div>`
+                ))
+                .addTo(map);
         });
-
-        map.addSource('desa-kerawanan', {
-            type: 'geojson',
-            data: "{{ asset('data/batas_desa_kerawanan_sambas.geojson') }}"
-        });
-
-        map.addLayer({
-            id: 'desa-fill',
-            type: 'fill',
-            source: 'desa-kerawanan',
-            paint: {
-                'fill-color': [
-                    'match',
-                    ['get', 'susceptibility_level'],
-                    'rendah', '#22C55E',
-                    'sedang', '#FACC15',
-                    'tinggi', '#EF4444',
-                    '#94A3B8'
-                ],
-                'fill-opacity': 0.14
-            }
-        });
-
-        map.addLayer({
-            id: 'desa-outline',
-            type: 'line',
-            source: 'desa-kerawanan',
-            paint: {
-                'line-color': '#334155',
-                'line-width': 0.8,
-                'line-opacity': 0.65
-            }
-        });
-
-        map.addSource('sungai-sambas', {
-            type: 'geojson',
-            data: "{{ asset('data/sungai_hydrorivers_sambas.geojson') }}"
-        });
-
-        map.addLayer({
-            id: 'sungai-line',
-            type: 'line',
-            source: 'sungai-sambas',
-            paint: {
-                'line-color': '#0284C7',
-                'line-width': ['interpolate', ['linear'], ['get', 'orde'], 1, 0.9, 5, 2.8],
-                'line-opacity': 0.8
-            }
-        });
-
-        map.addSource('historis-gs', {
-            type: 'geojson',
-            data: "{{ asset('data/titik_historis_groundsource.geojson') }}"
-        });
-
-        map.addLayer({
-            id: 'historis-circle',
-            type: 'circle',
-            source: 'historis-gs',
-            layout: { visibility: 'none' },
-            paint: {
-                'circle-radius': 5,
-                'circle-color': '#0F172A',
-                'circle-stroke-width': 2,
-                'circle-stroke-color': '#FFFFFF'
-            }
-        });
-
-        map.on('click', 'desa-fill', (e) => {
-            const p = e.features?.[0]?.properties;
-            if (!p) return;
-            const levelText = p.susceptibility_level ? ('Relatif ' + p.susceptibility_level.toUpperCase()) : 'Belum dianalisis';
-            const node = createSafePopupNode(`Desa ${p.desa} (Kec. ${p.kecamatan})`, [
-                `Kerawanan ML: ${levelText}${p.susceptibility_score !== null && p.susceptibility_score !== undefined ? ' (Skor ' + p.susceptibility_score + ')' : ''}`,
-                `Area Kelas Tinggi: ${p.high_risk_area_pct !== null && p.high_risk_area_pct !== undefined ? p.high_risk_area_pct + '%' : '-'}`,
-                `Elevasi rata-rata: ${p.elevasi_m ?? '-'} mdpl`,
-                `Jarak sungai: ${p.jarak_sungai_m ?? '-'} m`
-            ]);
-            new maplibregl.Popup().setLngLat(e.lngLat).setDOMContent(node).addTo(map);
-        });
-
-        map.on('click', 'historis-circle', (e) => {
-            const p = e.features?.[0]?.properties;
-            if (!p) return;
-            const node = createSafePopupNode(`Historis: ${p.desa} (${p.kecamatan})`, [
-                `Catatan: ${p.jumlah_kejadian} kejadian (${p.tgl_pertama} s.d. ${p.tgl_terakhir})`,
-                `Sumber: ${p.sumber}`
-            ]);
-            new maplibregl.Popup().setLngLat(e.lngLat).setDOMContent(node).addTo(map);
-        });
-
-        map.on('mouseenter', 'desa-fill', () => map.getCanvas().style.cursor = 'pointer');
-        map.on('mouseleave', 'desa-fill', () => map.getCanvas().style.cursor = '');
-
-        document.getElementById('toggle-raster')?.addEventListener('change', (ev) => {
-            const on = ev.target.checked;
-            map.setLayoutProperty('kerawanan-raster', 'visibility', on ? 'visible' : 'none');
-            map.setPaintProperty('desa-fill', 'fill-opacity', on ? 0.14 : 0.45);
-        });
-        document.getElementById('toggle-kerawanan')?.addEventListener('change', (ev) => {
-            const vis = ev.target.checked ? 'visible' : 'none';
-            map.setLayoutProperty('desa-fill', 'visibility', vis);
-            map.setLayoutProperty('desa-outline', 'visibility', vis);
-        });
-        document.getElementById('toggle-sungai')?.addEventListener('change', (ev) => {
-            map.setLayoutProperty('sungai-line', 'visibility', ev.target.checked ? 'visible' : 'none');
-        });
-        document.getElementById('toggle-historis')?.addEventListener('change', (ev) => {
-            map.setLayoutProperty('historis-circle', 'visibility', ev.target.checked ? 'visible' : 'none');
-        });
-        document.getElementById('toggle-aktual')?.addEventListener('change', (ev) => {
-            actualMarkers.forEach(m => m.getElement().style.display = ev.target.checked ? 'block' : 'none');
-        });
-        document.getElementById('toggle-posko')?.addEventListener('change', (ev) => {
-            postMarkers.forEach(m => m.getElement().style.display = ev.target.checked ? 'block' : 'none');
-        });
-
-        try {
-            const res = await fetch("{{ route('public.map-data') }}");
-            const data = await res.json();
-
-            data.verified_reports.forEach(r => {
-                const node = createSafePopupNode(`Banjir Terverifikasi · ${r.village_name}`, [
-                    `Tinggi air: ${r.water_level_label}`,
-                    `Kode: ${r.report_code} (koordinat dibulatkan ~1 km)`
-                ]);
-                const mk = new maplibregl.Marker({ color: '#DC2626' })
-                    .setLngLat([r.longitude, r.latitude])
-                    .setPopup(new maplibregl.Popup().setDOMContent(node))
-                    .addTo(map);
-                actualMarkers.push(mk);
-            });
-
-            data.evacuation_posts.forEach(p => {
-                const node = createSafePopupNode(`Posko: ${p.name}`, [
-                    `Desa ${p.village_name}`,
-                    `Status: ${p.status} (${p.occupancy}/${p.capacity} jiwa)`
-                ]);
-                const mk = new maplibregl.Marker({ color: '#0284C7' })
-                    .setLngLat([p.longitude, p.latitude])
-                    .setPopup(new maplibregl.Popup().setDOMContent(node))
-                    .addTo(map);
-                postMarkers.push(mk);
-            });
-        } catch (err) {
-            console.warn('Gagal memuat data API peta publik:', err);
-        }
-    });
+    } catch (e) {
+        console.warn('Gagal memuat data peta publik:', e);
+    }
 });
 </script>
 @endpush

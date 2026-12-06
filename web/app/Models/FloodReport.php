@@ -48,7 +48,7 @@ class FloodReport extends Model
 
     public function village(): BelongsTo
     {
-        return $this->belongsTo(Village::class)->select(Village::LIST_COLUMNS);
+        return $this->belongsTo(Village::class);
     }
 
     public function verifier(): BelongsTo

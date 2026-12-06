@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\District;
+use App\Models\EvacuationPost;
 use App\Models\FloodReport;
 use App\Models\SusceptibilityModel;
 use App\Models\User;
@@ -18,13 +19,11 @@ class BpbdAdminController extends Controller
 {
     public function dashboard(): View
     {
-        $villages = Cache::remember('bpbd_dashboard_villages_v2', 20, function () {
-            return Village::select(Village::LIST_COLUMNS)
-                ->with('district')
-                ->withCount(['floodReports as verified_reports_count' => fn ($q) => $q->where('status', FloodReport::STATUS_TERVERIFIKASI)])
-                ->orderBy('name')
-                ->get();
-        });
+        $villages = Village::select(Village::LIST_COLUMNS)
+            ->with('district')
+            ->withCount(['floodReports as verified_reports_count' => fn ($q) => $q->where('status', FloodReport::STATUS_TERVERIFIKASI)])
+            ->orderBy('name')
+            ->get();
 
         $rows = Cache::remember('bpbd_weather_rows_v3', 60, function () {
             return \App\Models\WeatherObservation::join('villages', 'villages.id', '=', 'weather_observations.village_id')
@@ -59,26 +58,22 @@ class BpbdAdminController extends Controller
             $v->setRelation('latestWeather', $villageWeather[$v->id] ?? ($districtWeather[$v->district_id] ?? null));
         });
 
-        $publishedModel = Cache::remember('published_susceptibility_model_v1', 300, function () {
-            return SusceptibilityModel::where('status', 'published')->latest('published_at')->first();
-        });
+        $publishedModel = SusceptibilityModel::where('status', 'published')->latest('published_at')->first();
 
-        $kpis = Cache::remember('bpbd_dashboard_kpis_v2', 20, function () {
-            return [
-                'total_reports' => FloodReport::count(),
-                'verified_reports' => FloodReport::where('status', FloodReport::STATUS_TERVERIFIKASI)->count(),
-                'alert_villages' => Village::whereIn('official_alert_status', ['waspada', 'siaga', 'awas'])->count(),
-                'active_operators' => User::where('role', User::ROLE_OPERATOR_DESA)->where('is_active', true)->count(),
-            ];
-        });
+        $kpis = [
+            'total_reports' => FloodReport::count(),
+            'verified_reports' => FloodReport::where('status', FloodReport::STATUS_TERVERIFIKASI)->count(),
+            'alert_villages' => Village::whereIn('official_alert_status', ['waspada', 'siaga', 'awas'])->count(),
+            'active_operators' => User::where('role', User::ROLE_OPERATOR_DESA)->where('is_active', true)->count(),
+        ];
 
         return view('bpbd.dashboard', compact('villages', 'publishedModel', 'kpis'));
     }
 
     public function laporan(Request $request): View
     {
-        $districts = Cache::remember('districts_only_v1', 3600, fn () => District::orderBy('name')->get());
-        $reports = FloodReport::with(['village' => fn ($q) => $q->select(Village::LIST_COLUMNS)->with('district'), 'reporter'])
+        $districts = District::orderBy('name')->get();
+        $reports = FloodReport::with(['village.district', 'reporter'])
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
             ->when($request->filled('district_id'), function ($q) use ($request) {
                 $q->whereHas('village', fn ($vq) => $vq->where('district_id', $request->integer('district_id')));
@@ -100,9 +95,6 @@ class BpbdAdminController extends Controller
         ]);
 
         $village->update(['official_alert_status' => $data['official_alert_status']]);
-        Cache::forget('bpbd_dashboard_villages_v2');
-        Cache::forget('bpbd_dashboard_kpis_v2');
-        Cache::forget('public_map_villages_v2_0');
 
         AuditLog::record(
             $request->user()->id,
@@ -116,10 +108,21 @@ class BpbdAdminController extends Controller
 
     public function modelAi(): View
     {
-        $models = Cache::remember('bpbd_models_list_v1', 120, fn () => SusceptibilityModel::latest()->get());
+        $models = SusceptibilityModel::with('publisher')->latest()->get();
         $publishedModel = $models->firstWhere('status', 'published') ?? $models->first();
+        $kpis = [
+            'total_reports' => FloodReport::count(),
+            'verified_reports' => FloodReport::where('status', FloodReport::STATUS_TERVERIFIKASI)->count(),
+            'alert_villages' => Village::whereIn('official_alert_status', ['waspada', 'siaga', 'awas'])->count(),
+        ];
+        $priorityVillages = Village::select(Village::LIST_COLUMNS)
+            ->with('district')
+            ->orderByRaw("CASE official_alert_status WHEN 'awas' THEN 1 WHEN 'siaga' THEN 2 WHEN 'waspada' THEN 3 ELSE 4 END")
+            ->orderBy('name')
+            ->limit(12)
+            ->get();
 
-        return view('bpbd.model-ai', compact('models', 'publishedModel'));
+        return view('bpbd.model-ai', compact('models', 'publishedModel', 'kpis', 'priorityVillages'));
     }
 
     public function publishModel(Request $request, SusceptibilityModel $model): RedirectResponse
@@ -131,9 +134,6 @@ class BpbdAdminController extends Controller
             'published_by' => $request->user()->id,
             'published_at' => now(),
         ]);
-
-        Cache::forget('bpbd_models_list_v1');
-        Cache::forget('published_susceptibility_model_v1');
 
         AuditLog::record(
             $request->user()->id,
@@ -152,9 +152,7 @@ class BpbdAdminController extends Controller
             ->orderBy('name')
             ->get();
 
-        $villages = Cache::remember('bpbd_operator_villages_slim_v1', 3600, function () {
-            return Village::select(['id', 'district_id', 'code_adm4', 'name'])->with('district')->orderBy('name')->get();
-        });
+        $villages = Village::select(['id', 'district_id', 'code_adm4', 'name'])->with('district')->orderBy('name')->get();
 
         return view('bpbd.operator', compact('operators', 'villages'));
     }
@@ -229,5 +227,72 @@ class BpbdAdminController extends Controller
         }, 'rekap_banjir_jagesambas.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    /**
+     * Peta Sebaran Multi-Layer Kabupaten Sambas untuk Admin BPBD
+     */
+    public function peta(): View
+    {
+        $districts = District::with(['villages' => fn ($q) => $q->select(Village::LIST_COLUMNS)->orderBy('name')])
+            ->orderBy('name')
+            ->get();
+        $publishedModel = SusceptibilityModel::where('status', 'published')->latest('published_at')->first();
+        $totalReports = FloodReport::count();
+        $verifiedReports = FloodReport::where('status', FloodReport::STATUS_TERVERIFIKASI)->count();
+        $totalPosts = EvacuationPost::count();
+
+        return view('bpbd.peta', compact('districts', 'publishedModel', 'totalReports', 'verifiedReports', 'totalPosts'));
+    }
+
+    /**
+     * Manajemen Posko & Wilayah Se-Kabupaten Sambas
+     */
+    public function poskoIndex(): View
+    {
+        $districts = District::with(['villages' => fn ($q) => $q->select(Village::LIST_COLUMNS)->orderBy('name')])
+            ->orderBy('name')
+            ->get();
+        $posts = EvacuationPost::with(['village' => fn ($q) => $q->select(Village::LIST_COLUMNS)->with('district')])
+            ->latest()
+            ->get();
+
+        return view('bpbd.posko', compact('districts', 'posts'));
+    }
+
+    /**
+     * Simpan Posko Evakuasi oleh Admin BPBD
+     */
+    public function poskoStore(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'village_id' => ['required', 'exists:villages,id'],
+            'name' => ['required', 'string', 'max:150'],
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'capacity' => ['required', 'integer', 'min:1'],
+            'occupancy' => ['required', 'integer', 'min:0'],
+            'status' => ['required', 'in:aktif,penuh,nonaktif'],
+        ]);
+
+        $post = EvacuationPost::create([
+            'village_id' => $data['village_id'],
+            'name' => $data['name'],
+            'latitude' => $data['latitude'],
+            'longitude' => $data['longitude'],
+            'capacity' => $data['capacity'],
+            'occupancy' => $data['occupancy'],
+            'status' => $data['status'],
+            'updated_by' => $request->user()->id,
+        ]);
+
+        AuditLog::record(
+            $request->user()->id,
+            'create_evacuation_post_bpbd',
+            "Admin BPBD menambahkan posko evakuasi {$post->name}",
+            $post
+        );
+
+        return redirect()->route('bpbd.posko')->with('success', "Posko {$post->name} berhasil disimpan.");
     }
 }
