@@ -22,9 +22,11 @@ class CitizenReportExtractorService
             return $deterministic;
         }
 
+        $model = (string) env('GEMINI_MODEL', 'gemini-3.5-flash-lite');
+
         try {
-            $response = Http::timeout(6)->post(
-                "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={$apiKey}",
+            $response = Http::timeout(10)->post(
+                "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}",
                 [
                     'contents' => [[
                         'parts' => [[
@@ -39,8 +41,17 @@ class CitizenReportExtractorService
             );
 
             if ($response->successful()) {
-                $rawText = (string) data_get($response->json(), 'candidates.0.content.parts.0.text', '');
-                $parsed = json_decode($rawText, true);
+                $parts = data_get($response->json(), 'candidates.0.content.parts', []);
+                $rawText = '';
+                foreach ((array) $parts as $part) {
+                    if (is_array($part) && empty($part['thought']) && isset($part['text'])) {
+                        $rawText .= (string) $part['text'];
+                    }
+                }
+                if ($rawText === '') {
+                    $rawText = (string) data_get($response->json(), 'candidates.0.content.parts.0.text', '');
+                }
+                $parsed = json_decode(trim($rawText), true);
 
                 if (is_array($parsed)) {
                     $dusun = trim((string) ($parsed['dusun'] ?? 'Belum diketahui'));
