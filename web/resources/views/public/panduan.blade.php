@@ -69,6 +69,51 @@
                 </div>
             </div>
 
+            <!-- KARTU ASISTEN SIAGA BPBD (AI GROUNDED DOKUMEN RESMI) -->
+            <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-[#E3EED4] text-[#0F2A1D] flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-extrabold text-[#0F2A1D]">Asisten Siaga BPBD (AI Berbasis Dokumen Resmi)</h3>
+                            <p class="text-[11px] text-[#6B9071] font-medium">Tanya langsung seputar KRB 2024–2028, Renkon 2026–2028, SOP BNPB, 14 posko resmi, &amp; status desa aktif.</p>
+                        </div>
+                    </div>
+                    <button type="button"
+                            onclick="openBpbdAssistant()"
+                            class="px-3.5 py-2 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer shrink-0">
+                        Tanya Asisten AI
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button"
+                            onclick="openBpbdAssistant('Apa ambang curah hujan Waspada, Siaga, dan Awas menurut Renkon BPBD Sambas?')"
+                            class="px-2.5 py-1.5 rounded-xl bg-[#F8FAF9] hover:bg-[#E3EED4] border border-[#AEC3B0]/40 text-[11px] font-bold text-[#0F2A1D] transition-colors cursor-pointer">
+                        Ambang Hujan Renkon
+                    </button>
+                    <button type="button"
+                            onclick="openBpbdAssistant('Jelaskan mekanisme Banjir Kiriman Hulu-Hilir DAS Sambas')"
+                            class="px-2.5 py-1.5 rounded-xl bg-[#F8FAF9] hover:bg-[#E3EED4] border border-[#AEC3B0]/40 text-[11px] font-bold text-[#0F2A1D] transition-colors cursor-pointer">
+                        Banjir Kiriman DAS
+                    </button>
+                    <button type="button"
+                            onclick="openBpbdAssistant('Bagaimana aturan Para-Para & prioritas evakuasi disabilitas di Sambas?')"
+                            class="px-2.5 py-1.5 rounded-xl bg-[#F8FAF9] hover:bg-[#E3EED4] border border-[#AEC3B0]/40 text-[11px] font-bold text-[#0F2A1D] transition-colors cursor-pointer">
+                        Para-Para &amp; Disabilitas
+                    </button>
+                    <button type="button"
+                            onclick="openBpbdAssistant('Sebutkan daftar posko resmi BPBD di Tebas & Sejangkung dan kontak Pusdalops')"
+                            class="px-2.5 py-1.5 rounded-xl bg-[#F8FAF9] hover:bg-[#E3EED4] border border-[#AEC3B0]/40 text-[11px] font-bold text-[#0F2A1D] transition-colors cursor-pointer">
+                        14 Posko &amp; Pusdalops
+                    </button>
+                </div>
+            </div>
+
             <!-- FASE 1: SEBELUM BANJIR (PRABENCANA / KESIAPSIAGAAN) -->
             <div class="bg-white border-l-4 border-l-amber-500 border border-[#AEC3B0]/40 rounded-3xl p-4 md:p-5 shadow-sm space-y-3.5 hover:shadow-md transition-shadow">
                 <div class="flex items-center justify-between gap-2">

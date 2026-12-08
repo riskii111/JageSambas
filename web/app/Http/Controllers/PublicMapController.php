@@ -7,6 +7,7 @@ use App\Models\EvacuationPost;
 use App\Models\FloodReport;
 use App\Models\SusceptibilityModel;
 use App\Models\Village;
+use App\Services\BpbdKnowledgeAssistantService;
 use App\Services\SpatialVillageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -441,5 +442,23 @@ class PublicMapController extends Controller
     public function panduanIndex(): View
     {
         return view('public.panduan');
+    }
+
+    /**
+     * Endpoint Asisten Siaga BPBD (Gemini Grounded KRB 2024–2028, Renkon 2026–2028, & Data Live Non-PII).
+     */
+    public function askAssistant(Request $request, BpbdKnowledgeAssistantService $assistant): JsonResponse
+    {
+        $validated = $request->validate([
+            'question' => ['required', 'string', 'min:3', 'max:400'],
+            'village_id' => ['nullable', 'integer', 'exists:villages,id'],
+        ]);
+
+        $result = $assistant->ask(
+            trim($validated['question']),
+            isset($validated['village_id']) ? (int) $validated['village_id'] : null
+        );
+
+        return response()->json($result);
     }
 }

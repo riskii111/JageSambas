@@ -17,12 +17,12 @@ class CitizenReportExtractorService
     {
         $deterministic = $this->extractDeterministic($description, $waterLevel);
 
-        $apiKey = (string) env('GEMINI_API_KEY', '');
+        $apiKey = (string) config('services.gemini.key', '');
         if ($apiKey === '') {
             return $deterministic;
         }
 
-        $model = (string) env('GEMINI_MODEL', 'gemini-3.5-flash-lite');
+        $model = (string) config('services.gemini.model', 'gemini-3.5-flash-lite');
 
         try {
             $response = Http::timeout(10)->post(
@@ -60,12 +60,16 @@ class CitizenReportExtractorService
 
                     // Guard anti-halusinasi: pastikan nama dusun yang diekstrak benar-benar muncul di teks asli warga
                     $cleanDusunName = trim((string) preg_replace('/^(dusun|dsn\.?)\s+/i', '', $dusun));
-                    if ($dusun === '' || $cleanDusunName === '' || stripos($description, $cleanDusunName) === false) {
+                    if ($dusun === '' || strcasecmp($dusun, 'Belum diketahui') === 0 || $cleanDusunName === '' || stripos($description, $cleanDusunName) === false) {
                         $dusun = $deterministic['dusun'];
                     }
 
-                    if ($rtRw === '' || ! preg_match('/\b(rt|rw)\b/i', $description)) {
+                    if ($rtRw === '' || strcasecmp($rtRw, 'Belum diketahui') === 0 || ! preg_match('/\b(rt|rw)\b/i', $description)) {
                         $rtRw = $deterministic['rt_rw'];
+                    }
+
+                    if ($dampak === '' || (strcasecmp($dampak, 'Belum diketahui') === 0 && $deterministic['dampak_utama'] !== 'Belum diketahui')) {
+                        $dampak = $deterministic['dampak_utama'];
                     }
 
                     return [

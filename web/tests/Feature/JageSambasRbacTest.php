@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\District;
+use App\Models\EvacuationPost;
 use App\Models\FloodReport;
 use App\Models\SusceptibilityModel;
 use App\Models\User;
@@ -10,6 +11,8 @@ use App\Models\Village;
 use App\Models\WeatherObservation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -444,5 +447,131 @@ class JageSambasRbacTest extends TestCase
         // Moda evakuasi sesuai karakteristik wilayah Renkon
         $this->assertStringContainsString('Truk', $desaSubah->evacuationGuidance('waspada')['evacuation_mode']);
         $this->assertStringContainsString('Perahu', $desaSambas->evacuationGuidance('waspada')['evacuation_mode']);
+    }
+
+    public function test_citizen_report_extractor_recovers_explicit_rt_rw_when_gemini_returns_unknown(): void
+    {
+        config(['services.gemini.key' => 'fake-test-gemini-key']);
+        config(['services.gemini.model' => 'gemini-3.5-flash-lite']);
+
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [[
+                    'content' => [
+                        'parts' => [[
+                            'text' => json_encode([
+                                'dusun' => 'Dusun Suka Maju',
+                                'rt_rw' => 'Belum diketahui',
+                                'dampak_utama' => 'Permukiman/rumah warga',
+                            ]),
+                        ]],
+                    ],
+                ]],
+            ], 200),
+        ]);
+
+        $extractor = app(\App\Services\CitizenReportExtractorService::class);
+        $result = $extractor->extract(
+            'Air setinggi lutut merendam rumah di Dusun Suka Maju RT 02/RW 01.',
+            'selutut'
+        );
+
+        $this->assertSame('Dusun Suka Maju', $result['dusun']);
+        $this->assertSame('RT 02 / RW 01', $result['rt_rw']);
+        $this->assertStringContainsString('Gemini AI', $result['catatan_ai']);
+    }
+
+    public function test_bpbd_knowledge_assistant_returns_grounded_gemini_and_fallback_answers_without_pii(): void
+    {
+        EvacuationPost::create([
+            'village_id' => $this->pemangkatKota->id,
+            'name' => 'GOR Pemangkat Kota',
+            'post_category' => 'Pos Lapangan',
+            'latitude' => 1.1790,
+            'longitude' => 108.9750,
+            'capacity' => 300,
+            'occupancy' => 0,
+            'status' => 'aktif',
+            'access_mode' => 'Evakuasi Darat Menjauhi Pantai & Muara',
+        ]);
+
+        WeatherObservation::create([
+            'village_id' => $this->pemangkatKota->id,
+            'forecast_time' => now(),
+            'weather_condition' => 'Hujan Sedang',
+            'rainfall_mm' => 25.0,
+            'source' => 'BMKG',
+            'fetched_at' => now(),
+        ]);
+
+        FloodReport::create([
+            'report_code' => 'JS-PII-TEST-99',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->pemangkatKota->id,
+            'latitude' => 1.171234,
+            'longitude' => 108.971234,
+            'water_level' => 'selutut',
+            'description' => 'Pelapor Warga Rahasia 081234567890 melaporkan genangan.',
+            'status' => FloodReport::STATUS_TERVERIFIKASI,
+            'verified_by' => $this->operatorTebas->id,
+            'verified_at' => now(),
+        ]);
+
+        Cache::flush();
+
+        // 1. Validasi pertanyaan terlalu pendek ditolak 422
+        $this->postJson('/api/assistant/ask', ['question' => 'hi'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('question');
+
+        // 2. Uji respons Gemini Grounded (mocked 200 OK) & pastikan nol PII dikirim keluar
+        config(['services.gemini.key' => 'fake-test-gemini-key']);
+        config(['services.gemini.model' => 'gemini-3.5-flash-lite']);
+
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::sequence()
+                ->push([
+                    'candidates' => [[
+                        'content' => [
+                            'parts' => [[
+                                'text' => 'Desa Pemangkat Kota memiliki kerawanan Tinggi dengan curah hujan 25 mm. Posko terdekat: GOR Pemangkat Kota. Ambang Renkon BPBD: 50–100 mm Waspada, 101–150 mm Siaga, >150 mm Awas.',
+                            ]],
+                        ],
+                    ]],
+                ], 200)
+                ->push('Server Error', 500),
+        ]);
+
+        $resGemini = $this->postJson('/api/assistant/ask', [
+            'question' => 'Bagaimana kondisi Pemangkat Kota dan ambang hujan Renkon?',
+            'village_id' => $this->pemangkatKota->id,
+        ])->assertOk();
+
+        $resGemini->assertJsonPath('mode', 'gemini_grounded');
+        $this->assertStringContainsString('Pemangkat Kota', (string) $resGemini->json('answer'));
+        $this->assertContains('Desa Pemangkat Kota (Kec. Pemangkat)', $resGemini->json('matched_locations') ?? []);
+        $this->assertNotEmpty($resGemini->json('sources'));
+
+        Http::assertSent(function ($request) {
+            $body = json_encode($request->data());
+
+            return str_contains($request->url(), 'generativelanguage.googleapis.com')
+                && ! str_contains((string) $body, 'Warga Rahasia')
+                && ! str_contains((string) $body, '081234567890')
+                && ! str_contains((string) $body, '1.171234');
+        });
+
+        // 3. Uji fallback deterministik saat API Gemini mengembalikan 500
+        $resFallback = $this->postJson('/api/assistant/ask', [
+            'question' => 'Bagaimana kondisi Pemangkat Kota dan ambang hujan Renkon?',
+            'village_id' => $this->pemangkatKota->id,
+        ])->assertOk();
+
+        $resFallback->assertJsonPath('mode', 'fallback_grounded');
+        $fallbackAnswer = (string) $resFallback->json('answer');
+        $this->assertStringContainsString('50–100 mm', $fallbackAnswer);
+        $this->assertStringContainsString('0821-4930-0028', $fallbackAnswer);
+        $this->assertStringNotContainsString('Warga Rahasia', $fallbackAnswer);
+        $this->assertStringNotContainsString('081234567890', $fallbackAnswer);
     }
 }

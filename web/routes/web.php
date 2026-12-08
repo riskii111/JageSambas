@@ -14,6 +14,9 @@ Route::get('/api/spatial/detect-village', [PublicMapController::class, 'detectVi
 Route::get('/foto-laporan/{floodReport}', [CitizenReportController::class, 'showPhoto'])->name('reports.photo');
 Route::get('/posko-evakuasi', [PublicMapController::class, 'poskoIndex'])->name('posko.index');
 Route::get('/panduan-siaga', [PublicMapController::class, 'panduanIndex'])->name('panduan.index');
+Route::post('/api/assistant/ask', [PublicMapController::class, 'askAssistant'])
+    ->middleware('throttle:25,1')
+    ->name('public.assistant.ask');
 
 // Autentikasi (Masuk, Daftar Warga, & Verifikasi OTP Email)
 Route::middleware('guest')->group(function () {
