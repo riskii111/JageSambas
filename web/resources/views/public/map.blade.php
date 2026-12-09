@@ -950,6 +950,34 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             });
 
+            map.addLayer({
+                id: 'batas-desa-selected-fill',
+                type: 'fill',
+                source: 'batas-desa',
+                filter: ['==', ['get', 'code_adm4'], ''],
+                paint: {
+                    'fill-color': '#0284C7',
+                    'fill-opacity': 0.16
+                }
+            });
+
+            map.addLayer({
+                id: 'batas-desa-selected-line',
+                type: 'line',
+                source: 'batas-desa',
+                filter: ['==', ['get', 'code_adm4'], ''],
+                paint: {
+                    'line-color': '#0EA5E9',
+                    'line-width': 3.2,
+                    'line-opacity': 0.95
+                }
+            });
+
+            const initialHighlightAdm4 = @json(($isManualVillageSelection || $isFromGps) ? ($selectedVillage?->code_adm4 ?? '') : '');
+            if (initialHighlightAdm4) {
+                window.highlightVillagePolygon(initialHighlightAdm4);
+            }
+
             map.on('mouseenter', 'batas-desa-hit', () => {
                 map.getCanvas().style.cursor = 'pointer';
             });
@@ -972,6 +1000,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const p = feat.properties;
                 const adm4 = p.code_adm4 || '';
                 const vId = villageIdByAdm4[adm4] || null;
+                window.highlightVillagePolygon(adm4);
 
                 let yearsArr = [];
                 if (Array.isArray(p.bpbd_flood_years)) {
@@ -1020,6 +1049,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderVillagePointsLayer();
     });
 
+    window.highlightVillagePolygon = function (codeAdm4) {
+        if (!window.jageMap) return;
+        const filterExpr = ['==', ['get', 'code_adm4'], String(codeAdm4 || '')];
+        ['batas-desa-selected-fill', 'batas-desa-selected-line'].forEach(layerId => {
+            if (window.jageMap.getLayer(layerId)) {
+                window.jageMap.setFilter(layerId, filterExpr);
+            }
+        });
+        if (window.jageMap.getLayer('village-points-circle')) {
+            window.jageMap.moveLayer('village-points-circle');
+        }
+    };
+
     const villageHoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
 
     function renderVillagePointsLayer() {
@@ -1033,6 +1075,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 geometry: { type: 'Point', coordinates: [Number(v.longitude), Number(v.latitude)] },
                 properties: {
                     id: v.id,
+                    code_adm4: v.code_adm4 || '',
                     name: v.name,
                     district: v.district || '-',
                     ml: String(v.susceptibility_level || 'belum').toLowerCase(),
@@ -1088,12 +1131,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             const f = e.features && e.features[0];
             if (!f) return;
             const p = f.properties;
+            window.highlightVillagePolygon(p.code_adm4 || '');
             new maplibregl.Popup({ offset: 12 })
                 .setLngLat(f.geometry.coordinates)
                 .setHTML(`
                     <div style="font-size:11.5px;line-height:1.45;max-width:230px;color:#0F2A1D;">
                         <strong style="font-size:13px;">Desa ${escapeMapPopup(p.name)}</strong><br>
-                        <span style="color:#6B9071;">Kec. ${escapeMapPopup(p.district)}, Sambas</span>
+                        <span style="color:#6B9071;">Pusat Desa · Kec. ${escapeMapPopup(p.district)}, Sambas</span>
                         <hr style="margin:5px 0;border-color:#E3EED4;">
                         <div><strong>Kerawanan ML:</strong> ${escapeMapPopup(String(p.ml).toUpperCase())} (${p.score})</div>
                         <div><strong>Riwayat BPBD:</strong> ${p.hist_count > 0 ? p.hist_count + ' thn banjir' : '0 thn tercatat'}</div>
@@ -1582,11 +1626,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             distEl.className = 'w-5 h-5 rounded-full bg-[#1F2C5D] border-2 border-white shadow-md flex items-center justify-center text-white cursor-pointer';
             distEl.title = `Kec. ${d.name}`;
             distEl.innerHTML = '<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>';
+            const capHtml = d.capital_name ? `<div style="color:#375534;font-size:11px;font-weight:600;">Ibu Kota: ${escapeMapPopup(d.capital_name)}</div>` : '';
             const dMarker = new maplibregl.Marker({ element: distEl })
                 .setLngLat([d.longitude, d.latitude])
                 .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(
                     `<div style="font-size:12px;">
-                        <strong style="color:#1F2C5D;">Kec. ${escapeMapPopup(d.name)}</strong><br>
+                        <strong style="color:#1F2C5D;">Kec. ${escapeMapPopup(d.name)}</strong>
+                        ${capHtml}
                         <span style="color:#6B9071;font-size:11px;">${Number(d.villages_count || 0)} Desa Terdaftar</span>
                     </div>`
                 ))

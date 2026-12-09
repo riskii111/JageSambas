@@ -482,6 +482,19 @@ function togglePoskoVillages() {
     setPoskoToggleVisual('btn-posko-villages', poskoVillagesVisible, 'bg-[#0F2A1D]', 'border-[#0F2A1D]/30');
 }
 
+function highlightPoskoVillage(codeAdm4) {
+    if (!poskoMap) return;
+    const filterExpr = ['==', ['get', 'code_adm4'], String(codeAdm4 || '')];
+    ['posko-batas-desa-selected-fill', 'posko-batas-desa-selected-line'].forEach(layerId => {
+        if (poskoMap.getLayer(layerId)) {
+            poskoMap.setFilter(layerId, filterExpr);
+        }
+    });
+    if (poskoMap.getLayer('posko-village-points-circle')) {
+        poskoMap.moveLayer('posko-village-points-circle');
+    }
+}
+
 function togglePoskoFloods() {
     poskoFloodsVisible = !poskoFloodsVisible;
     syncPoskoMarkerGroup(poskoFloodMarkers, poskoFloodsVisible);
@@ -620,6 +633,20 @@ function initPoskoMap() {
                 source: 'posko-batas-desa',
                 paint: { 'line-color': '#0F2A1D', 'line-width': 0.7, 'line-opacity': 0.24 }
             });
+            poskoMap.addLayer({
+                id: 'posko-batas-desa-selected-fill',
+                type: 'fill',
+                source: 'posko-batas-desa',
+                filter: ['==', ['get', 'code_adm4'], ''],
+                paint: { 'fill-color': '#0284C7', 'fill-opacity': 0.14 }
+            });
+            poskoMap.addLayer({
+                id: 'posko-batas-desa-selected-line',
+                type: 'line',
+                source: 'posko-batas-desa',
+                filter: ['==', ['get', 'code_adm4'], ''],
+                paint: { 'line-color': '#0EA5E9', 'line-width': 3.0, 'line-opacity': 0.95 }
+            });
         } catch (err) {
             console.warn('Gagal memuat batas desa di peta posko:', err);
         }
@@ -635,6 +662,7 @@ function initPoskoMap() {
                     geometry: { type: 'Point', coordinates: [Number(v.longitude), Number(v.latitude)] },
                     properties: {
                         id: v.id,
+                        code_adm4: v.code_adm4 || '',
                         name: v.name,
                         district: v.district || '-',
                         ml: String(v.susceptibility_level || 'belum').toLowerCase(),
@@ -680,12 +708,13 @@ function initPoskoMap() {
                     const f = e.features && e.features[0];
                     if (!f) return;
                     const p = f.properties;
+                    highlightPoskoVillage(p.code_adm4 || '');
                     new maplibregl.Popup({ offset: 12 })
                         .setLngLat(f.geometry.coordinates)
                         .setHTML(`
                             <div style="font-size:11.5px;line-height:1.45;color:#0F2A1D;">
                                 <strong style="font-size:12.5px;">Desa ${escPoskoHtml(p.name)}</strong><br>
-                                <span style="color:#6B9071;">Kec. ${escPoskoHtml(p.district)}, Sambas</span>
+                                <span style="color:#6B9071;">Pusat Desa · Kec. ${escPoskoHtml(p.district)}, Sambas</span>
                                 <hr style="margin:4px 0;border-color:#E3EED4;">
                                 <div><strong>Kerawanan ML:</strong> ${escPoskoHtml(String(p.ml).toUpperCase())} (${escPoskoHtml(p.score)})</div>
                                 <div><strong>Riwayat BPBD:</strong> ${Number(p.hist_count) > 0 ? p.hist_count + ' thn banjir' : '0 thn tercatat'}</div>
@@ -722,11 +751,13 @@ function initPoskoMap() {
                 distEl.className = 'w-5 h-5 rounded-full bg-[#1F2C5D] border-2 border-white shadow-md flex items-center justify-center text-white cursor-pointer';
                 distEl.title = `Kec. ${d.name}`;
                 distEl.innerHTML = '<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>';
+                const capHtml = d.capital_name ? `<div style="color:#375534;font-size:10.5px;font-weight:700;">Ibu Kota: ${escPoskoHtml(d.capital_name)}</div>` : '';
                 const m = new maplibregl.Marker({ element: distEl })
                     .setLngLat([d.longitude, d.latitude])
                     .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(`
                         <div style="font-size:11.5px;">
-                            <strong style="color:#1F2C5D;">Kec. ${escPoskoHtml(d.name)}</strong><br>
+                            <strong style="color:#1F2C5D;">Kec. ${escPoskoHtml(d.name)}</strong>
+                            ${capHtml}
                             <span style="color:#6B9071;font-size:10.5px;">${Number(d.villages_count || 0)} Desa Terdaftar</span>
                         </div>
                     `))

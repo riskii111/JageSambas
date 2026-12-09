@@ -227,13 +227,16 @@
 
     function focusBpbdVillage(village) {
         if (!bpbdMapInstance || !village || village.lat === null || village.lng === null) return;
+        if (typeof window.highlightBpbdVillage === 'function') {
+            window.highlightBpbdVillage(village.code_adm4 || '');
+        }
         bpbdMapInstance.flyTo({ center: [village.lng, village.lat], zoom: 13.5, speed: 1.2 });
         if (bpbdFocusPopup) bpbdFocusPopup.remove();
         bpbdFocusPopup = new maplibregl.Popup({ offset: 14 })
             .setLngLat([village.lng, village.lat])
             .setHTML(`
                 <p class="font-extrabold text-xs text-[#1F2C5D]">Desa ${village.name}</p>
-                <p class="text-[10px] text-[#829FB6]">Kec. ${village.district || '-'} · Kab. Sambas</p>
+                <p class="text-[10px] text-[#829FB6]">Pusat Desa · Kec. ${village.district || '-'} · Kab. Sambas</p>
             `)
             .addTo(bpbdMapInstance);
     }
@@ -284,6 +287,7 @@
             $bpbdVillagePointsData = $districts->flatMap(function ($d) {
                 return $d->villages->filter(fn ($v) => $v->latitude !== null && $v->longitude !== null)->map(fn ($v) => [
                     'id' => $v->id,
+                    'code_adm4' => $v->code_adm4 ?? '',
                     'name' => $v->name,
                     'district' => $d->name,
                     'ml' => strtolower((string) ($v->susceptibility_level ?? 'belum')),
@@ -409,6 +413,19 @@
             window.setBpbdThematicLayer('raster');
         };
 
+        window.highlightBpbdVillage = function (codeAdm4) {
+            if (!bpbdMapInstance) return;
+            const filterExpr = ['==', ['get', 'code_adm4'], String(codeAdm4 || '')];
+            ['bpbd-batas-desa-selected-fill', 'bpbd-batas-desa-selected-line'].forEach(layerId => {
+                if (bpbdMapInstance.getLayer(layerId)) {
+                    bpbdMapInstance.setFilter(layerId, filterExpr);
+                }
+            });
+            if (bpbdMapInstance.getLayer('bpbd-village-points-circle')) {
+                bpbdMapInstance.moveLayer('bpbd-village-points-circle');
+            }
+        };
+
         map.on('load', async () => {
             map.resize();
             if (Array.isArray(bpbdRasterBounds) && bpbdRasterBounds.length === 4) {
@@ -469,6 +486,22 @@
                     paint: { 'line-color': '#1F2C5D', 'line-width': 0.8, 'line-opacity': 0.28 }
                 });
 
+                map.addLayer({
+                    id: 'bpbd-batas-desa-selected-fill',
+                    type: 'fill',
+                    source: 'bpbd-batas-desa',
+                    filter: ['==', ['get', 'code_adm4'], ''],
+                    paint: { 'fill-color': '#3A539F', 'fill-opacity': 0.16 }
+                });
+
+                map.addLayer({
+                    id: 'bpbd-batas-desa-selected-line',
+                    type: 'line',
+                    source: 'bpbd-batas-desa',
+                    filter: ['==', ['get', 'code_adm4'], ''],
+                    paint: { 'line-color': '#3A539F', 'line-width': 3.2, 'line-opacity': 0.95 }
+                });
+
                 map.on('mouseenter', 'bpbd-batas-desa-hit', () => { map.getCanvas().style.cursor = 'pointer'; });
                 map.on('mouseleave', 'bpbd-batas-desa-hit', () => { map.getCanvas().style.cursor = ''; });
                 map.on('click', 'bpbd-batas-desa-hit', (e) => {
@@ -481,6 +514,7 @@
                     const feat = e.features && e.features[0];
                     if (!feat || !feat.properties) return;
                     const p = feat.properties;
+                    window.highlightBpbdVillage(p.code_adm4 || '');
                     const vId = bpbdVillageIdByAdm4[p.code_adm4 || ''] || null;
                     let yearsArr = [];
                     if (Array.isArray(p.bpbd_flood_years)) {
@@ -562,12 +596,13 @@
                     const f = e.features && e.features[0];
                     if (!f) return;
                     const p = f.properties;
+                    window.highlightBpbdVillage(p.code_adm4 || '');
                     new maplibregl.Popup({ offset: 12 })
                         .setLngLat(f.geometry.coordinates)
                         .setHTML(`
                             <div style="font-size:11.5px;line-height:1.45;color:#1F2C5D;">
                                 <strong style="font-size:13px;">Desa ${escMapHtml(p.name)}</strong><br>
-                                <span style="color:#64748B;">Kec. ${escMapHtml(p.district)}, Sambas</span>
+                                <span style="color:#64748B;">Pusat Desa · Kec. ${escMapHtml(p.district)}, Sambas</span>
                                 <hr style="margin:5px 0;border-color:#EEF2F8;">
                                 <div><strong>Kerawanan ML:</strong> ${escMapHtml(String(p.ml).toUpperCase())} (${escMapHtml(p.score)})</div>
                                 <div><strong>Riwayat BPBD:</strong> ${Number(p.hist_count) > 0 ? p.hist_count + ' thn banjir' : '0 thn tercatat'}</div>
@@ -659,21 +694,26 @@
             setBpbdBtnVisual('btn-bpbd-das', bpbdDasVisible, 'bg-[#0284C7]', 'border-[#0284C7]');
         };
 
-        // Marker Kecamatan Sambas
+        // Marker Kecamatan Sambas (Kantor Camat / Ibu Kota Kecamatan)
         @foreach($districts as $d)
             @php
                 $firstVillage = $d->villages->first();
+                $dLat = $d->latitude ?? $firstVillage?->latitude;
+                $dLng = $d->longitude ?? $firstVillage?->longitude;
             @endphp
-            @if($firstVillage && $firstVillage->latitude && $firstVillage->longitude)
+            @if($dLat && $dLng)
                 const marker{{ $d->id }} = document.createElement('div');
                 marker{{ $d->id }}.className = 'w-5 h-5 rounded-full bg-[#1F2C5D] border-2 border-white shadow-md flex items-center justify-center text-white text-[10px] font-bold cursor-pointer';
                 marker{{ $d->id }}.title = 'Kec. {{ addslashes($d->name) }}';
                 marker{{ $d->id }}.innerHTML = '<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>';
 
                 const dMarker{{ $d->id }} = new maplibregl.Marker({ element: marker{{ $d->id }} })
-                    .setLngLat([{{ (float)$firstVillage->longitude }}, {{ (float)$firstVillage->latitude }}])
+                    .setLngLat([{{ (float)$dLng }}, {{ (float)$dLat }}])
                     .setPopup(new maplibregl.Popup({ offset: 12 }).setHTML(`
                         <p class="font-extrabold text-xs text-[#1F2C5D]">Kec. {{ addslashes($d->name) }}</p>
+                        @if($d->capital_name)
+                            <p class="text-[10px] text-[#3A539F] font-semibold">Ibu Kota: {{ addslashes($d->capital_name) }}</p>
+                        @endif
                         <p class="text-[10px] text-[#829FB6]">{{ $d->villages->count() }} Desa Terdaftar</p>
                     `))
                     .addTo(map);

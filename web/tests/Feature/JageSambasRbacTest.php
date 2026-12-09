@@ -1024,4 +1024,51 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('toggleLaporVillages', $laporHtml);
         $this->assertStringContainsString('toggleLaporDistricts', $laporHtml);
     }
+
+    public function test_precise_osm_village_and_district_coordinates_and_polygon_highlight(): void
+    {
+        $villages = json_decode((string) file_get_contents(public_path('data/villages_seed.json')), true);
+        $districts = json_decode((string) file_get_contents(public_path('data/districts_seed.json')), true);
+
+        $this->assertCount(193, $villages);
+        $this->assertCount(19, $districts);
+
+        $tumuk = collect($villages)->firstWhere('name', 'Tumuk Manggis');
+        $this->assertNotNull($tumuk);
+        $this->assertLessThan(1.375, (float) $tumuk['latitude']);
+        $this->assertSame('osm_place_village', $tumuk['coord_source'] ?? null);
+
+        $osmResolved = collect($villages)->filter(fn ($v) => ($v['coord_source'] ?? '') !== 'polygon_centroid')->count();
+        $this->assertGreaterThan(100, $osmResolved);
+
+        foreach ($districts as $d) {
+            $this->assertNotEmpty($d['capital_name'] ?? null);
+            $this->assertGreaterThan(0.95, (float) $d['latitude']);
+            $this->assertLessThan(2.12, (float) $d['latitude']);
+        }
+
+        // Endpoint /api/public/map-data mengembalikan code_adm4 desa serta koordinat resmi & capital_name kecamatan
+        $tebasDist = District::where('name', 'Tebas')->firstOrFail();
+        $tebasDist->update([
+            'capital_name' => 'Tebas',
+            'latitude' => 1.222093,
+            'longitude' => 109.138413,
+        ]);
+        Cache::flush();
+
+        $mapDataRes = $this->getJson('/api/public/map-data')->assertOk();
+        $mapDataRes->assertJsonStructure([
+            'districts' => [['id', 'name', 'capital_name', 'villages_count', 'latitude', 'longitude']],
+            'villages' => [['id', 'code_adm4', 'name', 'latitude', 'longitude']],
+        ]);
+        $tebasApiDist = collect($mapDataRes->json('districts'))->firstWhere('name', 'Tebas');
+        $this->assertSame('Tebas', $tebasApiDist['capital_name'] ?? null);
+        $this->assertEqualsWithDelta(1.222093, (float) ($tebasApiDist['latitude'] ?? 0), 0.0001);
+
+        // Keempat peta multi-desa menyertakan highlight poligon batas desa terpilih
+        $this->assertStringContainsString('batas-desa-selected-line', $this->get('/')->assertOk()->getContent());
+        $this->assertStringContainsString('bpbd-batas-desa-selected-line', $this->actingAs($this->adminBpbd)->get('/bpbd/peta')->assertOk()->getContent());
+        $this->assertStringContainsString('desa-batas-desa-selected-line', $this->actingAs($this->operatorTebas)->get('/desa/dashboard')->assertOk()->getContent());
+        $this->assertStringContainsString('posko-batas-desa-selected-line', $this->get('/posko-evakuasi')->assertOk()->getContent());
+    }
 }

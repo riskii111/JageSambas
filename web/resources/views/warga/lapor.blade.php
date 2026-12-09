@@ -851,11 +851,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     distEl.style.display = laporDistrictsVisible ? '' : 'none';
                     distEl.title = `Kec. ${d.name}`;
                     distEl.innerHTML = '<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>';
+                    const capHtml = d.capital_name ? `<div style="color:#151C4B;font-size:10.5px;font-weight:700;">Ibu Kota: ${escLaporHtml(d.capital_name)}</div>` : '';
                     const m = new maplibregl.Marker({ element: distEl })
                         .setLngLat([d.longitude, d.latitude])
                         .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(`
                             <div style="font-size:11.5px;">
-                                <strong style="color:#1F2C5D;">Kec. ${escLaporHtml(d.name)}</strong><br>
+                                <strong style="color:#1F2C5D;">Kec. ${escLaporHtml(d.name)}</strong>
+                                ${capHtml}
                                 <span style="color:#5A7A9A;font-size:10.5px;">${Number(d.villages_count || 0)} Desa Terdaftar</span>
                             </div>
                         `))

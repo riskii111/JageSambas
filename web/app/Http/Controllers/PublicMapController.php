@@ -24,7 +24,7 @@ class PublicMapController extends Controller
 
     public function index(Request $request): View
     {
-        $districts = Cache::remember('public_map_districts_v2', 120, function () {
+        $districts = Cache::remember('public_map_districts_v3', 120, function () {
             return District::with(['villages' => fn ($q) => $q->select(Village::LIST_COLUMNS)->orderBy('name')])
                 ->orderBy('name')
                 ->get();
@@ -117,7 +117,7 @@ class PublicMapController extends Controller
     {
         $villageId = $request->integer('village_id');
 
-        $villageCollection = Cache::remember("public_map_villages_v3_{$villageId}", 60, function () use ($villageId) {
+        $villageCollection = Cache::remember("public_map_villages_v4_{$villageId}", 60, function () use ($villageId) {
             return Village::select(Village::LIST_COLUMNS)
                 ->with('district')
                 ->withCount(['floodReports as verified_reports_count' => fn ($q) => $q->where('status', FloodReport::STATUS_TERVERIFIKASI)])
@@ -137,6 +137,7 @@ class PublicMapController extends Controller
 
                 return [
                     'id' => $v->id,
+                    'code_adm4' => $v->code_adm4,
                     'name' => $v->name,
                     'district' => $v->district?->name,
                     'is_coastal' => $v->is_coastal,
@@ -204,22 +205,25 @@ class PublicMapController extends Controller
                 'status' => $p->status,
             ]);
 
-        $districtSummaries = Cache::remember('public_map_district_centroids_v1', 300, function () {
+        $districtSummaries = Cache::remember('public_map_district_centroids_v2', 300, function () {
             return District::with(['villages' => fn ($q) => $q->select(['id', 'district_id', 'name', 'latitude', 'longitude'])->orderBy('name')])
                 ->orderBy('name')
                 ->get()
                 ->map(function (District $d): ?array {
                     $firstVillage = $d->villages->first(fn (Village $v) => $v->latitude !== null && $v->longitude !== null);
-                    if (! $firstVillage) {
+                    $lat = $d->latitude !== null ? (float) $d->latitude : ($firstVillage?->latitude !== null ? (float) $firstVillage->latitude : null);
+                    $lng = $d->longitude !== null ? (float) $d->longitude : ($firstVillage?->longitude !== null ? (float) $firstVillage->longitude : null);
+                    if ($lat === null || $lng === null) {
                         return null;
                     }
 
                     return [
                         'id' => $d->id,
                         'name' => $d->name,
+                        'capital_name' => $d->capital_name,
                         'villages_count' => $d->villages->count(),
-                        'latitude' => (float) $firstVillage->latitude,
-                        'longitude' => (float) $firstVillage->longitude,
+                        'latitude' => $lat,
+                        'longitude' => $lng,
                     ];
                 })
                 ->filter()

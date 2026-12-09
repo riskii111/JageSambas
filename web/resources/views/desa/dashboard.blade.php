@@ -613,6 +613,18 @@
             setDesaBtnVisual('btn-desa-das', desaDasVisible, 'bg-[#0284C7]', 'border-[#0284C7]');
         };
 
+        window.highlightDesaVillage = function (codeAdm4) {
+            const filterExpr = ['==', ['get', 'code_adm4'], String(codeAdm4 || '')];
+            ['desa-batas-desa-selected-fill', 'desa-batas-desa-selected-line'].forEach(layerId => {
+                if (map.getLayer(layerId)) {
+                    map.setFilter(layerId, filterExpr);
+                }
+            });
+            if (map.getLayer('desa-village-points-circle')) {
+                map.moveLayer('desa-village-points-circle');
+            }
+        };
+
         // Pastikan map.resize() dipanggil & muat seluruh layer se-Sambas secara seragam
         map.on('load', async function () {
             map.resize();
@@ -668,6 +680,25 @@
                     source: 'desa-batas-desa',
                     paint: { 'line-color': '#1A1D2E', 'line-width': 0.8, 'line-opacity': 0.28 }
                 });
+                map.addLayer({
+                    id: 'desa-batas-desa-selected-fill',
+                    type: 'fill',
+                    source: 'desa-batas-desa',
+                    filter: ['==', ['get', 'code_adm4'], ''],
+                    paint: { 'fill-color': '#35ACBE', 'fill-opacity': 0.16 }
+                });
+                map.addLayer({
+                    id: 'desa-batas-desa-selected-line',
+                    type: 'line',
+                    source: 'desa-batas-desa',
+                    filter: ['==', ['get', 'code_adm4'], ''],
+                    paint: { 'line-color': '#0EA5E9', 'line-width': 3.2, 'line-opacity': 0.95 }
+                });
+
+                const operatorVillageAdm4 = @json($village->code_adm4 ?? '');
+                if (operatorVillageAdm4) {
+                    window.highlightDesaVillage(operatorVillageAdm4);
+                }
 
                 map.on('mouseenter', 'desa-batas-desa-hit', () => { map.getCanvas().style.cursor = 'pointer'; });
                 map.on('mouseleave', 'desa-batas-desa-hit', () => { map.getCanvas().style.cursor = ''; });
@@ -681,6 +712,7 @@
                     const feat = e.features && e.features[0];
                     if (!feat || !feat.properties) return;
                     const p = feat.properties;
+                    window.highlightDesaVillage(p.code_adm4 || '');
                     const key = `${String(p.desa || '').toLowerCase()}|${String(p.kecamatan || '').toLowerCase()}`;
                     const vId = desaVillageIdLookup[key] || null;
                     let yearsArr = [];
@@ -730,6 +762,7 @@
                         geometry: { type: 'Point', coordinates: [Number(v.longitude), Number(v.latitude)] },
                         properties: {
                             id: v.id,
+                            code_adm4: v.code_adm4 || '',
                             name: v.name,
                             district: v.district || '-',
                             ml: String(v.susceptibility_level || 'belum').toLowerCase(),
@@ -782,12 +815,13 @@
                         const f = e.features && e.features[0];
                         if (!f) return;
                         const p = f.properties;
+                        window.highlightDesaVillage(p.code_adm4 || '');
                         new maplibregl.Popup({ offset: 12 })
                             .setLngLat(f.geometry.coordinates)
                             .setHTML(`
                                 <div style="font-size:11.5px;line-height:1.45;color:#1A1D2E;">
                                     <strong style="font-size:13px;">Desa ${escDesaPopup(p.name)}</strong><br>
-                                    <span style="color:#64748B;">Kec. ${escDesaPopup(p.district)}, Sambas</span>
+                                    <span style="color:#64748B;">Pusat Desa · Kec. ${escDesaPopup(p.district)}, Sambas</span>
                                     <hr style="margin:5px 0;border-color:#E2E8F0;">
                                     <div><strong>Kerawanan ML:</strong> ${escDesaPopup(String(p.ml).toUpperCase())} (${escDesaPopup(p.score)})</div>
                                     <div><strong>Riwayat BPBD:</strong> ${Number(p.hist_count) > 0 ? p.hist_count + ' thn banjir' : '0 thn tercatat'}</div>
@@ -850,11 +884,13 @@
                     distEl.className = 'w-5 h-5 rounded-full bg-[#1F2C5D] border-2 border-white shadow-md flex items-center justify-center text-white cursor-pointer';
                     distEl.title = `Kec. ${d.name}`;
                     distEl.innerHTML = '<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>';
+                    const capHtml = d.capital_name ? `<div style="color:#35ACBE;font-size:10.5px;font-weight:700;">Ibu Kota: ${escDesaPopup(d.capital_name)}</div>` : '';
                     const m = new maplibregl.Marker({ element: distEl })
                         .setLngLat([d.longitude, d.latitude])
                         .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(`
                             <div style="font-size:11.5px;">
-                                <strong style="color:#1F2C5D;">Kec. ${escDesaPopup(d.name)}</strong><br>
+                                <strong style="color:#1F2C5D;">Kec. ${escDesaPopup(d.name)}</strong>
+                                ${capHtml}
                                 <span style="color:#64748B;font-size:10.5px;">${Number(d.villages_count || 0)} Desa Terdaftar</span>
                             </div>
                         `))

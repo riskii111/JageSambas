@@ -20,8 +20,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.423,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.579762,
-    "longitude": 109.138033,
+    "latitude": 1.581938,
+    "longitude": 109.14962,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -721,7 +721,8 @@
       2023,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101062",
@@ -744,8 +745,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.308,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.593805,
-    "longitude": 109.168847,
+    "latitude": 1.587716,
+    "longitude": 109.164385,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -1065,7 +1066,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101050",
@@ -1088,8 +1090,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.459,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.344558,
-    "longitude": 109.087451,
+    "latitude": 1.34812,
+    "longitude": 109.060892,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -1484,7 +1486,8 @@
       2021,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101041",
@@ -1507,8 +1510,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.542,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.128394,
-    "longitude": 109.423681,
+    "latitude": 1.155587,
+    "longitude": 109.471562,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -1953,7 +1956,8 @@
       2022,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -1976,8 +1980,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.642,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.166023,
-    "longitude": 109.175654,
+    "latitude": 1.161894,
+    "longitude": 109.15848,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -2346,7 +2350,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -2369,8 +2374,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.557,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.239684,
-    "longitude": 109.165766,
+    "latitude": 1.242482,
+    "longitude": 109.160562,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -2764,7 +2769,8 @@
     "bpbd_flood_years": [
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101010",
@@ -2787,8 +2793,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.642,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.086733,
-    "longitude": 109.035531,
+    "latitude": 1.081675,
+    "longitude": 109.029687,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -3116,7 +3122,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101043",
@@ -3139,8 +3146,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.542,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.361894,
-    "longitude": 109.447292,
+    "latitude": 1.388651,
+    "longitude": 109.444421,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -3539,7 +3546,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101060",
@@ -3562,8 +3570,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.358,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.372071,
-    "longitude": 109.186877,
+    "latitude": 1.370997,
+    "longitude": 109.214409,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -4079,7 +4087,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101011",
@@ -7520,7 +7529,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101041",
@@ -7543,8 +7553,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.188,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.220721,
-    "longitude": 109.506836,
+    "latitude": 1.238962,
+    "longitude": 109.512302,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -7708,7 +7718,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -7731,8 +7742,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.468,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.142026,
-    "longitude": 109.178478,
+    "latitude": 1.138223,
+    "longitude": 109.154865,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -9019,7 +9030,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101031",
@@ -9205,7 +9217,8 @@
     "bpbd_flood_years": [
       2021
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101040",
@@ -9228,8 +9241,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.487,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.329181,
-    "longitude": 109.37041,
+    "latitude": 1.361953,
+    "longitude": 109.317406,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -10889,7 +10902,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101050",
@@ -10912,8 +10926,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.355,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.300408,
-    "longitude": 109.0418,
+    "latitude": 1.306816,
+    "longitude": 109.041839,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -11589,7 +11603,8 @@
       2022,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -11612,8 +11627,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.36,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.19051,
-    "longitude": 109.159958,
+    "latitude": 1.185955,
+    "longitude": 109.163612,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -11888,7 +11903,8 @@
       2023,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101040",
@@ -11911,8 +11927,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.234,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.360145,
-    "longitude": 109.297534,
+    "latitude": 1.361227,
+    "longitude": 109.2962,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -12036,7 +12052,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101061",
@@ -12059,8 +12076,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.481,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.528187,
-    "longitude": 109.368132,
+    "latitude": 1.540556,
+    "longitude": 109.359504,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -12552,7 +12569,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101040",
@@ -12575,8 +12593,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.642,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.356872,
-    "longitude": 109.227117,
+    "latitude": 1.359719,
+    "longitude": 109.231904,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -12932,7 +12950,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101010",
@@ -12955,8 +12974,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.542,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.002913,
-    "longitude": 109.05317,
+    "latitude": 1.010969,
+    "longitude": 109.032226,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -13396,7 +13415,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101011",
@@ -13419,8 +13439,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.574,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.081772,
-    "longitude": 109.048528,
+    "latitude": 1.078325,
+    "longitude": 109.047708,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -13826,7 +13846,8 @@
     "bpbd_flood_years": [
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101020",
@@ -13993,7 +14014,8 @@
       2020,
       2023
     ],
-    "bpbd_flood_types": "Banjir & Banjir Bandang"
+    "bpbd_flood_types": "Banjir & Banjir Bandang",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101020",
@@ -14169,7 +14191,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101040",
@@ -14192,8 +14215,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.47,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.383295,
-    "longitude": 109.296639,
+    "latitude": 1.36672,
+    "longitude": 109.304151,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -14441,7 +14464,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101051",
@@ -14464,8 +14488,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.519,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.27931,
-    "longitude": 109.006542,
+    "latitude": 1.269978,
+    "longitude": 108.993109,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -15222,7 +15246,8 @@
       2023,
       2025
     ],
-    "bpbd_flood_types": "Banjir & Banjir Bandang"
+    "bpbd_flood_types": "Banjir & Banjir Bandang",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101051",
@@ -15245,8 +15270,8 @@
     "krb_kapasitas_kelas": "tinggi",
     "krb_kapasitas_skor": 0.695,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.224023,
-    "longitude": 108.990479,
+    "latitude": 1.240713,
+    "longitude": 109.006615,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -16800,7 +16825,8 @@
     "bpbd_flood_years": [
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101020",
@@ -16823,8 +16849,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.558,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.140362,
-    "longitude": 108.992988,
+    "latitude": 1.153281,
+    "longitude": 108.981352,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -17252,7 +17278,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_facility_local"
   },
   {
     "district_code": "ID6101043",
@@ -17275,8 +17302,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.429,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.405093,
-    "longitude": 109.356031,
+    "latitude": 1.400938,
+    "longitude": 109.360417,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -17483,7 +17510,8 @@
       2023,
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101080",
@@ -17506,8 +17534,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.431,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.617407,
-    "longitude": 109.617195,
+    "latitude": 1.618831,
+    "longitude": 109.637414,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -18826,7 +18854,8 @@
       2023,
       2024
     ],
-    "bpbd_flood_types": "Banjir & Banjir Bandang"
+    "bpbd_flood_types": "Banjir & Banjir Bandang",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101090",
@@ -18849,8 +18878,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.172,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.607663,
-    "longitude": 109.1802,
+    "latitude": 1.608423,
+    "longitude": 109.181162,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -19405,7 +19434,8 @@
       2017,
       2023
     ],
-    "bpbd_flood_types": "Banjir & Banjir Bandang"
+    "bpbd_flood_types": "Banjir & Banjir Bandang",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101041",
@@ -19461,7 +19491,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101040",
@@ -19484,8 +19515,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.172,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.387274,
-    "longitude": 109.275686,
+    "latitude": 1.384077,
+    "longitude": 109.272557,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -19749,7 +19780,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101010",
@@ -19772,8 +19804,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.546,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.076096,
-    "longitude": 108.956448,
+    "latitude": 1.066139,
+    "longitude": 108.964814,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -20609,7 +20641,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101060",
@@ -21035,7 +21068,8 @@
     "bpbd_flood_years": [
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101060",
@@ -21058,8 +21092,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.277,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.394144,
-    "longitude": 109.256047,
+    "latitude": 1.402398,
+    "longitude": 109.247277,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -21375,7 +21409,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101050",
@@ -21814,7 +21849,8 @@
       2021,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101060",
@@ -21837,8 +21873,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.495,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.405963,
-    "longitude": 109.176908,
+    "latitude": 1.420652,
+    "longitude": 109.226494,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -22749,7 +22785,8 @@
       2022,
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101020",
@@ -22949,7 +22986,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101040",
@@ -22972,8 +23010,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.64,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.374507,
-    "longitude": 109.285058,
+    "latitude": 1.36434,
+    "longitude": 109.295697,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -23201,7 +23239,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101040",
@@ -24837,7 +24876,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101040",
@@ -25318,7 +25358,8 @@
       2023,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101041",
@@ -25341,8 +25382,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.452,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.193961,
-    "longitude": 109.332298,
+    "latitude": 1.218924,
+    "longitude": 109.387461,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -25993,7 +26034,8 @@
       2019,
       2025
     ],
-    "bpbd_flood_types": "Banjir & Banjir Bandang"
+    "bpbd_flood_types": "Banjir & Banjir Bandang",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -26016,8 +26058,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.532,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.228853,
-    "longitude": 109.159963,
+    "latitude": 1.234832,
+    "longitude": 109.151806,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -26583,7 +26625,8 @@
     "bpbd_flood_years": [
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -26606,8 +26649,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.34,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.139607,
-    "longitude": 109.111568,
+    "latitude": 1.152392,
+    "longitude": 109.107373,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -26894,7 +26937,8 @@
       2023,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101090",
@@ -26917,8 +26961,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.492,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.683485,
-    "longitude": 109.305739,
+    "latitude": 1.69876,
+    "longitude": 109.289113,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -27777,7 +27821,8 @@
       2021,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -27800,8 +27845,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.455,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.102186,
-    "longitude": 109.237338,
+    "latitude": 1.141254,
+    "longitude": 109.279052,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -30345,7 +30390,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101090",
@@ -30368,8 +30414,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.438,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.614289,
-    "longitude": 109.204004,
+    "latitude": 1.616709,
+    "longitude": 109.205156,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -30920,7 +30966,8 @@
       2021,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -30943,8 +30990,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.398,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.135316,
-    "longitude": 109.121264,
+    "latitude": 1.152929,
+    "longitude": 109.122473,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -31424,7 +31471,8 @@
       2023,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101060",
@@ -31447,8 +31495,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.463,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.574198,
-    "longitude": 109.22722,
+    "latitude": 1.585796,
+    "longitude": 109.213683,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -31760,7 +31808,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101031",
@@ -32074,7 +32123,8 @@
     "bpbd_flood_years": [
       2021
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101051",
@@ -32097,8 +32147,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.458,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.274862,
-    "longitude": 109.023141,
+    "latitude": 1.28212,
+    "longitude": 109.026377,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -32244,7 +32294,8 @@
     "bpbd_flood_years": [
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101043",
@@ -32267,8 +32318,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.36,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.352477,
-    "longitude": 109.405289,
+    "latitude": 1.410231,
+    "longitude": 109.410899,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -32853,7 +32904,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -32876,8 +32928,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.498,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.220099,
-    "longitude": 109.130439,
+    "latitude": 1.215387,
+    "longitude": 109.129106,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -33225,7 +33277,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101060",
@@ -33404,7 +33457,8 @@
       2021,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101041",
@@ -33532,7 +33586,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101030",
@@ -33555,8 +33610,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.42,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.215284,
-    "longitude": 109.113949,
+    "latitude": 1.210796,
+    "longitude": 109.121736,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -33768,7 +33823,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101090",
@@ -33791,8 +33847,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.418,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.656244,
-    "longitude": 109.278515,
+    "latitude": 1.674986,
+    "longitude": 109.265262,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -34791,7 +34847,8 @@
       2021,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101062",
@@ -35293,7 +35350,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101062",
@@ -36203,7 +36261,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101031",
@@ -36529,7 +36588,8 @@
     "bpbd_flood_years": [
       2021
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101041",
@@ -36552,8 +36612,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.436,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.273996,
-    "longitude": 109.437414,
+    "latitude": 1.255543,
+    "longitude": 109.440493,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -36775,7 +36835,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101060",
@@ -36798,8 +36859,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.377,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.547416,
-    "longitude": 109.206409,
+    "latitude": 1.564595,
+    "longitude": 109.203652,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -37721,7 +37782,8 @@
     "bpbd_flood_years": [
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101050",
@@ -37960,7 +38022,8 @@
       2021,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101090",
@@ -37983,8 +38046,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.305,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.721839,
-    "longitude": 109.332715,
+    "latitude": 1.720315,
+    "longitude": 109.30592,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -39405,7 +39468,8 @@
       2023,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101062",
@@ -39651,7 +39715,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101010",
@@ -39674,8 +39739,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.522,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.052232,
-    "longitude": 109.009636,
+    "latitude": 1.049156,
+    "longitude": 108.995747,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -40119,7 +40184,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -40142,8 +40208,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.515,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.176643,
-    "longitude": 109.151477,
+    "latitude": 1.170292,
+    "longitude": 109.143343,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -40407,7 +40473,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101010",
@@ -40430,8 +40497,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.605,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.073156,
-    "longitude": 108.973088,
+    "latitude": 1.059719,
+    "longitude": 108.973461,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -40783,7 +40850,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101022",
@@ -40806,8 +40874,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.455,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.110403,
-    "longitude": 108.966597,
+    "latitude": 1.114762,
+    "longitude": 108.96866,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -42499,7 +42567,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101010",
@@ -42522,8 +42591,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.497,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.052115,
-    "longitude": 109.030993,
+    "latitude": 1.059691,
+    "longitude": 109.019651,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -43261,7 +43330,8 @@
     "bpbd_flood_years": [
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101070",
@@ -43284,8 +43354,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.238,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.428362,
-    "longitude": 109.348522,
+    "latitude": 1.435581,
+    "longitude": 109.315999,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -43897,7 +43967,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_facility_local"
   },
   {
     "district_code": "ID6101050",
@@ -43920,8 +43991,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.48,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.351903,
-    "longitude": 109.105931,
+    "latitude": 1.359972,
+    "longitude": 109.065792,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -44400,7 +44471,8 @@
       2021,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101040",
@@ -44423,8 +44495,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.172,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.357135,
-    "longitude": 109.309548,
+    "latitude": 1.360338,
+    "longitude": 109.307842,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -44696,7 +44768,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_facility_local"
   },
   {
     "district_code": "ID6101060",
@@ -44719,8 +44792,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.488,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.506654,
-    "longitude": 109.218975,
+    "latitude": 1.497127,
+    "longitude": 109.219633,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -45364,7 +45437,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101050",
@@ -45387,8 +45461,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.504,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.366329,
-    "longitude": 109.082062,
+    "latitude": 1.369617,
+    "longitude": 109.070186,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -45699,7 +45773,8 @@
       2021,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101020",
@@ -45722,8 +45797,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.402,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.169003,
-    "longitude": 108.921648,
+    "latitude": 1.178355,
+    "longitude": 108.972099,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -47426,7 +47501,8 @@
       2017,
       2021
     ],
-    "bpbd_flood_types": "Banjir & Banjir Bandang"
+    "bpbd_flood_types": "Banjir & Banjir Bandang",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101070",
@@ -47449,8 +47525,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.464,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.411906,
-    "longitude": 109.292601,
+    "latitude": 1.410048,
+    "longitude": 109.288614,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -47662,7 +47738,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101040",
@@ -47798,7 +47875,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101020",
@@ -47821,8 +47899,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.416,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.191993,
-    "longitude": 108.984151,
+    "latitude": 1.185589,
+    "longitude": 108.981192,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -48224,7 +48302,8 @@
     "bpbd_flood_years": [
       2021
     ],
-    "bpbd_flood_types": "Banjir Bandang"
+    "bpbd_flood_types": "Banjir Bandang",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101020",
@@ -48247,8 +48326,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.475,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.171026,
-    "longitude": 109.02152,
+    "latitude": 1.173302,
+    "longitude": 109.024716,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -48732,7 +48811,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101070",
@@ -49116,7 +49196,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101070",
@@ -49139,8 +49220,8 @@
     "krb_kapasitas_kelas": "tinggi",
     "krb_kapasitas_skor": 0.705,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.466231,
-    "longitude": 109.450093,
+    "latitude": 1.431615,
+    "longitude": 109.43069,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -50184,7 +50265,8 @@
       2023,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101070",
@@ -50476,7 +50558,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101060",
@@ -51035,7 +51118,8 @@
       2023,
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101060",
@@ -51058,8 +51142,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.363,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.386838,
-    "longitude": 109.211491,
+    "latitude": 1.383838,
+    "longitude": 109.221328,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -51383,7 +51467,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -51406,8 +51491,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.422,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.196804,
-    "longitude": 109.108626,
+    "latitude": 1.200389,
+    "longitude": 109.10751,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -51722,7 +51807,8 @@
       2023,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101031",
@@ -51745,8 +51831,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.378,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.263711,
-    "longitude": 109.119943,
+    "latitude": 1.252894,
+    "longitude": 109.120687,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -51969,7 +52055,8 @@
       2021,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101061",
@@ -52613,7 +52700,8 @@
       2023,
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101051",
@@ -52636,8 +52724,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.323,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.232854,
-    "longitude": 109.074382,
+    "latitude": 1.251441,
+    "longitude": 109.070503,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -52991,7 +53079,8 @@
     "bpbd_flood_years": [
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101060",
@@ -53014,8 +53103,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.51,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.524991,
-    "longitude": 109.272264,
+    "latitude": 1.504954,
+    "longitude": 109.270964,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -53327,7 +53416,8 @@
       2023,
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101041",
@@ -53350,8 +53440,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.488,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.269092,
-    "longitude": 109.386944,
+    "latitude": 1.278751,
+    "longitude": 109.391166,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -53785,7 +53875,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101061",
@@ -53808,8 +53899,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.445,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.653778,
-    "longitude": 109.420074,
+    "latitude": 1.578773,
+    "longitude": 109.397358,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -54721,7 +54812,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101040",
@@ -54744,8 +54836,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.459,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.35245,
-    "longitude": 109.267773,
+    "latitude": 1.347675,
+    "longitude": 109.283264,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -55157,7 +55249,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101022",
@@ -55180,8 +55273,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.578,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.122697,
-    "longitude": 109.003178,
+    "latitude": 1.108554,
+    "longitude": 109.009476,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -55613,7 +55706,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101060",
@@ -55636,8 +55730,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.423,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.568954,
-    "longitude": 109.254056,
+    "latitude": 1.554449,
+    "longitude": 109.249845,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -55824,7 +55918,8 @@
       2023,
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101080",
@@ -55847,8 +55942,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.475,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.676542,
-    "longitude": 109.618494,
+    "latitude": 1.667501,
+    "longitude": 109.593242,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -57160,7 +57255,8 @@
       2023,
       2024
     ],
-    "bpbd_flood_types": "Banjir & Banjir Bandang"
+    "bpbd_flood_types": "Banjir & Banjir Bandang",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101080",
@@ -59525,7 +59621,8 @@
       2023,
       2024
     ],
-    "bpbd_flood_types": "Banjir & Banjir Bandang"
+    "bpbd_flood_types": "Banjir & Banjir Bandang",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101050",
@@ -59548,8 +59645,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.466,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.490427,
-    "longitude": 109.063309,
+    "latitude": 1.460065,
+    "longitude": 109.067528,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -60701,7 +60798,8 @@
       2022,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101050",
@@ -60724,8 +60822,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.569,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.425411,
-    "longitude": 109.074701,
+    "latitude": 1.420307,
+    "longitude": 109.060687,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -61360,7 +61458,8 @@
       2021,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101050",
@@ -61383,8 +61482,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.575,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.385892,
-    "longitude": 109.078272,
+    "latitude": 1.391297,
+    "longitude": 109.074765,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -62175,7 +62274,8 @@
       2021,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101050",
@@ -62198,8 +62298,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.567,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.401993,
-    "longitude": 109.079097,
+    "latitude": 1.40511,
+    "longitude": 109.079328,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -63230,7 +63330,8 @@
       2021,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101031",
@@ -63326,7 +63427,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101051",
@@ -63349,8 +63451,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.419,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.266217,
-    "longitude": 109.031324,
+    "latitude": 1.271081,
+    "longitude": 109.031789,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -63548,7 +63650,8 @@
     "bpbd_flood_years": [
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101051",
@@ -63571,8 +63674,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.205,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.227142,
-    "longitude": 109.026856,
+    "latitude": 1.236937,
+    "longitude": 109.031786,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -63966,7 +64069,8 @@
     "bpbd_flood_years": [
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101060",
@@ -64400,7 +64504,8 @@
     "bpbd_flood_years": [
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101060",
@@ -64423,8 +64528,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.412,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.469578,
-    "longitude": 109.285005,
+    "latitude": 1.476325,
+    "longitude": 109.289509,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -64720,7 +64825,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101042",
@@ -64743,8 +64849,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.479,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.292756,
-    "longitude": 109.178274,
+    "latitude": 1.290857,
+    "longitude": 109.187424,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -65190,7 +65296,8 @@
     "bpbd_flood_years": [
       2022
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101020",
@@ -65213,8 +65320,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.272,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.127472,
-    "longitude": 108.943888,
+    "latitude": 1.118268,
+    "longitude": 108.941234,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -66398,7 +66505,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101042",
@@ -66421,8 +66529,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.462,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.258832,
-    "longitude": 109.234823,
+    "latitude": 1.285972,
+    "longitude": 109.212312,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -67288,7 +67396,8 @@
     "bpbd_flood_years": [
       2020
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101040",
@@ -67572,7 +67681,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101030",
@@ -68338,7 +68448,8 @@
     "bpbd_flood_years": [
       2020
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101090",
@@ -68361,8 +68472,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.467,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.842314,
-    "longitude": 109.457702,
+    "latitude": 1.785138,
+    "longitude": 109.338708,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -73142,7 +73253,8 @@
       2023,
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101080",
@@ -73165,8 +73277,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.305,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.524197,
-    "longitude": 109.678592,
+    "latitude": 1.589414,
+    "longitude": 109.679368,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -76593,7 +76705,8 @@
       2021,
       2024
     ],
-    "bpbd_flood_types": "Banjir & Banjir Bandang"
+    "bpbd_flood_types": "Banjir & Banjir Bandang",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101021",
@@ -76616,8 +76729,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.368,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.1321,
-    "longitude": 109.069629,
+    "latitude": 1.130086,
+    "longitude": 109.066094,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -77108,7 +77221,8 @@
       2017,
       2021
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -77131,8 +77245,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.172,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.242577,
-    "longitude": 109.098373,
+    "latitude": 1.250383,
+    "longitude": 109.095947,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -77338,7 +77452,8 @@
     "bpbd_flood_years": [
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -77361,8 +77476,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.448,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.193372,
-    "longitude": 109.09672,
+    "latitude": 1.195064,
+    "longitude": 109.099077,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -77660,7 +77775,8 @@
     "bpbd_flood_years": [
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101080",
@@ -77683,8 +77799,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.455,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.767502,
-    "longitude": 109.562058,
+    "latitude": 1.750203,
+    "longitude": 109.580702,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -80196,7 +80312,8 @@
       2021,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101041",
@@ -80219,8 +80336,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.305,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.304935,
-    "longitude": 109.490094,
+    "latitude": 1.271762,
+    "longitude": 109.533325,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -80756,7 +80873,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101050",
@@ -80779,8 +80897,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.572,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.444057,
-    "longitude": 109.070557,
+    "latitude": 1.437676,
+    "longitude": 109.075738,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -81456,7 +81574,8 @@
       2022,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101050",
@@ -81479,8 +81598,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.412,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.332512,
-    "longitude": 109.069341,
+    "latitude": 1.337864,
+    "longitude": 109.058311,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -81983,7 +82102,8 @@
       2021,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101040",
@@ -82006,8 +82126,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.315,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.290351,
-    "longitude": 109.302263,
+    "latitude": 1.317622,
+    "longitude": 109.272932,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -82357,7 +82477,8 @@
     "bpbd_flood_years": [
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101041",
@@ -82497,7 +82618,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101030",
@@ -82520,8 +82642,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.6,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.218395,
-    "longitude": 109.176565,
+    "latitude": 1.222797,
+    "longitude": 109.169558,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -82881,7 +83003,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101070",
@@ -82904,8 +83027,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.443,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.444257,
-    "longitude": 109.300781,
+    "latitude": 1.426448,
+    "longitude": 109.296017,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -83369,7 +83492,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101060",
@@ -83392,8 +83516,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.425,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.466352,
-    "longitude": 109.192386,
+    "latitude": 1.470111,
+    "longitude": 109.218421,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -83917,7 +84041,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101011",
@@ -83940,8 +84065,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.522,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.050144,
-    "longitude": 109.069418,
+    "latitude": 1.0622,
+    "longitude": 109.089876,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -84663,7 +84788,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101070",
@@ -84686,8 +84812,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.33,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.463517,
-    "longitude": 109.520307,
+    "latitude": 1.412008,
+    "longitude": 109.471052,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -86152,7 +86278,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101040",
@@ -86175,8 +86302,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.35,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.277815,
-    "longitude": 109.287679,
+    "latitude": 1.305038,
+    "longitude": 109.25315,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -86348,7 +86475,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101042",
@@ -87022,7 +87150,8 @@
     "bpbd_flood_years": [
       2020
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101062",
@@ -87045,8 +87174,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.365,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.507268,
-    "longitude": 109.118981,
+    "latitude": 1.52333,
+    "longitude": 109.1815,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -87688,7 +87817,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101010",
@@ -87711,8 +87841,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.483,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.002064,
-    "longitude": 109.002564,
+    "latitude": 1.001467,
+    "longitude": 108.985846,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -88034,7 +88164,8 @@
     "bpbd_flood_years": [
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101031",
@@ -88328,7 +88459,8 @@
     "bpbd_flood_years": [
       2021
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101030",
@@ -88351,8 +88483,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.65,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.249915,
-    "longitude": 109.164476,
+    "latitude": 1.250085,
+    "longitude": 109.170514,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -88520,7 +88652,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101021",
@@ -88543,8 +88676,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.563,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.181313,
-    "longitude": 109.074252,
+    "latitude": 1.186908,
+    "longitude": 109.084104,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -89240,7 +89373,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101042",
@@ -89263,8 +89397,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.541,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.232633,
-    "longitude": 109.218861,
+    "latitude": 1.255469,
+    "longitude": 109.174657,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -89692,7 +89826,8 @@
       2022,
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101051",
@@ -89715,8 +89850,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.345,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.266687,
-    "longitude": 109.053309,
+    "latitude": 1.266873,
+    "longitude": 109.042457,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -89974,7 +90109,8 @@
     "bpbd_flood_years": [
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101051",
@@ -89997,8 +90133,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.607,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.228221,
-    "longitude": 109.050727,
+    "latitude": 1.24251,
+    "longitude": 109.047145,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -90350,7 +90486,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101041",
@@ -90373,8 +90510,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.466,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.230146,
-    "longitude": 109.571673,
+    "latitude": 1.207376,
+    "longitude": 109.564109,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -90658,7 +90795,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101070",
@@ -90681,8 +90819,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.587,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.443914,
-    "longitude": 109.405927,
+    "latitude": 1.454294,
+    "longitude": 109.407135,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -91375,7 +91513,8 @@
       2023,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101060",
@@ -91398,8 +91537,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.403,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.335332,
-    "longitude": 109.165052,
+    "latitude": 1.321178,
+    "longitude": 109.173544,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -91675,7 +91814,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101050",
@@ -91698,8 +91838,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.35,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.316908,
-    "longitude": 109.058573,
+    "latitude": 1.318699,
+    "longitude": 109.048139,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -92186,7 +92326,8 @@
       2021,
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101070",
@@ -92446,7 +92587,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101021",
@@ -92676,7 +92818,8 @@
     "bpbd_flood_years": [
       2021
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101060",
@@ -92699,8 +92842,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.251,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.45226,
-    "longitude": 109.250986,
+    "latitude": 1.458705,
+    "longitude": 109.237882,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -93140,7 +93283,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101070",
@@ -93163,8 +93307,8 @@
     "krb_kapasitas_kelas": "tinggi",
     "krb_kapasitas_skor": 0.708,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.351718,
-    "longitude": 109.56549,
+    "latitude": 1.301557,
+    "longitude": 109.560479,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -94881,7 +95025,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101021",
@@ -94904,8 +95049,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.512,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.144311,
-    "longitude": 109.092086,
+    "latitude": 1.165785,
+    "longitude": 109.088775,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -95347,7 +95492,8 @@
     "bpbd_flood_years": [
       2021
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101042",
@@ -95370,8 +95516,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.47,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.247293,
-    "longitude": 109.215731,
+    "latitude": 1.267751,
+    "longitude": 109.195535,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -96005,7 +96151,8 @@
     "bpbd_flood_years": [
       2021
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101011",
@@ -96028,8 +96175,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.511,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.071764,
-    "longitude": 109.052854,
+    "latitude": 1.071532,
+    "longitude": 109.057642,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -96537,7 +96684,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -96560,8 +96708,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.468,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.073664,
-    "longitude": 109.30905,
+    "latitude": 1.05222,
+    "longitude": 109.366332,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -98357,7 +98505,8 @@
       2019,
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -98380,8 +98529,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.377,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.143344,
-    "longitude": 109.131282,
+    "latitude": 1.144967,
+    "longitude": 109.133133,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -98743,7 +98892,8 @@
       2023,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101022",
@@ -98766,8 +98916,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.428,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.103818,
-    "longitude": 109.058556,
+    "latitude": 1.102185,
+    "longitude": 109.063823,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -99057,7 +99207,8 @@
     "bpbd_flood_years": [
       2021
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -99080,8 +99231,8 @@
     "krb_kapasitas_kelas": "tinggi",
     "krb_kapasitas_skor": 0.725,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.19051,
-    "longitude": 109.138783,
+    "latitude": 1.188295,
+    "longitude": 109.140858,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -99419,7 +99570,8 @@
     "bpbd_flood_years": [
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101022",
@@ -99858,7 +100010,8 @@
       2017,
       2021
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101070",
@@ -99881,8 +100034,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.42,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.418345,
-    "longitude": 109.308034,
+    "latitude": 1.419448,
+    "longitude": 109.306989,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -100154,7 +100307,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101061",
@@ -100177,8 +100331,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.485,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.550259,
-    "longitude": 109.428167,
+    "latitude": 1.560425,
+    "longitude": 109.421569,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -100679,7 +100833,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101062",
@@ -100702,8 +100857,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.42,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.542451,
-    "longitude": 109.127536,
+    "latitude": 1.546922,
+    "longitude": 109.154029,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -101985,7 +102140,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101021",
@@ -102008,8 +102164,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.537,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.172018,
-    "longitude": 109.043087,
+    "latitude": 1.177155,
+    "longitude": 109.049208,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -102383,7 +102539,8 @@
     "bpbd_flood_years": [
       2021
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101051",
@@ -102406,8 +102563,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.297,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.288191,
-    "longitude": 109.048841,
+    "latitude": 1.288488,
+    "longitude": 109.043872,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -102697,7 +102854,8 @@
     "bpbd_flood_years": [
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101070",
@@ -102993,7 +103151,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101040",
@@ -103016,8 +103175,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.481,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.37918,
-    "longitude": 109.364173,
+    "latitude": 1.384241,
+    "longitude": 109.359038,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -103225,7 +103384,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101060",
@@ -103707,7 +103867,8 @@
     "bpbd_flood_years": [
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101010",
@@ -103730,8 +103891,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.508,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.016942,
-    "longitude": 109.007394,
+    "latitude": 1.015256,
+    "longitude": 108.982905,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -104179,7 +104340,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -104202,8 +104364,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.438,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.188492,
-    "longitude": 109.126353,
+    "latitude": 1.181822,
+    "longitude": 109.128287,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -104447,7 +104609,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101060",
@@ -104470,8 +104633,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.633,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.441128,
-    "longitude": 109.182666,
+    "latitude": 1.452306,
+    "longitude": 109.202636,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -105218,7 +105381,8 @@
       2023,
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101010",
@@ -105241,8 +105405,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.495,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.051459,
-    "longitude": 108.977561,
+    "latitude": 1.051451,
+    "longitude": 108.973626,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -105962,7 +106126,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101061",
@@ -105985,8 +106150,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.457,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.552142,
-    "longitude": 109.388971,
+    "latitude": 1.560798,
+    "longitude": 109.385817,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -106630,7 +106795,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101010",
@@ -106653,8 +106819,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.458,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.029857,
-    "longitude": 108.996154,
+    "latitude": 1.034498,
+    "longitude": 108.9776,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -107218,7 +107384,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101060",
@@ -107241,8 +107408,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.442,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.498446,
-    "longitude": 109.238596,
+    "latitude": 1.485718,
+    "longitude": 109.231428,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -108430,7 +108597,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101022",
@@ -108684,7 +108852,8 @@
     "bpbd_flood_years": [
       2021
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101060",
@@ -108912,7 +109081,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101090",
@@ -108935,8 +109105,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.305,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.62768,
-    "longitude": 109.244419,
+    "latitude": 1.631634,
+    "longitude": 109.221514,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -109676,7 +109846,8 @@
       2021,
       2023
     ],
-    "bpbd_flood_types": "Banjir & Banjir Bandang"
+    "bpbd_flood_types": "Banjir & Banjir Bandang",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101062",
@@ -110238,7 +110409,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101040",
@@ -110554,7 +110726,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101060",
@@ -110577,8 +110750,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.232,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.473046,
-    "longitude": 109.254951,
+    "latitude": 1.475088,
+    "longitude": 109.244685,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -110920,7 +111093,8 @@
     "bpbd_flood_years": [
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101040",
@@ -111192,7 +111366,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101030",
@@ -111215,8 +111390,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.395,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.232332,
-    "longitude": 109.139901,
+    "latitude": 1.227831,
+    "longitude": 109.142325,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -111422,7 +111597,8 @@
     "bpbd_flood_years": [
       2017
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101030",
@@ -111445,8 +111621,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.447,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.196623,
-    "longitude": 109.182516,
+    "latitude": 1.222675,
+    "longitude": 109.14578,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -112060,7 +112236,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101042",
@@ -112083,8 +112260,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.457,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.314234,
-    "longitude": 109.228322,
+    "latitude": 1.304445,
+    "longitude": 109.225802,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -112482,7 +112659,8 @@
     "bpbd_flood_years": [
       2020
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101041",
@@ -112788,7 +112966,8 @@
     "bpbd_flood_years": [
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101031",
@@ -112811,8 +112990,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.508,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.270611,
-    "longitude": 109.137416,
+    "latitude": 1.26846,
+    "longitude": 109.125974,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -113014,7 +113193,8 @@
     "bpbd_flood_years": [
       2023
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101060",
@@ -113037,8 +113217,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.537,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.317878,
-    "longitude": 109.161273,
+    "latitude": 1.310021,
+    "longitude": 109.165408,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -113230,7 +113410,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101060",
@@ -113253,8 +113434,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.563,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.50834,
-    "longitude": 109.257375,
+    "latitude": 1.504739,
+    "longitude": 109.249506,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -113805,7 +113986,8 @@
       2023,
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101061",
@@ -113828,8 +114010,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.4,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.630786,
-    "longitude": 109.380807,
+    "latitude": 1.560836,
+    "longitude": 109.353234,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -115677,7 +115859,8 @@
       2023,
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101090",
@@ -115700,8 +115883,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.452,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.968816,
-    "longitude": 109.505347,
+    "latitude": 1.996788,
+    "longitude": 109.595001,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -122349,7 +122532,8 @@
       2023,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101061",
@@ -122372,8 +122556,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.322,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.667497,
-    "longitude": 109.357278,
+    "latitude": 1.611932,
+    "longitude": 109.330513,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -124384,7 +124568,8 @@
       2024,
       2025
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101061",
@@ -124407,8 +124592,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.421,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.575299,
-    "longitude": 109.300108,
+    "latitude": 1.551797,
+    "longitude": 109.342844,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -125204,7 +125389,8 @@
       2023,
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101042",
@@ -125227,8 +125413,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.508,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.323248,
-    "longitude": 109.197597,
+    "latitude": 1.323637,
+    "longitude": 109.198012,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -125408,7 +125594,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101043",
@@ -125431,8 +125618,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.363,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.377066,
-    "longitude": 109.385256,
+    "latitude": 1.402554,
+    "longitude": 109.371814,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -125862,7 +126049,8 @@
     "bpbd_flood_years": [
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101061",
@@ -126354,7 +126542,8 @@
       2023,
       2024
     ],
-    "bpbd_flood_types": "Banjir"
+    "bpbd_flood_types": "Banjir",
+    "coord_source": "polygon_centroid"
   },
   {
     "district_code": "ID6101061",
@@ -126377,8 +126566,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.268,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.4748,
-    "longitude": 109.331523,
+    "latitude": 1.477539,
+    "longitude": 109.340504,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -126706,7 +126895,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101060",
@@ -126729,8 +126919,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.622,
     "krb_risiko_kelas": "rendah",
-    "latitude": 1.48153,
-    "longitude": 109.1419,
+    "latitude": 1.498977,
+    "longitude": 109.19988,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -127190,7 +127380,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101040",
@@ -127213,8 +127404,8 @@
     "krb_kapasitas_kelas": "rendah",
     "krb_kapasitas_skor": 0.305,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.381817,
-    "longitude": 109.311512,
+    "latitude": 1.364362,
+    "longitude": 109.309586,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -127510,7 +127701,8 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   },
   {
     "district_code": "ID6101010",
@@ -127533,8 +127725,8 @@
     "krb_kapasitas_kelas": "sedang",
     "krb_kapasitas_skor": 0.462,
     "krb_risiko_kelas": "sedang",
-    "latitude": 1.077488,
-    "longitude": 109.000268,
+    "latitude": 1.067934,
+    "longitude": 109.005442,
     "boundary_geojson": {
       "type": "MultiPolygon",
       "coordinates": [
@@ -128578,6 +128770,7 @@
     },
     "bpbd_flood_years_count": 0,
     "bpbd_flood_years": [],
-    "bpbd_flood_types": null
+    "bpbd_flood_types": null,
+    "coord_source": "osm_place_village"
   }
 ]

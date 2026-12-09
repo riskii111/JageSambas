@@ -19,6 +19,11 @@ class DatabaseSeeder extends Seeder
     {
         $dataDir = public_path('data');
         $villagesSeed = json_decode((string) file_get_contents($dataDir . '/villages_seed.json'), true) ?: [];
+        $districtsSeedPath = $dataDir . '/districts_seed.json';
+        $districtsSeedList = is_file($districtsSeedPath)
+            ? (json_decode((string) file_get_contents($districtsSeedPath), true) ?: [])
+            : [];
+        $districtsSeedByCode = collect($districtsSeedList)->keyBy('code');
         $bmkgSeed = json_decode((string) file_get_contents($dataDir . '/bmkg_sample_seed.json'), true) ?: [];
         $osmSeed = json_decode((string) file_get_contents($dataDir . '/osm_facilities_seed.json'), true) ?: [];
         $modelMeta = json_decode((string) file_get_contents($dataDir . '/model_metadata_seed.json'), true) ?: [];
@@ -28,9 +33,15 @@ class DatabaseSeeder extends Seeder
         $villagesByName = [];
 
         foreach ($villagesSeed as $row) {
-            $district = District::firstOrCreate(
+            $dSeed = $districtsSeedByCode->get($row['district_code']);
+            $district = District::updateOrCreate(
                 ['code' => $row['district_code']],
-                ['name' => $row['district_name']]
+                array_filter([
+                    'name' => $row['district_name'],
+                    'capital_name' => $dSeed['capital_name'] ?? null,
+                    'latitude' => $dSeed['latitude'] ?? null,
+                    'longitude' => $dSeed['longitude'] ?? null,
+                ], static fn ($v) => $v !== null)
             );
 
             $geomJson = json_encode($row['boundary_geojson']);

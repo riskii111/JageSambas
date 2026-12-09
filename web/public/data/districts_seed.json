@@ -1,0 +1,173 @@
+[
+  {
+    "code": "ID6101010",
+    "name": "Selakau",
+    "capital_name": "Selakau",
+    "latitude": 1.045706,
+    "longitude": 108.974187,
+    "coord_source": "osm_kantor_camat",
+    "coord_note": "Kantor Kecamatan Selakau"
+  },
+  {
+    "code": "ID6101011",
+    "name": "Selakau Timur",
+    "capital_name": "Selakau Tua",
+    "latitude": 1.060501,
+    "longitude": 109.090186,
+    "coord_source": "osm_kantor_camat",
+    "coord_note": "Kantor Kecamatan Selakau Timur"
+  },
+  {
+    "code": "ID6101020",
+    "name": "Pemangkat",
+    "capital_name": "Pemangkat",
+    "latitude": 1.175823,
+    "longitude": 108.973611,
+    "coord_source": "osm_kantor_camat",
+    "coord_note": "Kantor Camat Pemangkat"
+  },
+  {
+    "code": "ID6101021",
+    "name": "Semparuk",
+    "capital_name": "Semparuk",
+    "latitude": 1.197243,
+    "longitude": 109.055472,
+    "coord_source": "osm_kantor_camat",
+    "coord_note": "Kantor Bea Cukai Sintete"
+  },
+  {
+    "code": "ID6101022",
+    "name": "Salatiga",
+    "capital_name": "Salatiga",
+    "latitude": 1.116794,
+    "longitude": 109.024524,
+    "coord_source": "osm_kantor_camat",
+    "coord_note": "Kantor Kecamatan Salatiga"
+  },
+  {
+    "code": "ID6101030",
+    "name": "Tebas",
+    "capital_name": "Tebas",
+    "latitude": 1.222093,
+    "longitude": 109.138413,
+    "coord_source": "osm_kantor_camat",
+    "coord_note": "Kantor Kecamatan Tebas"
+  },
+  {
+    "code": "ID6101031",
+    "name": "Tekarang",
+    "capital_name": "Tekarang",
+    "latitude": 1.268971,
+    "longitude": 109.124255,
+    "coord_source": "osm_kantor_camat",
+    "coord_note": "Kantor Kecamatan Tekarang"
+  },
+  {
+    "code": "ID6101040",
+    "name": "Sambas",
+    "capital_name": "Sambas",
+    "latitude": 1.361953,
+    "longitude": 109.317406,
+    "coord_source": "ibu_kota_desa",
+    "coord_note": "Dalam Kaum"
+  },
+  {
+    "code": "ID6101041",
+    "name": "Subah",
+    "capital_name": "Balai Gemuruh",
+    "latitude": 1.151871,
+    "longitude": 109.474552,
+    "coord_source": "osm_kantor_camat",
+    "coord_note": "Kantor Kecamatan Subah"
+  },
+  {
+    "code": "ID6101042",
+    "name": "Sebawi",
+    "capital_name": "Sebawi",
+    "latitude": 1.282961,
+    "longitude": 109.221397,
+    "coord_source": "osm_kantor_camat",
+    "coord_note": "Kantor Kecamatan Sebawi"
+  },
+  {
+    "code": "ID6101043",
+    "name": "Sajad",
+    "capital_name": "Tengguli",
+    "latitude": 1.400703,
+    "longitude": 109.382595,
+    "coord_source": "osm_kantor_camat",
+    "coord_note": "Kantor Kecamatan Sajad"
+  },
+  {
+    "code": "ID6101050",
+    "name": "Jawai",
+    "capital_name": "Sentebang",
+    "latitude": 1.31793,
+    "longitude": 109.04827,
+    "coord_source": "osm_kantor_camat",
+    "coord_note": "Kantor Kecamatan Jawai"
+  },
+  {
+    "code": "ID6101051",
+    "name": "Jawai Selatan",
+    "capital_name": "Matang Terap",
+    "latitude": 1.267486,
+    "longitude": 109.019312,
+    "coord_source": "osm_kantor_camat",
+    "coord_note": "Kantor Kecamatan Jawai Selatan"
+  },
+  {
+    "code": "ID6101060",
+    "name": "Teluk Keramat",
+    "capital_name": "Sekura",
+    "latitude": 1.470111,
+    "longitude": 109.218421,
+    "coord_source": "ibu_kota_desa",
+    "coord_note": "Sekura"
+  },
+  {
+    "code": "ID6101061",
+    "name": "Galing",
+    "capital_name": "Galing",
+    "latitude": 1.54221,
+    "longitude": 109.364982,
+    "coord_source": "osm_kantor_camat",
+    "coord_note": "Kantor Kecamatan Galing"
+  },
+  {
+    "code": "ID6101062",
+    "name": "Tangaran",
+    "capital_name": "Simpang Empat",
+    "latitude": 1.546922,
+    "longitude": 109.154029,
+    "coord_source": "ibu_kota_desa",
+    "coord_note": "Simpang Empat"
+  },
+  {
+    "code": "ID6101070",
+    "name": "Sejangkung",
+    "capital_name": "Sejangkung",
+    "latitude": 1.426762,
+    "longitude": 109.322778,
+    "coord_source": "osm_kantor_camat",
+    "coord_note": "Kantor Kecamatan Sejangkung"
+  },
+  {
+    "code": "ID6101080",
+    "name": "Sajingan Besar",
+    "capital_name": "Kaliau'",
+    "latitude": 1.619929,
+    "longitude": 109.643932,
+    "coord_source": "osm_kantor_camat",
+    "coord_note": "Kantor Kecamatan Sajingan Besar"
+  },
+  {
+    "code": "ID6101090",
+    "name": "Paloh",
+    "capital_name": "Liku (Nibung)",
+    "latitude": 1.739843,
+    "longitude": 109.318165,
+    "coord_source": "osm_kantor_camat",
+    "coord_note": "Kantor Kecamatan Paloh"
+  }
+]
