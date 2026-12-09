@@ -38,6 +38,12 @@ class PublicMapController extends Controller
             ? $allVillages->where('district_id', $request->integer('district_id'))->values()
             : $allVillages;
 
+        $isFromGps = $request->boolean('from_gps');
+        $isReset = $request->boolean('reset');
+        $isManualVillageSelection = $request->filled('village_id') && ! $isFromGps;
+        $gpsLat = $request->filled('gps_lat') ? (float) $request->input('gps_lat') : null;
+        $gpsLng = $request->filled('gps_lng') ? (float) $request->input('gps_lng') : null;
+
         $selectedVillage = $request->filled('village_id')
             ? ($allVillages->firstWhere('id', $request->integer('village_id'))
                 ?? Village::select(Village::LIST_COLUMNS)->with('district')->find($request->integer('village_id')))
@@ -95,6 +101,11 @@ class PublicMapController extends Controller
             'villages' => $villages,
             'villageIdByAdm4' => $villageIdByAdm4,
             'selectedVillage' => $selectedVillage,
+            'isManualVillageSelection' => $isManualVillageSelection,
+            'isFromGps' => $isFromGps,
+            'isReset' => $isReset,
+            'gpsLat' => $gpsLat,
+            'gpsLng' => $gpsLng,
             'verifiedReportsCount' => $verifiedReportsCount,
             'systemAlert' => $systemAlert,
             'evacuationGuidance' => $evacuationGuidance,

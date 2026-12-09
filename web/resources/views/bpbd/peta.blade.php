@@ -67,7 +67,13 @@
                     <span class="w-2.5 h-2.5 rounded-full bg-[#3A539F] animate-ping"></span>
                     <h2 class="text-sm font-extrabold text-[#1F2C5D]">Peta Spasial Kabupaten Sambas</h2>
                 </div>
-                <div class="flex items-center gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <button type="button"
+                            id="btn-bpbd-villages"
+                            onclick="toggleBpbdVillages()"
+                            class="px-2.5 py-1 rounded-xl font-bold border border-[#1F2C5D]/30 bg-[#1F2C5D] text-white hover:bg-[#3A539F] transition-colors cursor-pointer">
+                        Titik Desa (193)
+                    </button>
                     <button type="button"
                             id="btn-bpbd-kerawanan"
                             onclick="toggleBpbdKerawanan()"
@@ -92,7 +98,11 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-between text-xs text-[#829FB6] pt-1 gap-2">
-                <div class="flex items-center gap-4">
+                <div class="flex flex-wrap items-center gap-4">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 border border-[#1F2C5D] inline-block"></span>
+                        Titik 193 Desa (ML)
+                    </span>
                     <span class="flex items-center gap-1.5">
                         <span class="w-3 h-3 rounded-full bg-red-600 inline-block"></span>
                         Posko Evakuasi
@@ -213,8 +223,26 @@
         bpbdMapInstance = map;
         map.addControl(new maplibregl.NavigationControl(), 'top-right');
 
+        @php
+            $bpbdVillagePointsData = $districts->flatMap(function ($d) {
+                return $d->villages->filter(fn ($v) => $v->latitude !== null && $v->longitude !== null)->map(fn ($v) => [
+                    'id' => $v->id,
+                    'name' => $v->name,
+                    'district' => $d->name,
+                    'ml' => strtolower((string) ($v->susceptibility_level ?? 'belum')),
+                    'score' => $v->susceptibility_score !== null ? number_format((float) $v->susceptibility_score, 3) : '-',
+                    'hist_count' => (int) ($v->bpbd_flood_years_count ?? 0),
+                    'official_status' => strtoupper((string) ($v->official_alert_status ?? 'normal')),
+                    'lat' => (float) $v->latitude,
+                    'lng' => (float) $v->longitude,
+                ]);
+            })->values()->all();
+        @endphp
         const bpbdRasterBounds = @json($rasterBounds);
+        const bpbdVillagePointsData = @json($bpbdVillagePointsData);
         let bpbdKerawananVisible = true;
+        let bpbdVillagesVisible = true;
+        const bpbdVillageHoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
 
         map.on('load', () => {
             if (Array.isArray(bpbdRasterBounds) && bpbdRasterBounds.length === 4) {
@@ -233,7 +261,85 @@
                     }
                 });
             }
+
+            if (Array.isArray(bpbdVillagePointsData) && bpbdVillagePointsData.length) {
+                const villageFeatures = bpbdVillagePointsData.map(v => ({
+                    type: 'Feature',
+                    geometry: { type: 'Point', coordinates: [v.lng, v.lat] },
+                    properties: v
+                }));
+                map.addSource('bpbd-village-points', {
+                    type: 'geojson',
+                    data: { type: 'FeatureCollection', features: villageFeatures }
+                });
+                map.addLayer({
+                    id: 'bpbd-village-points-circle',
+                    type: 'circle',
+                    source: 'bpbd-village-points',
+                    paint: {
+                        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 4, 12, 6, 15, 7.5],
+                        'circle-color': [
+                            'match',
+                            ['get', 'ml'],
+                            'tinggi', '#DC2626',
+                            'sedang', '#D97706',
+                            'rendah', '#059669',
+                            '#1F2C5D'
+                        ],
+                        'circle-stroke-color': '#FFFFFF',
+                        'circle-stroke-width': 1.5,
+                        'circle-opacity': 0.92
+                    }
+                });
+
+                map.on('mouseenter', 'bpbd-village-points-circle', (e) => {
+                    map.getCanvas().style.cursor = 'pointer';
+                    const f = e.features && e.features[0];
+                    if (!f) return;
+                    const p = f.properties;
+                    bpbdVillageHoverPopup
+                        .setLngLat(f.geometry.coordinates)
+                        .setHTML(`<div style="font-size:11px;font-weight:700;color:#1F2C5D;">Desa ${escMapHtml(p.name)}<br><span style="font-weight:500;color:#64748B;">Kec. ${escMapHtml(p.district)} · ML ${escMapHtml(String(p.ml).toUpperCase())}</span></div>`)
+                        .addTo(map);
+                });
+                map.on('mouseleave', 'bpbd-village-points-circle', () => {
+                    map.getCanvas().style.cursor = '';
+                    bpbdVillageHoverPopup.remove();
+                });
+                map.on('click', 'bpbd-village-points-circle', (e) => {
+                    const f = e.features && e.features[0];
+                    if (!f) return;
+                    const p = f.properties;
+                    new maplibregl.Popup({ offset: 12 })
+                        .setLngLat(f.geometry.coordinates)
+                        .setHTML(`
+                            <div style="font-size:11.5px;line-height:1.45;color:#1F2C5D;">
+                                <strong style="font-size:13px;">Desa ${escMapHtml(p.name)}</strong><br>
+                                <span style="color:#64748B;">Kec. ${escMapHtml(p.district)}, Sambas</span>
+                                <hr style="margin:5px 0;border-color:#EEF2F8;">
+                                <div><strong>Kerawanan ML:</strong> ${escMapHtml(String(p.ml).toUpperCase())} (${escMapHtml(p.score)})</div>
+                                <div><strong>Riwayat BPBD:</strong> ${Number(p.hist_count) > 0 ? p.hist_count + ' thn banjir' : '0 thn tercatat'}</div>
+                                <div><strong>Status Resmi:</strong> ${escMapHtml(p.official_status)}</div>
+                                <a href="/?village_id=${p.id}" target="_blank" style="display:inline-block;margin-top:5px;padding:3px 8px;border-radius:8px;background:#1F2C5D;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">Buka di Peta Publik ↗</a>
+                            </div>
+                        `)
+                        .addTo(map);
+                });
+            }
         });
+
+        window.toggleBpbdVillages = function () {
+            if (!bpbdMapInstance || !bpbdMapInstance.getLayer('bpbd-village-points-circle')) return;
+            bpbdVillagesVisible = !bpbdVillagesVisible;
+            bpbdMapInstance.setLayoutProperty('bpbd-village-points-circle', 'visibility', bpbdVillagesVisible ? 'visible' : 'none');
+            const btn = document.getElementById('btn-bpbd-villages');
+            if (btn) {
+                btn.classList.toggle('bg-[#1F2C5D]', bpbdVillagesVisible);
+                btn.classList.toggle('text-white', bpbdVillagesVisible);
+                btn.classList.toggle('bg-[#EEF2F8]', !bpbdVillagesVisible);
+                btn.classList.toggle('text-[#1F2C5D]', !bpbdVillagesVisible);
+            }
+        };
 
         window.toggleBpbdKerawanan = function () {
             if (!bpbdMapInstance || !bpbdMapInstance.getLayer('bpbd-kerawanan-raster-layer')) return;

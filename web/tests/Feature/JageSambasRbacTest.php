@@ -918,4 +918,37 @@ class JageSambasRbacTest extends TestCase
         $desaDashHtml = $this->actingAs($this->operatorTebas)->get('/desa/dashboard')->assertOk()->getContent();
         $this->assertStringContainsString('maxzoom: 19', $desaDashHtml);
     }
+
+    public function test_maps_render_193_village_points_empty_initial_search_and_gps_auto_zoom(): void
+    {
+        Cache::flush();
+
+        // 1. Buka '/' tanpa village_id -> kotak pencarian awal kosong (allowEmpty=1), render titik 193 desa & autoLocateOnLoad
+        $initialHtml = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('data-vs-allowempty="1"', $initialHtml);
+        $this->assertMatchesRegularExpression('/id="public-map-village_search"\s+value=""/', $initialHtml);
+        $this->assertStringContainsString('village-points-circle', $initialHtml);
+        $this->assertStringContainsString('toggleVillagePointsLayer', $initialHtml);
+        $this->assertStringContainsString('autoLocateOnLoad', $initialHtml);
+
+        // 2. Buka '/' dari hasil auto-GPS (?village_id=...&from_gps=1&...) -> sidebar tampilkan "Lokasi Anda Saat Ini", kotak pencarian tetap kosong
+        $gpsHtml = $this->get('/?village_id=' . $this->pemangkatKota->id . '&from_gps=1&gps_lat=1.17&gps_lng=108.97')
+            ->assertOk()
+            ->getContent();
+        $this->assertStringContainsString('Lokasi Anda Saat Ini', $gpsHtml);
+        $this->assertMatchesRegularExpression('/id="public-map-village_search"\s+value=""/', $gpsHtml);
+
+        // 3. Buka '/' dari pencarian manual (?village_id=...) -> kotak pencarian terisi nama desa yang dicari
+        $manualHtml = $this->get('/?village_id=' . $this->pemangkatKota->id)->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/id="public-map-village_search"\s+value="Desa Pemangkat Kota, Kec\. Pemangkat"/', $manualHtml);
+
+        // 4. Peta Admin BPBD & Operator Desa memuat titik desa Sambas
+        $bpbdPetaHtml = $this->actingAs($this->adminBpbd)->get('/bpbd/peta')->assertOk()->getContent();
+        $this->assertStringContainsString('bpbd-village-points-circle', $bpbdPetaHtml);
+        $this->assertStringContainsString('toggleBpbdVillages', $bpbdPetaHtml);
+
+        $desaDashHtml = $this->actingAs($this->operatorTebas)->get('/desa/dashboard')->assertOk()->getContent();
+        $this->assertStringContainsString('desa-village-points-circle', $desaDashHtml);
+        $this->assertStringContainsString('toggleDesaVillages', $desaDashHtml);
+    }
 }

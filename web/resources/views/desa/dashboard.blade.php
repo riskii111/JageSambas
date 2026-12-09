@@ -94,7 +94,13 @@
                     <p class="text-xs text-slate-500">Visualisasi sebaran titik laporan banjir warga dan pusat komando wilayah desa</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button"
+                        id="btn-desa-villages"
+                        onclick="toggleDesaVillages()"
+                        class="px-3 py-1 rounded-xl bg-[#1A1D2E] hover:bg-[#35ACBE] text-white text-xs font-bold transition-colors cursor-pointer">
+                    Titik Desa (193)
+                </button>
                 <span class="px-3 py-1 rounded-xl bg-[#7DE2DF]/15 text-[#1A1D2E] text-xs font-extrabold flex items-center gap-1.5 shadow-2xs border border-[#7DE2DF]/40">
                     <span>📍 GPS: {{ number_format((float)$village->latitude, 4) }}, {{ number_format((float)$village->longitude, 4) }}</span>
                 </span>
@@ -341,9 +347,105 @@
             @endif
         @endforeach
 
-        // Pastikan map.resize() dipanggil agar tampilan peta tidak terpotong
-        map.on('load', function () {
+        let desaVillagesVisible = true;
+        const desaVillageHoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
+        const escDesaPopup = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+        window.toggleDesaVillages = function () {
+            if (!map.getLayer('desa-village-points-circle')) return;
+            desaVillagesVisible = !desaVillagesVisible;
+            map.setLayoutProperty('desa-village-points-circle', 'visibility', desaVillagesVisible ? 'visible' : 'none');
+            const btn = document.getElementById('btn-desa-villages');
+            if (btn) {
+                btn.classList.toggle('bg-[#1A1D2E]', desaVillagesVisible);
+                btn.classList.toggle('text-white', desaVillagesVisible);
+                btn.classList.toggle('bg-slate-100', !desaVillagesVisible);
+                btn.classList.toggle('text-[#1A1D2E]', !desaVillagesVisible);
+            }
+        };
+
+        // Pastikan map.resize() dipanggil & muat titik 193 desa se-Sambas
+        map.on('load', async function () {
             map.resize();
+            try {
+                const res = await fetch("{{ route('public.map-data') }}");
+                const data = await res.json();
+                const features = (data.villages || [])
+                    .filter(v => v.longitude !== null && v.latitude !== null)
+                    .map(v => ({
+                        type: 'Feature',
+                        geometry: { type: 'Point', coordinates: [Number(v.longitude), Number(v.latitude)] },
+                        properties: {
+                            id: v.id,
+                            name: v.name,
+                            district: v.district || '-',
+                            ml: String(v.susceptibility_level || 'belum').toLowerCase(),
+                            score: v.susceptibility_score !== null && v.susceptibility_score !== undefined ? Number(v.susceptibility_score).toFixed(3) : '-',
+                            hist_count: Number(v.bpbd_flood_years_count || 0)
+                        }
+                    }));
+
+                if (features.length && !map.getSource('desa-village-points')) {
+                    map.addSource('desa-village-points', {
+                        type: 'geojson',
+                        data: { type: 'FeatureCollection', features }
+                    });
+                    map.addLayer({
+                        id: 'desa-village-points-circle',
+                        type: 'circle',
+                        source: 'desa-village-points',
+                        paint: {
+                            'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 4, 12, 6, 15, 7.5],
+                            'circle-color': [
+                                'match',
+                                ['get', 'ml'],
+                                'tinggi', '#DC2626',
+                                'sedang', '#D97706',
+                                'rendah', '#059669',
+                                '#1A1D2E'
+                            ],
+                            'circle-stroke-color': '#FFFFFF',
+                            'circle-stroke-width': 1.5,
+                            'circle-opacity': 0.90
+                        }
+                    });
+
+                    map.on('mouseenter', 'desa-village-points-circle', (e) => {
+                        map.getCanvas().style.cursor = 'pointer';
+                        const f = e.features && e.features[0];
+                        if (!f) return;
+                        const p = f.properties;
+                        desaVillageHoverPopup
+                            .setLngLat(f.geometry.coordinates)
+                            .setHTML(`<div style="font-size:11px;font-weight:700;color:#1A1D2E;">Desa ${escDesaPopup(p.name)}<br><span style="font-weight:500;color:#64748B;">Kec. ${escDesaPopup(p.district)} · ML ${escDesaPopup(String(p.ml).toUpperCase())}</span></div>`)
+                            .addTo(map);
+                    });
+                    map.on('mouseleave', 'desa-village-points-circle', () => {
+                        map.getCanvas().style.cursor = '';
+                        desaVillageHoverPopup.remove();
+                    });
+                    map.on('click', 'desa-village-points-circle', (e) => {
+                        const f = e.features && e.features[0];
+                        if (!f) return;
+                        const p = f.properties;
+                        new maplibregl.Popup({ offset: 12 })
+                            .setLngLat(f.geometry.coordinates)
+                            .setHTML(`
+                                <div style="font-size:11.5px;line-height:1.45;color:#1A1D2E;">
+                                    <strong style="font-size:13px;">Desa ${escDesaPopup(p.name)}</strong><br>
+                                    <span style="color:#64748B;">Kec. ${escDesaPopup(p.district)}, Sambas</span>
+                                    <hr style="margin:5px 0;border-color:#E2E8F0;">
+                                    <div><strong>Kerawanan ML:</strong> ${escDesaPopup(String(p.ml).toUpperCase())} (${escDesaPopup(p.score)})</div>
+                                    <div><strong>Riwayat BPBD:</strong> ${Number(p.hist_count) > 0 ? p.hist_count + ' thn banjir' : '0 thn tercatat'}</div>
+                                    <a href="/?village_id=${p.id}" target="_blank" style="display:inline-block;margin-top:5px;padding:3px 8px;border-radius:8px;background:#35ACBE;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">Buka di Peta Publik ↗</a>
+                                </div>
+                            `)
+                            .addTo(map);
+                    });
+                }
+            } catch (err) {
+                console.warn('Gagal memuat titik desa Sambas:', err);
+            }
         });
 
         setTimeout(function () {

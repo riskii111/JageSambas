@@ -301,6 +301,11 @@
                 allBtn.addEventListener('mousedown', function (e) {
                     e.preventDefault();
                     dropdown.classList.add('hidden');
+                    if (autoSubmit && hidden.form) {
+                        setSelection(null, false);
+                        window.location.href = (hidden.form.getAttribute('action') || window.location.pathname) + '?reset=1';
+                        return;
+                    }
                     setSelection(null, true);
                 });
                 listEl.appendChild(allBtn);
@@ -397,6 +402,15 @@
                 activeIdx = Math.max(0, activeIdx - 1);
                 highlightOpt(opts);
             } else if (e.key === 'Enter') {
+                if (input.value.trim() === '' && activeIdx < 0) {
+                    e.preventDefault();
+                    dropdown.classList.add('hidden');
+                    setSelection(null, false);
+                    if (allowEmpty && autoSubmit && hidden.form) {
+                        window.location.href = (hidden.form.getAttribute('action') || window.location.pathname) + '?reset=1';
+                    }
+                    return;
+                }
                 if (!dropdown.classList.contains('hidden') && opts.length > 0) {
                     e.preventDefault();
                     const pick = activeIdx >= 0 ? filtered[activeIdx] : filtered[0];
@@ -444,14 +458,18 @@
                 e.preventDefault();
             });
             clearBtn.addEventListener('click', function () {
-                // Kosongkan input agar pengguna bisa langsung mengetik/memilih desa lain tanpa me-reload halaman
+                // Kosongkan input agar pengguna bisa langsung mengetik atau tekan Enter untuk reset ke seluruh Sambas
                 setSelection(null, false);
                 if (!autoSubmit && onSelectName && typeof window[onSelectName] === 'function') {
                     window[onSelectName](null, hidden, root, '');
                 }
                 input.focus();
-                renderList('');
-                dropdown.classList.remove('hidden');
+                if (allowEmpty && autoSubmit) {
+                    dropdown.classList.add('hidden');
+                } else {
+                    renderList('');
+                    dropdown.classList.remove('hidden');
+                }
             });
         }
 
