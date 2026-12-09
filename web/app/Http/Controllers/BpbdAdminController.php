@@ -9,6 +9,7 @@ use App\Models\FloodReport;
 use App\Models\SusceptibilityModel;
 use App\Models\User;
 use App\Models\Village;
+use App\Services\BmkgWeatherService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -17,7 +18,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BpbdAdminController extends Controller
 {
-    public function dashboard(): View
+    public function dashboard(BmkgWeatherService $bmkg): View
     {
         $villages = Village::select(Village::LIST_COLUMNS)
             ->with('district')
@@ -25,37 +26,15 @@ class BpbdAdminController extends Controller
             ->orderBy('name')
             ->get();
 
-        $rows = Cache::remember('bpbd_weather_rows_v3', 60, function () {
-            return \App\Models\WeatherObservation::join('villages', 'villages.id', '=', 'weather_observations.village_id')
-                ->select([
-                    'weather_observations.id',
-                    'weather_observations.village_id',
-                    'weather_observations.forecast_time',
-                    'weather_observations.weather_condition',
-                    'weather_observations.rainfall_mm',
-                    'weather_observations.temperature_c',
-                    'weather_observations.humidity_pct',
-                    'weather_observations.source',
-                    'weather_observations.fetched_at',
-                    'villages.district_id',
-                ])
-                ->orderByDesc('weather_observations.forecast_time')
-                ->get();
-        });
-        $districtWeather = [];
-        $villageWeather = [];
-        foreach ($rows as $w) {
-            if (! isset($villageWeather[$w->village_id])) {
-                $villageWeather[$w->village_id] = $w;
-            }
-            $did = $w->district_id;
-            if ($did && ! isset($districtWeather[$did])) {
-                $districtWeather[$did] = $w;
-            }
-        }
+        $districtWeather = $bmkg->resolveCurrentDistrictWeatherMap();
+        $latestFetchedWib = collect($districtWeather)
+            ->sortByDesc('fetched_at')
+            ->first()['fetched_at_wib'] ?? null;
+        $staleDistricts = collect($districtWeather)->where('is_stale', true)->count();
 
-        $villages->each(function (Village $v) use ($villageWeather, $districtWeather): void {
-            $v->setRelation('latestWeather', $villageWeather[$v->id] ?? ($districtWeather[$v->district_id] ?? null));
+        $villages->each(function (Village $v) use ($districtWeather): void {
+            $wArr = $districtWeather[$v->district_id] ?? null;
+            $v->setRelation('latestWeather', $wArr ? new \App\Models\WeatherObservation($wArr) : null);
         });
 
         $publishedModel = SusceptibilityModel::where('status', 'published')->latest('published_at')->first();
@@ -65,6 +44,13 @@ class BpbdAdminController extends Controller
             ? (json_decode((string) file_get_contents($historyPath), true) ?: null)
             : null;
 
+        $kalbarNowcast = $bmkg->fetchKalbarNowcast();
+        $bmkgStatus = [
+            'districts_covered' => count($districtWeather),
+            'latest_fetched_wib' => $latestFetchedWib,
+            'stale_districts' => $staleDistricts,
+        ];
+
         $kpis = [
             'total_reports' => FloodReport::count(),
             'verified_reports' => FloodReport::where('status', FloodReport::STATUS_TERVERIFIKASI)->count(),
@@ -72,7 +58,7 @@ class BpbdAdminController extends Controller
             'active_operators' => User::where('role', User::ROLE_OPERATOR_DESA)->where('is_active', true)->count(),
         ];
 
-        return view('bpbd.dashboard', compact('villages', 'publishedModel', 'kpis', 'floodHistory'));
+        return view('bpbd.dashboard', compact('villages', 'publishedModel', 'kpis', 'floodHistory', 'bmkgStatus', 'kalbarNowcast'));
     }
 
     public function laporan(Request $request): View
@@ -99,6 +85,53 @@ class BpbdAdminController extends Controller
             'reports' => $reports,
             'statusLabels' => FloodReport::statusLabels(),
         ]);
+    }
+
+    public function verifyReport(Request $request, FloodReport $floodReport): RedirectResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', 'in:' . implode(',', array_keys(FloodReport::statusLabels()))],
+            'verifier_note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $floodReport->update([
+            'status' => $data['status'],
+            'verifier_note' => $data['verifier_note'] ?? $floodReport->verifier_note,
+            'verified_by' => $request->user()->id,
+            'verified_at' => in_array($data['status'], [FloodReport::STATUS_TERVERIFIKASI, FloodReport::STATUS_DITOLAK], true)
+                ? now()
+                : $floodReport->verified_at,
+        ]);
+
+        AuditLog::record(
+            $request->user()->id,
+            'bpbd_verify_report',
+            "Admin BPBD memperbarui status laporan {$floodReport->report_code} menjadi {$data['status']}",
+            $floodReport,
+            ['village_id' => $floodReport->village_id, 'status' => $data['status']]
+        );
+
+        FloodReport::flushPublicCaches($floodReport->village_id);
+
+        return back()->with('success', "Status laporan {$floodReport->report_code} diperbarui menjadi " . (FloodReport::statusLabels()[$data['status']] ?? $data['status']) . '.');
+    }
+
+    public function syncBmkg(Request $request, BmkgWeatherService $bmkg): RedirectResponse
+    {
+        $res = $bmkg->syncDistrictForecasts(19);
+        BmkgWeatherService::flushWeatherCaches();
+
+        AuditLog::record(
+            $request->user()->id,
+            'sync_bmkg_weather',
+            "Sinkronisasi prakiraan cuaca BMKG {$res['districts_succeeded']}/{$res['districts_attempted']} kecamatan ({$res['slots_saved']} slot)",
+            null,
+            $res
+        );
+
+        return redirect()
+            ->route('bpbd.dashboard')
+            ->with('success', "Sinkronisasi BMKG selesai: {$res['slots_saved']} slot diperbarui dari {$res['districts_succeeded']}/{$res['districts_attempted']} kecamatan ({$res['synced_at_wib']}).");
     }
 
     public function updateAlertStatus(Request $request, Village $village): RedirectResponse

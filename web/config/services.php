@@ -40,4 +40,9 @@ return [
         'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
     ],
 
+    'bmkg' => [
+        'base_url' => env('BMKG_API_BASE_URL', 'https://api.bmkg.go.id/publik/prakiraan-cuaca'),
+        'allow_live_nowcast_in_tests' => false,
+    ],
+
 ];

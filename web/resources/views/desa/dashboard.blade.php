@@ -292,6 +292,7 @@
                         type: 'raster',
                         tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
                         tileSize: 256,
+                        maxzoom: 19,
                         attribution: '&copy; OpenStreetMap'
                     }
                 },
@@ -304,7 +305,8 @@
                 }]
             },
             center: [villageLng, villageLat],
-            zoom: 13
+            zoom: 13,
+            maxZoom: 19
         });
 
         map.addControl(new maplibregl.NavigationControl(), 'top-right');

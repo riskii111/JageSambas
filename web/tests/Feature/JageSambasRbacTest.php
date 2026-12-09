@@ -771,4 +771,151 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('91,1%', $answer);
         $this->assertContains('Rekap Kejadian Bencana BPBD 2017–2025', $resAssistant->json('sources') ?? []);
     }
+
+    public function test_bmkg_service_selects_nearest_current_slot_and_bpbd_can_sync_and_verify_reports_with_instant_cache_clear(): void
+    {
+        // 1. Pastikan slot cuaca 3-jaman yang PALING DEKAT waktu sekarang terpilih (bukan 2 hari ke depan)
+        WeatherObservation::create([
+            'village_id' => $this->pemangkatKota->id,
+            'forecast_time' => now()->addHours(1),
+            'weather_condition' => 'Hujan Sedang',
+            'rainfall_mm' => 18.0,
+            'source' => 'BMKG (api.bmkg.go.id)',
+            'fetched_at' => now(),
+        ]);
+        WeatherObservation::create([
+            'village_id' => $this->pemangkatKota->id,
+            'forecast_time' => now()->addDays(2),
+            'weather_condition' => 'Cerah Berawan',
+            'rainfall_mm' => 0.0,
+            'source' => 'BMKG (api.bmkg.go.id)',
+            'fetched_at' => now(),
+        ]);
+
+        Cache::flush();
+        $bmkg = app(\App\Services\BmkgWeatherService::class);
+        $weatherMap = $bmkg->resolveCurrentDistrictWeatherMap();
+        $pemangkatWeather = $weatherMap[$this->pemangkatKota->district_id] ?? null;
+
+        $this->assertNotNull($pemangkatWeather);
+        $this->assertSame('Hujan Sedang', $pemangkatWeather['weather_condition']);
+        $this->assertSame(18.0, $pemangkatWeather['rainfall_mm']);
+        $this->assertFalse($pemangkatWeather['is_stale']);
+
+        // 2. Laporan warga di desa tanpa Operator Desa (Pemangkat Kota) dapat diverifikasi Admin BPBD & langsung tembus cache
+        $this->getJson('/api/public/map-data')->assertOk(); // hangatkan cache peta
+
+        $pendingReport = FloodReport::create([
+            'report_code' => 'JS-BPBD-VER-01',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->pemangkatKota->id,
+            'latitude' => 1.1705,
+            'longitude' => 108.9705,
+            'water_level' => 'sepinggang',
+            'description' => 'Air setinggi pinggang di jalan utama Pemangkat Kota.',
+            'status' => FloodReport::STATUS_MENUNGGU,
+        ]);
+
+        // Warga & Operator Tebas tidak boleh memverifikasi lewat rute BPBD
+        $this->actingAs($this->warga)
+            ->patch("/bpbd/laporan/{$pendingReport->id}/verifikasi", ['status' => FloodReport::STATUS_TERVERIFIKASI])
+            ->assertForbidden();
+        $this->actingAs($this->operatorTebas)
+            ->patch("/bpbd/laporan/{$pendingReport->id}/verifikasi", ['status' => FloodReport::STATUS_TERVERIFIKASI])
+            ->assertForbidden();
+
+        // Admin BPBD memverifikasi laporan -> audit log & cache terhapus seketika
+        $this->actingAs($this->adminBpbd)
+            ->patch("/bpbd/laporan/{$pendingReport->id}/verifikasi", [
+                'status' => FloodReport::STATUS_TERVERIFIKASI,
+                'verifier_note' => 'Terverifikasi eskalasi BPBD.',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('flood_reports', [
+            'id' => $pendingReport->id,
+            'status' => FloodReport::STATUS_TERVERIFIKASI,
+            'verified_by' => $this->adminBpbd->id,
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $this->adminBpbd->id,
+            'action' => 'bpbd_verify_report',
+        ]);
+
+        // Segera terlihat pada /api/public/map-data tanpa menunggu TTL cache
+        $mapAfterVerify = $this->getJson('/api/public/map-data')->assertOk()->getContent();
+        $this->assertStringContainsString('JS-BPBD-VER-01', $mapAfterVerify);
+
+        // 3. RBAC & sinkronisasi manual BMKG oleh Admin BPBD
+        $this->actingAs($this->operatorTebas)->post('/bpbd/bmkg/sync')->assertForbidden();
+
+        Http::fake([
+            'api.bmkg.go.id/*' => Http::response([
+                'data' => [[
+                    'cuaca' => [[
+                        [
+                            'local_datetime' => now('Asia/Jakarta')->addHour()->format('Y-m-d H:i:s'),
+                            'weather_desc' => 'Hujan Ringan',
+                            'tp' => 4.2,
+                            't' => 28,
+                            'hu' => 86,
+                        ],
+                    ]],
+                ]],
+            ], 200),
+        ]);
+
+        $this->actingAs($this->adminBpbd)
+            ->post('/bpbd/bmkg/sync')
+            ->assertRedirect('/bpbd/dashboard');
+
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $this->adminBpbd->id,
+            'action' => 'sync_bmkg_weather',
+        ]);
+    }
+
+    public function test_public_map_and_forms_include_maxzoom_clickable_villages_gmaps_backup_and_gps_autodetect(): void
+    {
+        EvacuationPost::create([
+            'village_id' => $this->pemangkatKota->id,
+            'name' => 'Pos Lapangan Pemangkat Kota',
+            'post_category' => 'Pos Lapangan',
+            'latitude' => 1.1790,
+            'longitude' => 108.9750,
+            'capacity' => 250,
+            'occupancy' => 0,
+            'status' => 'aktif',
+            'source_note' => 'Renkon Banjir BPBD Kab. Sambas 2026–2028',
+        ]);
+
+        Cache::flush();
+
+        // 1. Peta publik: maxzoom basemap, poligon klik desa, sungai, Google Maps backup, & Stamet Singkawang
+        $publicHtml = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('maxzoom: 17', $publicHtml);
+        $this->assertStringContainsString('maxzoom: 19', $publicHtml);
+        $this->assertStringContainsString('batas_desa_kerawanan_sambas.geojson', $publicHtml);
+        $this->assertStringContainsString('sungai_hydrorivers_sambas.geojson', $publicHtml);
+        $this->assertStringContainsString('google.com/maps/dir', $publicHtml);
+        $this->assertStringContainsString('stamet-singkawang.bmkg.go.id', $publicHtml);
+        $this->assertStringContainsString('H08_EH_Kalbar.png', $publicHtml);
+
+        // 2. Halaman Posko: maxzoom + tombol Google Maps
+        $poskoHtml = $this->get('/posko-evakuasi')->assertOk()->getContent();
+        $this->assertStringContainsString('maxzoom: 19', $poskoHtml);
+        $this->assertStringContainsString('google.com/maps/dir', $poskoHtml);
+
+        // 3. Form Lapor Warga: maxzoom + auto-deteksi desa dari GPS
+        $laporHtml = $this->actingAs($this->warga)->get('/lapor')->assertOk()->getContent();
+        $this->assertStringContainsString('maxzoom: 19', $laporHtml);
+        $this->assertStringContainsString('detectAndSyncVillage', $laporHtml);
+
+        // 4. Peta Admin BPBD & Dashboard Operator Desa: source maxzoom 19
+        $bpbdPetaHtml = $this->actingAs($this->adminBpbd)->get('/bpbd/peta')->assertOk()->getContent();
+        $this->assertStringContainsString('maxzoom: 19', $bpbdPetaHtml);
+
+        $desaDashHtml = $this->actingAs($this->operatorTebas)->get('/desa/dashboard')->assertOk()->getContent();
+        $this->assertStringContainsString('maxzoom: 19', $desaDashHtml);
+    }
 }

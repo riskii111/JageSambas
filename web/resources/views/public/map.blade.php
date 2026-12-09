@@ -140,9 +140,23 @@
                             Medan
                         </button>
                     </div>
-                    <button type="button" id="btn-toggle-kerawanan" onclick="toggleKerawananLayer()"
-                            class="px-2.5 py-1 rounded-xl text-xs font-bold border border-[#375534]/30 bg-[#375534] text-white hover:bg-[#0F2A1D] transition-colors cursor-pointer">
-                        Zona Kerawanan
+                    <div class="inline-flex rounded-xl border border-[#AEC3B0]/60 bg-[#F8FAF9] p-0.5 text-[11px] font-bold">
+                        <button type="button" data-thematic="raster" onclick="setThematicLayer('raster')"
+                                class="thematic-btn px-2 py-0.5 rounded-lg bg-[#375534] text-white cursor-pointer transition-colors">
+                            Raster ML
+                        </button>
+                        <button type="button" data-thematic="krb" onclick="setThematicLayer('krb')"
+                                class="thematic-btn px-2 py-0.5 rounded-lg text-[#0F2A1D] hover:bg-[#E3EED4] cursor-pointer transition-colors">
+                            KRB BPBD
+                        </button>
+                        <button type="button" data-thematic="history" onclick="setThematicLayer('history')"
+                                class="thematic-btn px-2 py-0.5 rounded-lg text-[#0F2A1D] hover:bg-[#E3EED4] cursor-pointer transition-colors">
+                            Riwayat 2017–25
+                        </button>
+                    </div>
+                    <button type="button" id="btn-toggle-river" onclick="toggleRiverLayer()"
+                            class="px-2.5 py-1 rounded-xl text-xs font-bold border border-[#AEC3B0]/50 bg-[#F8FAF9] text-[#0F2A1D] hover:bg-[#E3EED4] transition-colors cursor-pointer">
+                        Sungai
                     </button>
                     <button type="button" id="btn-toggle-das" onclick="toggleDasLayer()"
                             class="px-2.5 py-1 rounded-xl text-xs font-bold border border-[#AEC3B0]/50 bg-[#F8FAF9] text-[#0F2A1D] hover:bg-[#E3EED4] transition-colors cursor-pointer">
@@ -173,22 +187,29 @@
                 </div>
 
                 <!-- Floating Legenda di Atas Peta (Pojok Kiri Bawah) -->
-                <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur-md border border-[#AEC3B0]/50 rounded-2xl p-2.5 shadow-lg flex flex-wrap items-center gap-3 text-xs font-semibold text-[#0F2A1D] z-10">
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-full bg-red-600 shadow-sm animate-pulse"></span> Titik Banjir Terverifikasi
-                    </span>
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-full bg-sky-600 shadow-sm"></span> Posko Evakuasi
-                    </span>
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-sm bg-red-500/80 border border-red-700/40"></span> Tinggi
-                    </span>
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-sm bg-amber-400/85 border border-amber-600/40"></span> Sedang
-                    </span>
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-sm bg-emerald-500/80 border border-emerald-700/40"></span> Rendah
-                    </span>
+                <div id="map-legend" class="absolute bottom-3 left-3 max-w-[92%] bg-white/95 backdrop-blur-md border border-[#AEC3B0]/50 rounded-2xl p-2.5 shadow-lg space-y-1 text-xs font-semibold text-[#0F2A1D] z-10">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-purple-600 ring-2 ring-purple-300 shadow-sm animate-pulse"></span> Banjir Terverifikasi
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-sky-600 shadow-sm"></span> Posko Evakuasi
+                        </span>
+                        <span id="legend-scale-items" class="flex flex-wrap items-center gap-2.5">
+                            <span class="flex items-center gap-1">
+                                <span class="w-3 h-3 rounded-sm bg-red-500/80 border border-red-700/40"></span> Tinggi
+                            </span>
+                            <span class="flex items-center gap-1">
+                                <span class="w-3 h-3 rounded-sm bg-amber-400/85 border border-amber-600/40"></span> Sedang
+                            </span>
+                            <span class="flex items-center gap-1">
+                                <span class="w-3 h-3 rounded-sm bg-emerald-500/80 border border-emerald-700/40"></span> Rendah
+                            </span>
+                        </span>
+                    </div>
+                    <p id="legend-note" class="text-[10px] font-normal text-[#6B9071] leading-tight">
+                        Zona warna = kerawanan relatif (~120m/piksel), bukan kejadian aktif. Klik poligon desa di peta untuk detail.
+                    </p>
                 </div>
 
                 <!-- Floating Panel Info Rute Evakuasi (Muncul saat Rute Aktif) -->
@@ -208,6 +229,13 @@
                                 class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-[11px] font-bold transition-colors cursor-pointer">
                             📡 Lacak GPS
                         </button>
+                        <a id="evac-gmaps-link"
+                           href="https://www.google.com/maps/dir/?api=1&destination=1.363290,109.325049&travelmode=driving"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors">
+                            🗺️ Buka Google Maps ↗
+                        </a>
                     </div>
                 </div>
             </div>
@@ -249,8 +277,24 @@
                         </span>
                     </div>
                     <p class="text-xs text-[#0F2A1D]/80 leading-relaxed">
-                        Tingkat kerawanan historis wilayah berbasis tutupan lahan, kemiringan lereng, dan jarak aliran sungai Sambas.
+                        Kerawanan <strong>relatif</strong> antar wilayah Sambas (~120m/piksel) berbasis elevasi bare-earth FABDEM 30m, curah hujan BPBD, tutupan lahan, kemiringan lereng, &amp; jarak sungai.
                     </p>
+                    <div class="grid grid-cols-2 gap-1.5 text-[11px] bg-[#F8FAF9] border border-[#AEC3B0]/30 rounded-2xl p-2.5">
+                        <div>
+                            <span class="text-[#6B9071] block text-[10px]">Skor ML · Zona Merah</span>
+                            <span class="font-extrabold text-[#0F2A1D]">
+                                {{ $selectedVillage->susceptibility_score !== null ? number_format((float) $selectedVillage->susceptibility_score, 3) : '-' }}
+                                ({{ $selectedVillage->high_risk_area_pct !== null ? number_format((float) $selectedVillage->high_risk_area_pct, 1) . '%' : '-' }})
+                            </span>
+                        </div>
+                        <div>
+                            <span class="text-[#6B9071] block text-[10px]">Elevasi · Jarak Sungai</span>
+                            <span class="font-extrabold text-[#0F2A1D]">
+                                {{ $selectedVillage->elevasi_m !== null ? number_format((float) $selectedVillage->elevasi_m, 1) . ' m' : '-' }}
+                                · {{ $selectedVillage->jarak_sungai_m !== null ? number_format((float) $selectedVillage->jarak_sungai_m, 0) . ' m' : '-' }}
+                            </span>
+                        </div>
+                    </div>
 
                     @php
                         $histCount = (int) ($selectedVillage->bpbd_flood_years_count ?? 0);
@@ -292,16 +336,24 @@
                     </div>
                 </div>
 
-                <!-- Kartu 3: Kondisi Cuaca BMKG & Pasut BIG (Highlight Cream #E3EED4) -->
+                <!-- Kartu 3: Kondisi Cuaca BMKG, Stamet Singkawang & Pasut BIG -->
                 <div class="bg-[#F8FAF9] border border-[#AEC3B0]/50 rounded-3xl p-4 shadow-sm space-y-2.5">
-                    <div class="flex items-center justify-between">
+                    @php
+                        $lw = $selectedVillage->latestWeather;
+                        $isWeatherStale = ! empty($weatherMeta['is_stale']);
+                        $forecastWib = $weatherMeta['forecast_time_wib'] ?? null;
+                        $fetchedWib = $weatherMeta['fetched_at_wib'] ?? null;
+                        $nowcastStatus = $kalbarNowcast['status'] ?? 'kondusif';
+                    @endphp
+                    <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-bold text-[#375534] flex items-center gap-1.5">
                             <span>🌦️</span> 2. Kondisi Harian (BMKG &amp; BIG)
                         </span>
-                        <span class="text-[10px] font-semibold text-[#6B9071] bg-white px-2 py-0.5 rounded-md border border-[#AEC3B0]/30">Live Sync</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border {{ $isWeatherStale ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-white text-[#6B9071] border-[#AEC3B0]/30' }}">
+                            {{ $isWeatherStale ? 'Perlu Sinkronisasi' : 'Prakiraan 3-Jam' }}
+                        </span>
                     </div>
                     <div class="bg-white rounded-2xl p-3 border border-[#AEC3B0]/30 space-y-1.5">
-                        @php $lw = $selectedVillage->latestWeather; @endphp
                         <p class="text-xs text-[#0F2A1D] font-bold">
                             Cuaca BMKG:
                             <span class="text-[#375534] font-extrabold">
@@ -312,9 +364,44 @@
                                 @endif
                             </span>
                         </p>
+                        @if($forecastWib || $fetchedWib)
+                            <p class="text-[10px] text-[#6B9071]">
+                                @if($forecastWib) Slot: <strong>{{ $forecastWib }}</strong> @endif
+                                @if($fetchedWib) · Update: {{ $fetchedWib }} @endif
+                            </p>
+                        @endif
                         <p class="text-[11px] text-[#6B9071]">
                             Pasang Surut: {{ $selectedVillage->is_coastal ? 'Wilayah Pesisir / Zona III Rob (pantau BIG Pemangkat)' : 'Wilayah Pedalaman (Tidak Terdampak Pasut Laut Langsung)' }}
                         </p>
+
+                        <div class="pt-1.5 mt-1 border-t border-[#AEC3B0]/25 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2 text-[10px]">
+                                <span class="font-bold text-[#0F2A1D]">Peringatan Dini Kalbar (Stamet Singkawang):</span>
+                                <span class="px-2 py-0.5 rounded-full font-extrabold border {{ $nowcastStatus === 'peringatan' ? 'bg-red-100 text-red-800 border-red-300' : 'bg-emerald-50 text-emerald-800 border-emerald-200' }}">
+                                    {{ $nowcastStatus === 'peringatan' ? 'Peringatan Dini' : ($nowcastStatus === 'offline' ? 'Rujuk BMKG' : 'Kondusif') }}
+                                </span>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                                <a href="https://stamet-singkawang.bmkg.go.id/#prakiraan-cuaca"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="font-bold text-sky-700 hover:underline">
+                                    Cek Stamet Singkawang ↗
+                                </a>
+                                <button type="button"
+                                        onclick="document.getElementById('himawari-sat-box')?.classList.toggle('hidden')"
+                                        class="font-bold text-[#375534] hover:underline cursor-pointer">
+                                    🛰️ Citra Satelit Himawari-9
+                                </button>
+                            </div>
+                            <div id="himawari-sat-box" class="hidden pt-1 space-y-1">
+                                <img src="https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_EH_Kalbar.png"
+                                     alt="Citra Satelit Awan Himawari-9 Kalimantan Barat (BMKG)"
+                                     loading="lazy"
+                                     class="w-full rounded-xl border border-[#AEC3B0]/40 bg-slate-900">
+                                <p class="text-[9px] text-[#6B9071]">Citra Satelit Himawari-9 Kalbar (inderaja.bmkg.go.id).</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -402,12 +489,37 @@
 @endsection
 
 @push('scripts')
+@php
+    $villageIdByAdm4Map = $villageIdByAdm4 ?? $villages->pluck('id', 'code_adm4')->all();
+@endphp
 <script>
 // Variabel & Fungsi Geolokasi GPS (Tombol Lokasi Saya)
 let userGpsMarker = null;
+const villageIdByAdm4 = @json($villageIdByAdm4Map);
+
+function buildGoogleMapsDirUrl(destLat, destLng) {
+    let url = `https://www.google.com/maps/dir/?api=1&destination=${destLat},${destLng}&travelmode=driving`;
+    if (userGpsMarker) {
+        const ll = userGpsMarker.getLngLat();
+        url += `&origin=${ll.lat.toFixed(6)},${ll.lng.toFixed(6)}`;
+    }
+    return url;
+}
+
+function escapeMapPopup(v) {
+    return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
 
 function geolocateMe() {
     const btn = document.getElementById('btn-lokasi-saya');
+    if (!window.isSecureContext && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+        alert('Browser HP memblokir GPS pada alamat HTTP non-HTTPS (misal IP LAN). Buka web melalui HTTPS / localhost, atau pilih desa secara manual di kotak pencarian.');
+        return;
+    }
     if (!navigator.geolocation) {
         alert('Browser Anda tidak mendukung layanan geolokasi GPS.');
         return;
@@ -418,10 +530,33 @@ function geolocateMe() {
     }
 
     navigator.geolocation.getCurrentPosition(
-        (position) => {
+        async (position) => {
             if (btn) btn.classList.remove('animate-pulse');
             const { latitude, longitude } = position.coords;
-            if (window.jageMap) {
+
+            let popupHtml = `<div style="font-size:12px;color:#0F2A1D;"><strong>📍 Lokasi GPS Anda</strong><br><span style="font-family:monospace;font-size:11px;">${latitude.toFixed(5)}, ${longitude.toFixed(5)}</span></div>`;
+            let outsideSambas = false;
+
+            try {
+                const res = await fetch(`/api/spatial/detect-village?lat=${encodeURIComponent(latitude)}&lng=${encodeURIComponent(longitude)}`);
+                const info = await res.json();
+                if (res.ok && info.found) {
+                    popupHtml = `
+                        <div style="font-size:12px;color:#0F2A1D;line-height:1.45;">
+                            <strong>📍 Lokasi Anda Saat Ini</strong><br>
+                            <span>Desa <strong>${escapeMapPopup(info.village_name)}</strong>, Kec. ${escapeMapPopup(info.district_name)}</span><br>
+                            <a href="/?village_id=${info.village_id}" style="display:inline-block;margin-top:6px;padding:4px 8px;border-radius:8px;background:#0F2A1D;color:#E3EED4;font-weight:700;font-size:11px;text-decoration:none;">Buka Info Desa Ini →</a>
+                        </div>
+                    `;
+                } else {
+                    outsideSambas = true;
+                    alert(info.message || 'Koordinat GPS Anda berada di luar batas wilayah Kabupaten Sambas.');
+                }
+            } catch (e) {
+                // Tetap tampilkan marker koordinat jika gagal cek spasial
+            }
+
+            if (window.jageMap && !outsideSambas) {
                 window.jageMap.flyTo({
                     center: [longitude, latitude],
                     zoom: 14,
@@ -430,28 +565,27 @@ function geolocateMe() {
 
                 if (userGpsMarker) {
                     userGpsMarker.setLngLat([longitude, latitude]);
+                    userGpsMarker.setPopup(new maplibregl.Popup({ offset: 15 }).setHTML(popupHtml));
                 } else {
-                    // Marker khusus lokasi pengguna dengan style Forest Green
                     const el = document.createElement('div');
                     el.className = 'w-7 h-7 rounded-full bg-[#0F2A1D] border-2 border-[#E3EED4] shadow-xl flex items-center justify-center animate-bounce';
                     el.innerHTML = '<div class="w-2.5 h-2.5 rounded-full bg-[#E3EED4]"></div>';
 
                     userGpsMarker = new maplibregl.Marker({ element: el })
                         .setLngLat([longitude, latitude])
-                        .setPopup(new maplibregl.Popup({ offset: 15 }).setHTML(
-                            '<div style="font-size:12px;font-weight:700;color:#0F2A1D;">📍 Lokasi Anda Saat Ini</div>'
-                        ))
+                        .setPopup(new maplibregl.Popup({ offset: 15 }).setHTML(popupHtml))
                         .addTo(window.jageMap);
                 }
+                userGpsMarker.togglePopup();
             }
         },
         (error) => {
             if (btn) btn.classList.remove('animate-pulse');
             let pesan = 'Tidak dapat mendeteksi lokasi GPS.';
             if (error.code === error.PERMISSION_DENIED) {
-                pesan = 'Izin akses lokasi ditolak oleh peramban.';
+                pesan = 'Izin akses lokasi ditolak oleh peramban. Aktifkan izin lokasi di pengaturan browser HP Anda.';
             } else if (error.code === error.POSITION_UNAVAILABLE) {
-                pesan = 'Informasi lokasi perangkat tidak tersedia saat ini.';
+                pesan = 'Informasi lokasi perangkat tidak tersedia saat ini (pastikan GPS HP aktif).';
             } else if (error.code === error.TIMEOUT) {
                 pesan = 'Waktu permintaan deteksi lokasi habis.';
             }
@@ -476,18 +610,21 @@ document.addEventListener('DOMContentLoaded', async () => {
                     type: 'raster',
                     tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
                     tileSize: 256,
+                    maxzoom: 19,
                     attribution: '&copy; OpenStreetMap contributors'
                 },
                 satelit: {
                     type: 'raster',
                     tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
                     tileSize: 256,
+                    maxzoom: 17,
                     attribution: 'Tiles &copy; Esri World Imagery'
                 },
                 medan: {
                     type: 'raster',
                     tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
                     tileSize: 256,
+                    maxzoom: 17,
                     attribution: '&copy; OpenTopoMap'
                 }
             },
@@ -498,7 +635,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             ]
         },
         center: center,
-        zoom: 11
+        zoom: 11,
+        maxZoom: 19
     });
 
     // Simpan referensi peta global untuk navigasi GPS & Rute Evakuasi
@@ -524,7 +662,62 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     map.addControl(new maplibregl.NavigationControl(), 'top-right');
 
-    map.on('load', () => {
+    window.activeThematicMode = 'raster';
+    window.setThematicLayer = function (mode) {
+        if (!window.jageMap) return;
+        const nextMode = window.activeThematicMode === mode ? 'none' : mode;
+        window.activeThematicMode = nextMode;
+
+        const vis = (id, show) => {
+            if (window.jageMap.getLayer(id)) {
+                window.jageMap.setLayoutProperty(id, 'visibility', show ? 'visible' : 'none');
+            }
+        };
+
+        vis('kerawanan-raster-layer', nextMode === 'raster');
+        vis('batas-desa-krb-fill', nextMode === 'krb');
+        vis('batas-desa-hist-fill', nextMode === 'history');
+        vis('batas-desa-outline', nextMode !== 'none');
+
+        document.querySelectorAll('.thematic-btn').forEach(btn => {
+            const active = btn.dataset.thematic === nextMode;
+            btn.classList.toggle('bg-[#375534]', active);
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('text-[#0F2A1D]', !active);
+        });
+
+        const scaleEl = document.getElementById('legend-scale-items');
+        const noteEl = document.getElementById('legend-note');
+        if (scaleEl && noteEl) {
+            if (nextMode === 'history') {
+                scaleEl.innerHTML = `
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-red-800/80"></span> &ge;5 Thn</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-orange-600/80"></span> 3–4 Thn</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-sky-600/80"></span> 1–2 Thn</span>
+                `;
+                noteEl.textContent = 'Riwayat resmi kejadian banjir BPBD 2017–2025 per desa (melengkapi titik buta hulu). Klik desa di peta.';
+            } else if (nextMode === 'krb') {
+                scaleEl.innerHTML = `
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-red-600/80"></span> Bahaya Tinggi</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-amber-500/80"></span> Sedang</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-emerald-500/80"></span> Rendah</span>
+                `;
+                noteEl.textContent = 'Kelas Indeks Bahaya KRB Kab. Sambas 2024–2028 per poligon desa. Klik poligon desa untuk detail.';
+            } else if (nextMode === 'none') {
+                scaleEl.innerHTML = '<span class="text-[#6B9071]">Overlay kerawanan disembunyikan</span>';
+                noteEl.textContent = 'Klik tombol Raster ML / KRB BPBD / Riwayat 2017–25 untuk mengaktifkan lapisan analisis.';
+            } else {
+                scaleEl.innerHTML = `
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-red-500/80 border border-red-700/40"></span> Tinggi</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-amber-400/85 border border-amber-600/40"></span> Sedang</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-emerald-500/80 border border-emerald-700/40"></span> Rendah</span>
+                `;
+                noteEl.textContent = 'Zona warna = kerawanan relatif (~120m/piksel), bukan kejadian aktif. Klik poligon desa di peta untuk detail.';
+            }
+        }
+    };
+
+    map.on('load', async () => {
         map.resize();
         if (Array.isArray(rasterBounds) && rasterBounds.length === 4) {
             map.addSource('kerawanan-raster', {
@@ -542,20 +735,127 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             });
         }
-    });
 
-    window.toggleKerawananLayer = function () {
-        if (!window.jageMap || !window.jageMap.getLayer('kerawanan-raster-layer')) return;
-        window.kerawananVisible = !window.kerawananVisible;
-        window.jageMap.setLayoutProperty('kerawanan-raster-layer', 'visibility', window.kerawananVisible ? 'visible' : 'none');
-        const btn = document.getElementById('btn-toggle-kerawanan');
-        if (btn) {
-            btn.classList.toggle('bg-[#375534]', window.kerawananVisible);
-            btn.classList.toggle('text-white', window.kerawananVisible);
-            btn.classList.toggle('bg-[#F8FAF9]', !window.kerawananVisible);
-            btn.classList.toggle('text-[#0F2A1D]', !window.kerawananVisible);
+        try {
+            const res = await fetch('/data/batas_desa_kerawanan_sambas.geojson');
+            const desaGj = await res.json();
+            map.addSource('batas-desa', { type: 'geojson', data: desaGj });
+
+            map.addLayer({
+                id: 'batas-desa-krb-fill',
+                type: 'fill',
+                source: 'batas-desa',
+                layout: { visibility: 'none' },
+                paint: {
+                    'fill-color': [
+                        'match',
+                        ['get', 'krb_bahaya_kelas'],
+                        'tinggi', '#DC2626',
+                        'sedang', '#F59E0B',
+                        'rendah', '#10B981',
+                        '#94A3B8'
+                    ],
+                    'fill-opacity': 0.42
+                }
+            });
+
+            map.addLayer({
+                id: 'batas-desa-hist-fill',
+                type: 'fill',
+                source: 'batas-desa',
+                layout: { visibility: 'none' },
+                paint: {
+                    'fill-color': [
+                        'step',
+                        ['coalesce', ['get', 'bpbd_flood_years_count'], 0],
+                        'rgba(0,0,0,0)',
+                        1, '#0284C7',
+                        3, '#EA580C',
+                        5, '#991B1B'
+                    ],
+                    'fill-opacity': 0.48
+                }
+            });
+
+            map.addLayer({
+                id: 'batas-desa-hit',
+                type: 'fill',
+                source: 'batas-desa',
+                paint: {
+                    'fill-color': '#0F2A1D',
+                    'fill-opacity': 0.01
+                }
+            });
+
+            map.addLayer({
+                id: 'batas-desa-outline',
+                type: 'line',
+                source: 'batas-desa',
+                paint: {
+                    'line-color': '#0F2A1D',
+                    'line-width': 0.8,
+                    'line-opacity': 0.28
+                }
+            });
+
+            map.on('mouseenter', 'batas-desa-hit', () => {
+                map.getCanvas().style.cursor = 'pointer';
+            });
+            map.on('mouseleave', 'batas-desa-hit', () => {
+                map.getCanvas().style.cursor = '';
+            });
+
+            map.on('click', 'batas-desa-hit', (e) => {
+                if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest('.maplibregl-marker')) {
+                    return;
+                }
+                const feat = e.features && e.features[0];
+                if (!feat || !feat.properties) return;
+                const p = feat.properties;
+                const adm4 = p.code_adm4 || '';
+                const vId = villageIdByAdm4[adm4] || null;
+
+                let yearsArr = [];
+                if (Array.isArray(p.bpbd_flood_years)) {
+                    yearsArr = p.bpbd_flood_years;
+                } else if (typeof p.bpbd_flood_years === 'string' && p.bpbd_flood_years.startsWith('[')) {
+                    try { yearsArr = JSON.parse(p.bpbd_flood_years); } catch (_) {}
+                }
+
+                const histCount = Number(p.bpbd_flood_years_count || 0);
+                const histLine = histCount > 0
+                    ? `${histCount} thn (${yearsArr.join(', ')})`
+                    : '0 thn tercatat';
+                const mlLvl = String(p.susceptibility_level || '-').toUpperCase();
+                const mlScore = p.susceptibility_score !== undefined && p.susceptibility_score !== null ? Number(p.susceptibility_score).toFixed(3) : '-';
+                const pctHigh = p.high_risk_area_pct !== undefined && p.high_risk_area_pct !== null ? Number(p.high_risk_area_pct).toFixed(1) + '%' : '-';
+                const huluWarn = (String(p.susceptibility_level || '').toLowerCase() === 'rendah' && histCount > 0)
+                    ? `<div style="margin-top:4px;padding:4px 6px;border-radius:6px;background:#FEF3C7;color:#92400E;font-size:10.5px;">⚠ Wilayah hulu/bandang: tetap waspada meski skor ML Rendah.</div>`
+                    : '';
+                const detailLink = vId
+                    ? `<a href="/?village_id=${vId}" style="display:inline-block;margin-top:6px;padding:4px 9px;border-radius:8px;background:#0F2A1D;color:#E3EED4;font-weight:700;font-size:11px;text-decoration:none;">Buka Detail Desa →</a>`
+                    : '';
+
+                new maplibregl.Popup({ offset: 12 })
+                    .setLngLat(e.lngLat)
+                    .setHTML(`
+                        <div style="font-size:11.5px;line-height:1.45;max-width:240px;color:#0F2A1D;">
+                            <strong style="font-size:13px;">Desa ${escapeMapPopup(p.desa)}</strong><br>
+                            <span style="color:#6B9071;">Kec. ${escapeMapPopup(p.kecamatan)} · Elev ${p.elevasi_m ?? '-'} m</span>
+                            <hr style="margin:5px 0;border-color:#E3EED4;">
+                            <div><strong>ML Relatif:</strong> ${escapeMapPopup(mlLvl)} (${mlScore}, ${pctHigh} merah)</div>
+                            <div><strong>KRB 2024–28:</strong> Bahaya ${escapeMapPopup(String(p.krb_bahaya_kelas || '-').toUpperCase())} · Risiko ${escapeMapPopup(String(p.krb_risiko_kelas || '-').toUpperCase())}</div>
+                            <div><strong>Riwayat BPBD:</strong> ${escapeMapPopup(histLine)}</div>
+                            ${huluWarn}
+                            ${detailLink}
+                        </div>
+                    `)
+                    .addTo(map);
+            });
+        } catch (err) {
+            console.warn('Gagal memuat poligon desa Sambas:', err);
         }
-    };
+    });
 
     window.activeEvacRoute = null;
     let simTimer = null;
@@ -792,10 +1092,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         const panel = document.getElementById('evac-route-panel');
         document.getElementById('evac-route-target').textContent = destName;
         document.getElementById('evac-route-meta').textContent = `${distKm} km · ~${etaMin} menit (${modeNote})`;
+        const gmapsLink = document.getElementById('evac-gmaps-link');
+        if (gmapsLink) {
+            gmapsLink.href = buildGoogleMapsDirUrl(destLat, destLng);
+        }
         panel?.classList.remove('hidden');
     };
 
-    window.routeToNearestPost = function () {
+    window.routeToNearestPost = async function () {
         if (!window.jagePosts.length) return;
         let refLng = {{ $selectedVillage?->longitude ?? 109.304 }};
         let refLat = {{ $selectedVillage?->latitude ?? 1.362 }};
@@ -804,16 +1108,75 @@ document.addEventListener('DOMContentLoaded', async () => {
             refLng = ll.lng;
             refLat = ll.lat;
         }
-        let best = window.jagePosts[0];
-        let bestD2 = Infinity;
-        window.jagePosts.forEach(p => {
-            const d2 = Math.pow(p.longitude - refLng, 2) + Math.pow(p.latitude - refLat, 2);
-            if (d2 < bestD2) {
-                bestD2 = d2;
-                best = p;
-            }
-        });
+
+        const officialPosts = window.jagePosts.filter(p => p.is_official);
+        const candidatesPool = officialPosts.length > 0 ? officialPosts : window.jagePosts;
+        const ranked = candidatesPool
+            .map(p => ({ p, km: haversineKm([refLng, refLat], [p.longitude, p.latitude]) }))
+            .sort((a, b) => a.km - b.km)
+            .slice(0, 3);
+
+        let best = ranked[0].p;
+        try {
+            const results = await Promise.allSettled(
+                ranked.map(async ({ p }) => {
+                    const url = `https://router.project-osrm.org/route/v1/driving/${refLng},${refLat};${p.longitude},${p.latitude}?overview=false`;
+                    const res = await fetch(url);
+                    const json = await res.json();
+                    if (json.code === 'Ok' && json.routes?.length) {
+                        return { p, distM: json.routes[0].distance };
+                    }
+                    throw new Error('no route');
+                })
+            );
+            let minDistM = Infinity;
+            results.forEach(r => {
+                if (r.status === 'fulfilled' && r.value.distM < minDistM) {
+                    minDistM = r.value.distM;
+                    best = r.value.p;
+                }
+            });
+        } catch (_) {
+            // Gunakan kandidat Haversine terdekat jika OSRM offline
+        }
+
         window.drawEvacRouteTo(best.longitude, best.latitude, best.name);
+    };
+
+    window.riverLayerVisible = false;
+    window.toggleRiverLayer = async function () {
+        if (!window.jageMap) return;
+        const btn = document.getElementById('btn-toggle-river');
+        if (!window.jageMap.getSource('sungai-hydrorivers')) {
+            try {
+                const res = await fetch('/data/sungai_hydrorivers_sambas.geojson');
+                const riverGj = await res.json();
+                window.jageMap.addSource('sungai-hydrorivers', { type: 'geojson', data: riverGj });
+                window.jageMap.addLayer({
+                    id: 'sungai-hydrorivers-line',
+                    type: 'line',
+                    source: 'sungai-hydrorivers',
+                    paint: {
+                        'line-color': '#0EA5E9',
+                        'line-width': ['interpolate', ['linear'], ['coalesce', ['get', 'orde'], 3], 1, 1.0, 6, 2.8],
+                        'line-opacity': 0.8
+                    }
+                });
+                window.riverLayerVisible = true;
+            } catch (err) {
+                console.warn('Gagal memuat layer sungai Sambas:', err);
+                return;
+            }
+        } else {
+            window.riverLayerVisible = !window.riverLayerVisible;
+            window.jageMap.setLayoutProperty('sungai-hydrorivers-line', 'visibility', window.riverLayerVisible ? 'visible' : 'none');
+        }
+        if (btn) {
+            btn.classList.toggle('bg-sky-600', window.riverLayerVisible);
+            btn.classList.toggle('text-white', window.riverLayerVisible);
+            btn.classList.toggle('bg-[#F8FAF9]', !window.riverLayerVisible);
+            btn.classList.toggle('text-[#0F2A1D]', !window.riverLayerVisible);
+        }
     };
 
     window.dasLayerVisible = false;
@@ -861,13 +1224,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         const data = await res.json();
 
         data.verified_reports.forEach(r => {
-            new maplibregl.Marker({ color: '#DC2626' })
+            new maplibregl.Marker({ color: '#9333EA' })
                 .setLngLat([r.longitude, r.latitude])
                 .setPopup(new maplibregl.Popup({ offset: 25 }).setHTML(
                     `<div style="font-size:12px;">
-                        <strong style="color:#0F2A1D;font-size:13px;">${r.village_name}</strong><br>
-                        <span style="color:#DC2626;font-weight:700;">${r.water_level_label}</span><br>
-                        <small style="color:#6B9071;">Kode: ${r.report_code ?? '-'}</small>
+                        <strong style="color:#0F2A1D;font-size:13px;">${escapeMapPopup(r.village_name)}</strong><br>
+                        <span style="color:#9333EA;font-weight:700;">Banjir Terverifikasi · ${escapeMapPopup(r.water_level_label)}</span><br>
+                        <small style="color:#6B9071;">Kode: ${escapeMapPopup(r.report_code ?? '-')}</small>
                     </div>`
                 ))
                 .addTo(map);
@@ -876,14 +1239,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.jagePosts = data.evacuation_posts || [];
         window.jagePosts.forEach(p => {
             const safeName = String(p.name || '').replace(/'/g, "\\'");
+            const badgeOfficial = p.is_official
+                ? `<span style="display:inline-block;margin-bottom:3px;padding:1px 6px;border-radius:6px;background:#0F2A1D;color:#E3EED4;font-size:10px;font-weight:700;">Resmi Renkon BPBD</span><br>`
+                : '';
+            const gmapsHref = buildGoogleMapsDirUrl(p.latitude, p.longitude);
             new maplibregl.Marker({ color: '#0284C7' })
                 .setLngLat([p.longitude, p.latitude])
                 .setPopup(new maplibregl.Popup({ offset: 25 }).setHTML(
-                    `<div style="font-size:12px;space-y:4px;">
-                        <strong style="color:#0F2A1D;font-size:13px;">Posko: ${p.name}</strong><br>
+                    `<div style="font-size:12px;">
+                        ${badgeOfficial}
+                        <strong style="color:#0F2A1D;font-size:13px;">Posko: ${escapeMapPopup(p.name)}</strong><br>
                         <span style="color:#0284C7;font-weight:700;">Kapasitas: ${p.occupancy}/${p.capacity} Jiwa</span><br>
-                        <small style="color:#6B9071;">Status: ${p.status}</small><br>
-                        <button type="button" onclick="drawEvacRouteTo(${p.longitude}, ${p.latitude}, '${safeName}')" style="margin-top:6px;padding:4px 8px;border-radius:8px;background:#0284C7;color:#fff;font-weight:700;font-size:11px;border:none;cursor:pointer;">Rute ke Posko Ini</button>
+                        <small style="color:#6B9071;">${escapeMapPopup(p.post_category || 'Posko')} · Status: ${escapeMapPopup(p.status)}</small>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                            <button type="button" onclick="drawEvacRouteTo(${p.longitude}, ${p.latitude}, '${safeName}')" style="padding:4px 8px;border-radius:8px;background:#0284C7;color:#fff;font-weight:700;font-size:11px;border:none;cursor:pointer;">Rute di Peta</button>
+                            <a href="${gmapsHref}" target="_blank" rel="noopener noreferrer" style="padding:4px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:11px;text-decoration:none;">Google Maps ↗</a>
+                        </div>
                     </div>`
                 ))
                 .addTo(map);

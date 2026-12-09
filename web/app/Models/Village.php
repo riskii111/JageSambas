@@ -104,8 +104,7 @@ class Village extends Model
     }
 
     /**
-     * Ambil cuaca desa ini; bila sampel BMKG disimpan per kecamatan (19 kecamatan),
-     * gunakan observasi BMKG terbaru dari kecamatan yang sama.
+     * Ambil cuaca desa ini; pilih slot prakiraan 3-jaman yang PALING DEKAT dengan waktu sekarang.
      */
     public function effectiveWeather(): ?WeatherObservation
     {
@@ -113,18 +112,39 @@ class Village extends Model
             return $this->latestWeather;
         }
 
-        $own = $this->latestWeather()->first();
-        if ($own !== null) {
-            return $own;
+        $now = now();
+        $pickClosest = static function ($collection) use ($now): ?WeatherObservation {
+            $best = null;
+            $bestDiff = null;
+            foreach ($collection as $obs) {
+                if (! $obs->forecast_time) {
+                    continue;
+                }
+                $diff = abs($obs->forecast_time->diffInSeconds($now, false));
+                if ($best === null || $diff < $bestDiff) {
+                    $best = $obs;
+                    $bestDiff = $diff;
+                }
+            }
+
+            return $best;
+        };
+
+        $ownRows = $this->weatherObservations()->orderByDesc('fetched_at')->limit(32)->get();
+        if ($ownRows->isNotEmpty()) {
+            return $pickClosest($ownRows);
         }
 
         if (! $this->district_id) {
             return null;
         }
 
-        return WeatherObservation::whereHas('village', fn ($q) => $q->where('district_id', $this->district_id))
-            ->orderByDesc('forecast_time')
-            ->first();
+        $distRows = WeatherObservation::whereHas('village', fn ($q) => $q->where('district_id', $this->district_id))
+            ->orderByDesc('fetched_at')
+            ->limit(64)
+            ->get();
+
+        return $pickClosest($distRows);
     }
 
     public function operators(): HasMany

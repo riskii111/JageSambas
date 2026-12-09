@@ -127,6 +127,8 @@ class VillageOperatorController extends Controller
             ['village_id' => $village->id, 'status' => $data['status']]
         );
 
+        FloodReport::flushPublicCaches($village->id);
+
         return redirect()
             ->route('desa.verifikasi', ['report_id' => $floodReport->id])
             ->with('success', "Status laporan {$floodReport->report_code} berhasil diperbarui.");

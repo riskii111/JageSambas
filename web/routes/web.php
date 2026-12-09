@@ -59,8 +59,10 @@ Route::prefix('desa')->name('desa.')->middleware(['auth', 'role:operator_desa'])
 // 4. Role Admin BPBD (Kabupaten Sambas)
 Route::prefix('bpbd')->name('bpbd.')->middleware(['auth', 'role:admin_bpbd'])->group(function () {
     Route::get('/dashboard', [BpbdAdminController::class, 'dashboard'])->name('dashboard');
+    Route::post('/bmkg/sync', [BpbdAdminController::class, 'syncBmkg'])->name('bmkg.sync');
     Route::get('/peta', [BpbdAdminController::class, 'peta'])->name('peta');
     Route::get('/laporan', [BpbdAdminController::class, 'laporan'])->name('laporan');
+    Route::patch('/laporan/{floodReport}/verifikasi', [BpbdAdminController::class, 'verifyReport'])->name('laporan.verify');
     Route::get('/posko', [BpbdAdminController::class, 'poskoIndex'])->name('posko');
     Route::post('/posko', [BpbdAdminController::class, 'poskoStore'])->name('posko.store');
     Route::patch('/posko/{evacuationPost}', [BpbdAdminController::class, 'poskoUpdate'])->name('posko.update');

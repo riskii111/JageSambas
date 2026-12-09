@@ -7,6 +7,7 @@ use App\Models\EvacuationPost;
 use App\Models\FloodReport;
 use App\Models\SusceptibilityModel;
 use App\Models\Village;
+use App\Services\BmkgWeatherService;
 use App\Services\BpbdKnowledgeAssistantService;
 use App\Services\SpatialVillageService;
 use Illuminate\Http\JsonResponse;
@@ -16,7 +17,10 @@ use Illuminate\View\View;
 
 class PublicMapController extends Controller
 {
-    public function __construct(private readonly SpatialVillageService $spatial) {}
+    public function __construct(
+        private readonly SpatialVillageService $spatial,
+        private readonly BmkgWeatherService $bmkg,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -39,37 +43,8 @@ class PublicMapController extends Controller
                 ?? Village::select(Village::LIST_COLUMNS)->with('district')->find($request->integer('village_id')))
             : ($villages->firstWhere('name', 'Tebas Kuala') ?? $villages->first());
 
-        $districtWeatherMap = Cache::remember('district_latest_weather_map_v3', 120, function () {
-            $rows = \App\Models\WeatherObservation::join('villages', 'villages.id', '=', 'weather_observations.village_id')
-                ->select([
-                    'weather_observations.id',
-                    'weather_observations.village_id',
-                    'weather_observations.forecast_time',
-                    'weather_observations.weather_condition',
-                    'weather_observations.rainfall_mm',
-                    'weather_observations.temperature_c',
-                    'weather_observations.humidity_pct',
-                    'weather_observations.source',
-                    'weather_observations.fetched_at',
-                    'villages.district_id',
-                ])
-                ->orderByDesc('weather_observations.forecast_time')
-                ->get();
-            $map = [];
-            foreach ($rows as $w) {
-                $did = $w->district_id;
-                if ($did && ! isset($map[$did])) {
-                    $map[$did] = [
-                        'weather_condition' => $w->weather_condition,
-                        'rainfall_mm' => $w->rainfall_mm,
-                        'forecast_time' => $w->forecast_time?->toIso8601String(),
-                        'source' => $w->source,
-                        'fetched_at' => $w->fetched_at?->toIso8601String(),
-                    ];
-                }
-            }
-            return $map;
-        });
+        $districtWeatherMap = $this->bmkg->resolveCurrentDistrictWeatherMap();
+        $weatherMeta = $selectedVillage ? ($districtWeatherMap[$selectedVillage->district_id] ?? null) : null;
 
         if ($selectedVillage) {
             $wArr = $districtWeatherMap[$selectedVillage->district_id] ?? null;
@@ -77,6 +52,7 @@ class PublicMapController extends Controller
         }
 
         $upstreamHeavySummary = $this->resolveUpstreamHeavySummary($districts, $districtWeatherMap);
+        $kalbarNowcast = $this->bmkg->fetchKalbarNowcast();
 
         $verifiedReportsQuery = $selectedVillage
             ? FloodReport::where('village_id', $selectedVillage->id)
@@ -112,14 +88,19 @@ class PublicMapController extends Controller
             [108.90309, 0.96402],
         ];
 
+        $villageIdByAdm4 = $allVillages->pluck('id', 'code_adm4')->all();
+
         return view('public.map', [
             'districts' => $districts,
             'villages' => $villages,
+            'villageIdByAdm4' => $villageIdByAdm4,
             'selectedVillage' => $selectedVillage,
             'verifiedReportsCount' => $verifiedReportsCount,
             'systemAlert' => $systemAlert,
             'evacuationGuidance' => $evacuationGuidance,
             'upstreamHeavySummary' => $upstreamHeavySummary,
+            'weatherMeta' => $weatherMeta,
+            'kalbarNowcast' => $kalbarNowcast,
             'activePosts' => $activePosts,
             'publishedModel' => $publishedModel,
             'rasterBounds' => $rasterBounds,
@@ -141,37 +122,7 @@ class PublicMapController extends Controller
                 ->get();
         });
 
-        $districtWeather = Cache::remember('district_latest_weather_map_v3', 120, function () {
-            $rows = \App\Models\WeatherObservation::join('villages', 'villages.id', '=', 'weather_observations.village_id')
-                ->select([
-                    'weather_observations.id',
-                    'weather_observations.village_id',
-                    'weather_observations.forecast_time',
-                    'weather_observations.weather_condition',
-                    'weather_observations.rainfall_mm',
-                    'weather_observations.temperature_c',
-                    'weather_observations.humidity_pct',
-                    'weather_observations.source',
-                    'weather_observations.fetched_at',
-                    'villages.district_id',
-                ])
-                ->orderByDesc('weather_observations.forecast_time')
-                ->get();
-            $map = [];
-            foreach ($rows as $w) {
-                $did = $w->district_id;
-                if ($did && ! isset($map[$did])) {
-                    $map[$did] = [
-                        'weather_condition' => $w->weather_condition,
-                        'rainfall_mm' => $w->rainfall_mm,
-                        'forecast_time' => $w->forecast_time?->toIso8601String(),
-                        'source' => $w->source,
-                        'fetched_at' => $w->fetched_at?->toIso8601String(),
-                    ];
-                }
-            }
-            return $map;
-        });
+        $districtWeather = $this->bmkg->resolveCurrentDistrictWeatherMap();
 
         $allDistricts = District::select(['id', 'name'])->get();
         $upstreamHeavySummary = $this->resolveUpstreamHeavySummary($allDistricts, $districtWeather);
@@ -200,8 +151,11 @@ class PublicMapController extends Controller
                         'condition' => $wArr['weather_condition'],
                         'rainfall_mm' => $wArr['rainfall_mm'],
                         'forecast_time' => $wArr['forecast_time'],
+                        'forecast_time_wib' => $wArr['forecast_time_wib'] ?? null,
                         'source' => $wArr['source'],
                         'fetched_at' => $wArr['fetched_at'],
+                        'fetched_at_wib' => $wArr['fetched_at_wib'] ?? null,
+                        'is_stale' => $wArr['is_stale'] ?? false,
                     ] : null,
                     'latitude' => $v->latitude,
                     'longitude' => $v->longitude,
@@ -237,6 +191,9 @@ class PublicMapController extends Controller
                 'village_id' => $p->village_id,
                 'village_name' => $p->village?->name,
                 'name' => $p->name,
+                'is_official' => ! empty($p->source_note),
+                'post_category' => $p->post_category ?: 'Posko Desa / Kandidat OSM',
+                'access_mode' => $p->access_mode ?: 'Jalur darat',
                 'latitude' => $p->latitude,
                 'longitude' => $p->longitude,
                 'capacity' => $p->capacity,

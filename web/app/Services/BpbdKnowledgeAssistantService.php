@@ -7,7 +7,6 @@ use App\Models\EvacuationPost;
 use App\Models\FloodReport;
 use App\Models\SusceptibilityModel;
 use App\Models\Village;
-use App\Models\WeatherObservation;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -15,6 +14,8 @@ class BpbdKnowledgeAssistantService
 {
     private const PUSDALOPS_PHONE = '0821-4930-0028';
     private const PUSDALOPS_VHF = '145,100 MHz';
+
+    public function __construct(private readonly BmkgWeatherService $bmkg) {}
 
     /**
      * Jawab pertanyaan kebencanaan warga/petugas secara terarah (grounded) pada dokumen resmi BPBD
@@ -137,37 +138,8 @@ class BpbdKnowledgeAssistantService
                 ->get();
         });
 
-        $districtWeatherMap = Cache::remember('district_latest_weather_map_v3', 120, function () {
-            $rows = WeatherObservation::join('villages', 'villages.id', '=', 'weather_observations.village_id')
-                ->select([
-                    'weather_observations.id',
-                    'weather_observations.village_id',
-                    'weather_observations.forecast_time',
-                    'weather_observations.weather_condition',
-                    'weather_observations.rainfall_mm',
-                    'weather_observations.source',
-                    'weather_observations.fetched_at',
-                    'villages.district_id',
-                ])
-                ->orderByDesc('weather_observations.forecast_time')
-                ->get();
-
-            $map = [];
-            foreach ($rows as $w) {
-                $did = $w->district_id;
-                if ($did && ! isset($map[$did])) {
-                    $map[$did] = [
-                        'weather_condition' => $w->weather_condition,
-                        'rainfall_mm' => $w->rainfall_mm,
-                        'forecast_time' => $w->forecast_time?->toIso8601String(),
-                        'source' => $w->source,
-                        'fetched_at' => $w->fetched_at?->toIso8601String(),
-                    ];
-                }
-            }
-
-            return $map;
-        });
+        $districtWeatherMap = $this->bmkg->resolveCurrentDistrictWeatherMap();
+        $kalbarNowcast = $this->bmkg->fetchKalbarNowcast();
 
         $upstreamHeavySummary = $this->resolveUpstreamHeavySummary($districts, $districtWeatherMap);
 
@@ -330,11 +302,18 @@ class BpbdKnowledgeAssistantService
         $totalActivePosts = EvacuationPost::where('status', '!=', 'nonaktif')->count();
         $totalVerifiedReports = FloodReport::where('status', FloodReport::STATUS_TERVERIFIKASI)->count();
 
+        $latestSyncWib = collect($districtWeatherMap)->sortByDesc('fetched_at')->first()['fetched_at_wib'] ?? null;
+        $staleDistrictsCount = collect($districtWeatherMap)->where('is_stale', true)->count();
+
         $lines = [];
-        $lines[] = 'Ringkasan Kabupaten Sambas Saat Ini:';
+        $lines[] = 'Ringkasan Kondisi Operasional Kabupaten Sambas Saat Ini (Non-PII):';
         $lines[] = "- Total desa terdata: {$totalVillages} desa ({$highRiskTotal} desa kelas kerawanan ML Tinggi).";
         $lines[] = "- Posko evakuasi aktif di sistem: {$totalActivePosts} titik (termasuk posko resmi Renkon BPBD & posko desa).";
-        $lines[] = "- Laporan kejadian banjir warga terverifikasi aktif: {$totalVerifiedReports} laporan.";
+        $lines[] = "- Laporan kejadian banjir warga terverifikasi aktif (real-time DB): {$totalVerifiedReports} laporan.";
+        $lines[] = '- Sinkronisasi cuaca BMKG 3-jaman (Stamet Singkawang / api.bmkg.go.id): '
+            . ($latestSyncWib ? "Terakhir disinkronkan {$latestSyncWib}" : 'Belum pernah disinkronkan')
+            . ($staleDistrictsCount > 0 ? " ({$staleDistrictsCount} kec. >3 jam)." : ' (19/19 kec. baru).');
+        $lines[] = '- Peringatan Dini Nowcast Kalbar (Stamet Singkawang BMKG): ' . ($kalbarNowcast['headline'] ?? 'Kondusif');
         if ($publishedModel) {
             $auc = data_get($publishedModel->metrics_json, 'auc_roc', '-');
             $f1 = data_get($publishedModel->metrics_json, 'f1_score', '-');
@@ -346,8 +325,9 @@ class BpbdKnowledgeAssistantService
         if (! empty($matchedVillagesData)) {
             $lines[] = "\nDetail Desa Terpilih / Disebut Pengguna:";
             foreach ($matchedVillagesData as $mv) {
+                $weatherTimeNote = ! empty($mv['weather']['forecast_time_wib']) ? " [slot {$mv['weather']['forecast_time_wib']}]" : '';
                 $weatherStr = $mv['weather']
-                    ? "{$mv['weather']['weather_condition']} ({$mv['weather']['rainfall_mm']} mm)"
+                    ? "{$mv['weather']['weather_condition']} ({$mv['weather']['rainfall_mm']} mm){$weatherTimeNote}"
                     : 'Belum tersedia';
                 $lines[] = "- Desa {$mv['name']} (Kec. {$mv['district']}): "
                     . 'Kerawanan ML=' . ($mv['susceptibility_level'] ?? 'Belum dianalisis')
@@ -414,6 +394,8 @@ class BpbdKnowledgeAssistantService
             'matched_villages' => $matchedVillagesData,
             'matched_districts' => $matchedDistrictsData,
             'upstream_heavy_summary' => $upstreamHeavySummary,
+            'latest_bmkg_sync_wib' => $latestSyncWib,
+            'kalbar_nowcast' => $kalbarNowcast,
             'total_villages' => $totalVillages,
             'total_active_posts' => $totalActivePosts,
             'total_verified_reports' => $totalVerifiedReports,
@@ -480,8 +462,9 @@ class BpbdKnowledgeAssistantService
     private function officialKnowledgeBase(): string
     {
         return implode("\n\n", [
-            "1. KEWENANGAN & KONTAK DARURAT:\n"
+            "1. KEWENANGAN, SIFAT NEAR REAL-TIME & KONTAK DARURAT:\n"
             . "- JageSambas adalah sistem pendukung informasi & kewaspadaan; penetapan status darurat resmi adalah kewenangan BPBD dan Pemerintah Kabupaten Sambas.\n"
+            . "- Cakupan real-time sistem bersifat HYBRID (Near Real-Time Operational + Grounded Dokumen Resmi): laporan warga terverifikasi, status siaga resmi BPBD, & okupansi posko diperbarui seketika dari database, sedangkan cuaca BMKG (Stamet Singkawang / api.bmkg.go.id) berupa prakiraan interval 3-jaman dan sensor IoT Tinggi Muka Air (TMA) sungai per menit belum terpasang.\n"
             . '- Pusdalops PB BPBD Kabupaten Sambas: Telp/WA ' . self::PUSDALOPS_PHONE . ', Radio Komunikasi VHF ' . self::PUSDALOPS_VHF . ', alamat Jl. Pembangunan No. 82, Desa Dalam Kaum, Kec. Sambas.',
 
             "2. KRB KAB. SAMBAS 2024–2028 & MODEL MACHINE LEARNING (RF-v2.0-FABDEM120m):\n"
@@ -544,8 +527,9 @@ class BpbdKnowledgeAssistantService
 
         if (! empty($live['matched_villages'])) {
             foreach (array_slice($live['matched_villages'], 0, 2) as $mv) {
+                $slotStr = ! empty($mv['weather']['forecast_time_wib']) ? " [slot {$mv['weather']['forecast_time_wib']}]" : '';
                 $weatherStr = $mv['weather']
-                    ? "{$mv['weather']['weather_condition']} ({$mv['weather']['rainfall_mm']} mm)"
+                    ? "{$mv['weather']['weather_condition']} ({$mv['weather']['rainfall_mm']} mm){$slotStr}"
                     : 'belum tersedia';
                 $postNames = ! empty($mv['posts'])
                     ? implode(', ', array_map(fn ($p) => $p['name'], array_slice($mv['posts'], 0, 3)))
@@ -647,9 +631,20 @@ class BpbdKnowledgeAssistantService
                 . '• **Validasi Model ML:** **113/124 desa (`91,1%`)** terdeteksi ML Tinggi/Sedang; rekap ini melengkapi **11 desa hulu** (*Sajingan Besar, Subah, Temajuk*) dan tidak memuat log TMA harian.';
         }
 
+        if (preg_match('/\b(realtime|real-time|cuaca|stamet|singkawang|nowcast|update|sinkron|jam sekarang)\b/i', $q)) {
+            $topicMatched = true;
+            $syncTxt = $live['latest_bmkg_sync_wib'] ?: 'belum disinkronkan';
+            $nowcastTxt = $live['kalbar_nowcast']['headline'] ?? 'Kondusif';
+            $parts[] = "**Pemantauan Cuaca Near Real-Time (BMKG & Stamet Singkawang):**\n"
+                . "• **Data Operasional Live DB:** Laporan warga terverifikasi (**{$live['total_verified_reports']}**), status siaga desa, & okupansi posko diperbarui seketika.\n"
+                . "• **Cuaca BMKG (3-Jaman):** Sinkronisasi terakhir **{$syncTxt}** (memilih slot paling dekat waktu sekarang; belum ada sensor IoT TMA sungai per menit).\n"
+                . "• **Nowcast Kalbar (Stamet Singkawang):** {$nowcastTxt}";
+        }
+
         if (! $topicMatched && empty($parts)) {
+            $syncTxt = $live['latest_bmkg_sync_wib'] ?: 'belum disinkronkan';
             $parts[] = "**Ringkasan Informasi Resmi JageSambas:**\n"
-                . "• Sistem memantau **{$live['total_villages']} desa**, **{$live['total_active_posts']} posko evakuasi aktif**, dan **{$live['total_verified_reports']} laporan terverifikasi**.\n"
+                . "• Sistem memantau **{$live['total_villages']} desa**, **{$live['total_active_posts']} posko evakuasi aktif**, dan **{$live['total_verified_reports']} laporan terverifikasi** (update cuaca BMKG: {$syncTxt}).\n"
                 . "• Ambang hujan Renkon BPBD: **50–100 mm** (Waspada), **101–150 mm** (Siaga), **>150 mm** (Awas); aturan Para-Para: >60 cm segera mengungsi.\n"
                 . '• Sebutkan nama desa/kecamatan di Sambas atau topik spesifik (ambang hujan, banjir kiriman, posko, disabilitas, SOP/Tas Siaga) untuk detail lebih tepat.';
         }

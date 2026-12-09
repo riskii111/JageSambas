@@ -55,6 +55,31 @@
         </div>
     </div>
 
+    <!-- 2A. PANEL SINKRONISASI BMKG & PANTAUAN STAMET SINGKAWANG -->
+    <div class="bg-[#F7F9FC] border border-[#C2CCDF] rounded-3xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-[#1F2C5D]">Pantauan Cuaca BMKG (19 Kecamatan)</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ ($bmkgStatus['stale_districts'] ?? 0) > 0 ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-emerald-50 text-emerald-800 border-emerald-200' }}">
+                    {{ $bmkgStatus['districts_covered'] ?? 0 }}/19 Kec. Tersinkron
+                    @if(!empty($bmkgStatus['latest_fetched_wib'])) · Update: {{ $bmkgStatus['latest_fetched_wib'] }} @endif
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ ($kalbarNowcast['status'] ?? 'kondusif') === 'peringatan' ? 'bg-red-100 text-red-800 border-red-300' : 'bg-white text-[#1F2C5D] border-[#C2CCDF]' }}">
+                    Nowcast Kalbar (Stamet Singkawang): {{ ucfirst($kalbarNowcast['status'] ?? 'kondusif') }}
+                </span>
+            </div>
+            <p class="text-[11px] text-[#64748B]">
+                Slot prakiraan 3-jaman terdekat waktu sekarang (<a href="https://stamet-singkawang.bmkg.go.id/#prakiraan-cuaca" target="_blank" rel="noopener noreferrer" class="font-bold text-[#3A539F] hover:underline">BMKG Stamet Singkawang ↗</a>).
+            </p>
+        </div>
+        <form method="POST" action="{{ route('bpbd.bmkg.sync') }}">
+            @csrf
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#1F2C5D] hover:bg-[#3A539F] text-white text-xs font-bold transition-all shadow-xs cursor-pointer">
+                🔄 Sinkronkan BMKG (19 Kec.)
+            </button>
+        </form>
+    </div>
+
     @if(!empty($floodHistory))
         @php
             $histSummary = $floodHistory['summary'] ?? [];

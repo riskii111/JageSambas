@@ -193,6 +193,7 @@
                         type: 'raster',
                         tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
                         tileSize: 256,
+                        maxzoom: 19,
                         attribution: '&copy; OpenStreetMap'
                     }
                 },
@@ -205,7 +206,8 @@
                 }]
             },
             center: [109.30, 1.36],
-            zoom: 10
+            zoom: 10,
+            maxZoom: 19
         });
 
         bpbdMapInstance = map;

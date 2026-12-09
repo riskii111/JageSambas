@@ -22,6 +22,15 @@
         @include('components.profile-badge')
     </header>
 
+    @if(session('success'))
+        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2 shadow-xs">
+            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
+
     <!-- 2. KARTU FILTER & PENCARIAN -->
     <div class="bg-white border border-[#C2CCDF] rounded-3xl p-5 shadow-xs space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EEF2F8]">
@@ -63,9 +72,10 @@
                         <th class="py-2.5 pr-3 font-bold">Kode Laporan</th>
                         <th class="py-2.5 pr-3 font-bold">Desa &amp; Kecamatan</th>
                         <th class="py-2.5 pr-3 font-bold">Ketinggian Air</th>
-                        <th class="py-2.5 pr-3 font-bold">Pelapor</th>
+                        <th class="py-2.5 pr-3 font-bold">Pelapor &amp; Ringkasan</th>
                         <th class="py-2.5 pr-3 font-bold">Waktu Masuk</th>
-                        <th class="py-2.5 font-bold">Status Verifikasi</th>
+                        <th class="py-2.5 pr-3 font-bold">Status Verifikasi</th>
+                        <th class="py-2.5 font-bold">Tindakan Verifikasi BPBD</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#EEF2F8]">
@@ -77,12 +87,19 @@
                                 <p class="text-[10px] text-[#829FB6]">Kec. {{ $r->village?->district?->name }}</p>
                             </td>
                             <td class="py-3 pr-3 font-semibold text-[#1F2C5D]">{{ $r->waterLevelLabel() }}</td>
-                            <td class="py-3 pr-3">
+                            <td class="py-3 pr-3 max-w-xs">
                                 <p class="font-medium text-slate-700">{{ $r->reporter?->name ?? 'Anonim' }}</p>
                                 <p class="text-[10px] text-[#829FB6] font-mono">{{ $r->latitude }}, {{ $r->longitude }}</p>
+                                <p class="text-[11px] text-slate-600 truncate mt-0.5">{{ $r->description }}</p>
+                                @if($r->photo_path)
+                                    <a href="{{ route('reports.photo', $r) }}" target="_blank" rel="noopener noreferrer"
+                                       class="inline-block mt-1 text-[10px] font-bold text-[#3A539F] hover:underline">
+                                        Lihat Foto Lapangan ↗
+                                    </a>
+                                @endif
                             </td>
                             <td class="py-3 pr-3 text-[#829FB6]">{{ $r->created_at->translatedFormat('d M Y, H:i') }}</td>
-                            <td class="py-3">
+                            <td class="py-3 pr-3">
                                 @if($r->status === 'terverifikasi')
                                     <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">
                                         Terverifikasi
@@ -90,6 +107,10 @@
                                 @elseif($r->status === 'sedang_ditinjau')
                                     <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#EEF2F8] text-[#3A539F] border border-[#C2CCDF]">
                                         Sedang Ditinjau
+                                    </span>
+                                @elseif($r->status === 'memerlukan_perbaikan')
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-orange-100 text-orange-800 border border-orange-300">
+                                        Perlu Perbaikan
                                     </span>
                                 @elseif($r->status === 'ditolak')
                                     <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-100 text-red-800 border border-red-300">
@@ -101,10 +122,24 @@
                                     </span>
                                 @endif
                             </td>
+                            <td class="py-3">
+                                <form method="POST" action="{{ route('bpbd.laporan.verify', $r) }}" class="flex flex-wrap items-center gap-1.5">
+                                    @csrf
+                                    @method('PATCH')
+                                    <select name="status" class="rounded-xl border border-[#C2CCDF] px-2 py-1 text-[11px] bg-white text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
+                                        @foreach($statusLabels as $k => $lbl)
+                                            <option value="{{ $k }}" @selected($r->status === $k)>{{ $lbl }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="px-2.5 py-1 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-[11px] font-bold transition-all cursor-pointer">
+                                        Simpan
+                                    </button>
+                                </form>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-8 text-center text-[#829FB6] text-xs">
+                            <td colspan="7" class="py-8 text-center text-[#829FB6] text-xs">
                                 Tidak ada data laporan yang sesuai dengan filter pencarian.
                             </td>
                         </tr>

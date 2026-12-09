@@ -182,17 +182,25 @@
                             @endforeach
                         </div>
 
-                        <!-- Aksi Tombol: Lihat di Peta & Hubungi -->
+                        <!-- Aksi Tombol: Lihat di Peta, Google Maps & Hubungi -->
                         <div class="pt-2 border-t border-[#AEC3B0]/20 flex items-center justify-between gap-2 flex-wrap">
-                            <button type="button" 
-                                    onclick="focusPoskoMap({{ $posko['id'] }}, {{ $posko['latitude'] }}, {{ $posko['longitude'] }}, '{{ addslashes($posko['name']) }}')"
-                                    class="px-3.5 py-1.5 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
-                                <svg class="w-3.5 h-3.5 text-[#AEC3B0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                </svg>
-                                <span>Lihat Lokasi di Peta</span>
-                            </button>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button type="button" 
+                                        onclick="focusPoskoMap({{ $posko['id'] }}, {{ $posko['latitude'] }}, {{ $posko['longitude'] }}, '{{ addslashes($posko['name']) }}')"
+                                        class="px-3.5 py-1.5 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
+                                    <svg class="w-3.5 h-3.5 text-[#AEC3B0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                        <circle cx="12" cy="11" r="3"/>
+                                    </svg>
+                                    <span>Lihat Lokasi di Peta</span>
+                                </button>
+                                <a href="https://www.google.com/maps/dir/?api=1&destination={{ $posko['latitude'] }},{{ $posko['longitude'] }}&travelmode=driving"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1">
+                                    <span>🗺️ Rute Google Maps ↗</span>
+                                </a>
+                            </div>
 
                             <a href="tel:{{ preg_replace('/[^0-9]/', '', $posko['phone']) }}" 
                                class="px-3 py-1.5 rounded-xl border border-[#AEC3B0]/60 hover:bg-[#E3EED4]/50 text-[#0F2A1D] text-xs font-bold transition-all flex items-center gap-1.5">
@@ -398,26 +406,30 @@ function initPoskoMap() {
                     type: 'raster',
                     tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
                     tileSize: 256,
+                    maxzoom: 19,
                     attribution: '&copy; OpenStreetMap contributors'
                 }
             },
             layers: [{ id: 'osm', type: 'raster', source: 'osm' }]
         },
         center: [109.2500, 1.3000],
-        zoom: 9.5
+        zoom: 9.5,
+        maxZoom: 19
     });
 
     poskoMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
     // Tambahkan Marker Merah (gaya Google Maps) untuk Tiap Posko
     mapPoskoData.forEach(p => {
+        const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving`;
         const marker = new maplibregl.Marker({ color: '#EA4335' })
             .setLngLat([p.lng, p.lat])
             .setPopup(new maplibregl.Popup({ offset: 22 }).setHTML(
                 `<div style="font-size:12px;font-family:'Plus Jakarta Sans',sans-serif;">
                     <strong style="color:#151C4B;">${p.name}</strong><br>
                     <span style="color:#5A7A9A;font-size:11px;">${p.address}</span><br>
-                    <span style="color:#EA4335;font-weight:700;">Tampung: ${p.occupancy}/${p.capacity} Jiwa</span>
+                    <span style="color:#EA4335;font-weight:700;">Tampung: ${p.occupancy}/${p.capacity} Jiwa</span><br>
+                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px;padding:4px 8px;border-radius:8px;background:#0284C7;color:#fff;font-weight:700;font-size:11px;text-decoration:none;">🗺️ Rute Google Maps ↗</a>
                 </div>`
             ))
             .addTo(poskoMap);

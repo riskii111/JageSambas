@@ -32,9 +32,15 @@ class CitizenReportController extends Controller
                 ->get();
         });
 
+        $defaultVillage = $request->user()->village
+            ?? Village::select(['id', 'district_id', 'name', 'latitude', 'longitude'])->where('name', 'Tebas Kuala')->first()
+            ?? Village::select(['id', 'district_id', 'name', 'latitude', 'longitude'])->first();
+
         return view('warga.lapor', [
             'districts' => $districts,
-            'defaultVillageId' => $request->user()->village_id,
+            'defaultVillageId' => $defaultVillage?->id ?? $request->user()->village_id,
+            'defaultLat' => (float) ($defaultVillage?->latitude ?? 1.219500),
+            'defaultLng' => (float) ($defaultVillage?->longitude ?? 109.170500),
             'waterLevels' => FloodReport::waterLevelLabels(),
         ]);
     }

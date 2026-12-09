@@ -75,15 +75,19 @@
                     <span class="text-[10px] text-[#5A7A9A] font-semibold">Presisi Desimal 6 Angka</span>
                 </div>
 
+                @php
+                    $defaultLatStr = number_format((float) ($defaultLat ?? 1.219500), 6, '.', '');
+                    $defaultLngStr = number_format((float) ($defaultLng ?? 109.170500), 6, '.', '');
+                @endphp
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="lat-input" class="block text-[11px] font-bold text-[#5A7A9A] mb-1">Latitude GPS</label>
-                        <input id="lat-input" type="text" name="latitude" value="{{ old('latitude', '1.219500') }}" required 
+                        <input id="lat-input" type="text" name="latitude" value="{{ old('latitude', $defaultLatStr) }}" required 
                                class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs font-mono font-semibold bg-white text-[#151C4B] hover:border-[#69BFEF] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 transition-all outline-none">
                     </div>
                     <div>
                         <label for="lng-input" class="block text-[11px] font-bold text-[#5A7A9A] mb-1">Longitude GPS</label>
-                        <input id="lng-input" type="text" name="longitude" value="{{ old('longitude', '109.170500') }}" required 
+                        <input id="lng-input" type="text" name="longitude" value="{{ old('longitude', $defaultLngStr) }}" required 
                                class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs font-mono font-semibold bg-white text-[#151C4B] hover:border-[#69BFEF] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 transition-all outline-none">
                     </div>
                 </div>
@@ -98,8 +102,9 @@
                         </svg>
                         <span>Ambil Lokasi GPS Otomatis</span>
                     </button>
-                    <span class="text-[10px] text-[#5A7A9A]">Gunakan GPS akurat perangkat Anda</span>
+                    <span class="text-[10px] text-[#5A7A9A]">Auto-deteksi desa &amp; pin peta</span>
                 </div>
+                <p id="gps-detect-status" class="hidden text-[11px] font-bold rounded-xl px-3 py-2 border"></p>
 
                 <!-- Slot Penempatan Peta Mini di Mobile (< 1024px / < 768px) -->
                 <div id="mobile-map-slot" class="pt-2 empty:hidden"></div>
@@ -247,8 +252,8 @@
                     
                     <!-- Floating Coordinates Overlay -->
                     <div class="absolute bottom-2 left-2 right-2 bg-white/95 backdrop-blur-xs border border-[#5A7A9A]/30 rounded-xl px-2.5 py-1.5 shadow-sm flex items-center justify-between text-[10px] font-mono font-bold text-[#151C4B] z-10 pointer-events-none">
-                        <span>Lat: <span id="preview-lat" class="text-[#5A7A9A]">{{ old('latitude', '1.219500') }}</span></span>
-                        <span>Lng: <span id="preview-lng" class="text-[#5A7A9A]">{{ old('longitude', '109.170500') }}</span></span>
+                        <span>Lat: <span id="preview-lat" class="text-[#5A7A9A]">{{ old('latitude', $defaultLatStr) }}</span></span>
+                        <span>Lng: <span id="preview-lng" class="text-[#5A7A9A]">{{ old('longitude', $defaultLngStr) }}</span></span>
                     </div>
                 </div>
 
@@ -394,24 +399,63 @@ function updateCoords(lat, lng, fly = false) {
     }
 }
 
+function setGpsDetectStatus(msg, isOk) {
+    const statusEl = document.getElementById('gps-detect-status');
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    statusEl.className = 'text-[11px] font-bold rounded-xl px-3 py-2 border ' + (
+        isOk
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+            : 'bg-amber-50 border-amber-200 text-amber-900'
+    );
+    statusEl.classList.remove('hidden');
+}
+
+async function detectAndSyncVillage(lat, lng) {
+    try {
+        const res = await fetch(`/api/spatial/detect-village?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`);
+        const data = await res.json();
+        if (res.ok && data.found && data.village_id) {
+            const vsRoot = document.querySelector('.jage-village-search[data-vs-id="village-select"]');
+            if (vsRoot && typeof vsRoot._setVillageById === 'function') {
+                vsRoot._setVillageById(data.village_id);
+            }
+            setGpsDetectStatus(`✓ Terdeteksi otomatis: Desa ${data.village_name}, Kec. ${data.district_name}`, true);
+        } else {
+            setGpsDetectStatus(data.message || 'Koordinat berada di luar poligon desa Kabupaten Sambas.', false);
+        }
+    } catch (_) {
+        // Biarkan pilihan desa manual jika jaringan pemeriksaan sedang offline
+    }
+}
+
 // Ambil Lokasi GPS Otomatis
 function ambilGps() {
     const btn = document.getElementById('btn-gps');
+    if (!window.isSecureContext && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+        setGpsDetectStatus('GPS di HP butuh HTTPS (alamat HTTP IP LAN diblokir browser). Gunakan pin peta di bawah atau buka via HTTPS/localhost.', false);
+        return;
+    }
     if (!navigator.geolocation) {
-        alert('Perangkat tidak mendukung geolokasi GPS otomatis.');
+        setGpsDetectStatus('Perangkat tidak mendukung geolokasi GPS otomatis.', false);
         return;
     }
 
     if (btn) btn.classList.add('animate-pulse');
 
     navigator.geolocation.getCurrentPosition(
-        pos => {
+        async pos => {
             if (btn) btn.classList.remove('animate-pulse');
             updateCoords(pos.coords.latitude, pos.coords.longitude, true);
+            await detectAndSyncVillage(pos.coords.latitude, pos.coords.longitude);
         },
         err => {
             if (btn) btn.classList.remove('animate-pulse');
-            alert('Gagal mendeteksi lokasi GPS. Pastikan izin lokasi aktif pada peramban.');
+            let msg = 'Gagal mendeteksi lokasi GPS. Pastikan izin lokasi aktif pada peramban HP Anda.';
+            if (err.code === err.PERMISSION_DENIED) {
+                msg = 'Izin lokasi ditolak peramban. Aktifkan izin GPS pada browser lalu coba lagi.';
+            }
+            setGpsDetectStatus(msg, false);
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
@@ -471,11 +515,13 @@ function removeSelectedPhoto(e) {
 
 document.addEventListener('DOMContentLoaded', () => {
     syncUserAvatar();
+    // Posisikan kontainer peta sesuai viewport mobile/desktop SEBELUM inisialisasi WebGL
+    placeMapCard();
 
     const latInput = document.getElementById('lat-input');
     const lngInput = document.getElementById('lng-input');
-    let initLat = parseFloat(latInput?.value) || 1.2195;
-    let initLng = parseFloat(lngInput?.value) || 109.1705;
+    let initLat = parseFloat(latInput?.value) || {{ (float) ($defaultLat ?? 1.2195) }};
+    let initLng = parseFloat(lngInput?.value) || {{ (float) ($defaultLng ?? 109.1705) }};
 
     // Inisialisasi Peta Mini MapLibre
     if (typeof maplibregl !== 'undefined') {
@@ -488,13 +534,15 @@ document.addEventListener('DOMContentLoaded', () => {
                         type: 'raster',
                         tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
                         tileSize: 256,
+                        maxzoom: 19,
                         attribution: '&copy; OpenStreetMap contributors'
                     }
                 },
                 layers: [{ id: 'osm', type: 'raster', source: 'osm' }]
             },
             center: [initLng, initLat],
-            zoom: 13
+            zoom: 13,
+            maxZoom: 19
         });
 
         miniMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
@@ -507,10 +555,12 @@ document.addEventListener('DOMContentLoaded', () => {
         reportMarker.on('dragend', () => {
             const lngLat = reportMarker.getLngLat();
             updateCoords(lngLat.lat, lngLat.lng, false);
+            detectAndSyncVillage(lngLat.lat, lngLat.lng);
         });
 
         miniMap.on('click', (e) => {
             updateCoords(e.lngLat.lat, e.lngLat.lng, false);
+            detectAndSyncVillage(e.lngLat.lat, e.lngLat.lng);
         });
     }
 
@@ -538,9 +588,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Penempatan responsif slot peta
-    placeMapCard();
-    window.addEventListener('resize', placeMapCard);
+    window.addEventListener('resize', () => {
+        placeMapCard();
+        if (miniMap) setTimeout(() => miniMap.resize(), 150);
+    });
+    window.addEventListener('orientationchange', () => {
+        setTimeout(() => {
+            placeMapCard();
+            if (miniMap) miniMap.resize();
+        }, 200);
+    });
 });
 </script>
 @endpush
