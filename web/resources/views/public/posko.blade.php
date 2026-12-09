@@ -88,28 +88,18 @@
                            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#AEC3B0]/60 bg-[#F8FAF9] text-xs font-semibold text-[#0F2A1D] placeholder:text-slate-400 hover:border-[#6B9071] focus:bg-white focus:ring-2 focus:ring-[#6B9071]/30 transition-all outline-none">
                 </div>
 
-                <!-- Tombol Filter Cepat Kecamatan -->
+                <!-- Tombol Filter Cepat Kecamatan (Dinamis Sesuai Data DB) -->
                 <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-bold select-none">
                     <button type="button" onclick="setKecamatanFilter('all')" id="kec-all" 
                             class="kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#0F2A1D] text-[#E3EED4] shadow-xs cursor-pointer">
-                        Semua Kecamatan
+                        Semua Kecamatan ({{ $poskoList->count() }})
                     </button>
-                    <button type="button" onclick="setKecamatanFilter('Sambas')" id="kec-sambas" 
-                            class="kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#375534] hover:bg-[#E3EED4]/50 cursor-pointer">
-                        Sambas
-                    </button>
-                    <button type="button" onclick="setKecamatanFilter('Tebas')" id="kec-tebas" 
-                            class="kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#375534] hover:bg-[#E3EED4]/50 cursor-pointer">
-                        Tebas
-                    </button>
-                    <button type="button" onclick="setKecamatanFilter('Pemangkat')" id="kec-pemangkat" 
-                            class="kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#375534] hover:bg-[#E3EED4]/50 cursor-pointer">
-                        Pemangkat
-                    </button>
-                    <button type="button" onclick="setKecamatanFilter('Teluk Keramat')" id="kec-teluk-keramat" 
-                            class="kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#375534] hover:bg-[#E3EED4]/50 cursor-pointer">
-                        Teluk Keramat
-                    </button>
+                    @foreach($poskoDistricts as $distName)
+                        <button type="button" onclick="setKecamatanFilter('{{ addslashes($distName) }}')" id="kec-{{ \Illuminate\Support\Str::slug($distName) }}" 
+                                class="kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#375534] hover:bg-[#E3EED4]/50 cursor-pointer">
+                            {{ $distName }}
+                        </button>
+                    @endforeach
                 </div>
             </div>
 
@@ -136,7 +126,17 @@
                         
                         <!-- Header Kartu: Nama & Badge Status -->
                         <div class="flex items-start justify-between gap-3">
-                            <div class="space-y-1">
+                            <div class="space-y-1.5">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    @if(!empty($posko['is_official']))
+                                        <span class="px-2 py-0.5 rounded-lg bg-[#0F2A1D] text-[#E3EED4] text-[10px] font-extrabold">
+                                            Resmi Renkon BPBD
+                                        </span>
+                                    @endif
+                                    <span class="px-2 py-0.5 rounded-lg bg-[#F8FAF9] border border-[#AEC3B0]/50 text-[#375534] text-[10px] font-bold">
+                                        {{ $posko['post_category'] }}
+                                    </span>
+                                </div>
                                 <h3 class="text-sm font-extrabold text-[#0F2A1D] leading-snug">{{ $posko['name'] }}</h3>
                                 <p class="text-xs text-[#6B9071] flex items-center gap-1.5 flex-wrap font-medium">
                                     <span class="inline-flex items-center gap-1">
@@ -144,10 +144,9 @@
                                         <span>{{ $posko['address'] }}</span>
                                     </span>
                                     <span class="text-slate-300">•</span>
-                                    <span class="font-bold text-[#375534]">Kec. {{ $posko['district_name'] }}</span>
-                                    <span class="text-slate-300">•</span>
-                                    <span class="text-[11px] text-slate-500">{{ $posko['distance'] }}</span>
+                                    <span class="font-bold text-[#375534]">Moda Akses: {{ $posko['access_mode'] }}</span>
                                 </p>
+                                <p class="text-[10px] text-slate-500">{{ $posko['source_note'] }}</p>
                             </div>
                             <span class="px-3 py-1 rounded-full text-[11px] font-black uppercase border {{ $statusBadgeClass }} shrink-0">
                                 {{ $posko['status'] }}
@@ -467,7 +466,8 @@ function setKecamatanFilter(kec) {
         btn.className = 'kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#375534] hover:bg-[#E3EED4]/50 cursor-pointer';
     });
 
-    const activeBtn = document.getElementById(`kec-${kec.toLowerCase().replace(/\s+/g, '-')}`);
+    const slug = kec === 'all' ? 'all' : kec.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const activeBtn = document.getElementById(`kec-${slug}`);
     if (activeBtn) {
         activeBtn.className = 'kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#0F2A1D] text-[#E3EED4] shadow-xs cursor-pointer';
     }

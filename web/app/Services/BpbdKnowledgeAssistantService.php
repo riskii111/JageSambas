@@ -462,7 +462,7 @@ class BpbdKnowledgeAssistantService
             "2. KRB KAB. SAMBAS 2024–2028 & MODEL MACHINE LEARNING (RF-v2.0-FABDEM120m):\n"
             . "- Cakupan: 19 Kecamatan dan 193 Desa resmi di Kabupaten Sambas.\n"
             . "- Model spasial Random Forest Classifier (RF-v2.0-FABDEM120m) memakai 5 prediktor: Elevasi Bare-Earth FABDEM 30m (26,3%), Curah Hujan Spasial BPBD (24,9%), Tutupan Lahan ESA WorldCover (19,3%), Kemiringan Lereng/Slope FABDEM 30m (16,8%), dan Jarak dari Sungai HydroRIVERS (12,7%).\n"
-            . '- Validasi Spatial Block CV: ROC-AUC = 0,814 ± 0,034; F1 = 0,742 ± 0,030; Akurasi = 0,745 ± 0,028; 93,6% (73/78 titik Groundsource daratan) berada di zona kerawanan Tinggi; cross-check KRB 2024–2028 cocok 192/193 desa (82,3% selaras ±1 kelas).',
+            . '- Validasi Spatial Block CV: ROC-AUC = 0,814 ± 0,034; F1 = 0,742 ± 0,030; Akurasi = 0,745 ± 0,028; 93,6% (73/78 titik Groundsource daratan) berada di zona kerawanan Tinggi; cross-check KRB 2024–2028 cocok 193/193 desa (82,4% selaras ±1 kelas).',
 
             "3. AMBANG BATAS CURAH HUJAN RENKON BANJIR BPBD 2026–2028 (HAL. 22):\n"
             . "- Siaga 1 / Waspada (50–100 mm): Hujan lebat, potensi genangan lokal — sampaikan peringatan ke RT/dusun, siagakan posko, periksa perahu/pompa.\n"

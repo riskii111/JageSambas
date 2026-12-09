@@ -76,6 +76,33 @@
                                     <div class="h-full {{ $barColor }} rounded-full transition-all duration-300" style="width: {{ $percentage }}%"></div>
                                 </div>
                             </div>
+
+                            <!-- Form Pembaruan Cepat Kapasitas & Status -->
+                            <form method="POST" action="{{ route('bpbd.posko.update', $post) }}" class="pt-2.5 border-t border-[#EEF2F8] grid grid-cols-2 sm:grid-cols-4 gap-2 items-end text-[11px]">
+                                @csrf
+                                @method('PATCH')
+                                <div>
+                                    <label class="block font-bold text-[#829FB6] mb-0.5">Terisi</label>
+                                    <input type="number" name="occupancy" value="{{ $post->occupancy }}" min="0" required
+                                           class="w-full rounded-xl border border-[#C2CCDF] bg-white px-2.5 py-1.5 text-xs text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-[#829FB6] mb-0.5">Kapasitas</label>
+                                    <input type="number" name="capacity" value="{{ $post->capacity }}" min="1" required
+                                           class="w-full rounded-xl border border-[#C2CCDF] bg-white px-2.5 py-1.5 text-xs text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-[#829FB6] mb-0.5">Status</label>
+                                    <select name="status" class="w-full rounded-xl border border-[#C2CCDF] bg-white px-2 py-1.5 text-xs text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
+                                        <option value="aktif" @selected($post->status === 'aktif')>Aktif</option>
+                                        <option value="penuh" @selected($post->status === 'penuh')>Penuh</option>
+                                        <option value="nonaktif" @selected($post->status === 'nonaktif')>Nonaktif</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-extrabold transition-colors cursor-pointer">
+                                    Perbarui
+                                </button>
+                            </form>
                         </div>
                     @empty
                         <div class="p-8 text-center text-[#829FB6] text-xs">

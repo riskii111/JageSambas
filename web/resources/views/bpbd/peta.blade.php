@@ -68,6 +68,12 @@
                     <h2 class="text-sm font-extrabold text-[#1F2C5D]">Peta Spasial Kabupaten Sambas</h2>
                 </div>
                 <div class="flex items-center gap-2 text-xs">
+                    <button type="button"
+                            id="btn-bpbd-kerawanan"
+                            onclick="toggleBpbdKerawanan()"
+                            class="px-2.5 py-1 rounded-xl font-bold border border-[#3A539F]/30 bg-[#3A539F] text-white hover:bg-[#1F2C5D] transition-colors cursor-pointer">
+                        Layer Kerawanan
+                    </button>
                     <span class="px-2.5 py-1 rounded-full bg-[#EEF2F8] text-[#3A539F] font-bold border border-[#C2CCDF]">
                         GeoJSON &amp; OSM Tiles
                     </span>
@@ -205,6 +211,47 @@
         bpbdMapInstance = map;
         map.addControl(new maplibregl.NavigationControl(), 'top-right');
 
+        const bpbdRasterBounds = @json($rasterBounds);
+        let bpbdKerawananVisible = true;
+
+        map.on('load', () => {
+            if (Array.isArray(bpbdRasterBounds) && bpbdRasterBounds.length === 4) {
+                map.addSource('bpbd-kerawanan-raster', {
+                    type: 'image',
+                    url: '/data/kerawanan_raster_sambas.png',
+                    coordinates: bpbdRasterBounds
+                });
+                map.addLayer({
+                    id: 'bpbd-kerawanan-raster-layer',
+                    type: 'raster',
+                    source: 'bpbd-kerawanan-raster',
+                    paint: {
+                        'raster-opacity': 0.45,
+                        'raster-resampling': 'nearest'
+                    }
+                });
+            }
+        });
+
+        window.toggleBpbdKerawanan = function () {
+            if (!bpbdMapInstance || !bpbdMapInstance.getLayer('bpbd-kerawanan-raster-layer')) return;
+            bpbdKerawananVisible = !bpbdKerawananVisible;
+            bpbdMapInstance.setLayoutProperty('bpbd-kerawanan-raster-layer', 'visibility', bpbdKerawananVisible ? 'visible' : 'none');
+            const btn = document.getElementById('btn-bpbd-kerawanan');
+            if (btn) {
+                btn.classList.toggle('bg-[#3A539F]', bpbdKerawananVisible);
+                btn.classList.toggle('text-white', bpbdKerawananVisible);
+                btn.classList.toggle('bg-[#EEF2F8]', !bpbdKerawananVisible);
+                btn.classList.toggle('text-[#1F2C5D]', !bpbdKerawananVisible);
+            }
+        };
+
+        const escMapHtml = (s) => String(s ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
         // Marker Kecamatan Sambas
         @foreach($districts as $d)
             @php
@@ -224,6 +271,66 @@
                     .addTo(map);
             @endif
         @endforeach
+
+        @php
+            $bpbdPostsData = $posts->map(fn ($p) => [
+                'name' => $p->name,
+                'category' => $p->post_category ?: 'Posko Evakuasi',
+                'village' => $p->village?->name ?? '-',
+                'district' => $p->village?->district?->name ?? '-',
+                'occupancy' => (int) ($p->occupancy ?? 0),
+                'capacity' => (int) ($p->capacity ?? 0),
+                'status' => ucfirst((string) ($p->status ?? 'aktif')),
+                'lat' => (float) $p->latitude,
+                'lng' => (float) $p->longitude,
+            ])->values();
+
+            $bpbdReportsData = $verifiedReportMarkers->map(fn ($r) => [
+                'code' => $r->report_code,
+                'village' => $r->village?->name ?? '-',
+                'district' => $r->village?->district?->name ?? '-',
+                'water' => $r->waterLevelLabel(),
+                'verified_at' => $r->verified_at?->translatedFormat('d M Y, H:i') ?? '-',
+                'lat' => (float) $r->latitude,
+                'lng' => (float) $r->longitude,
+            ])->values();
+        @endphp
+
+        // Marker Posko Evakuasi Aktif (#DC2626)
+        const bpbdPosts = @json($bpbdPostsData);
+
+        bpbdPosts.forEach(p => {
+            if (!p.lat || !p.lng) return;
+            new maplibregl.Marker({ color: '#DC2626' })
+                .setLngLat([p.lng, p.lat])
+                .setPopup(new maplibregl.Popup({ offset: 16 }).setHTML(`
+                    <div style="font-size:11.5px;line-height:1.45;">
+                        <strong style="color:#1F2C5D;">${escMapHtml(p.name)}</strong><br>
+                        <span style="color:#DC2626;font-weight:700;">${escMapHtml(p.category)} · ${escMapHtml(p.status)}</span><br>
+                        <span style="color:#475569;">Desa ${escMapHtml(p.village)}, Kec. ${escMapHtml(p.district)}</span><br>
+                        <span style="color:#1F2C5D;font-weight:700;">Kapasitas: ${p.occupancy}/${p.capacity} Jiwa</span>
+                    </div>
+                `))
+                .addTo(map);
+        });
+
+        // Marker Laporan Banjir Terverifikasi (#059669)
+        const bpbdReports = @json($bpbdReportsData);
+
+        bpbdReports.forEach(r => {
+            if (!r.lat || !r.lng) return;
+            new maplibregl.Marker({ color: '#059669' })
+                .setLngLat([r.lng, r.lat])
+                .setPopup(new maplibregl.Popup({ offset: 16 }).setHTML(`
+                    <div style="font-size:11.5px;line-height:1.45;">
+                        <strong style="color:#1F2C5D;">${escMapHtml(r.code)}</strong><br>
+                        <span style="color:#059669;font-weight:700;">Terverifikasi · ${escMapHtml(r.water)}</span><br>
+                        <span style="color:#475569;">Desa ${escMapHtml(r.village)}, Kec. ${escMapHtml(r.district)}</span><br>
+                        <span style="color:#64748B;font-size:10px;">Waktu: ${escMapHtml(r.verified_at)}</span>
+                    </div>
+                `))
+                .addTo(map);
+        });
     });
 </script>
 @endpush

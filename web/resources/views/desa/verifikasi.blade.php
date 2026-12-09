@@ -52,6 +52,10 @@
                    class="px-2.5 py-1.5 rounded-xl transition-all whitespace-nowrap {{ request('status') === 'sedang_ditinjau' ? 'bg-[#1A1D2E] text-white shadow-xs' : 'text-slate-600 hover:bg-[#F9FAFB]' }}">
                     Ditinjau
                 </a>
+                <a href="{{ route('desa.verifikasi', ['status' => 'memerlukan_perbaikan']) }}" 
+                   class="px-2.5 py-1.5 rounded-xl transition-all whitespace-nowrap {{ request('status') === 'memerlukan_perbaikan' ? 'bg-orange-500 text-white shadow-xs' : 'text-slate-600 hover:bg-[#F9FAFB]' }}">
+                    Perbaikan
+                </a>
                 <a href="{{ route('desa.verifikasi', ['status' => 'terverifikasi']) }}" 
                    class="px-2.5 py-1.5 rounded-xl transition-all whitespace-nowrap {{ request('status') === 'terverifikasi' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:bg-[#F9FAFB]' }}">
                     Valid
@@ -69,6 +73,8 @@
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">Terverifikasi</span>
                             @elseif($report->status === 'sedang_ditinjau')
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-100 text-sky-800">Ditinjau</span>
+                            @elseif($report->status === 'memerlukan_perbaikan')
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-orange-100 text-orange-800">Perlu Perbaikan</span>
                             @elseif($report->status === 'ditolak')
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-red-100 text-red-800">Ditolak</span>
                             @else
@@ -128,6 +134,10 @@
                                 <span class="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-sky-100 text-sky-800 border border-sky-300">
                                     Sedang Ditinjau
                                 </span>
+                            @elseif($selectedReport->status === 'memerlukan_perbaikan')
+                                <span class="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-orange-100 text-orange-800 border border-orange-300">
+                                    Perlu Perbaikan
+                                </span>
                             @elseif($selectedReport->status === 'ditolak')
                                 <span class="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-red-100 text-red-800 border border-red-300">
                                     Ditolak
@@ -147,7 +157,7 @@
                             <p class="text-xs font-bold text-slate-700">Foto Bukti Lapangan</p>
                             @if($selectedReport->photo_path)
                                 <div class="w-full aspect-video rounded-2xl overflow-hidden border border-[#E2E8F0] bg-[#F9FAFB] shadow-inner">
-                                    <img src="{{ asset('storage/' . $selectedReport->photo_path) }}" alt="Foto bukti banjir" class="w-full h-full object-cover">
+                                    <img src="{{ route('reports.photo', $selectedReport) }}" alt="Foto bukti banjir" class="w-full h-full object-cover">
                                 </div>
                             @else
                                 <div class="w-full aspect-video rounded-2xl bg-[#F9FAFB] border border-dashed border-[#E2E8F0] flex flex-col items-center justify-center text-slate-400 p-4 text-center">
@@ -200,6 +210,26 @@
                                     @endforeach
                                 </select>
                             </div>
+
+                            <!-- Ringkasan Ekstraksi AI (Gemini) -->
+                            <div class="p-3 rounded-xl bg-white border border-[#E2E8F0] space-y-1.5 text-xs">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-extrabold text-[#1A1D2E]">Ringkasan Ekstraksi AI (Gemini)</span>
+                                    @if($selectedReport->is_duplicate_suspected)
+                                        <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-[10px] font-bold">
+                                            Potensi Duplikat (~250m / 3 jam)
+                                        </span>
+                                    @endif
+                                </div>
+                                <p class="text-slate-700">
+                                    <span class="font-bold text-slate-800">Dampak Utama:</span>
+                                    {{ $selectedReport->ai_extracted_json['dampak_utama'] ?? 'Belum diketahui' }}
+                                </p>
+                                <p class="text-[11px] text-slate-500">
+                                    <span class="font-semibold text-slate-600">Metode / Guard:</span>
+                                    {{ $selectedReport->ai_extracted_json['catatan_ai'] ?? 'Belum diekstrak' }}
+                                </p>
+                            </div>
                         </div>
 
                         <!-- Blok Keputusan Verifikasi (#7DE2DF/10) -->
@@ -207,10 +237,14 @@
                             <label class="block text-xs font-extrabold text-[#1A1D2E]">Keputusan Verifikasi Status Laporan:</label>
                             
                             <!-- Radio Pilihan Status -->
-                            <div class="grid grid-cols-3 gap-2.5">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                                 <label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#E2E8F0] bg-white cursor-pointer hover:border-[#1A1D2E] transition-all">
                                     <input type="radio" name="status" value="sedang_ditinjau" @checked($selectedReport->status === 'sedang_ditinjau') class="text-[#1A1D2E] focus:ring-[#1A1D2E]">
                                     <span class="text-xs font-bold text-slate-800">Sedang Ditinjau</span>
+                                </label>
+                                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#E2E8F0] bg-white cursor-pointer hover:border-orange-500 transition-all">
+                                    <input type="radio" name="status" value="memerlukan_perbaikan" @checked($selectedReport->status === 'memerlukan_perbaikan') class="text-orange-600 focus:ring-orange-600">
+                                    <span class="text-xs font-bold text-orange-800">Perlu Perbaikan</span>
                                 </label>
                                 <label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#E2E8F0] bg-white cursor-pointer hover:border-emerald-600 transition-all">
                                     <input type="radio" name="status" value="terverifikasi" @checked($selectedReport->status === 'terverifikasi') class="text-emerald-600 focus:ring-emerald-600">

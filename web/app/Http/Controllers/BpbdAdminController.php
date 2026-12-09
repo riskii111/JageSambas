@@ -261,7 +261,34 @@ class BpbdAdminController extends Controller
         $verifiedReports = FloodReport::where('status', FloodReport::STATUS_TERVERIFIKASI)->count();
         $totalPosts = EvacuationPost::count();
 
-        return view('bpbd.peta', compact('districts', 'publishedModel', 'totalReports', 'verifiedReports', 'totalPosts'));
+        $posts = EvacuationPost::with(['village' => fn ($q) => $q->select(['id', 'district_id', 'name'])->with('district:id,name')])
+            ->where('status', '!=', 'nonaktif')
+            ->get();
+
+        $verifiedReportMarkers = FloodReport::with(['village' => fn ($q) => $q->select(['id', 'district_id', 'name'])->with('district:id,name')])
+            ->where('status', FloodReport::STATUS_TERVERIFIKASI)
+            ->latest('verified_at')
+            ->get();
+
+        $metaPath = public_path('data/model_metadata_seed.json');
+        $metaJson = is_file($metaPath) ? (json_decode((string) file_get_contents($metaPath), true) ?: []) : [];
+        $rasterBounds = $metaJson['raster_bounds'] ?? [
+            [108.902764, 2.081578],
+            [109.750542, 2.081578],
+            [109.750542, 0.9638],
+            [108.902764, 0.9638],
+        ];
+
+        return view('bpbd.peta', compact(
+            'districts',
+            'publishedModel',
+            'totalReports',
+            'verifiedReports',
+            'totalPosts',
+            'posts',
+            'verifiedReportMarkers',
+            'rasterBounds'
+        ));
     }
 
     /**
@@ -312,6 +339,38 @@ class BpbdAdminController extends Controller
             $post
         );
 
+        Cache::forget('assistant_ref_villages_v1');
+        Cache::forget('assistant_ref_districts_v1');
+
         return redirect()->route('bpbd.posko')->with('success', "Posko {$post->name} berhasil disimpan.");
+    }
+
+    public function poskoUpdate(Request $request, EvacuationPost $evacuationPost): RedirectResponse
+    {
+        $data = $request->validate([
+            'capacity' => ['required', 'integer', 'min:1'],
+            'occupancy' => ['required', 'integer', 'min:0'],
+            'status' => ['required', 'in:aktif,penuh,nonaktif'],
+        ]);
+
+        $evacuationPost->update([
+            'capacity' => $data['capacity'],
+            'occupancy' => $data['occupancy'],
+            'status' => $data['status'],
+            'updated_by' => $request->user()->id,
+        ]);
+
+        AuditLog::record(
+            $request->user()->id,
+            'update_evacuation_post_bpbd',
+            "Admin BPBD memperbarui posko evakuasi {$evacuationPost->name}",
+            $evacuationPost,
+            ['capacity' => $data['capacity'], 'occupancy' => $data['occupancy'], 'status' => $data['status']]
+        );
+
+        Cache::forget('assistant_ref_villages_v1');
+        Cache::forget('assistant_ref_districts_v1');
+
+        return redirect()->route('bpbd.posko')->with('success', "Posko {$evacuationPost->name} berhasil diperbarui.");
     }
 }

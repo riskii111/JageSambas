@@ -8,6 +8,7 @@ use App\Models\FloodReport;
 use App\Models\Village;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class VillageOperatorController extends Controller
@@ -170,7 +171,45 @@ class VillageOperatorController extends Controller
             $post
         );
 
+        Cache::forget('assistant_ref_villages_v1');
+        Cache::forget('assistant_ref_districts_v1');
+
         return redirect()->route('desa.posko')->with('success', "Posko {$post->name} berhasil disimpan.");
+    }
+
+    public function poskoUpdate(Request $request, EvacuationPost $evacuationPost): RedirectResponse
+    {
+        $village = $this->operatorVillage($request);
+
+        if ($evacuationPost->village_id !== $village->id) {
+            abort(403, 'Operator Desa tidak diizinkan mengubah posko desa lain.');
+        }
+
+        $data = $request->validate([
+            'capacity' => ['required', 'integer', 'min:1'],
+            'occupancy' => ['required', 'integer', 'min:0'],
+            'status' => ['required', 'in:aktif,penuh,nonaktif'],
+        ]);
+
+        $evacuationPost->update([
+            'capacity' => $data['capacity'],
+            'occupancy' => $data['occupancy'],
+            'status' => $data['status'],
+            'updated_by' => $request->user()->id,
+        ]);
+
+        AuditLog::record(
+            $request->user()->id,
+            'update_evacuation_post',
+            "Memperbarui posko evakuasi {$evacuationPost->name} di {$village->name}",
+            $evacuationPost,
+            ['capacity' => $data['capacity'], 'occupancy' => $data['occupancy'], 'status' => $data['status']]
+        );
+
+        Cache::forget('assistant_ref_villages_v1');
+        Cache::forget('assistant_ref_districts_v1');
+
+        return redirect()->route('desa.posko')->with('success', "Kapasitas & status posko {$evacuationPost->name} berhasil diperbarui.");
     }
 
     private function operatorVillage(Request $request): Village

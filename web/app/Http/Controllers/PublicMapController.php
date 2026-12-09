@@ -307,7 +307,7 @@ class PublicMapController extends Controller
     }
 
     /**
-     * Halaman Publik: Info Posko & Evakuasi Kabupaten Sambas
+     * Halaman Publik: Info Posko & Evakuasi Kabupaten Sambas (100% data database: Resmi Renkon BPBD + Kandidat)
      */
     public function poskoIndex(Request $request): View
     {
@@ -315,124 +315,53 @@ class PublicMapController extends Controller
             ->orderBy('name')
             ->get();
 
-        $dbPosts = EvacuationPost::with(['village' => fn ($q) => $q->select(Village::LIST_COLUMNS)->with('district')])->get();
+        $dbPosts = EvacuationPost::with(['village' => fn ($q) => $q->select(Village::LIST_COLUMNS)->with('district')])
+            ->orderByRaw('CASE WHEN source_note IS NOT NULL THEN 0 ELSE 1 END')
+            ->orderBy('id')
+            ->get();
 
-        $poskoList = collect([
-            [
-                'id' => 101,
-                'name' => 'Gedung Serbaguna Kantor Camat Sambas',
-                'district_name' => 'Sambas',
-                'village_name' => 'Dalam Kaum',
-                'address' => 'Jl. Pembangunan No. 12, Sambas',
-                'distance' => '0.4 km dari Pusat Kecamatan',
-                'capacity' => 250,
-                'occupancy' => 85,
-                'status' => 'Buka',
-                'facilities' => ['Dapur Umum', 'Pos Kesehatan', 'MCK', 'Listrik Genset', 'Tenda Logistik'],
-                'phone' => '0562-392112',
-                'latitude' => 1.3640,
-                'longitude' => 109.3080,
-            ],
-            [
-                'id' => 102,
-                'name' => 'Aula Pertemuan Kantor Desa Dalam Kaum',
-                'district_name' => 'Sambas',
-                'village_name' => 'Dalam Kaum',
-                'address' => 'Jl. Istana No. 04, Desa Dalam Kaum',
-                'distance' => '0.8 km dari Dermaga Sambas',
-                'capacity' => 150,
-                'occupancy' => 30,
-                'status' => 'Siaga',
-                'facilities' => ['Dapur Umum', 'MCK', 'Ruang Ramah Anak', 'Tikar & Selimut'],
-                'phone' => '0812-5678-9011',
-                'latitude' => 1.3625,
-                'longitude' => 109.3042,
-            ],
-            [
-                'id' => 103,
-                'name' => 'Gedung Serbaguna Tebas Kuala',
-                'district_name' => 'Tebas',
-                'village_name' => 'Tebas Kuala',
-                'address' => 'Jl. Raya Tebas No. 45, Tebas Kuala',
-                'distance' => '0.6 km dari Pasar Tebas',
-                'capacity' => 200,
-                'occupancy' => 45,
-                'status' => 'Buka',
-                'facilities' => ['Dapur Umum', 'Pos Kesehatan', 'MCK', 'Ambulans Siaga'],
-                'phone' => '0562-371089',
-                'latitude' => 1.2210,
-                'longitude' => 109.1670,
-            ],
-            [
-                'id' => 104,
-                'name' => 'GOR Pemangkat Kota',
-                'district_name' => 'Pemangkat',
-                'village_name' => 'Pemangkat Kota',
-                'address' => 'Jl. Sejahtera No. 88, Pemangkat Kota',
-                'distance' => '1.2 km dari Pelabuhan Pemangkat',
-                'capacity' => 300,
-                'occupancy' => 110,
-                'status' => 'Buka',
-                'facilities' => ['Dapur Umum', 'Pos Kesehatan', 'MCK', 'Gudang Logistik BPBD'],
-                'phone' => '0562-241012',
-                'latitude' => 1.1790,
-                'longitude' => 108.9750,
-            ],
-            [
-                'id' => 105,
-                'name' => 'Gedung Pertemuan Serbaguna Teluk Keramat',
-                'district_name' => 'Teluk Keramat',
-                'village_name' => 'Sekura',
-                'address' => 'Jl. Raya Sekura No. 15, Teluk Keramat',
-                'distance' => '0.5 km dari Kantor Camat Teluk Keramat',
-                'capacity' => 180,
-                'occupancy' => 20,
-                'status' => 'Siaga',
-                'facilities' => ['Dapur Umum', 'MCK', 'Pos Kesehatan', 'Air Bersih'],
-                'phone' => '0852-4567-8901',
-                'latitude' => 1.4850,
-                'longitude' => 109.2150,
-            ],
-            [
-                'id' => 106,
-                'name' => 'Balai Pertemuan Warga Semparuk',
-                'district_name' => 'Semparuk',
-                'village_name' => 'Semparuk',
-                'address' => 'Jl. Pendidikan No. 02, Semparuk',
-                'distance' => '0.3 km dari Simpang Empat Semparuk',
-                'capacity' => 140,
-                'occupancy' => 0,
-                'status' => 'Siaga',
-                'facilities' => ['MCK', 'Listrik Genset', 'Pos Kesehatan'],
-                'phone' => '0813-9876-5432',
-                'latitude' => 1.2134,
-                'longitude' => 109.0888,
-            ],
-        ]);
-
-        foreach ($dbPosts as $dbPost) {
-            if (! $poskoList->contains('name', $dbPost->name)) {
-                $poskoList->prepend([
-                    'id' => $dbPost->id,
-                    'name' => $dbPost->name,
-                    'district_name' => $dbPost->village?->district?->name ?? 'Sambas',
-                    'village_name' => $dbPost->village?->name ?? 'Sambas',
-                    'address' => 'Desa ' . ($dbPost->village?->name ?? 'Sambas'),
-                    'distance' => 'Wilayah Evakuasi Desa',
-                    'capacity' => $dbPost->capacity ?? 100,
-                    'occupancy' => $dbPost->occupancy ?? 0,
-                    'status' => ucfirst($dbPost->status ?? 'Siaga'),
-                    'facilities' => ['Posko Evakuasi', 'MCK', 'Dapur Umum'],
-                    'phone' => '0821-4930-0028',
-                    'latitude' => $dbPost->latitude ?? 1.3625,
-                    'longitude' => $dbPost->longitude ?? 109.3042,
-                ]);
+        $poskoList = $dbPosts->map(function (EvacuationPost $dbPost): array {
+            $category = $dbPost->post_category ?: 'Posko Desa / Kandidat OSM';
+            $catLower = strtolower($category);
+            if (str_contains($catLower, 'komando')) {
+                $facilities = ['Pusat Komando PDB', 'Radio VHF 145,100 MHz', 'Koordinasi Logistik'];
+            } elseif (str_contains($catLower, 'dermaga')) {
+                $facilities = ['Dermaga Evakuasi Air', 'Perahu Karet / Speedboat', 'Pos Pendukung'];
+            } elseif (str_contains($catLower, 'pendamping')) {
+                $facilities = ['Aula Pengungsian', 'Koordinasi Pemkab', 'Akses Darat'];
+            } else {
+                $facilities = ['Titik Evakuasi', 'Koordinasi Desa/BPBD', 'Dukungan Logistik'];
             }
-        }
+
+            $villageName = $dbPost->village?->name ?? 'Sambas';
+            $districtName = $dbPost->village?->district?->name ?? 'Sambas';
+
+            return [
+                'id' => $dbPost->id,
+                'name' => $dbPost->name,
+                'post_category' => $category,
+                'is_official' => ! empty($dbPost->source_note),
+                'district_name' => $districtName,
+                'village_name' => $villageName,
+                'address' => "Desa {$villageName}, Kec. {$districtName}",
+                'access_mode' => $dbPost->access_mode ?: 'Jalur darat / sesuai kondisi genangan desa',
+                'source_note' => $dbPost->source_note ?: 'Data Posko Desa / Kandidat OSM',
+                'capacity' => $dbPost->capacity ?? 100,
+                'occupancy' => $dbPost->occupancy ?? 0,
+                'status' => ucfirst($dbPost->status ?? 'aktif'),
+                'facilities' => $facilities,
+                'phone' => '0821-4930-0028',
+                'latitude' => $dbPost->latitude ?? 1.3625,
+                'longitude' => $dbPost->longitude ?? 109.3042,
+            ];
+        })->values();
+
+        $poskoDistricts = $poskoList->pluck('district_name')->unique()->sort()->values();
 
         return view('public.posko', [
             'districts' => $districts,
             'poskoList' => $poskoList,
+            'poskoDistricts' => $poskoDistricts,
         ]);
     }
 

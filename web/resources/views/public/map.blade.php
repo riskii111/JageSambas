@@ -192,13 +192,23 @@
                 </div>
 
                 <!-- Floating Panel Info Rute Evakuasi (Muncul saat Rute Aktif) -->
-                <div id="evac-route-panel" class="hidden absolute top-3 left-3 max-w-xs bg-white/95 backdrop-blur-md border border-sky-300 rounded-2xl p-3 shadow-lg z-10 text-xs space-y-1">
+                <div id="evac-route-panel" class="hidden absolute top-3 left-3 max-w-xs bg-white/95 backdrop-blur-md border border-sky-300 rounded-2xl p-3 shadow-lg z-10 text-xs space-y-1.5">
                     <div class="flex items-start justify-between gap-2">
                         <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Rute Evakuasi Jalan Nyata</span>
                         <button type="button" onclick="clearEvacRoute()" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button>
                     </div>
                     <p id="evac-route-target" class="font-extrabold text-[#0F2A1D] leading-snug"></p>
                     <p id="evac-route-meta" class="font-semibold text-sky-700"></p>
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-sky-100">
+                        <button type="button" id="btn-sim-evac" onclick="toggleEvacSimulation()"
+                                class="px-2.5 py-1 rounded-lg bg-[#0F2A1D] hover:bg-[#375534] text-white text-[11px] font-bold transition-colors cursor-pointer">
+                            ▶ Simulasi Gerak
+                        </button>
+                        <button type="button" id="btn-live-gps" onclick="toggleLiveGpsTracking()"
+                                class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-[11px] font-bold transition-colors cursor-pointer">
+                            📡 Lacak GPS
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -508,7 +518,168 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     };
 
+    window.activeEvacRoute = null;
+    let simTimer = null;
+    let simMarker = null;
+    let gpsWatchId = null;
+
+    function haversineKm(a, b) {
+        const toRad = (deg) => (deg * Math.PI) / 180;
+        const R = 6371;
+        const dLat = toRad(b[1] - a[1]);
+        const dLng = toRad(b[0] - a[0]);
+        const lat1 = toRad(a[1]);
+        const lat2 = toRad(b[1]);
+        const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+        return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+    }
+
+    function interpolateRouteCoords(coords, totalSteps = 60) {
+        if (!Array.isArray(coords) || coords.length < 2) return coords || [];
+        const segLengths = [];
+        let totalLen = 0;
+        for (let i = 0; i < coords.length - 1; i++) {
+            const len = Math.hypot(coords[i + 1][0] - coords[i][0], coords[i + 1][1] - coords[i][1]);
+            segLengths.push(len);
+            totalLen += len;
+        }
+        if (totalLen <= 0) return coords;
+
+        const out = [coords[0]];
+        for (let s = 1; s < totalSteps; s++) {
+            const target = (s / totalSteps) * totalLen;
+            let acc = 0;
+            for (let i = 0; i < segLengths.length; i++) {
+                if (acc + segLengths[i] >= target && segLengths[i] > 0) {
+                    const t = (target - acc) / segLengths[i];
+                    out.push([
+                        coords[i][0] + t * (coords[i + 1][0] - coords[i][0]),
+                        coords[i][1] + t * (coords[i + 1][1] - coords[i][1]),
+                    ]);
+                    break;
+                }
+                acc += segLengths[i];
+            }
+        }
+        out.push(coords[coords.length - 1]);
+        return out;
+    }
+
+    window.stopEvacSimulation = function () {
+        if (simTimer) {
+            clearInterval(simTimer);
+            simTimer = null;
+        }
+        if (simMarker) {
+            simMarker.remove();
+            simMarker = null;
+        }
+        const simBtn = document.getElementById('btn-sim-evac');
+        if (simBtn) simBtn.textContent = '▶ Simulasi Gerak';
+    };
+
+    window.toggleEvacSimulation = function () {
+        if (!window.jageMap || !window.activeEvacRoute || !window.activeEvacRoute.coords?.length) return;
+        const simBtn = document.getElementById('btn-sim-evac');
+        const metaEl = document.getElementById('evac-route-meta');
+
+        if (simTimer) {
+            window.stopEvacSimulation();
+            if (metaEl) {
+                const r = window.activeEvacRoute;
+                metaEl.textContent = `${r.distKm} km · ~${r.etaMin} menit (${r.modeNote})`;
+            }
+            return;
+        }
+
+        const path = interpolateRouteCoords(window.activeEvacRoute.coords, 60);
+        if (path.length < 2) return;
+
+        const el = document.createElement('div');
+        el.className = 'w-5 h-5 rounded-full bg-emerald-500 border-2 border-white shadow-lg ring-4 ring-emerald-400/40';
+        simMarker = new maplibregl.Marker({ element: el }).setLngLat(path[0]).addTo(window.jageMap);
+
+        let idx = 0;
+        const totalDist = Math.max(0.01, parseFloat(window.activeEvacRoute.distKm) || 0.01);
+        const totalEta = Math.max(1, parseInt(window.activeEvacRoute.etaMin, 10) || 1);
+        if (simBtn) simBtn.textContent = '⏸ Hentikan Simulasi';
+
+        simTimer = setInterval(() => {
+            idx++;
+            if (idx >= path.length) {
+                clearInterval(simTimer);
+                simTimer = null;
+                if (metaEl) metaEl.textContent = `✓ Tiba di ${window.activeEvacRoute.destName}!`;
+                if (simBtn) simBtn.textContent = '▶ Ulangi Simulasi';
+                return;
+            }
+            simMarker?.setLngLat(path[idx]);
+            const ratioLeft = Math.max(0, 1 - idx / (path.length - 1));
+            const remKm = (totalDist * ratioLeft).toFixed(2);
+            const remEta = Math.max(0, Math.round(totalEta * ratioLeft));
+            if (metaEl) metaEl.textContent = `Sisa ${remKm} km · ~${remEta} menit (Simulasi Gerak)`;
+        }, 200);
+    };
+
+    window.toggleLiveGpsTracking = function () {
+        const gpsBtn = document.getElementById('btn-live-gps');
+        if (gpsWatchId !== null) {
+            navigator.geolocation.clearWatch(gpsWatchId);
+            gpsWatchId = null;
+            if (gpsBtn) {
+                gpsBtn.textContent = '📡 Lacak GPS';
+                gpsBtn.classList.remove('bg-emerald-600', 'text-white');
+                gpsBtn.classList.add('bg-sky-100', 'text-sky-800');
+            }
+            return;
+        }
+        if (!navigator.geolocation) {
+            alert('Browser Anda tidak mendukung pelacakan GPS langsung.');
+            return;
+        }
+        if (gpsBtn) {
+            gpsBtn.textContent = '📡 GPS Aktif (Stop)';
+            gpsBtn.classList.remove('bg-sky-100', 'text-sky-800');
+            gpsBtn.classList.add('bg-emerald-600', 'text-white');
+        }
+        gpsWatchId = navigator.geolocation.watchPosition(
+            (pos) => {
+                const { latitude, longitude } = pos.coords;
+                if (window.jageMap) {
+                    if (userGpsMarker) {
+                        userGpsMarker.setLngLat([longitude, latitude]);
+                    } else {
+                        const el = document.createElement('div');
+                        el.className = 'w-7 h-7 rounded-full bg-[#0F2A1D] border-2 border-[#E3EED4] shadow-xl flex items-center justify-center animate-bounce';
+                        el.innerHTML = '<div class="w-2.5 h-2.5 rounded-full bg-[#E3EED4]"></div>';
+                        userGpsMarker = new maplibregl.Marker({ element: el }).setLngLat([longitude, latitude]).addTo(window.jageMap);
+                    }
+                    if (window.activeEvacRoute && !simTimer) {
+                        const km = haversineKm([longitude, latitude], [window.activeEvacRoute.destLng, window.activeEvacRoute.destLat]).toFixed(2);
+                        const eta = Math.max(1, Math.round((parseFloat(km) / 30) * 60));
+                        const metaEl = document.getElementById('evac-route-meta');
+                        if (metaEl) metaEl.textContent = `Jarak GPS langsung: ${km} km · ~${eta} menit ke posko`;
+                    }
+                }
+            },
+            () => {
+                if (gpsWatchId !== null) {
+                    navigator.geolocation.clearWatch(gpsWatchId);
+                    gpsWatchId = null;
+                }
+                if (gpsBtn) {
+                    gpsBtn.textContent = '📡 Lacak GPS';
+                    gpsBtn.classList.remove('bg-emerald-600', 'text-white');
+                    gpsBtn.classList.add('bg-sky-100', 'text-sky-800');
+                }
+            },
+            { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+        );
+    };
+
     window.clearEvacRoute = function () {
+        window.stopEvacSimulation();
+        window.activeEvacRoute = null;
         if (window.jageMap && window.jageMap.getSource('evac-route')) {
             window.jageMap.getSource('evac-route').setData({ type: 'FeatureCollection', features: [] });
         }
@@ -517,6 +688,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     window.drawEvacRouteTo = async function (destLng, destLat, destName) {
         if (!window.jageMap) return;
+        window.stopEvacSimulation();
         let startLng = {{ $selectedVillage?->longitude ?? 109.304 }};
         let startLat = {{ $selectedVillage?->latitude ?? 1.362 }};
         if (userGpsMarker) {
@@ -547,6 +719,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             etaMin = Math.max(1, Math.round((distKm / 30) * 60));
         }
 
+        if (!distKm || Number(distKm) === 0) {
+            const dx = (destLng - startLng) * 111.32 * Math.cos(startLat * Math.PI / 180);
+            const dy = (destLat - startLat) * 111.32;
+            distKm = Math.sqrt(dx * dx + dy * dy).toFixed(2);
+            etaMin = Math.max(1, Math.round((distKm / 30) * 60));
+        }
+
         const fc = { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: routeGeom }] };
         if (window.jageMap.getSource('evac-route')) {
             window.jageMap.getSource('evac-route').setData(fc);
@@ -567,6 +746,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         const coords = routeGeom.coordinates;
+        window.activeEvacRoute = { coords, distKm, etaMin, modeNote, destName, destLng, destLat };
         const bounds = coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]));
         window.jageMap.fitBounds(bounds, { padding: 60, maxZoom: 14 });
 
@@ -648,7 +828,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     `<div style="font-size:12px;">
                         <strong style="color:#0F2A1D;font-size:13px;">${r.village_name}</strong><br>
                         <span style="color:#DC2626;font-weight:700;">${r.water_level_label}</span><br>
-                        <small style="color:#6B9071;">${r.description ?? ''}</small>
+                        <small style="color:#6B9071;">Kode: ${r.report_code ?? '-'}</small>
                     </div>`
                 ))
                 .addTo(map);

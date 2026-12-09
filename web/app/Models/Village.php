@@ -170,7 +170,7 @@ class Village extends Model
     ): array {
         if ($verifiedCount > 0) {
             $paraGuide = match ($maxWaterLevel) {
-                'sedada', 'di_atas_kepala' => ' Ketinggian air >60 cm (Siaga 3 / Awas): warga mulai mengungsi ke posko.',
+                'sedada', 'sedada_plus', 'di_atas_kepala' => ' Ketinggian air >60 cm (Siaga 3 / Awas): warga mulai mengungsi ke posko.',
                 'sepinggang' => ' Ketinggian air 30–60 cm (Siaga 2): tinggikan para-para/panggung & evakuasi kelompok rentan.',
                 default => ' Pantau ketinggian air (siapkan para-para jika air 10–30 cm dari lantai rumah).',
             };
@@ -178,7 +178,7 @@ class Village extends Model
             return [
                 'code' => 'kejadian_terlaporkan',
                 'label' => 'Kejadian Terlaporkan',
-                'ampd_level' => in_array($maxWaterLevel, ['sedada', 'di_atas_kepala'], true) ? 'awas' : ($maxWaterLevel === 'sepinggang' ? 'siaga' : 'waspada'),
+                'ampd_level' => in_array($maxWaterLevel, ['sedada', 'sedada_plus', 'di_atas_kepala'], true) ? 'awas' : ($maxWaterLevel === 'sepinggang' ? 'siaga' : 'waspada'),
                 'is_banjir_kiriman' => false,
                 'reason' => "{$verifiedCount} laporan kejadian terverifikasi aktif di desa ini.{$paraGuide}",
             ];

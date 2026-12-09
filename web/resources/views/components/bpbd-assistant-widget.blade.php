@@ -131,7 +131,10 @@
     function formatAnswerHtml(str) {
         const escaped = escapeHtml(str);
         return escaped
+            .replace(/^\s*[\*\-]\s+/gm, '• ')
             .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            .replace(/(^|[^*])\*([^\s*][^*]*?)\*(?!\*)/g, '$1<em>$2</em>')
+            .replace(/(^|\s)_([^_\n]+?)_(?=\s|$|[.,!?:;])/g, '$1<em>$2</em>')
             .replace(/\n/g, '<br>');
     }
 

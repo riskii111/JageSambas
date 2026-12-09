@@ -52,6 +52,7 @@ Route::prefix('desa')->name('desa.')->middleware(['auth', 'role:operator_desa'])
     Route::patch('/verifikasi/{floodReport}', [VillageOperatorController::class, 'verifikasiUpdate'])->name('verifikasi.update');
     Route::get('/posko', [VillageOperatorController::class, 'poskoIndex'])->name('posko');
     Route::post('/posko', [VillageOperatorController::class, 'poskoStore'])->name('posko.store');
+    Route::patch('/posko/{evacuationPost}', [VillageOperatorController::class, 'poskoUpdate'])->name('posko.update');
     Route::get('/riwayat-rekap', [VillageOperatorController::class, 'rekapIndex'])->name('rekap');
 });
 
@@ -62,6 +63,7 @@ Route::prefix('bpbd')->name('bpbd.')->middleware(['auth', 'role:admin_bpbd'])->g
     Route::get('/laporan', [BpbdAdminController::class, 'laporan'])->name('laporan');
     Route::get('/posko', [BpbdAdminController::class, 'poskoIndex'])->name('posko');
     Route::post('/posko', [BpbdAdminController::class, 'poskoStore'])->name('posko.store');
+    Route::patch('/posko/{evacuationPost}', [BpbdAdminController::class, 'poskoUpdate'])->name('posko.update');
     Route::patch('/status-siaga/{village}', [BpbdAdminController::class, 'updateAlertStatus'])->name('status-siaga.update');
     Route::get('/model-ai', [BpbdAdminController::class, 'modelAi'])->name('model-ai');
     Route::post('/model-ai/{model}/publish', [BpbdAdminController::class, 'publishModel'])->name('model-ai.publish');

@@ -38,6 +38,7 @@
         $terverifikasiCount = $reports->where('status', \App\Models\FloodReport::STATUS_TERVERIFIKASI)->count();
         $ditinjauCount = $reports->where('status', \App\Models\FloodReport::STATUS_DITINJAU)->count();
         $menungguCount = $reports->where('status', \App\Models\FloodReport::STATUS_MENUNGGU)->count();
+        $perbaikanCount = $reports->where('status', \App\Models\FloodReport::STATUS_PERBAIKAN)->count();
     @endphp
 
     <!-- 2. 4 KARTU RINGKASAN STATISTIK SEJAJAR (Bersih dengan Ikon SVG) -->
@@ -122,16 +123,22 @@
                     Terverifikasi ({{ $terverifikasiCount }})
                 </button>
                 <button type="button" 
-                        onclick="filterStatus('ditinjau')" 
-                        id="tab-ditinjau"
+                        onclick="filterStatus('sedang_ditinjau')" 
+                        id="tab-sedang_ditinjau"
                         class="tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A7A9A] hover:bg-[#EFF0F0] hover:text-[#151C4B] cursor-pointer">
                     Sedang Ditinjau ({{ $ditinjauCount }})
                 </button>
                 <button type="button" 
-                        onclick="filterStatus('menunggu')" 
-                        id="tab-menunggu"
+                        onclick="filterStatus('menunggu_verifikasi')" 
+                        id="tab-menunggu_verifikasi"
                         class="tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A7A9A] hover:bg-[#EFF0F0] hover:text-[#151C4B] cursor-pointer">
                     Menunggu ({{ $menungguCount }})
+                </button>
+                <button type="button" 
+                        onclick="filterStatus('memerlukan_perbaikan')" 
+                        id="tab-memerlukan_perbaikan"
+                        class="tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A7A9A] hover:bg-[#EFF0F0] hover:text-[#151C4B] cursor-pointer">
+                    Perlu Perbaikan ({{ $perbaikanCount }})
                 </button>
             </div>
 
@@ -142,17 +149,17 @@
                         $statusKey = $report->status;
                         $borderClass = match($statusKey) {
                             'terverifikasi' => 'border-l-4 border-l-emerald-500',
-                            'ditinjau'      => 'border-l-4 border-l-[#69BFEF]',
-                            'menunggu'      => 'border-l-4 border-l-amber-500',
-                            'perbaikan'     => 'border-l-4 border-l-orange-500',
+                            'sedang_ditinjau' => 'border-l-4 border-l-[#69BFEF]',
+                            'menunggu_verifikasi' => 'border-l-4 border-l-amber-500',
+                            'memerlukan_perbaikan' => 'border-l-4 border-l-orange-500',
                             'ditolak'       => 'border-l-4 border-l-red-500',
                             default         => 'border-l-4 border-l-[#5A7A9A]'
                         };
                         $badgeClass = match($statusKey) {
                             'terverifikasi' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                            'ditinjau'      => 'bg-[#69BFEF]/15 text-[#151C4B] border-[#69BFEF]/50',
-                            'menunggu'      => 'bg-amber-50 text-amber-800 border-amber-200',
-                            'perbaikan'     => 'bg-orange-50 text-orange-800 border-orange-200',
+                            'sedang_ditinjau' => 'bg-[#69BFEF]/15 text-[#151C4B] border-[#69BFEF]/50',
+                            'menunggu_verifikasi' => 'bg-amber-50 text-amber-800 border-amber-200',
+                            'memerlukan_perbaikan' => 'bg-orange-50 text-orange-800 border-orange-200',
                             'ditolak'       => 'bg-red-50 text-red-700 border-red-200',
                             default         => 'bg-[#EFF0F0] text-[#151C4B] border-[#5A7A9A]/30'
                         };
@@ -391,7 +398,7 @@ const reportsData = {
             verifiedAt: {!! json_encode($r->verified_at ? $r->verified_at->format('d M Y · H:i') : '') !!},
             lat: {!! json_encode((string) $r->latitude) !!},
             lng: {!! json_encode((string) $r->longitude) !!},
-            photoUrl: {!! json_encode($r->photo_path ? asset('storage/' . $r->photo_path) : '') !!}
+            photoUrl: {!! json_encode($r->photo_path ? route('reports.photo', $r) : '', JSON_UNESCAPED_SLASHES) !!}
         },
     @endforeach
 };
@@ -448,10 +455,12 @@ function selectReport(id) {
         badge.className = 'px-3 py-1 rounded-full text-[11px] font-black uppercase border ';
         if (data.status === 'terverifikasi') {
             badge.className += 'bg-emerald-50 text-emerald-700 border-emerald-200';
-        } else if (data.status === 'ditinjau') {
+        } else if (data.status === 'sedang_ditinjau') {
             badge.className += 'bg-[#69BFEF]/20 text-[#151C4B] border-[#69BFEF]/60';
-        } else if (data.status === 'menunggu') {
+        } else if (data.status === 'menunggu_verifikasi') {
             badge.className += 'bg-amber-50 text-amber-800 border-amber-200';
+        } else if (data.status === 'memerlukan_perbaikan') {
+            badge.className += 'bg-orange-50 text-orange-800 border-orange-200';
         } else if (data.status === 'ditolak') {
             badge.className += 'bg-red-50 text-red-700 border-red-200';
         } else {
@@ -470,11 +479,18 @@ function selectReport(id) {
         step1.innerHTML = '<span class="w-4 h-4 rounded-full bg-[#151C4B] text-white flex items-center justify-center text-[9px]">✓</span> Terkirim';
         step1.className = 'flex items-center gap-1.5 text-[#151C4B] font-bold shrink-0';
 
-        if (data.status === 'ditinjau') {
+        if (data.status === 'sedang_ditinjau') {
             if (line1) line1.className = 'h-0.5 flex-1 mx-2 rounded-full bg-[#69BFEF]';
             if (line2) line2.className = 'h-0.5 flex-1 mx-2 rounded-full bg-[#5A7A9A]/25';
             step2.innerHTML = '<span class="w-4 h-4 rounded-full bg-[#5A7A9A] text-white flex items-center justify-center text-[9px]">2</span> Diperiksa';
             step2.className = 'flex items-center gap-1.5 text-[#151C4B] font-bold shrink-0';
+            step3.innerHTML = '<span class="w-4 h-4 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[9px]">3</span> Tayang';
+            step3.className = 'flex items-center gap-1.5 text-slate-400 font-medium shrink-0';
+        } else if (data.status === 'memerlukan_perbaikan') {
+            if (line1) line1.className = 'h-0.5 flex-1 mx-2 rounded-full bg-orange-400';
+            if (line2) line2.className = 'h-0.5 flex-1 mx-2 rounded-full bg-[#5A7A9A]/25';
+            step2.innerHTML = '<span class="w-4 h-4 rounded-full bg-orange-500 text-white flex items-center justify-center text-[9px]">!</span> Perbaikan';
+            step2.className = 'flex items-center gap-1.5 text-orange-700 font-bold shrink-0';
             step3.innerHTML = '<span class="w-4 h-4 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[9px]">3</span> Tayang';
             step3.className = 'flex items-center gap-1.5 text-slate-400 font-medium shrink-0';
         } else if (data.status === 'terverifikasi') {

@@ -574,4 +574,129 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringNotContainsString('Warga Rahasia', $fallbackAnswer);
         $this->assertStringNotContainsString('081234567890', $fallbackAnswer);
     }
+
+    public function test_sedada_plus_escalates_alert_and_posko_update_rbac_and_views_work_cleanly(): void
+    {
+        // 1. Pastikan tinggi air sedada_plus (>110 cm) terverifikasi naik ke status AMPD awas
+        FloodReport::create([
+            'report_code' => 'JS-AWAS-110',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->pemangkatKota->id,
+            'latitude' => 1.1705,
+            'longitude' => 108.9705,
+            'water_level' => 'sedada_plus',
+            'description' => 'Air mencapai dada orang dewasa di Dusun Pantai.',
+            'status' => FloodReport::STATUS_TERVERIFIKASI,
+            'verified_by' => $this->operatorTebas->id,
+            'verified_at' => now(),
+        ]);
+
+        $alertAwas = $this->pemangkatKota->fresh()->computedSystemAlert(1, null, 'sedada_plus');
+        $this->assertSame('kejadian_terlaporkan', $alertAwas['code']);
+        $this->assertSame('awas', $alertAwas['ampd_level']);
+        $this->assertStringContainsString('>60 cm', $alertAwas['reason']);
+
+        // 2. Uji update kapasitas/status posko oleh Operator Desa (hanya milik desa tugasnya) & Admin BPBD
+        $postTebas = EvacuationPost::create([
+            'village_id' => $this->tebasKuala->id,
+            'name' => 'Posko Resmi Tebas Kuala',
+            'post_category' => 'Pos Lapangan',
+            'latitude' => 1.2210,
+            'longitude' => 109.1670,
+            'capacity' => 200,
+            'occupancy' => 10,
+            'status' => 'aktif',
+        ]);
+        $postPemangkat = EvacuationPost::create([
+            'village_id' => $this->pemangkatKota->id,
+            'name' => 'Posko Resmi Pemangkat Kota',
+            'post_category' => 'Pos Lapangan',
+            'latitude' => 1.1790,
+            'longitude' => 108.9750,
+            'capacity' => 300,
+            'occupancy' => 25,
+            'status' => 'aktif',
+        ]);
+
+        // Operator Tebas berhasil memperbarui posko Tebas Kuala
+        $this->actingAs($this->operatorTebas)
+            ->patch("/desa/posko/{$postTebas->id}", [
+                'capacity' => 220,
+                'occupancy' => 55,
+                'status' => 'aktif',
+            ])
+            ->assertRedirect('/desa/posko');
+
+        $this->assertDatabaseHas('evacuation_posts', [
+            'id' => $postTebas->id,
+            'capacity' => 220,
+            'occupancy' => 55,
+            'status' => 'aktif',
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $this->operatorTebas->id,
+            'action' => 'update_evacuation_post',
+        ]);
+
+        // Operator Tebas ditolak (403) memperbarui posko Pemangkat Kota
+        $this->actingAs($this->operatorTebas)
+            ->patch("/desa/posko/{$postPemangkat->id}", [
+                'capacity' => 300,
+                'occupancy' => 100,
+                'status' => 'penuh',
+            ])
+            ->assertForbidden();
+
+        // Admin BPBD dapat memperbarui posko lintas desa
+        $this->actingAs($this->adminBpbd)
+            ->patch("/bpbd/posko/{$postPemangkat->id}", [
+                'capacity' => 320,
+                'occupancy' => 120,
+                'status' => 'penuh',
+            ])
+            ->assertRedirect('/bpbd/posko');
+
+        $this->assertDatabaseHas('evacuation_posts', [
+            'id' => $postPemangkat->id,
+            'capacity' => 320,
+            'occupancy' => 120,
+            'status' => 'penuh',
+        ]);
+
+        // 3. Verifikasi halaman publik /posko-evakuasi bebas dummy hardcoded & peta publik punya simulasi gerak
+        auth()->logout();
+        $poskoPage = $this->get('/posko-evakuasi')->assertOk()->getContent();
+        $this->assertStringContainsString('Posko Resmi Tebas Kuala', $poskoPage);
+        $this->assertStringNotContainsString('0812-5678-9011', $poskoPage);
+
+        $publicMapPage = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('toggleEvacSimulation', $publicMapPage);
+
+        // 4. Verifikasi foto laporan di /laporan-saya & /desa/verifikasi memakai /foto-laporan/, bukan storage/reports/
+        $reportWithPhoto = FloodReport::create([
+            'report_code' => 'JS-FOTO-01',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.221,
+            'longitude' => 109.171,
+            'water_level' => 'selutut',
+            'description' => 'Air selutut depan pasar Tebas.',
+            'photo_path' => 'reports/sample.jpg',
+            'status' => FloodReport::STATUS_MENUNGGU,
+        ]);
+
+        $laporanSayaHtml = $this->actingAs($this->warga)->get('/laporan-saya')->assertOk()->getContent();
+        $this->assertStringContainsString('/foto-laporan/' . $reportWithPhoto->id, $laporanSayaHtml);
+        $this->assertStringNotContainsString('storage/reports/', $laporanSayaHtml);
+
+        $verifikasiHtml = $this->actingAs($this->operatorTebas)->get('/desa/verifikasi')->assertOk()->getContent();
+        $this->assertStringContainsString('/foto-laporan/' . $reportWithPhoto->id, $verifikasiHtml);
+        $this->assertStringNotContainsString('storage/reports/', $verifikasiHtml);
+        $this->assertStringContainsString('memerlukan_perbaikan', $verifikasiHtml);
+
+        // 5. Verifikasi peta admin BPBD (/bpbd/peta) memuat layer kerawanan & posko
+        $bpbdPetaHtml = $this->actingAs($this->adminBpbd)->get('/bpbd/peta')->assertOk()->getContent();
+        $this->assertStringContainsString('kerawanan_raster_sambas.png', $bpbdPetaHtml);
+        $this->assertStringContainsString('Posko Resmi Tebas Kuala', $bpbdPetaHtml);
+    }
 }

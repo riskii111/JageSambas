@@ -91,11 +91,11 @@
     }
   },
   "krb_cross_validation": {
-    "villages_matched": 192,
+    "villages_matched": 193,
     "exact_class_match": 43,
-    "exact_class_match_pct": 22.4,
-    "within_one_class": 158,
-    "within_one_class_pct": 82.3,
+    "exact_class_match_pct": 22.3,
+    "within_one_class": 159,
+    "within_one_class_pct": 82.4,
     "source": "1. Rekap Indeks Bahaya - KRB Sambas.xlsx (Sheet Banjir-Desa, BPBD Kab. Sambas 2024-2028)"
   },
   "known_limitations_and_artifacts": [
