@@ -131,7 +131,7 @@ class BpbdKnowledgeAssistantService
                 ->get();
         });
 
-        $villages = Cache::remember('assistant_ref_villages_v1', 120, function () {
+        $villages = Cache::remember('assistant_ref_villages_v2', 120, function () {
             return Village::select(Village::LIST_COLUMNS)
                 ->with('district:id,name,population_total,disability_total,das_zone')
                 ->get();
@@ -252,6 +252,9 @@ class BpbdKnowledgeAssistantService
                 'krb_bahaya_kelas' => $v->krb_bahaya_kelas,
                 'krb_risiko_kelas' => $v->krb_risiko_kelas,
                 'krb_kapasitas_kelas' => $v->krb_kapasitas_kelas,
+                'bpbd_flood_years_count' => (int) ($v->bpbd_flood_years_count ?? 0),
+                'bpbd_flood_years' => is_array($v->bpbd_flood_years_json) ? $v->bpbd_flood_years_json : [],
+                'bpbd_flood_types' => $v->bpbd_flood_types,
                 'elevasi_m' => $v->elevasi_m,
                 'jarak_sungai_m' => $v->jarak_sungai_m,
                 'is_coastal' => $v->is_coastal,
@@ -278,6 +281,13 @@ class BpbdKnowledgeAssistantService
 
             $districtVillages = $villages->where('district_id', $d->id);
             $highRiskCount = $districtVillages->where('susceptibility_level', 'tinggi')->count();
+            $floodHistoryVillages = $districtVillages->where('bpbd_flood_years_count', '>', 0);
+            $topHistoryVillages = $floodHistoryVillages
+                ->sortByDesc('bpbd_flood_years_count')
+                ->take(4)
+                ->map(fn (Village $hv) => "{$hv->name} ({$hv->bpbd_flood_years_count} thn)")
+                ->values()
+                ->all();
             $wArr = $districtWeatherMap[$d->id] ?? null;
 
             $posts = EvacuationPost::whereHas('village', fn ($q) => $q->where('district_id', $d->id))
@@ -293,6 +303,8 @@ class BpbdKnowledgeAssistantService
                 'das_zone' => $d->das_zone,
                 'village_count' => $districtVillages->count(),
                 'high_risk_village_count' => $highRiskCount,
+                'flood_history_village_count' => $floodHistoryVillages->count(),
+                'top_history_villages' => $topHistoryVillages,
                 'weather' => $wArr,
                 'posts' => $posts->map(fn (EvacuationPost $p) => [
                     'name' => $p->name,
@@ -348,6 +360,13 @@ class BpbdKnowledgeAssistantService
                     . 'Pesisir/Rob=' . ($mv['is_coastal'] ? 'Ya' : 'Tidak') . ', '
                     . "Status Resmi BPBD={$mv['official_alert_status']}.";
                 $lines[] = "  Cuaca BMKG Kec.: {$weatherStr} | Laporan terverifikasi: {$mv['verified_reports_count']} | Status Sistem: {$mv['system_alert']['label']} — {$mv['system_alert']['reason']}";
+                if (($mv['bpbd_flood_years_count'] ?? 0) > 0) {
+                    $yrsList = implode(', ', $mv['bpbd_flood_years'] ?? []);
+                    $typeTxt = $mv['bpbd_flood_types'] ?? 'Banjir';
+                    $lines[] = "  Riwayat Banjir BPBD (2017–2025): Terdampak {$mv['bpbd_flood_years_count']} tahun ({$yrsList}) [{$typeTxt}].";
+                } else {
+                    $lines[] = '  Riwayat Banjir BPBD (2017–2025): Belum tercatat di rekap kabupaten 2017–2025.';
+                }
                 $lines[] = "  Zona & Moda Evakuasi: {$mv['guidance']['zone_label']} — {$mv['guidance']['evacuation_mode']}";
 
                 if (! empty($mv['posts'])) {
@@ -371,7 +390,10 @@ class BpbdKnowledgeAssistantService
                 $lines[] = "- Kec. {$md['name']}: Zona DAS=" . ($md['das_zone'] ?? '-')
                     . ', Penduduk (Disdukcapil 2025)=' . ($md['population_total'] ?? '-')
                     . ', Penyandang Disabilitas=' . ($md['disability_total'] ?? '-')
-                    . ", Jumlah Desa={$md['village_count']} (Kerawanan ML Tinggi: {$md['high_risk_village_count']}), Cuaca BMKG={$weatherStr}.";
+                    . ", Jumlah Desa={$md['village_count']} (Kerawanan ML Tinggi: {$md['high_risk_village_count']}; Pernah Banjir BPBD 2017–2025: {$md['flood_history_village_count']} desa), Cuaca BMKG={$weatherStr}.";
+                if (! empty($md['top_history_villages'])) {
+                    $lines[] = '  Desa paling sering terdampak di kec. ini (2017–2025): ' . implode(', ', $md['top_history_villages']);
+                }
                 if (! empty($md['posts'])) {
                     $postItems = array_map(
                         fn (array $p) => "{$p['name']} [{$p['category']}, Desa {$p['village_name']}, Kapasitas {$p['capacity']}, Akses: {$p['access_mode']}, GPS {$p['latitude']},{$p['longitude']}]",
@@ -448,6 +470,9 @@ class BpbdKnowledgeAssistantService
         if (str_contains($q, 'tas siaga') || str_contains($q, 'sop') || str_contains($q, 'listrik') || str_contains($q, 'setelah') || str_contains($q, 'sebelum')) {
             $sources[] = 'Panduan Siaga BNPB';
         }
+        if ($hasLocationMatch || preg_match('/\b(riwayat|historis|rekap|langganan|sering|parah|tren|2017|2018|2019|2020|2021|2022|2023|2024|2025)\b/i', $q)) {
+            $sources[] = 'Rekap Kejadian Bencana BPBD 2017–2025';
+        }
 
         return array_values(array_unique($sources));
     }
@@ -499,6 +524,13 @@ class BpbdKnowledgeAssistantService
             . "- 9 Barang Wajib Tas Siaga: dokumen penting dalam plastik kedap air (KK, KTP, akta, ijazah), uang tunai & nomor darurat, senter tahan air + peluit, powerbank + kabel + radio portabel, makanan siap saji & air minum 3 hari, pakaian ganti + jas hujan + selimut, alat kebersihan/sanitasi, kotak P3K, dan obat dasar keluarga (+ 3 kelompok khusus opsional: perlengkapan bayi/balita, obat lansia/alat bantu disabilitas, kebutuhan ibu hamil/menyusui).\n"
             . "- Saat banjir: matikan saklar MCB listrik & lepas regulator gas HANYA saat tangan dan kaki kering; jauhi kabel listrik menjuntai; air mengalir >=15 cm berisiko menyeret orang/motor.\n"
             . '- Setelah banjir: tunggu pernyataan aman aparat sebelum pulang, periksa retakan bangunan & keringkan instalasi listrik sebelum dinyalakan, waspada hewan berbisa, pakai disinfektan cegah leptospirosis, dan masak air minum hingga mendidih.',
+
+            "10. REKAP HISTORIS BANJIR BPBD KAB. SAMBAS 2017–2025 & VALIDASI EKSTERNAL ML:\n"
+            . "- Total 9 tahun tercatat 785 bencana (580 Karhutla; 69 kejadian banjir = 62 Banjir + 7 Banjir Bandang) yang merendam 62.392 rumah dan mengungsikan 965 jiwa di seluruh 19/19 kecamatan (100%) dan 124/193 desa (64,2%). (Dokumen berupa rekap tahunan, tidak memuat TMA harian).\n"
+            . "- Sorotan tahunan: 2018 nihil banjir; 2021 (12.790 rumah terendam; penyebab curah hujan tinggi, air pasang laut, & banjir kiriman Bengkayang); 2023 puncak rumah terendam (26.163 rumah di 16 kec./84 desa); 2024 lonjakan frekuensi (17 banjir + 1 banjir bandang Sajingan Besar = 18 kejadian; 12.697 KK / 45.256 jiwa); 2025 (14 banjir; 18.577 KK / 64.846 jiwa, 12.400 rumah, 234 mengungsi di 11 kec./46 desa akibat hujan tinggi, banjir limpasan, & pasang surut air laut).\n"
+            . "- Kecamatan paling sering terdampak: Tebas & Subah (8 tahun), Galing/Paloh/Sajad/Selakau Timur (6 tahun), Sajingan Besar/Sambas/Sejangkung/Tangaran (5 tahun).\n"
+            . "- Desa paling langganan banjir: 6 tahun = Tempapan Hulu (Galing), Beringin (Sajad), Bukit Segoler (Tebas); 5 tahun = Selakau Tua (Selakau Timur), Sabung (Subah), Serindang & Tebas Sungai (Tebas), serta 6 desa di Kec. Tangaran (Merabuan, Merpati, Pancur, Semata, Simpang Empat, Tangaran).\n"
+            . '- Validasi Eksternal ML: 113/124 desa (91,1%) yang pernah banjir terdeteksi di kelas ML Tinggi/Sedang (termasuk 12/13 atau 92,3% desa langganan >=5 tahun); 11 desa hulu/perbukitan (Sajingan Besar, Subah, & Temajuk Paloh) yang bernilai ML Rendah diperkuat lapisan historis BPBD ini.',
         ]);
     }
 
@@ -518,11 +550,15 @@ class BpbdKnowledgeAssistantService
                 $postNames = ! empty($mv['posts'])
                     ? implode(', ', array_map(fn ($p) => $p['name'], array_slice($mv['posts'], 0, 3)))
                     : 'belum ada posko lokal (rujuk Pos Komando BPBD Sambas)';
+                $histLine = ($mv['bpbd_flood_years_count'] ?? 0) > 0
+                    ? "{$mv['bpbd_flood_years_count']} tahun (" . implode(', ', $mv['bpbd_flood_years'] ?? []) . ')'
+                    : 'belum tercatat pada rekap kabupaten 2017–2025';
                 $parts[] = "**Desa {$mv['name']} (Kec. {$mv['district']}):** Kerawanan ML "
                     . ($mv['susceptibility_level'] ?? 'belum dianalisis')
                     . ', KRB Risiko ' . ($mv['krb_risiko_kelas'] ?? '-')
                     . ", Cuaca BMKG {$weatherStr}, Laporan Terverifikasi {$mv['verified_reports_count']}.\n"
                     . "• Status Sistem: {$mv['system_alert']['label']} — {$mv['system_alert']['reason']}\n"
+                    . "• Riwayat Banjir BPBD (2017–2025): {$histLine}\n"
                     . "• Moda Evakuasi: {$mv['guidance']['evacuation_mode']}\n"
                     . "• Posko terkait: {$postNames}";
             }
@@ -534,10 +570,14 @@ class BpbdKnowledgeAssistantService
                 $postNames = ! empty($md['posts'])
                     ? implode(', ', array_map(fn ($p) => "{$p['name']} ({$p['village_name']})", array_slice($md['posts'], 0, 4)))
                     : 'belum terdata di kecamatan ini (hubungi Pusdalops BPBD)';
+                $topHistStr = ! empty($md['top_history_villages'])
+                    ? implode(', ', $md['top_history_villages'])
+                    : 'belum tercatat';
                 $parts[] = "**Kec. {$md['name']}:** Zona DAS " . ($md['das_zone'] ?? '-')
                     . ', Penduduk ' . number_format((int) ($md['population_total'] ?? 0), 0, ',', '.')
                     . ', Disabilitas ' . ($md['disability_total'] ?? '-')
                     . " jiwa, Cuaca BMKG {$weatherStr}.\n"
+                    . "• Riwayat Banjir BPBD (2017–2025): {$md['flood_history_village_count']} desa terdampak (tersering: {$topHistStr}).\n"
                     . "• Posko aktif: {$postNames}";
             }
         }
@@ -595,7 +635,16 @@ class BpbdKnowledgeAssistantService
             $topicMatched = true;
             $parts[] = "**Model Machine Learning JageSambas (RF-v2.0-FABDEM120m):**\n"
                 . "• **Evaluasi 5-Fold Spatial Block CV:** ROC-AUC **0,814**, F1 **0,742**, Akurasi **0,745**, serta **93,6%** (73/78) titik banjir Groundsource berada di zona Tinggi.\n"
+                . "• **Validasi Eksternal BPBD (2017–2025):** **91,1%** (**113/124** desa pernah banjir) terdeteksi ML Tinggi/Sedang (**92,3%** pada desa langganan >=5 tahun); **11** desa hulu/perbukitan bertipe banjir bandang/kiriman diperkuat rekap historis BPBD.\n"
                 . '• **5 Prediktor Utama:** Elevasi Bare-Earth FABDEM 30m (26,3%), Curah Hujan BPBD (24,9%), Tutupan Lahan WorldCover (19,3%), Slope (16,8%), Jarak Sungai HydroRIVERS (12,7%).';
+        }
+
+        if (preg_match('/\b(riwayat|historis|rekap|langganan|sering|parah|tren|2017|2018|2019|2020|2021|2022|2023|2024|2025)\b/i', $q)) {
+            $topicMatched = true;
+            $parts[] = "**Rekap Historis Banjir BPBD Kab. Sambas (2017–2025):**\n"
+                . "• **Skala 9 Tahun:** **69 kejadian** (**62** Banjir + **7** Banjir Bandang) di **19/19 kecamatan** & **124/193 desa** (`64,2%`), merendam **62.392 rumah** (puncak 2023: **26.163 rumah**) dan mengungsikan **965 jiwa**. Tahun **2025** mencatat **64.846 jiwa / 18.577 KK** terdampak di 46 desa akibat curah hujan tinggi, banjir limpasan, & pasang surut air laut.\n"
+                . "• **Kecamatan & Desa Langganan:** **Tebas** & **Subah** (8 tahun), **Galing/Paloh/Sajad/Selakau Timur** (6 tahun); desa tersering **Tempapan Hulu**, **Beringin**, & **Bukit Segoler** (6 tahun), serta **Selakau Tua**, **Sabung**, **Serindang**, **Tebas Sungai**, & 6 desa **Tangaran** (5 tahun).\n"
+                . '• **Validasi Model ML:** **113/124 desa (`91,1%`)** terdeteksi ML Tinggi/Sedang; rekap ini melengkapi **11 desa hulu** (*Sajingan Besar, Subah, Temajuk*) dan tidak memuat log TMA harian.';
         }
 
         if (! $topicMatched && empty($parts)) {

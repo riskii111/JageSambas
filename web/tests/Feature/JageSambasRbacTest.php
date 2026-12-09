@@ -699,4 +699,76 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('kerawanan_raster_sambas.png', $bpbdPetaHtml);
         $this->assertStringContainsString('Posko Resmi Tebas Kuala', $bpbdPetaHtml);
     }
+
+    public function test_bpbd_historical_flood_recap_2017_2025_is_integrated_across_map_dashboard_model_ai_and_assistant(): void
+    {
+        $history = json_decode((string) file_get_contents(public_path('data/bpbd_flood_history_2017_2025.json')), true);
+        $this->assertIsArray($history);
+        $this->assertSame(124, $history['summary']['villages_affected'] ?? null);
+        $this->assertSame(69, $history['summary']['total_flood_events'] ?? null);
+        $this->assertSame(62392, $history['summary']['total_houses_flooded'] ?? null);
+        $this->assertSame(91.1, $history['ml_external_validation']['ml_recall_pct'] ?? null);
+
+        $meta = json_decode((string) file_get_contents(public_path('data/model_metadata_seed.json')), true);
+        $this->assertSame(113, $meta['bpbd_historical_validation_2017_2025']['ml_tinggi_sedang_count'] ?? null);
+
+        $kecSubah = District::create(['code' => '61.01.10', 'name' => 'Subah', 'das_zone' => 'hulu']);
+        $sabung = Village::create([
+            'district_id' => $kecSubah->id,
+            'code_adm4' => '61.01.10.2004',
+            'name' => 'Sabung',
+            'susceptibility_score' => 0.242,
+            'susceptibility_level' => 'rendah',
+            'krb_bahaya_kelas' => 'sedang',
+            'krb_kapasitas_kelas' => 'sedang',
+            'krb_risiko_kelas' => 'sedang',
+            'bpbd_flood_years_count' => 5,
+            'bpbd_flood_years_json' => [2020, 2021, 2023, 2024, 2025],
+            'bpbd_flood_types' => 'Banjir',
+            'latitude' => 1.15,
+            'longitude' => 109.45,
+        ]);
+
+        Cache::flush();
+
+        // 1. Peta publik & API memuat riwayat banjir BPBD dan catatan titik buta hulu
+        $mapHtml = $this->get('/?village_id=' . $sabung->id)->assertOk()->getContent();
+        $this->assertStringContainsString('5 Tahun Terdampak', $mapHtml);
+        $this->assertStringContainsString('Langganan Banjir', $mapHtml);
+        $this->assertStringContainsString('Catatan Wilayah Hulu/Perbukitan', $mapHtml);
+
+        $mapData = $this->getJson('/api/public/map-data?village_id=' . $sabung->id)->assertOk();
+        $mapData->assertJsonPath('villages.0.bpbd_flood_years_count', 5);
+        $mapData->assertJsonPath('villages.0.bpbd_flood_types', 'Banjir');
+        $this->assertStringNotContainsString('Warga Rahasia', $mapData->getContent());
+
+        // 2. Dashboard Admin BPBD menampilkan grafik tren 2017-2025 & kolom riwayat desa
+        $dashboardHtml = $this->actingAs($this->adminBpbd)->get('/bpbd/dashboard')->assertOk()->getContent();
+        $this->assertStringContainsString('Tren Historis Banjir Kab. Sambas', $dashboardHtml);
+        $this->assertStringContainsString('62.392', $dashboardHtml);
+        $this->assertStringContainsString('Tempapan Hulu', $dashboardHtml);
+        $this->assertStringContainsString('Bukit Segoler', $dashboardHtml);
+        $this->assertStringContainsString('5 thn', $dashboardHtml);
+
+        // 3. Halaman Model AI Admin BPBD menampilkan validasi eksternal BPBD 91,1% & kolom riwayat
+        $modelAiHtml = $this->actingAs($this->adminBpbd)->get('/bpbd/model-ai')->assertOk()->getContent();
+        $this->assertStringContainsString('Validasi Eksternal Historis', $modelAiHtml);
+        $this->assertStringContainsString('113 / 124 Desa (91,1%)', $modelAiHtml);
+        $this->assertStringContainsString('Riwayat BPBD', $modelAiHtml);
+
+        // 4. Asisten AI BPBD (mode fallback) menyertakan data historis 2017-2025 & sumber rekap BPBD
+        config(['services.gemini.key' => '']);
+        $resAssistant = $this->postJson('/api/assistant/ask', [
+            'question' => 'Bagaimana riwayat banjir 2017-2025 di Desa Sabung dan desa langganan Sambas?',
+            'village_id' => $sabung->id,
+        ])->assertOk();
+
+        $resAssistant->assertJsonPath('mode', 'fallback_grounded');
+        $answer = (string) $resAssistant->json('answer');
+        $this->assertStringContainsString('5 tahun', $answer);
+        $this->assertStringContainsString('62.392', $answer);
+        $this->assertStringContainsString('Tempapan Hulu', $answer);
+        $this->assertStringContainsString('91,1%', $answer);
+        $this->assertContains('Rekap Kejadian Bencana BPBD 2017–2025', $resAssistant->json('sources') ?? []);
+    }
 }

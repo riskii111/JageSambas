@@ -172,6 +172,7 @@ class VillageOperatorController extends Controller
         );
 
         Cache::forget('assistant_ref_villages_v1');
+        Cache::forget('assistant_ref_villages_v2');
         Cache::forget('assistant_ref_districts_v1');
 
         return redirect()->route('desa.posko')->with('success', "Posko {$post->name} berhasil disimpan.");
@@ -207,6 +208,7 @@ class VillageOperatorController extends Controller
         );
 
         Cache::forget('assistant_ref_villages_v1');
+        Cache::forget('assistant_ref_villages_v2');
         Cache::forget('assistant_ref_districts_v1');
 
         return redirect()->route('desa.posko')->with('success', "Kapasitas & status posko {$evacuationPost->name} berhasil diperbarui.");

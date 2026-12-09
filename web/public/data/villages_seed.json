@@ -714,7 +714,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2021,
+      2023,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101062",
@@ -1055,7 +1062,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101050",
@@ -1468,7 +1478,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2021,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101041",
@@ -1929,7 +1945,15 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 4,
+    "bpbd_flood_years": [
+      2019,
+      2021,
+      2022,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101030",
@@ -2314,7 +2338,15 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 4,
+    "bpbd_flood_years": [
+      2021,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101030",
@@ -2727,7 +2759,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101010",
@@ -3076,7 +3113,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101043",
@@ -3489,7 +3529,17 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 6,
+    "bpbd_flood_years": [
+      2017,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101060",
@@ -4026,7 +4076,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101011",
@@ -7459,7 +7512,15 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 4,
+    "bpbd_flood_years": [
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101041",
@@ -7644,7 +7705,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101030",
@@ -8945,7 +9009,17 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 6,
+    "bpbd_flood_years": [
+      2019,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101031",
@@ -9126,7 +9200,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2021
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101040",
@@ -10807,7 +10886,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101050",
@@ -11500,7 +11582,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2021,
+      2022,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101030",
@@ -11793,7 +11882,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2023,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101040",
@@ -11938,7 +12033,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101061",
@@ -12451,7 +12549,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101040",
@@ -12828,7 +12929,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101010",
@@ -13285,7 +13389,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101011",
@@ -13710,7 +13821,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101020",
@@ -13871,7 +13987,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2020,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir & Banjir Bandang"
   },
   {
     "district_code": "ID6101020",
@@ -14044,7 +14166,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101040",
@@ -14313,7 +14438,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101051",
@@ -15086,7 +15214,15 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 4,
+    "bpbd_flood_years": [
+      2017,
+      2022,
+      2023,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir & Banjir Bandang"
   },
   {
     "district_code": "ID6101051",
@@ -16659,7 +16795,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101020",
@@ -17108,7 +17249,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101043",
@@ -17333,7 +17477,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2023,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101080",
@@ -18670,7 +18820,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2023,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir & Banjir Bandang"
   },
   {
     "district_code": "ID6101090",
@@ -19243,7 +19399,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2017,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir & Banjir Bandang"
   },
   {
     "district_code": "ID6101041",
@@ -19296,7 +19458,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101040",
@@ -19581,7 +19746,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101010",
@@ -20438,7 +20606,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101060",
@@ -20859,7 +21030,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101060",
@@ -21196,7 +21372,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101050",
@@ -21629,7 +21808,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2021,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101060",
@@ -22558,7 +22743,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2022,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101020",
@@ -22755,7 +22946,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101040",
@@ -23004,7 +23198,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101040",
@@ -24633,7 +24830,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101040",
@@ -25106,7 +25310,15 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 4,
+    "bpbd_flood_years": [
+      2021,
+      2022,
+      2023,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101041",
@@ -25775,7 +25987,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2019,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir & Banjir Bandang"
   },
   {
     "district_code": "ID6101030",
@@ -26360,7 +26578,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101030",
@@ -26665,7 +26888,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2023,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101090",
@@ -27542,7 +27771,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2021,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101030",
@@ -30107,7 +30342,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101090",
@@ -30676,7 +30914,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2021,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101030",
@@ -31173,7 +31417,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2017,
+      2023,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101060",
@@ -31506,7 +31757,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101031",
@@ -31815,7 +32069,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2021
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101051",
@@ -31980,7 +32239,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101043",
@@ -32581,7 +32845,15 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 4,
+    "bpbd_flood_years": [
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101030",
@@ -32950,7 +33222,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101060",
@@ -33123,7 +33398,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2021,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101041",
@@ -33248,7 +33529,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101030",
@@ -33481,7 +33765,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101090",
@@ -34498,7 +34785,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2021,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101062",
@@ -34991,7 +35284,16 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 5,
+    "bpbd_flood_years": [
+      2019,
+      2021,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101062",
@@ -35892,7 +36194,16 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 5,
+    "bpbd_flood_years": [
+      2019,
+      2021,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101031",
@@ -36213,7 +36524,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2021
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101041",
@@ -36456,7 +36772,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101060",
@@ -37397,7 +37716,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101050",
@@ -37630,7 +37954,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2021,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101090",
@@ -39067,7 +39397,15 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 4,
+    "bpbd_flood_years": [
+      2019,
+      2021,
+      2023,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101062",
@@ -39304,7 +39642,16 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 5,
+    "bpbd_flood_years": [
+      2019,
+      2021,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101010",
@@ -39769,7 +40116,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101030",
@@ -40050,7 +40400,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101010",
@@ -40423,7 +40780,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101022",
@@ -42136,7 +42496,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101010",
@@ -42893,7 +43256,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101070",
@@ -43526,7 +43894,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101050",
@@ -44023,7 +44394,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2021,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101040",
@@ -44316,7 +44693,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101060",
@@ -44981,7 +45361,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101050",
@@ -45310,7 +45693,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2021,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101020",
@@ -47031,7 +47420,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2017,
+      2021
+    ],
+    "bpbd_flood_types": "Banjir & Banjir Bandang"
   },
   {
     "district_code": "ID6101070",
@@ -47264,7 +47659,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101040",
@@ -47397,7 +47795,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101020",
@@ -47818,7 +48219,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2021
+    ],
+    "bpbd_flood_types": "Banjir Bandang"
   },
   {
     "district_code": "ID6101020",
@@ -48323,7 +48729,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101070",
@@ -48704,7 +49113,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101070",
@@ -49765,7 +50177,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2021,
+      2023,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101070",
@@ -50054,7 +50473,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101060",
@@ -50607,7 +51029,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2023,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101060",
@@ -50952,7 +51380,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101030",
@@ -51285,7 +51716,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2023,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101031",
@@ -51526,7 +51963,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2021,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101061",
@@ -52163,7 +52606,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2021,
+      2023,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101051",
@@ -52536,7 +52986,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101060",
@@ -52865,7 +53320,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2021,
+      2023,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101041",
@@ -53314,7 +53776,16 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 5,
+    "bpbd_flood_years": [
+      2020,
+      2021,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101061",
@@ -54247,7 +54718,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101040",
@@ -54680,7 +55154,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101022",
@@ -55133,7 +55610,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101060",
@@ -55338,7 +55818,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2023,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101080",
@@ -56667,7 +57153,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2021,
+      2023,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir & Banjir Bandang"
   },
   {
     "district_code": "ID6101080",
@@ -59024,7 +59517,15 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 4,
+    "bpbd_flood_years": [
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir & Banjir Bandang"
   },
   {
     "district_code": "ID6101050",
@@ -60193,7 +60694,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2021,
+      2022,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101050",
@@ -60846,7 +61354,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2021,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101050",
@@ -61655,7 +62169,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2021,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101050",
@@ -62704,7 +63224,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2021,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101031",
@@ -62797,7 +63323,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101051",
@@ -63014,7 +63543,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101051",
@@ -63427,7 +63961,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101060",
@@ -63856,7 +64395,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101060",
@@ -64173,7 +64717,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101042",
@@ -64638,7 +65185,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2022
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101020",
@@ -65843,7 +66395,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101042",
@@ -66728,7 +67283,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2020
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101040",
@@ -67009,7 +67569,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101030",
@@ -67770,7 +68333,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2020
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101090",
@@ -72567,7 +73135,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2021,
+      2023,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101080",
@@ -76012,7 +76587,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2021,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir & Banjir Bandang"
   },
   {
     "district_code": "ID6101021",
@@ -76521,7 +77102,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2017,
+      2021
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101030",
@@ -76746,7 +77333,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101030",
@@ -77063,7 +77655,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101080",
@@ -79592,7 +80189,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2019,
+      2021,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101041",
@@ -80149,7 +80753,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101050",
@@ -80842,7 +81449,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2021,
+      2022,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101050",
@@ -81363,7 +81977,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2021,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101040",
@@ -81732,7 +82352,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101041",
@@ -81865,7 +82490,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2017,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101030",
@@ -82246,7 +82878,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101070",
@@ -82731,7 +83366,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101060",
@@ -83276,7 +83914,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101011",
@@ -84013,7 +84654,16 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 5,
+    "bpbd_flood_years": [
+      2017,
+      2019,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101070",
@@ -85494,7 +86144,15 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 4,
+    "bpbd_flood_years": [
+      2021,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101040",
@@ -85687,7 +86345,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101042",
@@ -86356,7 +87017,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2020
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101062",
@@ -87013,7 +87679,16 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 5,
+    "bpbd_flood_years": [
+      2019,
+      2021,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101010",
@@ -87354,7 +88029,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101031",
@@ -87643,7 +88323,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2021
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101030",
@@ -87828,7 +88513,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101021",
@@ -88545,7 +89237,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101042",
@@ -88990,7 +89685,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2021,
+      2022,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101051",
@@ -89267,7 +89969,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101051",
@@ -89640,7 +90347,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101041",
@@ -89945,7 +90655,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101070",
@@ -90654,7 +91367,15 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 4,
+    "bpbd_flood_years": [
+      2021,
+      2022,
+      2023,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101060",
@@ -90951,7 +91672,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101050",
@@ -91456,7 +92180,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2021,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101070",
@@ -91713,7 +92443,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101021",
@@ -91938,7 +92671,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2021
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101060",
@@ -92399,7 +93137,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101070",
@@ -94132,7 +94873,15 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 4,
+    "bpbd_flood_years": [
+      2021,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101021",
@@ -94593,7 +95342,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2021
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101042",
@@ -95246,7 +96000,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2021
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101011",
@@ -95771,7 +96530,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101030",
@@ -97584,7 +98350,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2017,
+      2019,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101030",
@@ -97961,7 +98734,16 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 5,
+    "bpbd_flood_years": [
+      2017,
+      2020,
+      2021,
+      2023,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101022",
@@ -98270,7 +99052,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2021
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101030",
@@ -98627,7 +99414,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101022",
@@ -99060,7 +99852,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2017,
+      2021
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101070",
@@ -99353,7 +100151,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101061",
@@ -99870,7 +100671,15 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 4,
+    "bpbd_flood_years": [
+      2021,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101062",
@@ -101167,7 +101976,16 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 5,
+    "bpbd_flood_years": [
+      2019,
+      2021,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101021",
@@ -101560,7 +102378,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2021
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101051",
@@ -101869,7 +102692,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101070",
@@ -102162,7 +102990,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101040",
@@ -102391,7 +103222,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101060",
@@ -102868,7 +103702,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101010",
@@ -103333,7 +104172,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101030",
@@ -103594,7 +104440,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101060",
@@ -104359,7 +105212,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2023,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101010",
@@ -105100,7 +105959,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101061",
@@ -105765,7 +106627,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101010",
@@ -106350,7 +107215,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101060",
@@ -107559,7 +108427,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101022",
@@ -107808,7 +108679,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2021
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101060",
@@ -108033,7 +108909,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101090",
@@ -108790,7 +109669,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2017,
+      2021,
+      2023
+    ],
+    "bpbd_flood_types": "Banjir & Banjir Bandang"
   },
   {
     "district_code": "ID6101062",
@@ -109343,7 +110229,16 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 5,
+    "bpbd_flood_years": [
+      2019,
+      2021,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101040",
@@ -109656,7 +110551,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101060",
@@ -110017,7 +110915,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101040",
@@ -110286,7 +111189,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101030",
@@ -110511,7 +111417,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2017
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101030",
@@ -111140,7 +112051,16 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 5,
+    "bpbd_flood_years": [
+      2020,
+      2021,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101042",
@@ -111557,7 +112477,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2020
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101041",
@@ -111858,7 +112783,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101031",
@@ -112079,7 +113009,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2023
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101060",
@@ -112292,7 +113227,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101060",
@@ -112861,7 +113799,13 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 2,
+    "bpbd_flood_years": [
+      2023,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101061",
@@ -114726,7 +115670,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2021,
+      2023,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101090",
@@ -121391,7 +122342,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2021,
+      2023,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101061",
@@ -123416,7 +124374,17 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 6,
+    "bpbd_flood_years": [
+      2019,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101061",
@@ -124229,7 +125197,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2021,
+      2023,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101042",
@@ -124430,7 +125405,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101043",
@@ -124879,7 +125857,12 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 1,
+    "bpbd_flood_years": [
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101061",
@@ -125364,7 +126347,14 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 3,
+    "bpbd_flood_years": [
+      2021,
+      2023,
+      2024
+    ],
+    "bpbd_flood_types": "Banjir"
   },
   {
     "district_code": "ID6101061",
@@ -125713,7 +126703,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101060",
@@ -126194,7 +127187,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101040",
@@ -126511,7 +127507,10 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   },
   {
     "district_code": "ID6101010",
@@ -127576,6 +128575,9 @@
           ]
         ]
       ]
-    }
+    },
+    "bpbd_flood_years_count": 0,
+    "bpbd_flood_years": [],
+    "bpbd_flood_types": null
   }
 ]

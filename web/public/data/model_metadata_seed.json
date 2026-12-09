@@ -98,6 +98,190 @@
     "within_one_class_pct": 82.4,
     "source": "1. Rekap Indeks Bahaya - KRB Sambas.xlsx (Sheet Banjir-Desa, BPBD Kab. Sambas 2024-2028)"
   },
+  "bpbd_historical_validation_2017_2025": {
+    "source": "Rekap Kejadian Bencana Daerah Kab. Sambas 2017-2025 (BPBD Kab. Sambas)",
+    "villages_flooded_total": 124,
+    "villages_total_sambas": 193,
+    "ml_tinggi_count": 87,
+    "ml_sedang_count": 26,
+    "ml_rendah_count": 11,
+    "ml_tinggi_sedang_count": 113,
+    "ml_recall_pct": 91.1,
+    "krb_tinggi_sedang_count": 96,
+    "krb_recall_pct": 77.4,
+    "chronic_5y_total": 13,
+    "chronic_5y_ml_detected": 12,
+    "chronic_5y_ml_recall_pct": 92.3,
+    "upstream_low_ml_count": 11,
+    "upstream_low_ml_pct": 8.9,
+    "upstream_low_ml_note": "Seluruh 11 desa pernah banjir berkelas ML Rendah berada di wilayah hulu/perbukitan (Sajingan Besar, Subah, & Temajuk Paloh) dengan karakter banjir bandang/kiriman cepat surut sehingga skor rata-rata piksel poligon desanya rendah. Diperkuat lapisan historis BPBD 2017-2025.",
+    "upstream_low_ml_villages": [
+      {
+        "name": "Sabung",
+        "district_name": "Subah",
+        "code_adm4": "61.01.10.2004",
+        "years_count": 5,
+        "years": [
+          2020,
+          2021,
+          2023,
+          2024,
+          2025
+        ],
+        "types": "Banjir",
+        "elevasi_m": 20.6,
+        "susceptibility_score": 0.242,
+        "krb_bahaya_kelas": "sedang"
+      },
+      {
+        "name": "Santaban",
+        "district_name": "Sajingan Besar",
+        "code_adm4": "61.01.09.2003",
+        "years_count": 4,
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024
+        ],
+        "types": "Banjir & Banjir Bandang",
+        "elevasi_m": 88.4,
+        "susceptibility_score": 0.184,
+        "krb_bahaya_kelas": "sedang"
+      },
+      {
+        "name": "Balai Gemuruh",
+        "district_name": "Subah",
+        "code_adm4": "61.01.10.2001",
+        "years_count": 4,
+        "years": [
+          2019,
+          2021,
+          2022,
+          2025
+        ],
+        "types": "Banjir",
+        "elevasi_m": 59.4,
+        "susceptibility_score": 0.207,
+        "krb_bahaya_kelas": "sedang"
+      },
+      {
+        "name": "Temajuk",
+        "district_name": "Paloh",
+        "code_adm4": "61.01.08.2007",
+        "years_count": 3,
+        "years": [
+          2021,
+          2023,
+          2025
+        ],
+        "types": "Banjir",
+        "elevasi_m": 35.1,
+        "susceptibility_score": 0.213,
+        "krb_bahaya_kelas": "sedang"
+      },
+      {
+        "name": "Sanatab",
+        "district_name": "Sajingan Besar",
+        "code_adm4": "61.01.09.2004",
+        "years_count": 3,
+        "years": [
+          2021,
+          2023,
+          2024
+        ],
+        "types": "Banjir & Banjir Bandang",
+        "elevasi_m": 421.9,
+        "susceptibility_score": 0.132,
+        "krb_bahaya_kelas": "rendah"
+      },
+      {
+        "name": "Sei Bening",
+        "district_name": "Sajingan Besar",
+        "code_adm4": "61.01.09.2005",
+        "years_count": 3,
+        "years": [
+          2019,
+          2021,
+          2023
+        ],
+        "types": "Banjir",
+        "elevasi_m": 82.7,
+        "susceptibility_score": 0.166,
+        "krb_bahaya_kelas": "rendah"
+      },
+      {
+        "name": "Sei Sapak",
+        "district_name": "Subah",
+        "code_adm4": "61.01.10.2002",
+        "years_count": 3,
+        "years": [
+          2017,
+          2024,
+          2025
+        ],
+        "types": "Banjir",
+        "elevasi_m": 22.1,
+        "susceptibility_score": 0.212,
+        "krb_bahaya_kelas": "sedang"
+      },
+      {
+        "name": "Kaliau'",
+        "district_name": "Sajingan Besar",
+        "code_adm4": "61.01.09.2001",
+        "years_count": 2,
+        "years": [
+          2023,
+          2024
+        ],
+        "types": "Banjir & Banjir Bandang",
+        "elevasi_m": 168.3,
+        "susceptibility_score": 0.15,
+        "krb_bahaya_kelas": "sedang"
+      },
+      {
+        "name": "Sebunga'",
+        "district_name": "Sajingan Besar",
+        "code_adm4": "61.01.09.2002",
+        "years_count": 2,
+        "years": [
+          2021,
+          2024
+        ],
+        "types": "Banjir & Banjir Bandang",
+        "elevasi_m": 25.9,
+        "susceptibility_score": 0.245,
+        "krb_bahaya_kelas": "rendah"
+      },
+      {
+        "name": "Madak",
+        "district_name": "Subah",
+        "code_adm4": "61.01.10.2003",
+        "years_count": 2,
+        "years": [
+          2019,
+          2025
+        ],
+        "types": "Banjir & Banjir Bandang",
+        "elevasi_m": 54.2,
+        "susceptibility_score": 0.243,
+        "krb_bahaya_kelas": "rendah"
+      },
+      {
+        "name": "Tebuah Elok",
+        "district_name": "Subah",
+        "code_adm4": "61.01.10.2005",
+        "years_count": 1,
+        "years": [
+          2025
+        ],
+        "types": "Banjir",
+        "elevasi_m": 91.9,
+        "susceptibility_score": 0.184,
+        "krb_bahaya_kelas": "sedang"
+      }
+    ]
+  },
   "known_limitations_and_artifacts": [
     "Artefak tajuk pohon/bukaan kebun sawit di perbatasan timur telah diatasi dengan mengganti Copernicus GLO-30 DSM menjadi FABDEM 30m Bare-Earth DEM resmi dari BPBD Kabupaten Sambas serta menambahkan layer Curah Hujan Spasial BPBD.",
     "Kelas kerawanan model tetap bersifat relatif (tertiles piksel daratan Sambas) dan dibandingkan silang terhadap kelas bahaya resmi KRB BPBD 2024-2028 pada 193 desa."
@@ -170,7 +354,8 @@
     "KRB Kabupaten Sambas 2024-2028 (Rekap Indeks Bahaya, Kapasitas, dan Risiko 193 Desa)",
     "Batas DAS Sambas (BPBD Kabupaten Sambas)",
     "ESA WorldCover 2021 (10m) & HydroRIVERS Sungai Utama Kab. Sambas",
-    "Batas Desa BPS/OCHA COD-AB + Pemetaan Kode Adm4 Kepmendagri & Perbup Sambas No. 10/2023"
+    "Batas Desa BPS/OCHA COD-AB + Pemetaan Kode Adm4 Kepmendagri & Perbup Sambas No. 10/2023",
+    "Rekap Kejadian Bencana Daerah Kab. Sambas 2017-2025 (BPBD Kab. Sambas)"
   ],
   "metrics_json": {
     "auc_roc": "0.814 +/- 0.034",

@@ -251,6 +251,45 @@
                     <p class="text-xs text-[#0F2A1D]/80 leading-relaxed">
                         Tingkat kerawanan historis wilayah berbasis tutupan lahan, kemiringan lereng, dan jarak aliran sungai Sambas.
                     </p>
+
+                    @php
+                        $histCount = (int) ($selectedVillage->bpbd_flood_years_count ?? 0);
+                        $histYears = is_array($selectedVillage->bpbd_flood_years_json) ? $selectedVillage->bpbd_flood_years_json : [];
+                        $histTypes = $selectedVillage->bpbd_flood_types;
+                        $histBadge = $histCount >= 5
+                            ? 'bg-red-100 text-red-800 border-red-200'
+                            : ($histCount >= 3 ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-sky-50 text-sky-800 border-sky-200');
+                    @endphp
+                    <div class="pt-2.5 mt-1 border-t border-[#AEC3B0]/30 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-[#375534]">Riwayat Banjir BPBD (2017–2025)</span>
+                            @if($histCount > 0)
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border {{ $histBadge }}">
+                                    {{ $histCount }} Tahun Terdampak @if($histCount >= 4) · Langganan Banjir @endif
+                                </span>
+                            @else
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-[#F8FAF9] text-[#6B9071] border-[#AEC3B0]/50">
+                                    0 Tahun Tercatat
+                                </span>
+                            @endif
+                        </div>
+
+                        @if($histCount > 0)
+                            <p class="text-[11px] text-[#0F2A1D]/80">
+                                <span class="font-semibold">{{ $histTypes ?: 'Banjir' }}</span> pada tahun:
+                                <span class="font-bold text-[#0F2A1D]">{{ implode(', ', $histYears) }}</span>
+                            </p>
+                            @if($level === 'rendah')
+                                <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-2 text-[11px] leading-snug">
+                                    <strong>Catatan Wilayah Hulu/Perbukitan:</strong> Meski skor topografi rata-rata desa Rendah, rekap BPBD mencatat riwayat {{ strtolower($histTypes ?: 'banjir') }} pada {{ implode(', ', $histYears) }}. Tetap waspada limpasan/banjir kiriman saat hujan lebat.
+                                </div>
+                            @endif
+                        @else
+                            <p class="text-[11px] text-[#6B9071] leading-snug">
+                                Belum tercatat pada rekap banjir tingkat kabupaten BPBD 2017–2025 (tetap pantau kerawanan fisik &amp; cuaca harian).
+                            </p>
+                        @endif
+                    </div>
                 </div>
 
                 <!-- Kartu 3: Kondisi Cuaca BMKG & Pasut BIG (Highlight Cream #E3EED4) -->

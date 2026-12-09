@@ -1,0 +1,1980 @@
+{
+  "source": "Rekap Kejadian Bencana Daerah Kab. Sambas 2017-2025 (BPBD Kab. Sambas)",
+  "period": "2017-2025",
+  "generated_at": "2026-12-09T10:06:16.647086+00:00",
+  "summary": {
+    "total_all_disasters": 785,
+    "total_karhutla_events": 580,
+    "total_banjir_events": 62,
+    "total_banjir_bandang_events": 7,
+    "total_flood_events": 69,
+    "total_houses_flooded": 62392,
+    "total_evacuees": 965,
+    "districts_affected": 19,
+    "districts_total": 19,
+    "villages_affected": 124,
+    "villages_total": 193,
+    "villages_affected_pct": 64.2,
+    "peak_houses_year": 2023,
+    "peak_houses_flooded": 26163,
+    "peak_events_year": 2024,
+    "peak_events_count": 18,
+    "latest_2025_kk": 18577,
+    "latest_2025_people": 64846,
+    "latest_2025_houses": 12400,
+    "latest_2025_evacuees": 234,
+    "note_no_tma": "Dokumen rekap berupa agregat tahunan; tidak memuat log Tinggi Muka Air (TMA) harian maupun tanggal kejadian."
+  },
+  "ml_external_validation": {
+    "source": "Rekap Kejadian Bencana Daerah Kab. Sambas 2017-2025 (BPBD Kab. Sambas)",
+    "villages_flooded_total": 124,
+    "villages_total_sambas": 193,
+    "ml_tinggi_count": 87,
+    "ml_sedang_count": 26,
+    "ml_rendah_count": 11,
+    "ml_tinggi_sedang_count": 113,
+    "ml_recall_pct": 91.1,
+    "krb_tinggi_sedang_count": 96,
+    "krb_recall_pct": 77.4,
+    "chronic_5y_total": 13,
+    "chronic_5y_ml_detected": 12,
+    "chronic_5y_ml_recall_pct": 92.3,
+    "upstream_low_ml_count": 11,
+    "upstream_low_ml_pct": 8.9,
+    "upstream_low_ml_note": "Seluruh 11 desa pernah banjir berkelas ML Rendah berada di wilayah hulu/perbukitan (Sajingan Besar, Subah, & Temajuk Paloh) dengan karakter banjir bandang/kiriman cepat surut sehingga skor rata-rata piksel poligon desanya rendah. Diperkuat lapisan historis BPBD 2017-2025.",
+    "upstream_low_ml_villages": [
+      {
+        "name": "Sabung",
+        "district_name": "Subah",
+        "code_adm4": "61.01.10.2004",
+        "years_count": 5,
+        "years": [
+          2020,
+          2021,
+          2023,
+          2024,
+          2025
+        ],
+        "types": "Banjir",
+        "elevasi_m": 20.6,
+        "susceptibility_score": 0.242,
+        "krb_bahaya_kelas": "sedang"
+      },
+      {
+        "name": "Santaban",
+        "district_name": "Sajingan Besar",
+        "code_adm4": "61.01.09.2003",
+        "years_count": 4,
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024
+        ],
+        "types": "Banjir & Banjir Bandang",
+        "elevasi_m": 88.4,
+        "susceptibility_score": 0.184,
+        "krb_bahaya_kelas": "sedang"
+      },
+      {
+        "name": "Balai Gemuruh",
+        "district_name": "Subah",
+        "code_adm4": "61.01.10.2001",
+        "years_count": 4,
+        "years": [
+          2019,
+          2021,
+          2022,
+          2025
+        ],
+        "types": "Banjir",
+        "elevasi_m": 59.4,
+        "susceptibility_score": 0.207,
+        "krb_bahaya_kelas": "sedang"
+      },
+      {
+        "name": "Temajuk",
+        "district_name": "Paloh",
+        "code_adm4": "61.01.08.2007",
+        "years_count": 3,
+        "years": [
+          2021,
+          2023,
+          2025
+        ],
+        "types": "Banjir",
+        "elevasi_m": 35.1,
+        "susceptibility_score": 0.213,
+        "krb_bahaya_kelas": "sedang"
+      },
+      {
+        "name": "Sanatab",
+        "district_name": "Sajingan Besar",
+        "code_adm4": "61.01.09.2004",
+        "years_count": 3,
+        "years": [
+          2021,
+          2023,
+          2024
+        ],
+        "types": "Banjir & Banjir Bandang",
+        "elevasi_m": 421.9,
+        "susceptibility_score": 0.132,
+        "krb_bahaya_kelas": "rendah"
+      },
+      {
+        "name": "Sei Bening",
+        "district_name": "Sajingan Besar",
+        "code_adm4": "61.01.09.2005",
+        "years_count": 3,
+        "years": [
+          2019,
+          2021,
+          2023
+        ],
+        "types": "Banjir",
+        "elevasi_m": 82.7,
+        "susceptibility_score": 0.166,
+        "krb_bahaya_kelas": "rendah"
+      },
+      {
+        "name": "Sei Sapak",
+        "district_name": "Subah",
+        "code_adm4": "61.01.10.2002",
+        "years_count": 3,
+        "years": [
+          2017,
+          2024,
+          2025
+        ],
+        "types": "Banjir",
+        "elevasi_m": 22.1,
+        "susceptibility_score": 0.212,
+        "krb_bahaya_kelas": "sedang"
+      },
+      {
+        "name": "Kaliau'",
+        "district_name": "Sajingan Besar",
+        "code_adm4": "61.01.09.2001",
+        "years_count": 2,
+        "years": [
+          2023,
+          2024
+        ],
+        "types": "Banjir & Banjir Bandang",
+        "elevasi_m": 168.3,
+        "susceptibility_score": 0.15,
+        "krb_bahaya_kelas": "sedang"
+      },
+      {
+        "name": "Sebunga'",
+        "district_name": "Sajingan Besar",
+        "code_adm4": "61.01.09.2002",
+        "years_count": 2,
+        "years": [
+          2021,
+          2024
+        ],
+        "types": "Banjir & Banjir Bandang",
+        "elevasi_m": 25.9,
+        "susceptibility_score": 0.245,
+        "krb_bahaya_kelas": "rendah"
+      },
+      {
+        "name": "Madak",
+        "district_name": "Subah",
+        "code_adm4": "61.01.10.2003",
+        "years_count": 2,
+        "years": [
+          2019,
+          2025
+        ],
+        "types": "Banjir & Banjir Bandang",
+        "elevasi_m": 54.2,
+        "susceptibility_score": 0.243,
+        "krb_bahaya_kelas": "rendah"
+      },
+      {
+        "name": "Tebuah Elok",
+        "district_name": "Subah",
+        "code_adm4": "61.01.10.2005",
+        "years_count": 1,
+        "years": [
+          2025
+        ],
+        "types": "Banjir",
+        "elevasi_m": 91.9,
+        "susceptibility_score": 0.184,
+        "krb_bahaya_kelas": "sedang"
+      }
+    ]
+  },
+  "yearly_trend": [
+    {
+      "year": 2017,
+      "banjir_events": 7,
+      "banjir_bandang_events": 2,
+      "total_flood_events": 9,
+      "houses_flooded": 63,
+      "evacuees": 267,
+      "affected_kk": null,
+      "affected_people": null,
+      "districts_count": 9,
+      "villages_count": 13,
+      "causes": "Curah Hujan Tinggi; Curah Hujan Tinggi dan Pasang Air Laut",
+      "all_disasters_total": 20,
+      "karhutla_events": 11
+    },
+    {
+      "year": 2018,
+      "banjir_events": 0,
+      "banjir_bandang_events": 0,
+      "total_flood_events": 0,
+      "houses_flooded": 0,
+      "evacuees": 0,
+      "affected_kk": null,
+      "affected_people": null,
+      "districts_count": 0,
+      "villages_count": 0,
+      "causes": "Nihil kejadian banjir",
+      "all_disasters_total": 35,
+      "karhutla_events": 35
+    },
+    {
+      "year": 2019,
+      "banjir_events": 6,
+      "banjir_bandang_events": 1,
+      "total_flood_events": 7,
+      "houses_flooded": 1423,
+      "evacuees": 71,
+      "affected_kk": null,
+      "affected_people": null,
+      "districts_count": 7,
+      "villages_count": 14,
+      "causes": "Curah hujan tinggi; Terjangan air dari bukit, Sungai Kajang",
+      "all_disasters_total": 82,
+      "karhutla_events": 57
+    },
+    {
+      "year": 2020,
+      "banjir_events": 2,
+      "banjir_bandang_events": 1,
+      "total_flood_events": 3,
+      "houses_flooded": 100,
+      "evacuees": 143,
+      "affected_kk": null,
+      "affected_people": null,
+      "districts_count": 4,
+      "villages_count": 8,
+      "causes": "Curah hujan tinggi; Terjangan air dari bukit Gajah",
+      "all_disasters_total": 59,
+      "karhutla_events": 42
+    },
+    {
+      "year": 2021,
+      "banjir_events": 7,
+      "banjir_bandang_events": 2,
+      "total_flood_events": 9,
+      "houses_flooded": 12790,
+      "evacuees": 39,
+      "affected_kk": null,
+      "affected_people": null,
+      "districts_count": 16,
+      "villages_count": 67,
+      "causes": "Curah hujan tinggi, Air Pasang Laut, Banjir Kiriman [Bengkayang]; Terjangan gelombang pasang laut",
+      "all_disasters_total": 112,
+      "karhutla_events": 65
+    },
+    {
+      "year": 2022,
+      "banjir_events": 4,
+      "banjir_bandang_events": 0,
+      "total_flood_events": 4,
+      "houses_flooded": 1583,
+      "evacuees": 0,
+      "affected_kk": null,
+      "affected_people": null,
+      "districts_count": 12,
+      "villages_count": 16,
+      "causes": "Curah hujan tinggi",
+      "all_disasters_total": 77,
+      "karhutla_events": 46
+    },
+    {
+      "year": 2023,
+      "banjir_events": 5,
+      "banjir_bandang_events": 0,
+      "total_flood_events": 5,
+      "houses_flooded": 26163,
+      "evacuees": 136,
+      "affected_kk": null,
+      "affected_people": null,
+      "districts_count": 16,
+      "villages_count": 84,
+      "causes": "Curah hujan tinggi, banjir kiriman",
+      "all_disasters_total": 159,
+      "karhutla_events": 122
+    },
+    {
+      "year": 2024,
+      "banjir_events": 17,
+      "banjir_bandang_events": 1,
+      "total_flood_events": 18,
+      "houses_flooded": 7870,
+      "evacuees": 75,
+      "affected_kk": 12697,
+      "affected_people": 45256,
+      "districts_count": 13,
+      "villages_count": 51,
+      "causes": "Curah hujan tinggi, banjir kiriman; Curah hujan tinggi terjadi di perbukit-an Aruk/ Sajingan",
+      "all_disasters_total": 96,
+      "karhutla_events": 75
+    },
+    {
+      "year": 2025,
+      "banjir_events": 14,
+      "banjir_bandang_events": 0,
+      "total_flood_events": 14,
+      "houses_flooded": 12400,
+      "evacuees": 234,
+      "affected_kk": 18577,
+      "affected_people": 64846,
+      "districts_count": 11,
+      "villages_count": 46,
+      "causes": "Curah hujan tinggi, banjir limpasan, pasang surut air laut",
+      "all_disasters_total": 145,
+      "karhutla_events": 127
+    }
+  ],
+  "top_districts": [
+    {
+      "district_name": "Subah",
+      "years_count": 8,
+      "years": [
+        2017,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    {
+      "district_name": "Tebas",
+      "years_count": 8,
+      "years": [
+        2017,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    {
+      "district_name": "Galing",
+      "years_count": 6,
+      "years": [
+        2019,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    {
+      "district_name": "Paloh",
+      "years_count": 6,
+      "years": [
+        2017,
+        2019,
+        2021,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    {
+      "district_name": "Sajad",
+      "years_count": 6,
+      "years": [
+        2017,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    {
+      "district_name": "Selakau Timur",
+      "years_count": 6,
+      "years": [
+        2017,
+        2019,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    {
+      "district_name": "Sajingan Besar",
+      "years_count": 5,
+      "years": [
+        2019,
+        2021,
+        2022,
+        2023,
+        2024
+      ]
+    },
+    {
+      "district_name": "Sambas",
+      "years_count": 5,
+      "years": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    {
+      "district_name": "Sejangkung",
+      "years_count": 5,
+      "years": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    {
+      "district_name": "Tangaran",
+      "years_count": 5,
+      "years": [
+        2019,
+        2021,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    {
+      "district_name": "Jawai Selatan",
+      "years_count": 4,
+      "years": [
+        2017,
+        2022,
+        2023,
+        2025
+      ]
+    },
+    {
+      "district_name": "Pemangkat",
+      "years_count": 4,
+      "years": [
+        2017,
+        2020,
+        2021,
+        2023
+      ]
+    },
+    {
+      "district_name": "Sebawi",
+      "years_count": 4,
+      "years": [
+        2020,
+        2021,
+        2022,
+        2024
+      ]
+    },
+    {
+      "district_name": "Teluk Keramat",
+      "years_count": 4,
+      "years": [
+        2021,
+        2022,
+        2023,
+        2024
+      ]
+    },
+    {
+      "district_name": "Jawai",
+      "years_count": 3,
+      "years": [
+        2021,
+        2022,
+        2023
+      ]
+    },
+    {
+      "district_name": "Selakau",
+      "years_count": 3,
+      "years": [
+        2023,
+        2024,
+        2025
+      ]
+    },
+    {
+      "district_name": "Salatiga",
+      "years_count": 2,
+      "years": [
+        2017,
+        2021
+      ]
+    },
+    {
+      "district_name": "Semparuk",
+      "years_count": 2,
+      "years": [
+        2017,
+        2021
+      ]
+    },
+    {
+      "district_name": "Tekarang",
+      "years_count": 2,
+      "years": [
+        2021,
+        2023
+      ]
+    }
+  ],
+  "top_villages": [
+    {
+      "code_adm4": "61.01.04.2018",
+      "name": "Bukit Segoler",
+      "district_name": "Tebas",
+      "years_count": 6,
+      "years": [
+        2019,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "types": "Banjir",
+      "susceptibility_level": "tinggi",
+      "susceptibility_score": 0.591,
+      "krb_bahaya_kelas": "sedang"
+    },
+    {
+      "code_adm4": "61.01.11.2005",
+      "name": "Tempapan Hulu",
+      "district_name": "Galing",
+      "years_count": 6,
+      "years": [
+        2019,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "types": "Banjir",
+      "susceptibility_level": "sedang",
+      "susceptibility_score": 0.425,
+      "krb_bahaya_kelas": "sedang"
+    },
+    {
+      "code_adm4": "61.01.14.2004",
+      "name": "Beringin",
+      "district_name": "Sajad",
+      "years_count": 6,
+      "years": [
+        2017,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "types": "Banjir",
+      "susceptibility_level": "sedang",
+      "susceptibility_score": 0.356,
+      "krb_bahaya_kelas": "rendah"
+    },
+    {
+      "code_adm4": "61.01.17.2006",
+      "name": "Pancur",
+      "district_name": "Tangaran",
+      "years_count": 5,
+      "years": [
+        2019,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types": "Banjir",
+      "susceptibility_level": "tinggi",
+      "susceptibility_score": 0.833,
+      "krb_bahaya_kelas": "tinggi"
+    },
+    {
+      "code_adm4": "61.01.17.2005",
+      "name": "Merpati",
+      "district_name": "Tangaran",
+      "years_count": 5,
+      "years": [
+        2019,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types": "Banjir",
+      "susceptibility_level": "tinggi",
+      "susceptibility_score": 0.815,
+      "krb_bahaya_kelas": "sedang"
+    },
+    {
+      "code_adm4": "61.01.17.2001",
+      "name": "Tangaran",
+      "district_name": "Tangaran",
+      "years_count": 5,
+      "years": [
+        2019,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types": "Banjir",
+      "susceptibility_level": "tinggi",
+      "susceptibility_score": 0.81,
+      "krb_bahaya_kelas": "sedang"
+    },
+    {
+      "code_adm4": "61.01.04.2017",
+      "name": "Serindang",
+      "district_name": "Tebas",
+      "years_count": 5,
+      "years": [
+        2017,
+        2020,
+        2021,
+        2023,
+        2025
+      ],
+      "types": "Banjir",
+      "susceptibility_level": "tinggi",
+      "susceptibility_score": 0.803,
+      "krb_bahaya_kelas": "sedang"
+    },
+    {
+      "code_adm4": "61.01.17.2003",
+      "name": "Merabuan",
+      "district_name": "Tangaran",
+      "years_count": 5,
+      "years": [
+        2019,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types": "Banjir",
+      "susceptibility_level": "tinggi",
+      "susceptibility_score": 0.772,
+      "krb_bahaya_kelas": "tinggi"
+    },
+    {
+      "code_adm4": "61.01.17.2002",
+      "name": "Simpang Empat",
+      "district_name": "Tangaran",
+      "years_count": 5,
+      "years": [
+        2019,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types": "Banjir",
+      "susceptibility_level": "tinggi",
+      "susceptibility_score": 0.721,
+      "krb_bahaya_kelas": "sedang"
+    },
+    {
+      "code_adm4": "61.01.19.2003",
+      "name": "Selakau Tua",
+      "district_name": "Selakau Timur",
+      "years_count": 5,
+      "years": [
+        2017,
+        2019,
+        2023,
+        2024,
+        2025
+      ],
+      "types": "Banjir",
+      "susceptibility_level": "tinggi",
+      "susceptibility_score": 0.7,
+      "krb_bahaya_kelas": "sedang"
+    },
+    {
+      "code_adm4": "61.01.04.2002",
+      "name": "Tebas Sungai",
+      "district_name": "Tebas",
+      "years_count": 5,
+      "years": [
+        2020,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types": "Banjir",
+      "susceptibility_level": "tinggi",
+      "susceptibility_score": 0.631,
+      "krb_bahaya_kelas": "sedang"
+    },
+    {
+      "code_adm4": "61.01.17.2004",
+      "name": "Semata",
+      "district_name": "Tangaran",
+      "years_count": 5,
+      "years": [
+        2019,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types": "Banjir",
+      "susceptibility_level": "tinggi",
+      "susceptibility_score": 0.595,
+      "krb_bahaya_kelas": "rendah"
+    },
+    {
+      "code_adm4": "61.01.10.2004",
+      "name": "Sabung",
+      "district_name": "Subah",
+      "years_count": 5,
+      "years": [
+        2020,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types": "Banjir",
+      "susceptibility_level": "rendah",
+      "susceptibility_score": 0.242,
+      "krb_bahaya_kelas": "sedang"
+    },
+    {
+      "code_adm4": "61.01.04.2016",
+      "name": "Batu Makjage",
+      "district_name": "Tebas",
+      "years_count": 4,
+      "years": [
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types": "Banjir",
+      "susceptibility_level": "tinggi",
+      "susceptibility_score": 0.607,
+      "krb_bahaya_kelas": "sedang"
+    },
+    {
+      "code_adm4": "61.01.16.2001",
+      "name": "Jawai Laut",
+      "district_name": "Jawai Selatan",
+      "years_count": 4,
+      "years": [
+        2017,
+        2022,
+        2023,
+        2025
+      ],
+      "types": "Banjir & Banjir Bandang",
+      "susceptibility_level": "tinggi",
+      "susceptibility_score": 0.571,
+      "krb_bahaya_kelas": "sedang"
+    }
+  ],
+  "villages_by_adm4": {
+    "61.01.01.2002": {
+      "years_count": 3,
+      "years": [
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.01.2014": {
+      "years_count": 4,
+      "years": [
+        2021,
+        2022,
+        2023,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.01.2015": {
+      "years_count": 1,
+      "years": [
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.02.2001": {
+      "years_count": 2,
+      "years": [
+        2023,
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.02.2005": {
+      "years_count": 2,
+      "years": [
+        2022,
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.02.2008": {
+      "years_count": 1,
+      "years": [
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.02.2021": {
+      "years_count": 1,
+      "years": [
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.02.2022": {
+      "years_count": 2,
+      "years": [
+        2023,
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.02.2025": {
+      "years_count": 1,
+      "years": [
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.02.2026": {
+      "years_count": 2,
+      "years": [
+        2023,
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.02.2027": {
+      "years_count": 2,
+      "years": [
+        2023,
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.02.2028": {
+      "years_count": 1,
+      "years": [
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.02.2030": {
+      "years_count": 2,
+      "years": [
+        2021,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.02.2031": {
+      "years_count": 1,
+      "years": [
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.02.2032": {
+      "years_count": 3,
+      "years": [
+        2021,
+        2023,
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.03.2001": {
+      "years_count": 3,
+      "years": [
+        2021,
+        2022,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.03.2002": {
+      "years_count": 3,
+      "years": [
+        2021,
+        2022,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.03.2003": {
+      "years_count": 2,
+      "years": [
+        2021,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.03.2004": {
+      "years_count": 2,
+      "years": [
+        2021,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.03.2005": {
+      "years_count": 2,
+      "years": [
+        2021,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.03.2006": {
+      "years_count": 2,
+      "years": [
+        2021,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.03.2007": {
+      "years_count": 2,
+      "years": [
+        2021,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.03.2008": {
+      "years_count": 2,
+      "years": [
+        2021,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.03.2009": {
+      "years_count": 2,
+      "years": [
+        2021,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.03.2010": {
+      "years_count": 2,
+      "years": [
+        2021,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.03.2011": {
+      "years_count": 3,
+      "years": [
+        2021,
+        2022,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.03.2021": {
+      "years_count": 2,
+      "years": [
+        2021,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.03.2022": {
+      "years_count": 2,
+      "years": [
+        2021,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2001": {
+      "years_count": 1,
+      "years": [
+        2017
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2002": {
+      "years_count": 5,
+      "years": [
+        2020,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2003": {
+      "years_count": 3,
+      "years": [
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2004": {
+      "years_count": 1,
+      "years": [
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2005": {
+      "years_count": 1,
+      "years": [
+        2020
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2007": {
+      "years_count": 1,
+      "years": [
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2010": {
+      "years_count": 2,
+      "years": [
+        2023,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2011": {
+      "years_count": 1,
+      "years": [
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2012": {
+      "years_count": 3,
+      "years": [
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2013": {
+      "years_count": 1,
+      "years": [
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2014": {
+      "years_count": 3,
+      "years": [
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2015": {
+      "years_count": 2,
+      "years": [
+        2023,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2016": {
+      "years_count": 4,
+      "years": [
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2017": {
+      "years_count": 5,
+      "years": [
+        2017,
+        2020,
+        2021,
+        2023,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2018": {
+      "years_count": 6,
+      "years": [
+        2019,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2019": {
+      "years_count": 3,
+      "years": [
+        2017,
+        2023,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2020": {
+      "years_count": 2,
+      "years": [
+        2023,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2021": {
+      "years_count": 1,
+      "years": [
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.04.2023": {
+      "years_count": 3,
+      "years": [
+        2017,
+        2019,
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.05.2001": {
+      "years_count": 2,
+      "years": [
+        2017,
+        2021
+      ],
+      "types_label": "Banjir & Banjir Bandang",
+      "has_banjir_bandang": true
+    },
+    "61.01.05.2003": {
+      "years_count": 1,
+      "years": [
+        2021
+      ],
+      "types_label": "Banjir Bandang",
+      "has_banjir_bandang": true
+    },
+    "61.01.05.2017": {
+      "years_count": 2,
+      "years": [
+        2020,
+        2023
+      ],
+      "types_label": "Banjir & Banjir Bandang",
+      "has_banjir_bandang": true
+    },
+    "61.01.06.2008": {
+      "years_count": 4,
+      "years": [
+        2021,
+        2022,
+        2023,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.06.2010": {
+      "years_count": 3,
+      "years": [
+        2021,
+        2023,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.06.2011": {
+      "years_count": 4,
+      "years": [
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.06.2012": {
+      "years_count": 4,
+      "years": [
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.07.2001": {
+      "years_count": 1,
+      "years": [
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.07.2002": {
+      "years_count": 3,
+      "years": [
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.07.2014": {
+      "years_count": 1,
+      "years": [
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.07.2015": {
+      "years_count": 3,
+      "years": [
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.08.2001": {
+      "years_count": 3,
+      "years": [
+        2021,
+        2023,
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.08.2002": {
+      "years_count": 4,
+      "years": [
+        2019,
+        2021,
+        2023,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.08.2003": {
+      "years_count": 2,
+      "years": [
+        2021,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.08.2004": {
+      "years_count": 3,
+      "years": [
+        2017,
+        2021,
+        2023
+      ],
+      "types_label": "Banjir & Banjir Bandang",
+      "has_banjir_bandang": true
+    },
+    "61.01.08.2005": {
+      "years_count": 2,
+      "years": [
+        2021,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.08.2006": {
+      "years_count": 2,
+      "years": [
+        2017,
+        2023
+      ],
+      "types_label": "Banjir & Banjir Bandang",
+      "has_banjir_bandang": true
+    },
+    "61.01.08.2007": {
+      "years_count": 3,
+      "years": [
+        2021,
+        2023,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.08.2008": {
+      "years_count": 2,
+      "years": [
+        2021,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.09.2001": {
+      "years_count": 2,
+      "years": [
+        2023,
+        2024
+      ],
+      "types_label": "Banjir & Banjir Bandang",
+      "has_banjir_bandang": true
+    },
+    "61.01.09.2002": {
+      "years_count": 2,
+      "years": [
+        2021,
+        2024
+      ],
+      "types_label": "Banjir & Banjir Bandang",
+      "has_banjir_bandang": true
+    },
+    "61.01.09.2003": {
+      "years_count": 4,
+      "years": [
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "types_label": "Banjir & Banjir Bandang",
+      "has_banjir_bandang": true
+    },
+    "61.01.09.2004": {
+      "years_count": 3,
+      "years": [
+        2021,
+        2023,
+        2024
+      ],
+      "types_label": "Banjir & Banjir Bandang",
+      "has_banjir_bandang": true
+    },
+    "61.01.09.2005": {
+      "years_count": 3,
+      "years": [
+        2019,
+        2021,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.10.2001": {
+      "years_count": 4,
+      "years": [
+        2019,
+        2021,
+        2022,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.10.2002": {
+      "years_count": 3,
+      "years": [
+        2017,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.10.2003": {
+      "years_count": 2,
+      "years": [
+        2019,
+        2025
+      ],
+      "types_label": "Banjir & Banjir Bandang",
+      "has_banjir_bandang": true
+    },
+    "61.01.10.2004": {
+      "years_count": 5,
+      "years": [
+        2020,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.10.2005": {
+      "years_count": 1,
+      "years": [
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.11.2004": {
+      "years_count": 3,
+      "years": [
+        2021,
+        2023,
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.11.2005": {
+      "years_count": 6,
+      "years": [
+        2019,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.11.2006": {
+      "years_count": 3,
+      "years": [
+        2021,
+        2023,
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.11.2008": {
+      "years_count": 3,
+      "years": [
+        2021,
+        2023,
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.11.2009": {
+      "years_count": 3,
+      "years": [
+        2021,
+        2023,
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.11.2010": {
+      "years_count": 4,
+      "years": [
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.12.2001": {
+      "years_count": 1,
+      "years": [
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.12.2002": {
+      "years_count": 1,
+      "years": [
+        2021
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.12.2003": {
+      "years_count": 1,
+      "years": [
+        2021
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.12.2005": {
+      "years_count": 2,
+      "years": [
+        2021,
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.12.2006": {
+      "years_count": 1,
+      "years": [
+        2021
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.12.2007": {
+      "years_count": 1,
+      "years": [
+        2021
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.13.2001": {
+      "years_count": 1,
+      "years": [
+        2021
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.13.2003": {
+      "years_count": 1,
+      "years": [
+        2021
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.13.2004": {
+      "years_count": 1,
+      "years": [
+        2021
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.13.2005": {
+      "years_count": 2,
+      "years": [
+        2017,
+        2021
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.14.2001": {
+      "years_count": 2,
+      "years": [
+        2023,
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.14.2002": {
+      "years_count": 1,
+      "years": [
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.14.2003": {
+      "years_count": 4,
+      "years": [
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.14.2004": {
+      "years_count": 6,
+      "years": [
+        2017,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.15.2001": {
+      "years_count": 1,
+      "years": [
+        2020
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.15.2002": {
+      "years_count": 1,
+      "years": [
+        2020
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.15.2003": {
+      "years_count": 1,
+      "years": [
+        2020
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.15.2004": {
+      "years_count": 1,
+      "years": [
+        2021
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.15.2005": {
+      "years_count": 1,
+      "years": [
+        2022
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.15.2006": {
+      "years_count": 3,
+      "years": [
+        2021,
+        2022,
+        2024
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.16.2001": {
+      "years_count": 4,
+      "years": [
+        2017,
+        2022,
+        2023,
+        2025
+      ],
+      "types_label": "Banjir & Banjir Bandang",
+      "has_banjir_bandang": true
+    },
+    "61.01.16.2002": {
+      "years_count": 1,
+      "years": [
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.16.2003": {
+      "years_count": 1,
+      "years": [
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.16.2004": {
+      "years_count": 1,
+      "years": [
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.16.2005": {
+      "years_count": 1,
+      "years": [
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.16.2006": {
+      "years_count": 1,
+      "years": [
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.16.2007": {
+      "years_count": 1,
+      "years": [
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.16.2009": {
+      "years_count": 1,
+      "years": [
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.17.2001": {
+      "years_count": 5,
+      "years": [
+        2019,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.17.2002": {
+      "years_count": 5,
+      "years": [
+        2019,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.17.2003": {
+      "years_count": 5,
+      "years": [
+        2019,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.17.2004": {
+      "years_count": 5,
+      "years": [
+        2019,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.17.2005": {
+      "years_count": 5,
+      "years": [
+        2019,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.17.2006": {
+      "years_count": 5,
+      "years": [
+        2019,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.17.2008": {
+      "years_count": 3,
+      "years": [
+        2021,
+        2023,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.18.2002": {
+      "years_count": 1,
+      "years": [
+        2021
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.18.2003": {
+      "years_count": 2,
+      "years": [
+        2017,
+        2021
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.18.2004": {
+      "years_count": 1,
+      "years": [
+        2021
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.19.2001": {
+      "years_count": 1,
+      "years": [
+        2023
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.19.2002": {
+      "years_count": 3,
+      "years": [
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.19.2003": {
+      "years_count": 5,
+      "years": [
+        2017,
+        2019,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    },
+    "61.01.19.2004": {
+      "years_count": 4,
+      "years": [
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "types_label": "Banjir",
+      "has_banjir_bandang": false
+    }
+  }
+}

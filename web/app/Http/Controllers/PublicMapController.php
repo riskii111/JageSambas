@@ -20,7 +20,7 @@ class PublicMapController extends Controller
 
     public function index(Request $request): View
     {
-        $districts = Cache::remember('public_map_districts_v1', 120, function () {
+        $districts = Cache::remember('public_map_districts_v2', 120, function () {
             return District::with(['villages' => fn ($q) => $q->select(Village::LIST_COLUMNS)->orderBy('name')])
                 ->orderBy('name')
                 ->get();
@@ -133,7 +133,7 @@ class PublicMapController extends Controller
     {
         $villageId = $request->integer('village_id');
 
-        $villageCollection = Cache::remember("public_map_villages_v2_{$villageId}", 60, function () use ($villageId) {
+        $villageCollection = Cache::remember("public_map_villages_v3_{$villageId}", 60, function () use ($villageId) {
             return Village::select(Village::LIST_COLUMNS)
                 ->with('district')
                 ->withCount(['floodReports as verified_reports_count' => fn ($q) => $q->where('status', FloodReport::STATUS_TERVERIFIKASI)])
@@ -191,6 +191,9 @@ class PublicMapController extends Controller
                     'susceptibility_score' => $v->susceptibility_score,
                     'high_risk_area_pct' => $v->high_risk_area_pct,
                     'susceptibility_level' => $v->susceptibility_level, // null = Belum dianalisis
+                    'bpbd_flood_years_count' => (int) ($v->bpbd_flood_years_count ?? 0),
+                    'bpbd_flood_years' => $v->bpbd_flood_years_json ?? [],
+                    'bpbd_flood_types' => $v->bpbd_flood_types,
                     'official_alert_status' => $v->official_alert_status,
                     'system_alert' => $sysAlert,
                     'weather' => $wArr ? [

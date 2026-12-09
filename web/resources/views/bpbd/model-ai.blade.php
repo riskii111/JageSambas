@@ -78,6 +78,51 @@
         @endforeach
     </div>
 
+    @if(!empty($bpbdValidation))
+        <div class="bg-white border border-[#C2CCDF]/80 rounded-3xl p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-[#1F2C5D]">Validasi Eksternal Historis: Model ML vs Rekap Kejadian Banjir BPBD 2017–2025</h2>
+                    <p class="text-xs text-[#64748B] mt-0.5">
+                        Pengujian daya tangkap model ({{ $publishedModel?->version ?? 'RF-v2.0' }}) terhadap {{ $bpbdValidation['villages_flooded_total'] ?? 124 }} desa yang benar-benar pernah banjir pada catatan resmi BPBD Kab. Sambas.
+                    </p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-[#EEF2F8] text-[#1F2C5D] text-xs font-bold border border-[#C2CCDF]">
+                    Ground-Truth 9 Tahun BPBD (Non-Leakage)
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
+                <div class="p-4 rounded-2xl bg-[#F7F9FC] border border-[#C2CCDF]/80 space-y-1">
+                    <p class="font-bold text-[#829FB6]">Daya Tangkap (Recall) ML</p>
+                    <p class="text-xl font-black text-[#1F2C5D]">
+                        {{ $bpbdValidation['ml_tinggi_sedang_count'] ?? 113 }} / {{ $bpbdValidation['villages_flooded_total'] ?? 124 }} Desa ({{ str_replace('.', ',', (string) ($bpbdValidation['ml_recall_pct'] ?? 91.1)) }}%)
+                    </p>
+                    <p class="text-[11px] text-[#475569]">
+                        Terklasifikasi Tinggi ({{ $bpbdValidation['ml_tinggi_count'] ?? 87 }}) / Sedang ({{ $bpbdValidation['ml_sedang_count'] ?? 26 }}), dibanding {{ $bpbdValidation['krb_tinggi_sedang_count'] ?? 96 }}/{{ $bpbdValidation['villages_flooded_total'] ?? 124 }} ({{ str_replace('.', ',', (string) ($bpbdValidation['krb_recall_pct'] ?? 77.4)) }}%) pada KRB Bahaya.
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-[#F7F9FC] border border-[#C2CCDF]/80 space-y-1">
+                    <p class="font-bold text-[#829FB6]">Desa Paling Langganan (&ge;5 Thn)</p>
+                    <p class="text-xl font-black text-emerald-700">
+                        {{ $bpbdValidation['chronic_5y_ml_detected'] ?? 12 }} / {{ $bpbdValidation['chronic_5y_total'] ?? 13 }} Desa ({{ str_replace('.', ',', (string) ($bpbdValidation['chronic_5y_ml_recall_pct'] ?? 92.3)) }}%)
+                    </p>
+                    <p class="text-[11px] text-[#475569]">
+                        10 desa kronis terpetakan langsung di kelas Tinggi &amp; 2 di Sedang; 1 pengecualian di hulu (Sabung, Subah).
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1">
+                    <p class="font-bold text-amber-900">Titik Buta Hulu/Perbukitan ({{ $bpbdValidation['upstream_low_ml_count'] ?? 11 }} Desa / {{ str_replace('.', ',', (string) ($bpbdValidation['upstream_low_ml_pct'] ?? 8.9)) }}%)</p>
+                    <p class="text-[11px] text-amber-900/90 leading-relaxed">
+                        Seluruh {{ $bpbdValidation['upstream_low_ml_count'] ?? 11 }} desa banjir berkelas ML Rendah berada di hulu/perbukitan (<em>Sajingan Besar, Subah, Temajuk</em>) berkarakter banjir bandang/kiriman, sehingga JageSambas memadukan ML + KRB + Rekap Historis BPBD secara <em>multi-layer</em>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    @endif
+
     @if(!empty($krbVillages) && $krbVillages->isNotEmpty())
         <div class="bg-white border border-[#C2CCDF]/80 rounded-3xl p-5 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -123,10 +168,12 @@
                                     <th class="px-3 py-2 font-bold">KRB Bahaya</th>
                                     <th class="px-3 py-2 font-bold">Kapasitas</th>
                                     <th class="px-3 py-2 font-bold">Risiko KRB</th>
+                                    <th class="px-3 py-2 font-bold">Riwayat BPBD</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-[#EEF2F8]">
                                 @foreach($krbVillages as $kv)
+                                    @php $kvHist = (int) ($kv->bpbd_flood_years_count ?? 0); @endphp
                                     <tr class="hover:bg-[#F7F9FC] krb-row" data-search="{{ strtolower(($kv->district?->name ?? '') . ' ' . $kv->name) }}">
                                         <td class="px-3 py-2 text-[#475569]">{{ $kv->district?->name }}</td>
                                         <td class="px-3 py-2 font-semibold text-[#1F2C5D]">{{ $kv->name }}</td>
@@ -134,6 +181,13 @@
                                         <td class="px-3 py-2 uppercase font-bold">{{ $kv->krb_bahaya_kelas ?? '-' }}</td>
                                         <td class="px-3 py-2 uppercase text-[#475569]">{{ $kv->krb_kapasitas_kelas ?? '-' }}</td>
                                         <td class="px-3 py-2 uppercase text-[#475569]">{{ $kv->krb_risiko_kelas ?? '-' }}</td>
+                                        <td class="px-3 py-2">
+                                            @if($kvHist > 0)
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $kvHist >= 5 ? 'bg-red-100 text-red-800' : 'bg-[#EEF2F8] text-[#1F2C5D]' }}">{{ $kvHist }} thn</span>
+                                            @else
+                                                <span class="text-[#829FB6]">—</span>
+                                            @endif
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>

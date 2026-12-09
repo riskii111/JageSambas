@@ -60,6 +60,11 @@ class BpbdAdminController extends Controller
 
         $publishedModel = SusceptibilityModel::where('status', 'published')->latest('published_at')->first();
 
+        $historyPath = public_path('data/bpbd_flood_history_2017_2025.json');
+        $floodHistory = is_file($historyPath)
+            ? (json_decode((string) file_get_contents($historyPath), true) ?: null)
+            : null;
+
         $kpis = [
             'total_reports' => FloodReport::count(),
             'verified_reports' => FloodReport::where('status', FloodReport::STATUS_TERVERIFIKASI)->count(),
@@ -67,7 +72,7 @@ class BpbdAdminController extends Controller
             'active_operators' => User::where('role', User::ROLE_OPERATOR_DESA)->where('is_active', true)->count(),
         ];
 
-        return view('bpbd.dashboard', compact('villages', 'publishedModel', 'kpis'));
+        return view('bpbd.dashboard', compact('villages', 'publishedModel', 'kpis', 'floodHistory'));
     }
 
     public function laporan(Request $request): View
@@ -133,6 +138,12 @@ class BpbdAdminController extends Controller
         $metaPath = public_path('data/model_metadata_seed.json');
         $metaJson = is_file($metaPath) ? (json_decode((string) file_get_contents($metaPath), true) ?: []) : [];
         $krbValidation = $metaJson['krb_cross_validation'] ?? null;
+        $bpbdValidation = $metaJson['bpbd_historical_validation_2017_2025'] ?? null;
+        if (! $bpbdValidation) {
+            $historyPath = public_path('data/bpbd_flood_history_2017_2025.json');
+            $historyJson = is_file($historyPath) ? (json_decode((string) file_get_contents($historyPath), true) ?: []) : [];
+            $bpbdValidation = $historyJson['ml_external_validation'] ?? null;
+        }
 
         $krbVillages = Village::select(Village::LIST_COLUMNS)
             ->with('district')
@@ -141,7 +152,7 @@ class BpbdAdminController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('bpbd.model-ai', compact('models', 'publishedModel', 'kpis', 'priorityVillages', 'krbValidation', 'krbVillages'));
+        return view('bpbd.model-ai', compact('models', 'publishedModel', 'kpis', 'priorityVillages', 'krbValidation', 'bpbdValidation', 'krbVillages'));
     }
 
     public function publishModel(Request $request, SusceptibilityModel $model): RedirectResponse
@@ -340,6 +351,7 @@ class BpbdAdminController extends Controller
         );
 
         Cache::forget('assistant_ref_villages_v1');
+        Cache::forget('assistant_ref_villages_v2');
         Cache::forget('assistant_ref_districts_v1');
 
         return redirect()->route('bpbd.posko')->with('success', "Posko {$post->name} berhasil disimpan.");
@@ -369,6 +381,7 @@ class BpbdAdminController extends Controller
         );
 
         Cache::forget('assistant_ref_villages_v1');
+        Cache::forget('assistant_ref_villages_v2');
         Cache::forget('assistant_ref_districts_v1');
 
         return redirect()->route('bpbd.posko')->with('success', "Posko {$evacuationPost->name} berhasil diperbarui.");
