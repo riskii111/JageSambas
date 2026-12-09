@@ -13,6 +13,22 @@ class SpatialVillageService
     public const MIN_LNG = 108.85;
     public const MAX_LNG = 109.76;
 
+    /**
+     * Kembalikan koordinat bounding raster kerawanan ML Sambas dari metadata model.
+     */
+    public static function rasterBounds(): array
+    {
+        $metaPath = public_path('data/model_metadata_seed.json');
+        $metaJson = is_file($metaPath) ? (json_decode((string) file_get_contents($metaPath), true) ?: []) : [];
+
+        return $metaJson['raster_bounds'] ?? [
+            [108.90309, 2.08087],
+            [109.75031, 2.08087],
+            [109.75031, 0.96402],
+            [108.90309, 0.96402],
+        ];
+    }
+
     public function isWithinSambasBounds(float $lat, float $lng): bool
     {
         return $lat >= self::MIN_LAT

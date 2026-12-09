@@ -314,14 +314,7 @@ class BpbdAdminController extends Controller
             ->latest('verified_at')
             ->get();
 
-        $metaPath = public_path('data/model_metadata_seed.json');
-        $metaJson = is_file($metaPath) ? (json_decode((string) file_get_contents($metaPath), true) ?: []) : [];
-        $rasterBounds = $metaJson['raster_bounds'] ?? [
-            [108.902764, 2.081578],
-            [109.750542, 2.081578],
-            [109.750542, 0.9638],
-            [108.902764, 0.9638],
-        ];
+        $rasterBounds = \App\Services\SpatialVillageService::rasterBounds();
 
         return view('bpbd.peta', compact(
             'districts',

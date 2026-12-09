@@ -159,6 +159,18 @@
                             class="px-2.5 py-1 rounded-xl text-xs font-bold border border-[#0F2A1D]/30 bg-[#0F2A1D] text-white hover:bg-[#375534] transition-colors cursor-pointer">
                         Titik Desa
                     </button>
+                    <button type="button" id="btn-toggle-floods" onclick="toggleFloodMarkers()"
+                            class="px-2.5 py-1 rounded-xl text-xs font-bold border border-purple-700/30 bg-purple-600 text-white hover:bg-purple-700 transition-colors cursor-pointer">
+                        Banjir
+                    </button>
+                    <button type="button" id="btn-toggle-posko" onclick="togglePoskoMarkers()"
+                            class="px-2.5 py-1 rounded-xl text-xs font-bold border border-sky-700/30 bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer">
+                        Posko
+                    </button>
+                    <button type="button" id="btn-toggle-districts" onclick="toggleDistrictMarkers()"
+                            class="px-2.5 py-1 rounded-xl text-xs font-bold border border-[#1F2C5D]/30 bg-[#1F2C5D] text-white hover:bg-[#3A539F] transition-colors cursor-pointer">
+                        Kecamatan
+                    </button>
                     <button type="button" id="btn-toggle-river" onclick="toggleRiverLayer()"
                             class="px-2.5 py-1 rounded-xl text-xs font-bold border border-[#AEC3B0]/50 bg-[#F8FAF9] text-[#0F2A1D] hover:bg-[#E3EED4] transition-colors cursor-pointer">
                         Sungai
@@ -195,13 +207,16 @@
                 <div id="map-legend" class="absolute bottom-3 left-3 max-w-[92%] bg-white/95 backdrop-blur-md border border-[#AEC3B0]/50 rounded-2xl p-2.5 shadow-lg space-y-1 text-xs font-semibold text-[#0F2A1D] z-10">
                     <div class="flex flex-wrap items-center gap-3">
                         <span class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 border-2 border-white ring-1 ring-[#0F2A1D]/50"></span> Titik Desa (193)
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 border-2 border-white ring-1 ring-[#0F2A1D]/50"></span> Titik Desa (<span id="legend-village-count">193</span>)
                         </span>
                         <span class="flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded-full bg-purple-600 ring-2 ring-purple-300 shadow-sm animate-pulse"></span> Banjir Terverifikasi
+                            <span class="w-3 h-3 rounded-full bg-purple-600 ring-2 ring-purple-300 shadow-sm animate-pulse"></span> Banjir Terverifikasi (<span id="legend-flood-count">0</span>)
                         </span>
                         <span class="flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded-full bg-sky-600 shadow-sm"></span> Posko Evakuasi
+                            <span class="w-3 h-3 rounded-full bg-sky-600 shadow-sm"></span> Posko (<span id="legend-posko-count">0</span>)
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-[#1F2C5D] border border-white shadow-sm"></span> Ibukota Kec.
                         </span>
                         <span id="legend-scale-items" class="flex flex-wrap items-center gap-2.5">
                             <span class="flex items-center gap-1">
@@ -763,8 +778,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.jageMap = map;
     window.jagePosts = [];
     window.jageVillages = [];
+    window.jageFloodMarkers = [];
+    window.jagePoskoMarkers = [];
+    window.jageDistrictMarkers = [];
     window.kerawananVisible = true;
     window.villagePointsVisible = true;
+    window.floodMarkersVisible = true;
+    window.poskoMarkersVisible = true;
+    window.districtMarkersVisible = true;
+    let mapLoaded = false;
     const rasterBounds = @json($rasterBounds);
 
     if (isFromGps && Array.isArray(initialGpsCoords)) {
@@ -847,6 +869,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
 
     map.on('load', async () => {
+        mapLoaded = true;
         map.resize();
         if (Array.isArray(rasterBounds) && rasterBounds.length === 4) {
             map.addSource('kerawanan-raster', {
@@ -1000,7 +1023,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const villageHoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
 
     function renderVillagePointsLayer() {
-        if (!window.jageMap || !window.jageMap.isStyleLoaded() || !window.jageVillages.length || window.jageMap.getSource('village-points')) {
+        if (!window.jageMap || !mapLoaded || !window.jageVillages.length || window.jageMap.getSource('village-points')) {
             return;
         }
         const features = window.jageVillages
@@ -1082,19 +1105,50 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
+    function setToggleBtnVisual(id, isActive, activeBgClass, activeBorderClass) {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.classList.toggle(activeBgClass, isActive);
+        btn.classList.toggle(activeBorderClass, isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('bg-[#F8FAF9]', !isActive);
+        btn.classList.toggle('text-[#0F2A1D]', !isActive);
+        btn.classList.toggle('border-[#AEC3B0]/50', !isActive);
+    }
+
+    function syncMarkerVisibility(markers, isVisible) {
+        markers.forEach(m => {
+            const el = m.getElement();
+            if (el) el.style.display = isVisible ? '' : 'none';
+            if (!isVisible && m.getPopup()?.isOpen()) m.togglePopup();
+        });
+    }
+
     window.toggleVillagePointsLayer = function () {
         if (!window.jageMap) return;
         window.villagePointsVisible = !window.villagePointsVisible;
         if (window.jageMap.getLayer('village-points-circle')) {
             window.jageMap.setLayoutProperty('village-points-circle', 'visibility', window.villagePointsVisible ? 'visible' : 'none');
         }
-        const btn = document.getElementById('btn-toggle-villages');
-        if (btn) {
-            btn.classList.toggle('bg-[#0F2A1D]', window.villagePointsVisible);
-            btn.classList.toggle('text-white', window.villagePointsVisible);
-            btn.classList.toggle('bg-[#F8FAF9]', !window.villagePointsVisible);
-            btn.classList.toggle('text-[#0F2A1D]', !window.villagePointsVisible);
-        }
+        setToggleBtnVisual('btn-toggle-villages', window.villagePointsVisible, 'bg-[#0F2A1D]', 'border-[#0F2A1D]/30');
+    };
+
+    window.toggleFloodMarkers = function () {
+        window.floodMarkersVisible = !window.floodMarkersVisible;
+        syncMarkerVisibility(window.jageFloodMarkers, window.floodMarkersVisible);
+        setToggleBtnVisual('btn-toggle-floods', window.floodMarkersVisible, 'bg-purple-600', 'border-purple-700/30');
+    };
+
+    window.togglePoskoMarkers = function () {
+        window.poskoMarkersVisible = !window.poskoMarkersVisible;
+        syncMarkerVisibility(window.jagePoskoMarkers, window.poskoMarkersVisible);
+        setToggleBtnVisual('btn-toggle-posko', window.poskoMarkersVisible, 'bg-sky-600', 'border-sky-700/30');
+    };
+
+    window.toggleDistrictMarkers = function () {
+        window.districtMarkersVisible = !window.districtMarkersVisible;
+        syncMarkerVisibility(window.jageDistrictMarkers, window.districtMarkersVisible);
+        setToggleBtnVisual('btn-toggle-districts', window.districtMarkersVisible, 'bg-[#1F2C5D]', 'border-[#1F2C5D]/30');
     };
 
     window.activeEvacRoute = null;
@@ -1403,6 +1457,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                     }
                 });
                 window.riverLayerVisible = true;
+                if (window.jageMap.getLayer('village-points-circle')) {
+                    window.jageMap.moveLayer('village-points-circle');
+                }
             } catch (err) {
                 console.warn('Gagal memuat layer sungai Sambas:', err);
                 return;
@@ -1441,6 +1498,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                     paint: { 'line-color': '#0369A1', 'line-width': 2.2, 'line-dasharray': [3, 2] }
                 });
                 window.dasLayerVisible = true;
+                if (window.jageMap.getLayer('village-points-circle')) {
+                    window.jageMap.moveLayer('village-points-circle');
+                }
             } catch (err) {
                 console.warn('Gagal memuat layer DAS Sambas:', err);
                 return;
@@ -1466,8 +1526,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.jageVillages = data.villages || [];
         renderVillagePointsLayer();
 
-        data.verified_reports.forEach(r => {
-            new maplibregl.Marker({ color: '#9333EA' })
+        const villageCountEl = document.getElementById('legend-village-count');
+        if (villageCountEl && window.jageVillages.length) {
+            villageCountEl.textContent = String(window.jageVillages.length);
+        }
+
+        const verifiedReports = data.verified_reports || [];
+        const floodCountEl = document.getElementById('legend-flood-count');
+        if (floodCountEl) floodCountEl.textContent = String(verifiedReports.length);
+
+        verifiedReports.forEach(r => {
+            const marker = new maplibregl.Marker({ color: '#9333EA' })
                 .setLngLat([r.longitude, r.latitude])
                 .setPopup(new maplibregl.Popup({ offset: 25 }).setHTML(
                     `<div style="font-size:12px;">
@@ -1477,16 +1546,20 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </div>`
                 ))
                 .addTo(map);
+            window.jageFloodMarkers.push(marker);
         });
 
         window.jagePosts = data.evacuation_posts || [];
+        const poskoCountEl = document.getElementById('legend-posko-count');
+        if (poskoCountEl) poskoCountEl.textContent = String(window.jagePosts.length);
+
         window.jagePosts.forEach(p => {
             const safeName = String(p.name || '').replace(/'/g, "\\'");
             const badgeOfficial = p.is_official
                 ? `<span style="display:inline-block;margin-bottom:3px;padding:1px 6px;border-radius:6px;background:#0F2A1D;color:#E3EED4;font-size:10px;font-weight:700;">Resmi Renkon BPBD</span><br>`
                 : '';
             const gmapsHref = buildGoogleMapsDirUrl(p.latitude, p.longitude);
-            new maplibregl.Marker({ color: '#0284C7' })
+            const marker = new maplibregl.Marker({ color: '#0284C7' })
                 .setLngLat([p.longitude, p.latitude])
                 .setPopup(new maplibregl.Popup({ offset: 25 }).setHTML(
                     `<div style="font-size:12px;">
@@ -1501,6 +1574,24 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </div>`
                 ))
                 .addTo(map);
+            window.jagePoskoMarkers.push(marker);
+        });
+
+        (data.districts || []).forEach(d => {
+            const distEl = document.createElement('div');
+            distEl.className = 'w-5 h-5 rounded-full bg-[#1F2C5D] border-2 border-white shadow-md flex items-center justify-center text-white cursor-pointer';
+            distEl.title = `Kec. ${d.name}`;
+            distEl.innerHTML = '<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>';
+            const dMarker = new maplibregl.Marker({ element: distEl })
+                .setLngLat([d.longitude, d.latitude])
+                .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(
+                    `<div style="font-size:12px;">
+                        <strong style="color:#1F2C5D;">Kec. ${escapeMapPopup(d.name)}</strong><br>
+                        <span style="color:#6B9071;font-size:11px;">${Number(d.villages_count || 0)} Desa Terdaftar</span>
+                    </div>`
+                ))
+                .addTo(map);
+            window.jageDistrictMarkers.push(dMarker);
         });
     } catch (e) {
         console.warn('Gagal memuat data peta publik:', e);

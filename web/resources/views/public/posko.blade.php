@@ -322,24 +322,80 @@
 
             <!-- Kartu 2: Peta Sebaran Titik Kumpul Aman -->
             <div id="posko-map-card" class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm space-y-3">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
                         <div class="w-8 h-8 rounded-xl bg-[#E3EED4] text-[#0F2A1D] flex items-center justify-center shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
                         </div>
                         <div>
-                            <h3 class="text-xs font-extrabold text-[#0F2A1D]">Peta Sebaran Titik Kumpul</h3>
-                            <p class="text-[10px] text-[#6B9071]">Marker seluruh posko evakuasi Sambas</p>
+                            <h3 class="text-xs font-extrabold text-[#0F2A1D]">Peta Sebaran Multi-Layer &amp; Posko</h3>
+                            <p class="text-[10px] text-[#6B9071]">Kerawanan ML, 193 desa, banjir terverifikasi &amp; posko</p>
                         </div>
                     </div>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#F8FAF9] text-[#375534] border border-[#AEC3B0]/30">
-                        Live Sync
-                    </span>
+                    <div class="inline-flex rounded-xl border border-[#AEC3B0]/60 bg-[#F8FAF9] p-0.5 text-[10px] font-bold">
+                        <button type="button" data-posko-basemap="osm" onclick="setPoskoBasemap('osm')"
+                                class="posko-basemap-btn px-2 py-0.5 rounded-lg bg-[#0F2A1D] text-white cursor-pointer transition-colors">
+                            Default
+                        </button>
+                        <button type="button" data-posko-basemap="satelit" onclick="setPoskoBasemap('satelit')"
+                                class="posko-basemap-btn px-2 py-0.5 rounded-lg text-[#0F2A1D] hover:bg-[#E3EED4] cursor-pointer transition-colors">
+                            Satelit
+                        </button>
+                        <button type="button" data-posko-basemap="medan" onclick="setPoskoBasemap('medan')"
+                                class="posko-basemap-btn px-2 py-0.5 rounded-lg text-[#0F2A1D] hover:bg-[#E3EED4] cursor-pointer transition-colors">
+                            Medan
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Kontainer Mini Map (Tinggi 240px) -->
-                <div class="rounded-2xl overflow-hidden border border-[#AEC3B0]/40 shadow-inner relative h-[240px]">
+                <!-- Kontrol Toggle Layer -->
+                <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                    <button type="button" id="btn-posko-kerawanan" onclick="togglePoskoKerawanan()"
+                            class="px-2 py-1 rounded-lg border border-[#375534]/30 bg-[#375534] text-white transition-colors cursor-pointer">
+                        Kerawanan ML
+                    </button>
+                    <button type="button" id="btn-posko-villages" onclick="togglePoskoVillages()"
+                            class="px-2 py-1 rounded-lg border border-[#0F2A1D]/30 bg-[#0F2A1D] text-white transition-colors cursor-pointer">
+                        Titik Desa
+                    </button>
+                    <button type="button" id="btn-posko-floods" onclick="togglePoskoFloods()"
+                            class="px-2 py-1 rounded-lg border border-purple-700/30 bg-purple-600 text-white transition-colors cursor-pointer">
+                        Banjir
+                    </button>
+                    <button type="button" id="btn-posko-markers" onclick="togglePoskoMarkers()"
+                            class="px-2 py-1 rounded-lg border border-sky-700/30 bg-sky-600 text-white transition-colors cursor-pointer">
+                        Posko
+                    </button>
+                    <button type="button" id="btn-posko-districts" onclick="togglePoskoDistricts()"
+                            class="px-2 py-1 rounded-lg border border-[#1F2C5D]/30 bg-[#1F2C5D] text-white transition-colors cursor-pointer">
+                        Kecamatan
+                    </button>
+                </div>
+
+                <!-- Kontainer Mini Map (Tinggi 300px) -->
+                <div class="rounded-2xl overflow-hidden border border-[#AEC3B0]/40 shadow-inner relative h-[300px]">
                     <div id="posko-map" class="w-full h-full"></div>
+                </div>
+
+                <!-- Legenda Ringkas Konsisten -->
+                <div class="flex flex-wrap items-center gap-2.5 text-[10px] font-semibold text-[#0F2A1D]">
+                    <span class="flex items-center gap-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 border border-white ring-1 ring-[#0F2A1D]/40"></span> Titik Desa (193)
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-purple-600 ring-1 ring-purple-300"></span> Banjir (<span id="posko-legend-flood-count">0</span>)
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> Posko ({{ $poskoList->count() }})
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#1F2C5D]"></span> Kec.
+                    </span>
+                    <span class="flex items-center gap-1.5 text-[#6B9071]">
+                        <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
+                        <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>
+                        <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500/80"></span> Rendah</span>
+                    </span>
                 </div>
 
                 <!-- Info Bar Posko yang Dipilih di Peta -->
@@ -362,7 +418,87 @@
 <script>
 let poskoMap = null;
 const poskoMarkers = {};
+const poskoFloodMarkers = [];
+const poskoDistrictMarkers = [];
+const poskoRasterBounds = @json($rasterBounds);
+let poskoKerawananVisible = true;
+let poskoVillagesVisible = true;
+let poskoFloodsVisible = true;
+let poskoMarkersVisible = true;
+let poskoDistrictsVisible = true;
 let currentKecamatan = 'all';
+
+const escPoskoHtml = (s) => String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+function syncPoskoMarkerGroup(markers, visible) {
+    markers.forEach(m => {
+        const el = m.getElement();
+        if (el) el.style.display = visible ? '' : 'none';
+        if (!visible && m.getPopup()?.isOpen()) m.togglePopup();
+    });
+}
+
+function setPoskoToggleVisual(id, isActive, activeBg, activeBorder) {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.classList.toggle(activeBg, isActive);
+    btn.classList.toggle(activeBorder, isActive);
+    btn.classList.toggle('text-white', isActive);
+    btn.classList.toggle('bg-[#F8FAF9]', !isActive);
+    btn.classList.toggle('text-[#0F2A1D]', !isActive);
+    btn.classList.toggle('border-[#AEC3B0]/50', !isActive);
+}
+
+function setPoskoBasemap(mode) {
+    if (!poskoMap) return;
+    ['osm', 'satelit', 'medan'].forEach(id => {
+        if (poskoMap.getLayer(id)) {
+            poskoMap.setLayoutProperty(id, 'visibility', id === mode ? 'visible' : 'none');
+        }
+    });
+    document.querySelectorAll('.posko-basemap-btn').forEach(btn => {
+        const active = btn.dataset.poskoBasemap === mode;
+        btn.classList.toggle('bg-[#0F2A1D]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-[#0F2A1D]', !active);
+    });
+}
+
+function togglePoskoKerawanan() {
+    if (!poskoMap || !poskoMap.getLayer('posko-kerawanan-raster-layer')) return;
+    poskoKerawananVisible = !poskoKerawananVisible;
+    poskoMap.setLayoutProperty('posko-kerawanan-raster-layer', 'visibility', poskoKerawananVisible ? 'visible' : 'none');
+    setPoskoToggleVisual('btn-posko-kerawanan', poskoKerawananVisible, 'bg-[#375534]', 'border-[#375534]/30');
+}
+
+function togglePoskoVillages() {
+    if (!poskoMap || !poskoMap.getLayer('posko-village-points-circle')) return;
+    poskoVillagesVisible = !poskoVillagesVisible;
+    poskoMap.setLayoutProperty('posko-village-points-circle', 'visibility', poskoVillagesVisible ? 'visible' : 'none');
+    setPoskoToggleVisual('btn-posko-villages', poskoVillagesVisible, 'bg-[#0F2A1D]', 'border-[#0F2A1D]/30');
+}
+
+function togglePoskoFloods() {
+    poskoFloodsVisible = !poskoFloodsVisible;
+    syncPoskoMarkerGroup(poskoFloodMarkers, poskoFloodsVisible);
+    setPoskoToggleVisual('btn-posko-floods', poskoFloodsVisible, 'bg-purple-600', 'border-purple-700/30');
+}
+
+function togglePoskoMarkers() {
+    poskoMarkersVisible = !poskoMarkersVisible;
+    syncPoskoMarkerGroup(Object.values(poskoMarkers), poskoMarkersVisible);
+    setPoskoToggleVisual('btn-posko-markers', poskoMarkersVisible, 'bg-sky-600', 'border-sky-700/30');
+}
+
+function togglePoskoDistricts() {
+    poskoDistrictsVisible = !poskoDistrictsVisible;
+    syncPoskoMarkerGroup(poskoDistrictMarkers, poskoDistrictsVisible);
+    setPoskoToggleVisual('btn-posko-districts', poskoDistrictsVisible, 'bg-[#1F2C5D]', 'border-[#1F2C5D]/30');
+}
 
 // Data Posko untuk Map
 const mapPoskoData = [
@@ -393,7 +529,7 @@ function salinNomor(nomor, btn) {
     });
 }
 
-// Inisialisasi Peta Mini Posko
+// Inisialisasi Peta Mini Posko Multi-Layer
 function initPoskoMap() {
     if (typeof maplibregl === 'undefined') return;
 
@@ -408,9 +544,27 @@ function initPoskoMap() {
                     tileSize: 256,
                     maxzoom: 19,
                     attribution: '&copy; OpenStreetMap contributors'
+                },
+                satelit: {
+                    type: 'raster',
+                    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+                    tileSize: 256,
+                    maxzoom: 17,
+                    attribution: 'Tiles &copy; Esri World Imagery'
+                },
+                medan: {
+                    type: 'raster',
+                    tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
+                    tileSize: 256,
+                    maxzoom: 17,
+                    attribution: '&copy; OpenTopoMap'
                 }
             },
-            layers: [{ id: 'osm', type: 'raster', source: 'osm' }]
+            layers: [
+                { id: 'osm', type: 'raster', source: 'osm' },
+                { id: 'satelit', type: 'raster', source: 'satelit', layout: { visibility: 'none' } },
+                { id: 'medan', type: 'raster', source: 'medan', layout: { visibility: 'none' } }
+            ]
         },
         center: [109.2500, 1.3000],
         zoom: 9.5,
@@ -419,28 +573,178 @@ function initPoskoMap() {
 
     poskoMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
-    // Tambahkan Marker Merah (gaya Google Maps) untuk Tiap Posko
+    // Marker Posko Evakuasi (#0284C7 - konsisten lintas role)
     mapPoskoData.forEach(p => {
         const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving`;
-        const marker = new maplibregl.Marker({ color: '#EA4335' })
+        const marker = new maplibregl.Marker({ color: '#0284C7' })
             .setLngLat([p.lng, p.lat])
             .setPopup(new maplibregl.Popup({ offset: 22 }).setHTML(
                 `<div style="font-size:12px;font-family:'Plus Jakarta Sans',sans-serif;">
-                    <strong style="color:#151C4B;">${p.name}</strong><br>
-                    <span style="color:#5A7A9A;font-size:11px;">${p.address}</span><br>
-                    <span style="color:#EA4335;font-weight:700;">Tampung: ${p.occupancy}/${p.capacity} Jiwa</span><br>
-                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px;padding:4px 8px;border-radius:8px;background:#0284C7;color:#fff;font-weight:700;font-size:11px;text-decoration:none;">🗺️ Rute Google Maps ↗</a>
+                    <strong style="color:#151C4B;">${escPoskoHtml(p.name)}</strong><br>
+                    <span style="color:#5A7A9A;font-size:11px;">${escPoskoHtml(p.address)}</span><br>
+                    <span style="color:#0284C7;font-weight:700;">Tampung: ${p.occupancy}/${p.capacity} Jiwa</span><br>
+                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px;padding:4px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:11px;text-decoration:none;">🗺️ Rute Google Maps ↗</a>
                 </div>`
             ))
             .addTo(poskoMap);
 
         poskoMarkers[p.id] = marker;
     });
+
+    const hoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
+
+    poskoMap.on('load', async () => {
+        poskoMap.resize();
+
+        if (Array.isArray(poskoRasterBounds) && poskoRasterBounds.length === 4) {
+            poskoMap.addSource('posko-kerawanan-raster', {
+                type: 'image',
+                url: '/data/kerawanan_raster_sambas.png',
+                coordinates: poskoRasterBounds
+            });
+            poskoMap.addLayer({
+                id: 'posko-kerawanan-raster-layer',
+                type: 'raster',
+                source: 'posko-kerawanan-raster',
+                paint: { 'raster-opacity': 0.40, 'raster-resampling': 'nearest' }
+            });
+        }
+
+        try {
+            const polyRes = await fetch('/data/batas_desa_kerawanan_sambas.geojson');
+            const desaGj = await polyRes.json();
+            poskoMap.addSource('posko-batas-desa', { type: 'geojson', data: desaGj });
+            poskoMap.addLayer({
+                id: 'posko-batas-desa-outline',
+                type: 'line',
+                source: 'posko-batas-desa',
+                paint: { 'line-color': '#0F2A1D', 'line-width': 0.7, 'line-opacity': 0.24 }
+            });
+        } catch (err) {
+            console.warn('Gagal memuat batas desa di peta posko:', err);
+        }
+
+        try {
+            const res = await fetch("{{ route('public.map-data') }}");
+            const data = await res.json();
+
+            const features = (data.villages || [])
+                .filter(v => v.longitude !== null && v.latitude !== null)
+                .map(v => ({
+                    type: 'Feature',
+                    geometry: { type: 'Point', coordinates: [Number(v.longitude), Number(v.latitude)] },
+                    properties: {
+                        id: v.id,
+                        name: v.name,
+                        district: v.district || '-',
+                        ml: String(v.susceptibility_level || 'belum').toLowerCase(),
+                        score: v.susceptibility_score !== null && v.susceptibility_score !== undefined ? Number(v.susceptibility_score).toFixed(3) : '-',
+                        hist_count: Number(v.bpbd_flood_years_count || 0)
+                    }
+                }));
+
+            if (features.length && !poskoMap.getSource('posko-village-points')) {
+                poskoMap.addSource('posko-village-points', {
+                    type: 'geojson',
+                    data: { type: 'FeatureCollection', features }
+                });
+                poskoMap.addLayer({
+                    id: 'posko-village-points-circle',
+                    type: 'circle',
+                    source: 'posko-village-points',
+                    layout: { visibility: poskoVillagesVisible ? 'visible' : 'none' },
+                    paint: {
+                        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 3.8, 12, 5.5, 15, 7],
+                        'circle-color': ['match', ['get', 'ml'], 'tinggi', '#DC2626', 'sedang', '#D97706', 'rendah', '#059669', '#0F2A1D'],
+                        'circle-stroke-color': '#FFFFFF',
+                        'circle-stroke-width': 1.2,
+                        'circle-opacity': 0.90
+                    }
+                });
+
+                poskoMap.on('mouseenter', 'posko-village-points-circle', (e) => {
+                    poskoMap.getCanvas().style.cursor = 'pointer';
+                    const f = e.features && e.features[0];
+                    if (!f) return;
+                    const p = f.properties;
+                    hoverPopup
+                        .setLngLat(f.geometry.coordinates)
+                        .setHTML(`<div style="font-size:11px;font-weight:700;color:#0F2A1D;">Desa ${escPoskoHtml(p.name)}<br><span style="font-weight:500;color:#6B9071;">Kec. ${escPoskoHtml(p.district)} · ML ${escPoskoHtml(String(p.ml).toUpperCase())}</span></div>`)
+                        .addTo(poskoMap);
+                });
+                poskoMap.on('mouseleave', 'posko-village-points-circle', () => {
+                    poskoMap.getCanvas().style.cursor = '';
+                    hoverPopup.remove();
+                });
+                poskoMap.on('click', 'posko-village-points-circle', (e) => {
+                    const f = e.features && e.features[0];
+                    if (!f) return;
+                    const p = f.properties;
+                    new maplibregl.Popup({ offset: 12 })
+                        .setLngLat(f.geometry.coordinates)
+                        .setHTML(`
+                            <div style="font-size:11.5px;line-height:1.45;color:#0F2A1D;">
+                                <strong style="font-size:12.5px;">Desa ${escPoskoHtml(p.name)}</strong><br>
+                                <span style="color:#6B9071;">Kec. ${escPoskoHtml(p.district)}, Sambas</span>
+                                <hr style="margin:4px 0;border-color:#E3EED4;">
+                                <div><strong>Kerawanan ML:</strong> ${escPoskoHtml(String(p.ml).toUpperCase())} (${escPoskoHtml(p.score)})</div>
+                                <div><strong>Riwayat BPBD:</strong> ${Number(p.hist_count) > 0 ? p.hist_count + ' thn banjir' : '0 thn tercatat'}</div>
+                                <a href="/?village_id=${p.id}" style="display:inline-block;margin-top:5px;padding:3px 8px;border-radius:8px;background:#0F2A1D;color:#E3EED4;font-weight:700;font-size:10.5px;text-decoration:none;">Buka Peta Utama ↗</a>
+                            </div>
+                        `)
+                        .addTo(poskoMap);
+                });
+            }
+
+            if (poskoMap.getLayer('posko-village-points-circle')) {
+                poskoMap.moveLayer('posko-village-points-circle');
+            }
+
+            const verifiedReports = data.verified_reports || [];
+            const floodCntEl = document.getElementById('posko-legend-flood-count');
+            if (floodCntEl) floodCntEl.textContent = String(verifiedReports.length);
+            verifiedReports.forEach(r => {
+                const m = new maplibregl.Marker({ color: '#9333EA' })
+                    .setLngLat([r.longitude, r.latitude])
+                    .setPopup(new maplibregl.Popup({ offset: 20 }).setHTML(`
+                        <div style="font-size:11.5px;line-height:1.45;">
+                            <strong style="color:#0F2A1D;">Desa ${escPoskoHtml(r.village_name)}</strong><br>
+                            <span style="color:#9333EA;font-weight:700;">Banjir Terverifikasi · ${escPoskoHtml(r.water_level_label)}</span><br>
+                            <small style="color:#6B9071;">Kode: ${escPoskoHtml(r.report_code ?? '-')}</small>
+                        </div>
+                    `))
+                    .addTo(poskoMap);
+                poskoFloodMarkers.push(m);
+            });
+
+            (data.districts || []).forEach(d => {
+                const distEl = document.createElement('div');
+                distEl.className = 'w-5 h-5 rounded-full bg-[#1F2C5D] border-2 border-white shadow-md flex items-center justify-center text-white cursor-pointer';
+                distEl.title = `Kec. ${d.name}`;
+                distEl.innerHTML = '<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>';
+                const m = new maplibregl.Marker({ element: distEl })
+                    .setLngLat([d.longitude, d.latitude])
+                    .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(`
+                        <div style="font-size:11.5px;">
+                            <strong style="color:#1F2C5D;">Kec. ${escPoskoHtml(d.name)}</strong><br>
+                            <span style="color:#6B9071;font-size:10.5px;">${Number(d.villages_count || 0)} Desa Terdaftar</span>
+                        </div>
+                    `))
+                    .addTo(poskoMap);
+                poskoDistrictMarkers.push(m);
+            });
+        } catch (err) {
+            console.warn('Gagal memuat layer peta posko:', err);
+        }
+    });
 }
 
 // Fokus Peta ke Posko Tertentu
 function focusPoskoMap(id, lat, lng, name) {
     if (poskoMap) {
+        if (!poskoMarkersVisible) {
+            togglePoskoMarkers();
+        }
         // Tutup popup lain yang masih terbuka
         Object.values(poskoMarkers).forEach(m => {
             if (m.getPopup()?.isOpen()) m.togglePopup();

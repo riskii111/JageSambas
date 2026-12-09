@@ -951,4 +951,77 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('desa-village-points-circle', $desaDashHtml);
         $this->assertStringContainsString('toggleDesaVillages', $desaDashHtml);
     }
+
+    public function test_all_five_maps_have_full_layer_parity_and_no_is_style_loaded_bug(): void
+    {
+        Cache::flush();
+
+        // 1. Endpoint publik menyediakan array districts + villages + verified_reports + evacuation_posts tanpa PII
+        $mapDataRes = $this->getJson('/api/public/map-data')->assertOk();
+        $mapDataRes->assertJsonStructure([
+            'districts' => [['id', 'name', 'villages_count', 'latitude', 'longitude']],
+            'villages',
+            'verified_reports',
+            'evacuation_posts',
+        ]);
+        $this->assertGreaterThanOrEqual(2, count($mapDataRes->json('districts') ?? []));
+
+        // 2. Peta Publik (/): punya raster, 193 titik desa, toggle banjir/posko/kecamatan, & BEBAS bug isStyleLoaded()
+        $publicHtml = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('kerawanan_raster_sambas.png', $publicHtml);
+        $this->assertStringContainsString('village-points-circle', $publicHtml);
+        $this->assertStringContainsString('toggleFloodMarkers', $publicHtml);
+        $this->assertStringContainsString('togglePoskoMarkers', $publicHtml);
+        $this->assertStringContainsString('toggleDistrictMarkers', $publicHtml);
+        $this->assertStringContainsString('mapLoaded', $publicHtml);
+        $this->assertStringNotContainsString('isStyleLoaded()', $publicHtml);
+
+        // 3. Peta Admin BPBD (/bpbd/peta): parity basemap, tematik, poligon, sungai, & toggle banjir/posko/kecamatan
+        $bpbdPetaHtml = $this->actingAs($this->adminBpbd)->get('/bpbd/peta')->assertOk()->getContent();
+        $this->assertStringContainsString('kerawanan_raster_sambas.png', $bpbdPetaHtml);
+        $this->assertStringContainsString('bpbd-village-points-circle', $bpbdPetaHtml);
+        $this->assertStringContainsString('batas_desa_kerawanan_sambas.geojson', $bpbdPetaHtml);
+        $this->assertStringContainsString('sungai_hydrorivers_sambas.geojson', $bpbdPetaHtml);
+        $this->assertStringContainsString('setBpbdBasemap', $bpbdPetaHtml);
+        $this->assertStringContainsString('setBpbdThematicLayer', $bpbdPetaHtml);
+        $this->assertStringContainsString('toggleBpbdFloods', $bpbdPetaHtml);
+        $this->assertStringContainsString('toggleBpbdPosko', $bpbdPetaHtml);
+        $this->assertStringContainsString('toggleBpbdDistricts', $bpbdPetaHtml);
+
+        // 4. Peta Operator Desa (/desa/dashboard): parity penuh kerawanan, 193 desa, banjir, posko, kecamatan, sungai, DAS
+        $desaDashHtml = $this->actingAs($this->operatorTebas)->get('/desa/dashboard')->assertOk()->getContent();
+        $this->assertStringContainsString('kerawanan_raster_sambas.png', $desaDashHtml);
+        $this->assertStringContainsString('desa-village-points-circle', $desaDashHtml);
+        $this->assertStringContainsString('batas_desa_kerawanan_sambas.geojson', $desaDashHtml);
+        $this->assertStringContainsString('sungai_hydrorivers_sambas.geojson', $desaDashHtml);
+        $this->assertStringContainsString('setDesaBasemap', $desaDashHtml);
+        $this->assertStringContainsString('setDesaThematicLayer', $desaDashHtml);
+        $this->assertStringContainsString('toggleDesaFloods', $desaDashHtml);
+        $this->assertStringContainsString('toggleDesaPosko', $desaDashHtml);
+        $this->assertStringContainsString('toggleDesaDistricts', $desaDashHtml);
+        $this->assertStringContainsString('verified_reports', $desaDashHtml);
+        $this->assertStringContainsString('evacuation_posts', $desaDashHtml);
+
+        // 5. Peta Posko Evakuasi (/posko-evakuasi): kerawanan ML, 193 titik desa, banjir terverifikasi & kecamatan
+        $poskoHtml = $this->get('/posko-evakuasi')->assertOk()->getContent();
+        $this->assertStringContainsString('kerawanan_raster_sambas.png', $poskoHtml);
+        $this->assertStringContainsString('posko-village-points-circle', $poskoHtml);
+        $this->assertStringContainsString('setPoskoBasemap', $poskoHtml);
+        $this->assertStringContainsString('verified_reports', $poskoHtml);
+        $this->assertStringContainsString('togglePoskoFloods', $poskoHtml);
+        $this->assertStringContainsString('togglePoskoVillages', $poskoHtml);
+        $this->assertStringContainsString('togglePoskoDistricts', $poskoHtml);
+
+        // 6. Peta Form Lapor Warga (/lapor): kerawanan ML, 193 titik desa, banjir terverifikasi, posko & kecamatan
+        $laporHtml = $this->actingAs($this->warga)->get('/lapor')->assertOk()->getContent();
+        $this->assertStringContainsString('kerawanan_raster_sambas.png', $laporHtml);
+        $this->assertStringContainsString('lapor-village-points-circle', $laporHtml);
+        $this->assertStringContainsString('setLaporBasemap', $laporHtml);
+        $this->assertStringContainsString('verified_reports', $laporHtml);
+        $this->assertStringContainsString('evacuation_posts', $laporHtml);
+        $this->assertStringContainsString('toggleLaporFloods', $laporHtml);
+        $this->assertStringContainsString('toggleLaporPosko', $laporHtml);
+        $this->assertStringContainsString('toggleLaporVillages', $laporHtml);
+        $this->assertStringContainsString('toggleLaporDistricts', $laporHtml);
+    }
 }

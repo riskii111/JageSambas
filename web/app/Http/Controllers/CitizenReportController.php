@@ -42,6 +42,7 @@ class CitizenReportController extends Controller
             'defaultLat' => (float) ($defaultVillage?->latitude ?? 1.219500),
             'defaultLng' => (float) ($defaultVillage?->longitude ?? 109.170500),
             'waterLevels' => FloodReport::waterLevelLabels(),
+            'rasterBounds' => SpatialVillageService::rasterBounds(),
         ]);
     }
 

@@ -228,7 +228,7 @@
             
             <!-- Kartu 1: Pratinjau Titik Koordinat -->
             <div id="card-pratinjau-map" class="bg-white border border-[#5A7A9A]/25 rounded-3xl p-4 shadow-sm space-y-3">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                         <div class="w-8 h-8 rounded-xl bg-[#151C4B] text-[#69BFEF] flex items-center justify-center shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -238,16 +238,51 @@
                         </div>
                         <div>
                             <h3 class="text-xs font-extrabold text-[#151C4B]">Pratinjau Titik Koordinat</h3>
-                            <p class="text-[10px] text-[#5A7A9A]">Live marker sesuai koordinat form</p>
+                            <p class="text-[10px] text-[#5A7A9A]">Kerawanan ML, titik banjir &amp; posko terdekat</p>
                         </div>
                     </div>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#EFF0F0] text-[#5A7A9A] border border-[#5A7A9A]/25">
-                        MapLibre OSM
-                    </span>
+                    <div class="inline-flex rounded-xl border border-[#5A7A9A]/25 bg-[#EFF0F0] p-0.5 text-[10px] font-bold">
+                        <button type="button" data-lapor-basemap="osm" onclick="setLaporBasemap('osm')"
+                                class="lapor-basemap-btn px-2 py-0.5 rounded-lg bg-[#151C4B] text-white cursor-pointer transition-colors">
+                            Default
+                        </button>
+                        <button type="button" data-lapor-basemap="satelit" onclick="setLaporBasemap('satelit')"
+                                class="lapor-basemap-btn px-2 py-0.5 rounded-lg text-[#151C4B] hover:bg-white cursor-pointer transition-colors">
+                            Satelit
+                        </button>
+                        <button type="button" data-lapor-basemap="medan" onclick="setLaporBasemap('medan')"
+                                class="lapor-basemap-btn px-2 py-0.5 rounded-lg text-[#151C4B] hover:bg-white cursor-pointer transition-colors">
+                            Medan
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Kotak Peta Mini (Tinggi 220px, rounded-2xl) -->
-                <div class="rounded-2xl overflow-hidden border border-[#5A7A9A]/25 shadow-inner relative h-[220px]">
+                <!-- Kontrol Toggle Overlay Mini Map -->
+                <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                    <button type="button" id="btn-lapor-kerawanan" onclick="toggleLaporKerawanan()"
+                            class="px-2 py-1 rounded-lg border border-[#375534]/30 bg-[#375534] text-white transition-colors cursor-pointer">
+                        Kerawanan ML
+                    </button>
+                    <button type="button" id="btn-lapor-villages" onclick="toggleLaporVillages()"
+                            class="px-2 py-1 rounded-lg border border-[#151C4B]/30 bg-[#151C4B] text-white transition-colors cursor-pointer">
+                        Titik Desa
+                    </button>
+                    <button type="button" id="btn-lapor-floods" onclick="toggleLaporFloods()"
+                            class="px-2 py-1 rounded-lg border border-purple-700/30 bg-purple-600 text-white transition-colors cursor-pointer">
+                        Banjir
+                    </button>
+                    <button type="button" id="btn-lapor-posko" onclick="toggleLaporPosko()"
+                            class="px-2 py-1 rounded-lg border border-sky-700/30 bg-sky-600 text-white transition-colors cursor-pointer">
+                        Posko
+                    </button>
+                    <button type="button" id="btn-lapor-districts" onclick="toggleLaporDistricts()"
+                            class="px-2 py-1 rounded-lg border border-[#5A7A9A]/30 bg-[#EFF0F0] text-[#151C4B] transition-colors cursor-pointer">
+                        Kecamatan
+                    </button>
+                </div>
+
+                <!-- Kotak Peta Mini (Tinggi 260px, rounded-2xl) -->
+                <div class="rounded-2xl overflow-hidden border border-[#5A7A9A]/25 shadow-inner relative h-[260px]">
                     <div id="mini-map" class="w-full h-full"></div>
                     
                     <!-- Floating Coordinates Overlay -->
@@ -255,6 +290,27 @@
                         <span>Lat: <span id="preview-lat" class="text-[#5A7A9A]">{{ old('latitude', $defaultLatStr) }}</span></span>
                         <span>Lng: <span id="preview-lng" class="text-[#5A7A9A]">{{ old('longitude', $defaultLngStr) }}</span></span>
                     </div>
+                </div>
+
+                <!-- Legenda Ringkas -->
+                <div class="flex flex-wrap items-center gap-2.5 text-[10px] font-semibold text-[#151C4B]">
+                    <span class="flex items-center gap-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> Pin Laporan Anda
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 border border-white ring-1 ring-[#151C4B]/40"></span> Titik Desa (193)
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span> Banjir (<span id="lapor-legend-flood-count">0</span>)
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> Posko (<span id="lapor-legend-posko-count">0</span>)
+                    </span>
+                    <span class="flex items-center gap-1.5 text-[#5A7A9A]">
+                        <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
+                        <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>
+                        <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500/80"></span> Rendah</span>
+                    </span>
                 </div>
 
                 <p class="text-[10px] text-[#5A7A9A] leading-relaxed flex items-center gap-1.5">
@@ -343,6 +399,87 @@
 <script>
 let miniMap = null;
 let reportMarker = null;
+const laporFloodMarkers = [];
+const laporPoskoMarkers = [];
+const laporDistrictMarkers = [];
+const laporRasterBounds = @json($rasterBounds);
+let laporKerawananVisible = true;
+let laporVillagesVisible = true;
+let laporFloodsVisible = true;
+let laporPoskoVisible = true;
+let laporDistrictsVisible = false;
+
+const escLaporHtml = (s) => String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+function syncLaporMarkerGroup(markers, visible) {
+    markers.forEach(m => {
+        const el = m.getElement();
+        if (el) el.style.display = visible ? '' : 'none';
+        if (!visible && m.getPopup()?.isOpen()) m.togglePopup();
+    });
+}
+
+function setLaporToggleVisual(id, isActive, activeBg, activeBorder) {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.classList.toggle(activeBg, isActive);
+    btn.classList.toggle(activeBorder, isActive);
+    btn.classList.toggle('text-white', isActive);
+    btn.classList.toggle('bg-[#EFF0F0]', !isActive);
+    btn.classList.toggle('text-[#151C4B]', !isActive);
+    btn.classList.toggle('border-[#5A7A9A]/30', !isActive);
+}
+
+function setLaporBasemap(mode) {
+    if (!miniMap) return;
+    ['osm', 'satelit', 'medan'].forEach(id => {
+        if (miniMap.getLayer(id)) {
+            miniMap.setLayoutProperty(id, 'visibility', id === mode ? 'visible' : 'none');
+        }
+    });
+    document.querySelectorAll('.lapor-basemap-btn').forEach(btn => {
+        const active = btn.dataset.laporBasemap === mode;
+        btn.classList.toggle('bg-[#151C4B]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-[#151C4B]', !active);
+    });
+}
+
+function toggleLaporKerawanan() {
+    if (!miniMap || !miniMap.getLayer('lapor-kerawanan-raster-layer')) return;
+    laporKerawananVisible = !laporKerawananVisible;
+    miniMap.setLayoutProperty('lapor-kerawanan-raster-layer', 'visibility', laporKerawananVisible ? 'visible' : 'none');
+    setLaporToggleVisual('btn-lapor-kerawanan', laporKerawananVisible, 'bg-[#375534]', 'border-[#375534]/30');
+}
+
+function toggleLaporVillages() {
+    if (!miniMap || !miniMap.getLayer('lapor-village-points-circle')) return;
+    laporVillagesVisible = !laporVillagesVisible;
+    miniMap.setLayoutProperty('lapor-village-points-circle', 'visibility', laporVillagesVisible ? 'visible' : 'none');
+    setLaporToggleVisual('btn-lapor-villages', laporVillagesVisible, 'bg-[#151C4B]', 'border-[#151C4B]/30');
+}
+
+function toggleLaporFloods() {
+    laporFloodsVisible = !laporFloodsVisible;
+    syncLaporMarkerGroup(laporFloodMarkers, laporFloodsVisible);
+    setLaporToggleVisual('btn-lapor-floods', laporFloodsVisible, 'bg-purple-600', 'border-purple-700/30');
+}
+
+function toggleLaporPosko() {
+    laporPoskoVisible = !laporPoskoVisible;
+    syncLaporMarkerGroup(laporPoskoMarkers, laporPoskoVisible);
+    setLaporToggleVisual('btn-lapor-posko', laporPoskoVisible, 'bg-sky-600', 'border-sky-700/30');
+}
+
+function toggleLaporDistricts() {
+    laporDistrictsVisible = !laporDistrictsVisible;
+    syncLaporMarkerGroup(laporDistrictMarkers, laporDistrictsVisible);
+    setLaporToggleVisual('btn-lapor-districts', laporDistrictsVisible, 'bg-[#1F2C5D]', 'border-[#1F2C5D]/30');
+}
 
 // Sinkronisasi Avatar Pengguna
 function syncUserAvatar() {
@@ -523,7 +660,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let initLat = parseFloat(latInput?.value) || {{ (float) ($defaultLat ?? 1.2195) }};
     let initLng = parseFloat(lngInput?.value) || {{ (float) ($defaultLng ?? 109.1705) }};
 
-    // Inisialisasi Peta Mini MapLibre
+    // Inisialisasi Peta Mini MapLibre Multi-Layer
     if (typeof maplibregl !== 'undefined') {
         miniMap = new maplibregl.Map({
             container: 'mini-map',
@@ -536,9 +673,27 @@ document.addEventListener('DOMContentLoaded', () => {
                         tileSize: 256,
                         maxzoom: 19,
                         attribution: '&copy; OpenStreetMap contributors'
+                    },
+                    satelit: {
+                        type: 'raster',
+                        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+                        tileSize: 256,
+                        maxzoom: 17,
+                        attribution: 'Tiles &copy; Esri World Imagery'
+                    },
+                    medan: {
+                        type: 'raster',
+                        tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
+                        tileSize: 256,
+                        maxzoom: 17,
+                        attribution: '&copy; OpenTopoMap'
                     }
                 },
-                layers: [{ id: 'osm', type: 'raster', source: 'osm' }]
+                layers: [
+                    { id: 'osm', type: 'raster', source: 'osm' },
+                    { id: 'satelit', type: 'raster', source: 'satelit', layout: { visibility: 'none' } },
+                    { id: 'medan', type: 'raster', source: 'medan', layout: { visibility: 'none' } }
+                ]
             },
             center: [initLng, initLat],
             zoom: 13,
@@ -547,7 +702,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         miniMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
-        // Pin Marker Merah Draggable
+        // Pin Marker Merah Draggable (Lokasi Laporan Anda)
         reportMarker = new maplibregl.Marker({ color: '#DC2626', draggable: true })
             .setLngLat([initLng, initLat])
             .addTo(miniMap);
@@ -559,8 +714,157 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         miniMap.on('click', (e) => {
+            // Jangan pindahkan pin laporan bila pengguna mengklik marker posko/banjir/kecamatan untuk melihat popup-nya
+            if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest('.maplibregl-marker')) {
+                return;
+            }
             updateCoords(e.lngLat.lat, e.lngLat.lng, false);
             detectAndSyncVillage(e.lngLat.lat, e.lngLat.lng);
+        });
+
+        const laporHoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
+
+        miniMap.on('load', async () => {
+            miniMap.resize();
+
+            if (Array.isArray(laporRasterBounds) && laporRasterBounds.length === 4) {
+                miniMap.addSource('lapor-kerawanan-raster', {
+                    type: 'image',
+                    url: '/data/kerawanan_raster_sambas.png',
+                    coordinates: laporRasterBounds
+                });
+                miniMap.addLayer({
+                    id: 'lapor-kerawanan-raster-layer',
+                    type: 'raster',
+                    source: 'lapor-kerawanan-raster',
+                    paint: { 'raster-opacity': 0.38, 'raster-resampling': 'nearest' }
+                });
+            }
+
+            try {
+                const polyRes = await fetch('/data/batas_desa_kerawanan_sambas.geojson');
+                const desaGj = await polyRes.json();
+                miniMap.addSource('lapor-batas-desa', { type: 'geojson', data: desaGj });
+                miniMap.addLayer({
+                    id: 'lapor-batas-desa-outline',
+                    type: 'line',
+                    source: 'lapor-batas-desa',
+                    paint: { 'line-color': '#151C4B', 'line-width': 0.7, 'line-opacity': 0.24 }
+                });
+            } catch (err) {
+                console.warn('Gagal memuat batas desa di peta lapor:', err);
+            }
+
+            try {
+                const res = await fetch("{{ route('public.map-data') }}");
+                const data = await res.json();
+
+                const features = (data.villages || [])
+                    .filter(v => v.longitude !== null && v.latitude !== null)
+                    .map(v => ({
+                        type: 'Feature',
+                        geometry: { type: 'Point', coordinates: [Number(v.longitude), Number(v.latitude)] },
+                        properties: {
+                            id: v.id,
+                            name: v.name,
+                            district: v.district || '-',
+                            ml: String(v.susceptibility_level || 'belum').toLowerCase()
+                        }
+                    }));
+
+                if (features.length && !miniMap.getSource('lapor-village-points')) {
+                    miniMap.addSource('lapor-village-points', {
+                        type: 'geojson',
+                        data: { type: 'FeatureCollection', features }
+                    });
+                    miniMap.addLayer({
+                        id: 'lapor-village-points-circle',
+                        type: 'circle',
+                        source: 'lapor-village-points',
+                        layout: { visibility: laporVillagesVisible ? 'visible' : 'none' },
+                        paint: {
+                            'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 3.8, 12, 5.5, 15, 7],
+                            'circle-color': ['match', ['get', 'ml'], 'tinggi', '#DC2626', 'sedang', '#D97706', 'rendah', '#059669', '#151C4B'],
+                            'circle-stroke-color': '#FFFFFF',
+                            'circle-stroke-width': 1.2,
+                            'circle-opacity': 0.88
+                        }
+                    });
+
+                    // Hover saja (tanpa click popup) agar klik di atas peta selalu bebas menempatkan pin laporan
+                    miniMap.on('mouseenter', 'lapor-village-points-circle', (e) => {
+                        const f = e.features && e.features[0];
+                        if (!f) return;
+                        const p = f.properties;
+                        laporHoverPopup
+                            .setLngLat(f.geometry.coordinates)
+                            .setHTML(`<div style="font-size:11px;font-weight:700;color:#151C4B;">Desa ${escLaporHtml(p.name)}<br><span style="font-weight:500;color:#5A7A9A;">Kec. ${escLaporHtml(p.district)} · ML ${escLaporHtml(String(p.ml).toUpperCase())}</span></div>`)
+                            .addTo(miniMap);
+                    });
+                    miniMap.on('mouseleave', 'lapor-village-points-circle', () => {
+                        laporHoverPopup.remove();
+                    });
+                }
+
+                if (miniMap.getLayer('lapor-village-points-circle')) {
+                    miniMap.moveLayer('lapor-village-points-circle');
+                }
+
+                const verifiedReports = data.verified_reports || [];
+                const floodCntEl = document.getElementById('lapor-legend-flood-count');
+                if (floodCntEl) floodCntEl.textContent = String(verifiedReports.length);
+                verifiedReports.forEach(r => {
+                    const m = new maplibregl.Marker({ color: '#9333EA' })
+                        .setLngLat([r.longitude, r.latitude])
+                        .setPopup(new maplibregl.Popup({ offset: 18 }).setHTML(`
+                            <div style="font-size:11.5px;line-height:1.45;">
+                                <strong style="color:#151C4B;">Desa ${escLaporHtml(r.village_name)}</strong><br>
+                                <span style="color:#9333EA;font-weight:700;">Banjir Terverifikasi · ${escLaporHtml(r.water_level_label)}</span><br>
+                                <small style="color:#5A7A9A;">Kode: ${escLaporHtml(r.report_code ?? '-')}</small>
+                            </div>
+                        `))
+                        .addTo(miniMap);
+                    laporFloodMarkers.push(m);
+                });
+
+                const posts = data.evacuation_posts || [];
+                const poskoCntEl = document.getElementById('lapor-legend-posko-count');
+                if (poskoCntEl) poskoCntEl.textContent = String(posts.length);
+                posts.forEach(p => {
+                    const gmapsHref = `https://www.google.com/maps/dir/?api=1&destination=${p.latitude},${p.longitude}&travelmode=driving`;
+                    const m = new maplibregl.Marker({ color: '#0284C7' })
+                        .setLngLat([p.longitude, p.latitude])
+                        .setPopup(new maplibregl.Popup({ offset: 18 }).setHTML(`
+                            <div style="font-size:11.5px;line-height:1.45;">
+                                <strong style="color:#151C4B;">Posko: ${escLaporHtml(p.name)}</strong><br>
+                                <span style="color:#0284C7;font-weight:700;">Kapasitas: ${p.occupancy}/${p.capacity} Jiwa</span><br>
+                                <a href="${gmapsHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:4px;padding:3px 7px;border-radius:7px;background:#059669;color:#fff;font-weight:700;font-size:10px;text-decoration:none;">Google Maps ↗</a>
+                            </div>
+                        `))
+                        .addTo(miniMap);
+                    laporPoskoMarkers.push(m);
+                });
+
+                (data.districts || []).forEach(d => {
+                    const distEl = document.createElement('div');
+                    distEl.className = 'w-5 h-5 rounded-full bg-[#1F2C5D] border-2 border-white shadow-md flex items-center justify-center text-white cursor-pointer';
+                    distEl.style.display = laporDistrictsVisible ? '' : 'none';
+                    distEl.title = `Kec. ${d.name}`;
+                    distEl.innerHTML = '<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>';
+                    const m = new maplibregl.Marker({ element: distEl })
+                        .setLngLat([d.longitude, d.latitude])
+                        .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(`
+                            <div style="font-size:11.5px;">
+                                <strong style="color:#1F2C5D;">Kec. ${escLaporHtml(d.name)}</strong><br>
+                                <span style="color:#5A7A9A;font-size:10.5px;">${Number(d.villages_count || 0)} Desa Terdaftar</span>
+                            </div>
+                        `))
+                        .addTo(miniMap);
+                    laporDistrictMarkers.push(m);
+                });
+            } catch (err) {
+                console.warn('Gagal memuat overlay konteks pada peta lapor:', err);
+            }
         });
     }
 

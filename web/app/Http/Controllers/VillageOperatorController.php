@@ -49,6 +49,8 @@ class VillageOperatorController extends Controller
                 ->count();
         }
 
+        $rasterBounds = \App\Services\SpatialVillageService::rasterBounds();
+
         return view('desa.dashboard', compact(
             'village',
             'counts',
@@ -56,7 +58,8 @@ class VillageOperatorController extends Controller
             'trendLabels',
             'trendCounts',
             'waterLabels',
-            'waterCounts'
+            'waterCounts',
+            'rasterBounds'
         ));
     }
 

@@ -85,15 +85,7 @@ class PublicMapController extends Controller
             return SusceptibilityModel::where('status', 'published')->latest('published_at')->first();
         });
 
-        $metaPath = public_path('data/model_metadata_seed.json');
-        $metaJson = is_file($metaPath) ? (json_decode((string) file_get_contents($metaPath), true) ?: []) : [];
-        $rasterBounds = $metaJson['raster_bounds'] ?? [
-            [108.90309, 2.08087],
-            [109.75031, 2.08087],
-            [109.75031, 0.96402],
-            [108.90309, 0.96402],
-        ];
-
+        $rasterBounds = SpatialVillageService::rasterBounds();
         $villageIdByAdm4 = $allVillages->pluck('id', 'code_adm4')->all();
 
         return view('public.map', [
@@ -212,7 +204,31 @@ class PublicMapController extends Controller
                 'status' => $p->status,
             ]);
 
+        $districtSummaries = Cache::remember('public_map_district_centroids_v1', 300, function () {
+            return District::with(['villages' => fn ($q) => $q->select(['id', 'district_id', 'name', 'latitude', 'longitude'])->orderBy('name')])
+                ->orderBy('name')
+                ->get()
+                ->map(function (District $d): ?array {
+                    $firstVillage = $d->villages->first(fn (Village $v) => $v->latitude !== null && $v->longitude !== null);
+                    if (! $firstVillage) {
+                        return null;
+                    }
+
+                    return [
+                        'id' => $d->id,
+                        'name' => $d->name,
+                        'villages_count' => $d->villages->count(),
+                        'latitude' => (float) $firstVillage->latitude,
+                        'longitude' => (float) $firstVillage->longitude,
+                    ];
+                })
+                ->filter()
+                ->values()
+                ->all();
+        });
+
         return response()->json([
+            'districts' => $districtSummaries,
             'villages' => $villages,
             'verified_reports' => $verifiedReports,
             'evacuation_posts' => $evacuationPosts,
@@ -333,6 +349,7 @@ class PublicMapController extends Controller
             'districts' => $districts,
             'poskoList' => $poskoList,
             'poskoDistricts' => $poskoDistricts,
+            'rasterBounds' => SpatialVillageService::rasterBounds(),
         ]);
     }
 
