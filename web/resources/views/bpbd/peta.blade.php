@@ -788,7 +788,7 @@
                 'village' => $r->village?->name ?? '-',
                 'district' => $r->village?->district?->name ?? '-',
                 'water' => $r->waterLevelLabel(),
-                'verified_at' => $r->verified_at?->translatedFormat('d M Y, H:i') ?? '-',
+                'verified_at' => $r->verified_at?->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') ? $r->verified_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') . ' WIB' : '-',
                 'lat' => (float) $r->latitude,
                 'lng' => (float) $r->longitude,
             ])->values();

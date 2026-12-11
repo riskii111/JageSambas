@@ -49,7 +49,7 @@
                         <h2 class="text-xs md:text-sm font-extrabold text-[#0F2A1D]">{{ $data['title'] ?? 'Pemberitahuan Sistem' }}</h2>
                     </div>
                     <p class="text-xs text-slate-600 leading-relaxed">{{ $data['message'] ?? '' }}</p>
-                    <p class="text-[10px] text-[#6B9071] font-semibold">{{ $notification->created_at?->diffForHumans() }} · {{ $notification->created_at?->format('d M Y H:i') }}</p>
+                    <p class="text-[10px] text-[#6B9071] font-semibold">{{ $notification->created_at?->diffForHumans() }} · {{ $notification->created_at?->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</p>
                 </div>
 
                 <div class="flex items-center gap-2 shrink-0">

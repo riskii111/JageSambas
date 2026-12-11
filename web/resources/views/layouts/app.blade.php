@@ -809,26 +809,6 @@
                     </div>
                 </div>
             </a>
-
-            <!-- Profil & Kata Sandi -->
-            <a href="{{ route('profile.edit') }}"
-               class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('profile.*') ? $navActiveClass : $navIdleClass }}"
-               title="Profil & Sandi">
-                <div class="sidebar-icon-box shrink-0">
-                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                    </svg>
-                </div>
-                <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
-                    <span>Profil &amp; Sandi</span>
-                </div>
-                <div class="sidebar-popup">
-                    <div class="{{ $popupBoxClass }} text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border relative">
-                        <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid {{ $popupArrowClass }} border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
-                        <span>Profil &amp; Sandi</span>
-                    </div>
-                </div>
-            </a>
         </nav>
     </aside>
 
@@ -1303,7 +1283,9 @@
     </div>
     @endauth
 
-    @include('components.bpbd-assistant-widget')
+    @unless(request()->routeIs('login', 'register', 'otp.show', 'password.request', 'password.reset'))
+        @include('components.bpbd-assistant-widget')
+    @endunless
 
     <!-- SCRIPT EXPANDABLE SIDEBAR, PROFIL & GUEST MODAL -->
     <script>

@@ -224,7 +224,7 @@
                                 {{ $rep->report_code }}
                             </td>
                             <td class="py-3 px-3 text-slate-600 whitespace-nowrap">
-                                {{ $rep->created_at->translatedFormat('d M Y, H:i') }}
+                                {{ $rep->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
                             </td>
                             <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">
                                 {{ $rep->reporter?->name ?? 'Warga Sambas' }}

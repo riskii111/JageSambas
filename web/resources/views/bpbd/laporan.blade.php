@@ -93,7 +93,7 @@
                                     </a>
                                 @endif
                             </td>
-                            <td class="py-3 pr-3 text-[#829FB6] whitespace-nowrap">{{ $r->created_at->translatedFormat('d M Y, H:i') }}</td>
+                            <td class="py-3 pr-3 text-[#829FB6] whitespace-nowrap">{{ $r->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</td>
                             <td class="py-3 pr-3 whitespace-nowrap">
                                 @if($r->status === 'terverifikasi')
                                     <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">Terverifikasi</span>

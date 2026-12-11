@@ -12,6 +12,16 @@
         padding: 10px 14px !important;
         font-family: 'Plus Jakarta Sans', sans-serif !important;
     }
+    #mini-map .maplibregl-canvas {
+        cursor: crosshair;
+    }
+    @keyframes coordFlash {
+        0% { box-shadow: 0 0 0 3px rgba(105, 191, 239, 0.55); border-color: #151C4B; background-color: #F0F9FF; }
+        100% { box-shadow: 0 0 0 0 rgba(105, 191, 239, 0); }
+    }
+    .coord-updated-flash {
+        animation: coordFlash 0.65s ease-out;
+    }
 </style>
 @endpush
 
@@ -76,20 +86,25 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="lat-input" class="block text-[11px] font-bold text-[#5A7A9A] mb-1">Latitude GPS</label>
-                        <input id="lat-input" type="text" name="latitude" value="{{ old('latitude', number_format((float) $report->latitude, 6, '.', '')) }}" required
+                        <input id="lat-input" type="text" inputmode="decimal" name="latitude" value="{{ old('latitude', number_format((float) $report->latitude, 6, '.', '')) }}" required
                                class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs font-mono font-semibold bg-white text-[#151C4B] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 outline-none">
                     </div>
                     <div>
                         <label for="lng-input" class="block text-[11px] font-bold text-[#5A7A9A] mb-1">Longitude GPS</label>
-                        <input id="lng-input" type="text" name="longitude" value="{{ old('longitude', number_format((float) $report->longitude, 6, '.', '')) }}" required
+                        <input id="lng-input" type="text" inputmode="decimal" name="longitude" value="{{ old('longitude', number_format((float) $report->longitude, 6, '.', '')) }}" required
                                class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs font-mono font-semibold bg-white text-[#151C4B] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 outline-none">
                     </div>
                 </div>
+
+                <p class="text-[10px] text-[#5A7A9A] leading-relaxed">
+                    Klik titik pada peta, geser pin merah, gunakan GPS otomatis, atau ketik/tempel koordinat manual.
+                </p>
 
                 <button type="button" onclick="ambilGps()" id="btn-gps"
                         class="px-3.5 py-2 rounded-xl bg-[#151C4B] hover:bg-[#24306E] text-white text-xs font-bold transition-all shadow-xs inline-flex items-center gap-1.5 cursor-pointer">
                     <span>Perbarui dari GPS Perangkat</span>
                 </button>
+                <p id="gps-detect-status" class="hidden text-[11px] font-bold rounded-xl px-3 py-2 border"></p>
             </div>
 
             <div>
@@ -152,27 +167,88 @@ let miniMap = null;
 let reportMarker = null;
 let lastValidLat = 1.2195;
 let lastValidLng = 109.1705;
+let editDetectSeq = 0;
+let lastMapPickAt = 0;
 
-function updateCoords(lat, lng, fly = false) {
+function parseCoordValue(raw) {
+    if (raw === null || raw === undefined) return NaN;
+    const cleaned = String(raw).trim().replace(',', '.');
+    if (cleaned === '' || !/^-?\d+(\.\d+)?$/.test(cleaned)) return NaN;
+    const num = Number(cleaned);
+    return Number.isFinite(num) ? num : NaN;
+}
+
+function flashCoordInputs() {
+    ['lat-input', 'lng-input'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('coord-updated-flash');
+        void el.offsetWidth;
+        el.classList.add('coord-updated-flash');
+    });
+}
+
+function setGpsDetectStatus(msg, isOk) {
+    const statusEl = document.getElementById('gps-detect-status');
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    statusEl.className = 'text-[11px] font-bold rounded-xl px-3 py-2 border ' + (
+        isOk
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+            : 'bg-amber-50 border-amber-200 text-amber-900'
+    );
+    statusEl.classList.remove('hidden');
+}
+
+async function detectAndSyncVillage(lat, lng) {
+    const seq = ++editDetectSeq;
+    try {
+        const res = await fetch(`/api/spatial/detect-village?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`);
+        const data = await res.json();
+        if (seq !== editDetectSeq) return;
+        if (res.ok && data.found && data.village_id) {
+            const vsRoot = document.querySelector('.jage-village-search[data-vs-id="village-edit-select"]');
+            if (vsRoot && typeof vsRoot._setVillageById === 'function') {
+                vsRoot._setVillageById(data.village_id);
+            }
+            setGpsDetectStatus(`✓ Koordinat diperbarui (${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}) · Desa ${data.village_name}, Kec. ${data.district_name}`, true);
+        } else {
+            setGpsDetectStatus(data.message || 'Koordinat berada di luar poligon desa Kabupaten Sambas.', false);
+        }
+    } catch (_) {}
+}
+
+function updateCoords(lat, lng, fly = false, opts = {}) {
     const numLat = Number(lat);
     const numLng = Number(lng);
+    const preserveInput = Boolean(opts.preserveInput);
+    const silentOutside = Boolean(opts.silentOutside);
+    const shouldFlash = Boolean(opts.flash);
     const latInput = document.getElementById('lat-input');
     const lngInput = document.getElementById('lng-input');
 
-    if (!SambasMapGuard.isPointInSambas(numLng, numLat)) {
-        if (latInput) latInput.value = Number(lastValidLat).toFixed(6);
-        if (lngInput) lngInput.value = Number(lastValidLng).toFixed(6);
-        if (reportMarker) reportMarker.setLngLat([lastValidLng, lastValidLat]);
-        SambasMapGuard.notifyOutsideSambas('Titik lokasi harus berada di dalam wilayah Kabupaten Sambas.');
+    if (!Number.isFinite(numLat) || !Number.isFinite(numLng) || !SambasMapGuard.isPointInSambas(numLng, numLat)) {
+        if (!preserveInput) {
+            if (latInput) latInput.value = Number(lastValidLat).toFixed(6);
+            if (lngInput) lngInput.value = Number(lastValidLng).toFixed(6);
+            if (reportMarker) reportMarker.setLngLat([lastValidLng, lastValidLat]);
+        }
+        if (!silentOutside) {
+            SambasMapGuard.notifyOutsideSambas('Titik lokasi harus berada di dalam wilayah Kabupaten Sambas.');
+            setGpsDetectStatus('Titik koordinat berada di luar wilayah Kabupaten Sambas.', false);
+        }
         return false;
     }
 
     lastValidLat = numLat;
     lastValidLng = numLng;
-    if (latInput) latInput.value = numLat.toFixed(6);
-    if (lngInput) lngInput.value = numLng.toFixed(6);
+    if (!preserveInput) {
+        if (latInput) latInput.value = numLat.toFixed(6);
+        if (lngInput) lngInput.value = numLng.toFixed(6);
+    }
     if (reportMarker) reportMarker.setLngLat([numLng, numLat]);
-    if (miniMap && fly) miniMap.flyTo({ center: [numLng, numLat], zoom: 14, speed: 1.2 });
+    if (miniMap && fly) miniMap.flyTo({ center: [numLng, numLat], zoom: Math.max(miniMap.getZoom(), 14), speed: 1.25 });
+    if (shouldFlash) flashCoordInputs();
     return true;
 }
 
@@ -184,7 +260,9 @@ function ambilGps() {
             SambasMapGuard.notifyOutsideSambas('Lokasi GPS Anda berada di luar wilayah Kabupaten Sambas. Silakan pilih titik di dalam peta Kabupaten Sambas.');
             return;
         }
-        updateCoords(pos.coords.latitude, pos.coords.longitude, true);
+        if (updateCoords(pos.coords.latitude, pos.coords.longitude, true, { flash: true })) {
+            await detectAndSyncVillage(pos.coords.latitude, pos.coords.longitude);
+        }
     });
 }
 
@@ -215,18 +293,78 @@ document.addEventListener('DOMContentLoaded', () => {
             .addTo(miniMap);
 
         reportMarker.on('dragend', () => {
+            lastMapPickAt = Date.now();
             const p = reportMarker.getLngLat();
-            updateCoords(p.lat, p.lng, false);
+            if (updateCoords(p.lat, p.lng, false, { flash: true })) {
+                detectAndSyncVillage(p.lat, p.lng);
+            }
         });
-        miniMap.on('click', (e) => updateCoords(e.lngLat.lat, e.lngLat.lng, false));
+        miniMap.on('click', (e) => {
+            lastMapPickAt = Date.now();
+            if (updateCoords(e.lngLat.lat, e.lngLat.lng, false, { flash: true })) {
+                detectAndSyncVillage(e.lngLat.lat, e.lngLat.lng);
+            }
+        });
     }
+
+    let manualDebounce = null;
+    const applyManualCoords = async (commitFormat) => {
+        const lat = parseCoordValue(latInput?.value);
+        const lng = parseCoordValue(lngInput?.value);
+        if (isNaN(lat) || isNaN(lng)) return;
+        await SambasMapGuard.loadBoundary();
+        const ok = updateCoords(lat, lng, false, {
+            preserveInput: !commitFormat,
+            silentOutside: !commitFormat,
+            flash: false,
+        });
+        if (ok) {
+            if (miniMap) miniMap.flyTo({ center: [lng, lat], zoom: Math.max(miniMap.getZoom(), 14), speed: 1.25 });
+            await detectAndSyncVillage(lat, lng);
+        }
+    };
+
+    const handleManualPaste = (e) => {
+        const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+        const match = text.trim().match(/^(-?\d+(?:[.,]\d+)?)\s*[,;\s]+\s*(-?\d+(?:[.,]\d+)?)$/);
+        if (match && latInput && lngInput) {
+            e.preventDefault();
+            latInput.value = match[1].replace(',', '.');
+            lngInput.value = match[2].replace(',', '.');
+            applyManualCoords(true);
+        }
+    };
+
+    [latInput, lngInput].forEach(el => {
+        if (!el) return;
+        el.addEventListener('paste', handleManualPaste);
+        el.addEventListener('input', () => {
+            clearTimeout(manualDebounce);
+            manualDebounce = setTimeout(() => applyManualCoords(false), 420);
+        });
+        el.addEventListener('change', () => {
+            clearTimeout(manualDebounce);
+            applyManualCoords(true);
+        });
+        el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                clearTimeout(manualDebounce);
+                applyManualCoords(true);
+            }
+        });
+    });
 
     const villageSelect = document.getElementById('village-edit-select');
     if (villageSelect) {
         villageSelect.addEventListener('change', function() {
-            const vLat = parseFloat(this.dataset.lat);
-            const vLng = parseFloat(this.dataset.lng);
-            if (!isNaN(vLat) && !isNaN(vLng)) updateCoords(vLat, vLng, true);
+            if (Date.now() - lastMapPickAt < 450) return;
+            ++editDetectSeq;
+            const vLat = parseCoordValue(this.dataset.lat);
+            const vLng = parseCoordValue(this.dataset.lng);
+            if (!isNaN(vLat) && !isNaN(vLng)) {
+                updateCoords(vLat, vLng, true, { flash: true });
+            }
         });
     }
 });
