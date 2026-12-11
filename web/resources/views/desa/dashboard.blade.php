@@ -5,6 +5,7 @@
 @push('head')
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="{{ asset('js/sambas-map-guard.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
     .maplibregl-popup-content {
@@ -283,7 +284,7 @@
         const villageLat = {{ (float)$village->latitude }};
         const villageLng = {{ (float)$village->longitude }};
 
-        const map = new maplibregl.Map({
+        const map = new maplibregl.Map(SambasMapGuard.getMapOptions({
             container: 'desa-map',
             style: {
                 version: 8,
@@ -305,7 +306,8 @@
             },
             center: [villageLng, villageLat],
             zoom: 13
-        });
+        }));
+        SambasMapGuard.applyMask(map);
 
         map.addControl(new maplibregl.NavigationControl(), 'top-right');
 

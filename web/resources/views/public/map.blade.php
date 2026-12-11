@@ -5,6 +5,7 @@
 @push('head')
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="{{ asset('js/sambas-map-guard.js') }}"></script>
 <style>
     .maplibregl-popup-content {
         border-radius: 16px !important;
@@ -581,9 +582,14 @@ function geolocateMe() {
     }
 
     navigator.geolocation.getCurrentPosition(
-        (position) => {
+        async (position) => {
             if (btn) btn.classList.remove('animate-pulse');
             const { latitude, longitude } = position.coords;
+            const insideSambas = await SambasMapGuard.isPointInSambasAsync(longitude, latitude);
+            if (!insideSambas) {
+                SambasMapGuard.notifyOutsideSambas('Lokasi GPS Anda terdeteksi di luar wilayah Kabupaten Sambas. Peta hanya menampilkan area Kabupaten Sambas.');
+                return;
+            }
             if (window.jageMap) {
                 window.jageMap.flyTo({
                     center: [longitude, latitude],
@@ -630,7 +636,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const center = [{{ $selectedVillage?->longitude ?? 109.304 }}, {{ $selectedVillage?->latitude ?? 1.362 }}];
     if (typeof maplibregl === 'undefined') return;
 
-    const map = new maplibregl.Map({
+    const map = new maplibregl.Map(SambasMapGuard.getMapOptions({
         container: 'public-map',
         style: {
             version: 8,
@@ -662,7 +668,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         },
         center: center,
         zoom: {{ $selectedVillage ? 12 : 10 }}
-    });
+    }));
+    SambasMapGuard.applyMask(map);
 
     // Simpan referensi peta global untuk navigasi GPS & Rute Evakuasi
     window.jageMap = map;
@@ -690,6 +697,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     map.on('load', () => {
         map.resize();
         if (Array.isArray(rasterBounds) && rasterBounds.length === 4) {
+            const beforeMaskId = map.getLayer('sambas-mask-fill') ? 'sambas-mask-fill' : undefined;
             map.addSource('kerawanan-raster', {
                 type: 'image',
                 url: '/data/kerawanan_raster_sambas.png',
@@ -703,7 +711,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     'raster-opacity': 0.48,
                     'raster-resampling': 'nearest'
                 }
-            });
+            }, beforeMaskId);
         }
     });
 

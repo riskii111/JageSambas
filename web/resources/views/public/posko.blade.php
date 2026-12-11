@@ -5,6 +5,7 @@
 @push('head')
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="{{ asset('js/sambas-map-guard.js') }}"></script>
 <style>
     .maplibregl-popup-content {
         border-radius: 14px !important;
@@ -390,7 +391,7 @@ function salinNomor(nomor, btn) {
 function initPoskoMap() {
     if (typeof maplibregl === 'undefined') return;
 
-    poskoMap = new maplibregl.Map({
+    poskoMap = new maplibregl.Map(SambasMapGuard.getMapOptions({
         container: 'posko-map',
         style: {
             version: 8,
@@ -406,7 +407,8 @@ function initPoskoMap() {
         },
         center: [109.2500, 1.3000],
         zoom: 9.5
-    });
+    }));
+    SambasMapGuard.applyMask(poskoMap);
 
     poskoMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 

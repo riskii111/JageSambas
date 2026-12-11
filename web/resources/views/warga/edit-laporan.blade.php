@@ -5,6 +5,7 @@
 @push('head')
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="{{ asset('js/sambas-map-guard.js') }}"></script>
 <style>
     .maplibregl-popup-content {
         border-radius: 14px !important;
@@ -149,33 +150,55 @@
 <script>
 let miniMap = null;
 let reportMarker = null;
+let lastValidLat = 1.2195;
+let lastValidLng = 109.1705;
 
 function updateCoords(lat, lng, fly = false) {
     const numLat = Number(lat);
     const numLng = Number(lng);
     const latInput = document.getElementById('lat-input');
     const lngInput = document.getElementById('lng-input');
+
+    if (!SambasMapGuard.isPointInSambas(numLng, numLat)) {
+        if (latInput) latInput.value = Number(lastValidLat).toFixed(6);
+        if (lngInput) lngInput.value = Number(lastValidLng).toFixed(6);
+        if (reportMarker) reportMarker.setLngLat([lastValidLng, lastValidLat]);
+        SambasMapGuard.notifyOutsideSambas('Titik lokasi harus berada di dalam wilayah Kabupaten Sambas.');
+        return false;
+    }
+
+    lastValidLat = numLat;
+    lastValidLng = numLng;
     if (latInput) latInput.value = numLat.toFixed(6);
     if (lngInput) lngInput.value = numLng.toFixed(6);
     if (reportMarker) reportMarker.setLngLat([numLng, numLat]);
     if (miniMap && fly) miniMap.flyTo({ center: [numLng, numLat], zoom: 14, speed: 1.2 });
+    return true;
 }
 
 function ambilGps() {
     if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(pos => {
+    navigator.geolocation.getCurrentPosition(async pos => {
+        const insideSambas = await SambasMapGuard.isPointInSambasAsync(pos.coords.longitude, pos.coords.latitude);
+        if (!insideSambas) {
+            SambasMapGuard.notifyOutsideSambas('Lokasi GPS Anda berada di luar wilayah Kabupaten Sambas. Silakan pilih titik di dalam peta Kabupaten Sambas.');
+            return;
+        }
         updateCoords(pos.coords.latitude, pos.coords.longitude, true);
     });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    SambasMapGuard.loadBoundary();
     const latInput = document.getElementById('lat-input');
     const lngInput = document.getElementById('lng-input');
     const initLat = parseFloat(latInput?.value) || 1.2195;
     const initLng = parseFloat(lngInput?.value) || 109.1705;
+    lastValidLat = initLat;
+    lastValidLng = initLng;
 
     if (typeof maplibregl !== 'undefined') {
-        miniMap = new maplibregl.Map({
+        miniMap = new maplibregl.Map(SambasMapGuard.getMapOptions({
             container: 'mini-map',
             style: {
                 version: 8,
@@ -184,7 +207,8 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             center: [initLng, initLat],
             zoom: 13
-        });
+        }));
+        SambasMapGuard.applyMask(miniMap);
 
         reportMarker = new maplibregl.Marker({ color: '#DC2626', draggable: true })
             .setLngLat([initLng, initLat])

@@ -5,6 +5,7 @@
 @push('head')
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="{{ asset('js/sambas-map-guard.js') }}"></script>
 <style>
     .maplibregl-popup-content {
         border-radius: 14px !important;
@@ -178,7 +179,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        const map = new maplibregl.Map({
+        const map = new maplibregl.Map(SambasMapGuard.getMapOptions({
             container: 'bpbd-map',
             style: {
                 version: 8,
@@ -200,7 +201,8 @@
             },
             center: [109.30, 1.36],
             zoom: 10
-        });
+        }));
+        SambasMapGuard.applyMask(map);
 
         bpbdMapInstance = map;
         map.addControl(new maplibregl.NavigationControl(), 'top-right');
