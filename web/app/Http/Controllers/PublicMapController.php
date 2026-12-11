@@ -35,7 +35,7 @@ class PublicMapController extends Controller
         $selectedVillage = $request->filled('village_id')
             ? ($allVillages->firstWhere('id', $request->integer('village_id'))
                 ?? Village::select(Village::LIST_COLUMNS)->with('district')->find($request->integer('village_id')))
-            : ($villages->firstWhere('name', 'Tebas Kuala') ?? $villages->first());
+            : null;
 
         $districtWeatherMap = $this->mapCache->getLatestWeatherByDistrict();
         $villageWeatherMap = $this->mapCache->getLatestWeatherByVillage();

@@ -175,10 +175,10 @@ class Village extends Model
                 default => 'waspada',
             };
 
-            $paraGuide = match ($ampdLevel) {
+            $waterGuide = match ($ampdLevel) {
                 'awas' => ' Ketinggian air >60 cm (Siaga 3 / Awas): warga mulai mengungsi ke posko.',
-                'siaga' => ' Ketinggian air 30–60+ cm (Siaga 2): tinggikan para-para/panggung & evakuasi kelompok rentan.',
-                default => ' Pantau ketinggian air (siapkan para-para jika air 10–30 cm dari lantai rumah).',
+                'siaga' => ' Ketinggian air 30–60+ cm (Siaga 2): pindahkan barang ke tempat tinggi & evakuasi kelompok rentan.',
+                default => ' Pantau ketinggian air (amankan barang ke tempat tinggi jika air 10–30 cm dari lantai rumah).',
             };
 
             return [
@@ -186,7 +186,7 @@ class Village extends Model
                 'label' => 'Kejadian Terlaporkan',
                 'ampd_level' => $ampdLevel,
                 'is_banjir_kiriman' => false,
-                'reason' => "{$verifiedCount} laporan kejadian terverifikasi aktif di desa ini.{$paraGuide}",
+                'reason' => "{$verifiedCount} laporan kejadian terverifikasi aktif di desa ini.{$waterGuide}",
             ];
         }
 
@@ -302,11 +302,11 @@ class Village extends Model
             ],
             'siaga' => [
                 'Status Siaga Darurat: Aktivasi penuh AMPD & penyiapan posko pengungsian beserta perahu/armada evakuasi.',
-                'Batas lokal (30–60 cm): Tinggikan para-para/panggung darurat & mulai evakuasi kelompok rentan.',
+                'Batas lokal (30–60 cm): Pindahkan barang ke tempat lebih tinggi & mulai evakuasi kelompok rentan.',
             ],
             'waspada' => [
                 'Masa Kesiapsiagaan: Sampaikan peringatan dini ke RT/dusun & periksa kesiapan perahu, pompa, serta logistik awal.',
-                'Batas lokal (10–30 cm): Siapkan para-para/panggung darurat untuk mengamankan barang berharga & keluarga.',
+                'Batas lokal (10–30 cm): Siapkan tempat lebih tinggi untuk mengamankan barang berharga & keluarga.',
             ],
             default => [
                 'Pemantauan harian curah hujan BMKG & sosialisasi kesiapsiagaan ke desa rawan.',
@@ -319,7 +319,7 @@ class Village extends Model
             'evacuation_mode' => $mode,
             'threat_character' => $threat,
             'ampd_actions' => $ampdActions,
-            'para_para_rule' => '10–30 cm: siapkan para-para · 30–60 cm: tinggikan para-para & evakuasi rentan · >60 cm: mengungsi ke posko.',
+            'para_para_rule' => '10–30 cm: amankan barang di tempat tinggi · 30–60 cm: pindahkan ke tempat lebih tinggi & evakuasi rentan · >60 cm: mengungsi ke posko.',
         ];
     }
 }

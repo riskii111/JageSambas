@@ -58,7 +58,7 @@
         <div class="flex items-center gap-2 shrink-0">
             <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#E3EED4] border border-[#AEC3B0]/60 text-[#0F2A1D]">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span class="text-xs font-black tracking-tight hidden sm:inline">Siaga 24 Jam BPBD</span>
+                <span class="text-xs font-black tracking-tight hidden sm:inline">Siaga 24 Jam</span>
             </div>
             @include('components.profile-badge')
         </div>
@@ -83,6 +83,7 @@
                     </div>
                     <input type="text" 
                            id="posko-search" 
+                           autocomplete="off"
                            oninput="filterPosko()"
                            placeholder="Cari nama posko, desa, atau fasilitas (misal: Serbaguna, MCK)..." 
                            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#AEC3B0]/60 bg-[#F8FAF9] text-xs font-semibold text-[#0F2A1D] placeholder:text-slate-400 hover:border-[#6B9071] focus:bg-white focus:ring-2 focus:ring-[#6B9071]/30 transition-all outline-none">
@@ -508,7 +509,17 @@ function filterPosko() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const poskoSearch = document.getElementById('posko-search');
+    if (poskoSearch) poskoSearch.value = '';
     initPoskoMap();
+});
+
+window.addEventListener('pageshow', () => {
+    const poskoSearch = document.getElementById('posko-search');
+    if (poskoSearch && poskoSearch.value !== '') {
+        poskoSearch.value = '';
+        filterPosko();
+    }
 });
 </script>
 @endpush
