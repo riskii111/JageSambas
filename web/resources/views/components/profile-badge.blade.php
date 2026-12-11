@@ -28,7 +28,7 @@
     </button>
 
     <!-- Dropdown Menu Mengambang dengan Opsi Pengaturan Profil & Logout -->
-    <div class="hidden absolute right-0 mt-2 w-64 bg-white border {{ auth()->user()->isOperatorDesa() ? 'border-[#E2E8F0]' : (auth()->user()->isAdminBpbd() ? 'border-[#C2CCDF]' : 'border-[#5A7A9A]/30') }} rounded-2xl shadow-xl py-2 z-50 transition-all duration-200 profile-menu-dropdown">
+    <div class="hidden absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-white border {{ auth()->user()->isOperatorDesa() ? 'border-[#E2E8F0]' : (auth()->user()->isAdminBpbd() ? 'border-[#C2CCDF]' : 'border-[#5A7A9A]/30') }} rounded-2xl shadow-xl py-2 z-50 transition-all duration-200 profile-menu-dropdown">
         <!-- Info Ringkas Akun -->
         <div class="px-4 py-3 border-b {{ auth()->user()->isOperatorDesa() ? 'border-[#E2E8F0] bg-[#F9FAFB]' : (auth()->user()->isAdminBpbd() ? 'border-[#C2CCDF] bg-[#F7F9FC]' : 'border-[#5A7A9A]/20 bg-[#EFF0F0]') }} rounded-t-xl flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#35ACBE] text-white' : (auth()->user()->isAdminBpbd() ? 'bg-[#3A539F] text-white' : 'bg-[#151C4B] text-white') }} flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0 header-avatar-badge">

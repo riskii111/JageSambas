@@ -5,6 +5,7 @@
 @push('head')
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="{{ asset('js/sambas-map-guard.js') }}"></script>
 <style>
     .maplibregl-popup-content {
         border-radius: 14px !important;
@@ -58,7 +59,7 @@
         <div class="flex items-center gap-2 shrink-0">
             <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#E3EED4] border border-[#AEC3B0]/60 text-[#0F2A1D]">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span class="text-xs font-black tracking-tight hidden sm:inline">Siaga 24 Jam BPBD</span>
+                <span class="text-xs font-black tracking-tight hidden sm:inline">Siaga 24 Jam</span>
             </div>
             @include('components.profile-badge')
         </div>
@@ -83,19 +84,23 @@
                     </div>
                     <input type="text" 
                            id="posko-search" 
+                           autocomplete="off"
                            oninput="filterPosko()"
                            placeholder="Cari nama posko, desa, atau fasilitas (misal: Serbaguna, MCK)..." 
                            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#AEC3B0]/60 bg-[#F8FAF9] text-xs font-semibold text-[#0F2A1D] placeholder:text-slate-400 hover:border-[#6B9071] focus:bg-white focus:ring-2 focus:ring-[#6B9071]/30 transition-all outline-none">
                 </div>
 
-                <!-- Tombol Filter Cepat Kecamatan (Dinamis Sesuai Data DB) -->
+                <!-- Tombol Filter Cepat Kecamatan (Dinamis dari Posko DB) -->
+                @php
+                    $poskoDistricts = collect($poskoList)->pluck('district_name')->filter()->unique()->sort()->values();
+                @endphp
                 <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-bold select-none">
-                    <button type="button" onclick="setKecamatanFilter('all')" id="kec-all" 
+                    <button type="button" onclick="setKecamatanFilter('all')" id="kec-all"
                             class="kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#0F2A1D] text-[#E3EED4] shadow-xs cursor-pointer">
-                        Semua Kecamatan ({{ $poskoList->count() }})
+                        Semua Kecamatan ({{ count($poskoList) }})
                     </button>
                     @foreach($poskoDistricts as $distName)
-                        <button type="button" onclick="setKecamatanFilter('{{ addslashes($distName) }}')" id="kec-{{ \Illuminate\Support\Str::slug($distName) }}" 
+                        <button type="button" onclick='setKecamatanFilter(@json($distName))' id="kec-{{ \Illuminate\Support\Str::slug($distName) }}"
                                 class="kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#375534] hover:bg-[#E3EED4]/50 cursor-pointer">
                             {{ $distName }}
                         </button>
@@ -105,13 +110,14 @@
 
             <!-- Daftar Kartu Posko Evakuasi -->
             <div id="posko-container" class="space-y-3.5">
-                @foreach($poskoList as $posko)
+                @forelse($poskoList as $posko)
                     @php
                         $percentage = $posko['capacity'] > 0 ? round(($posko['occupancy'] / $posko['capacity']) * 100) : 0;
-                        $isBuka = strtolower($posko['status']) === 'buka' || strtolower($posko['status']) === 'aktif';
-                        $statusBadgeClass = $isBuka 
-                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200' 
-                            : 'bg-sky-100 text-sky-800 border-sky-200';
+                        $statusLower = strtolower($posko['status']);
+                        $isBuka = in_array($statusLower, ['buka', 'aktif'], true);
+                        $statusBadgeClass = $isBuka
+                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                            : ($statusLower === 'penuh' ? 'bg-red-100 text-red-800 border-red-200' : 'bg-sky-100 text-sky-800 border-sky-200');
                         $barColor = $percentage > 80 ? 'bg-red-500' : ($percentage > 50 ? 'bg-amber-500' : 'bg-emerald-500');
                     @endphp
 
@@ -217,7 +223,12 @@
                             </a>
                         </div>
                     </div>
-                @endforeach
+                @empty
+                    <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-8 text-center space-y-2">
+                        <h3 class="text-xs font-extrabold text-[#0F2A1D]">Belum Ada Posko Evakuasi Aktif</h3>
+                        <p class="text-[11px] text-[#6B9071]">Saat ini belum ada posko evakuasi aktif yang terdaftar di basis data.</p>
+                    </div>
+                @endforelse
 
                 <!-- State Kosong Jika Pencarian Tidak Ada -->
                 <div id="posko-empty" class="hidden bg-white border border-[#AEC3B0]/40 rounded-3xl p-8 text-center space-y-2">
@@ -395,7 +406,7 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-purple-600 ring-1 ring-purple-300"></span> Banjir (<span id="posko-legend-flood-count">0</span>)
                     </span>
                     <span class="flex items-center gap-1">
-                        <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> Posko ({{ $poskoList->count() }})
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> Posko ({{ count($poskoList) }})
                     </span>
                     <span class="flex items-center gap-1">
                         <span class="w-2.5 h-2.5 rounded-full bg-[#1F2C5D]"></span> Kec.
@@ -555,7 +566,7 @@ function salinNomor(nomor, btn) {
 function initPoskoMap() {
     if (typeof maplibregl === 'undefined') return;
 
-    poskoMap = new maplibregl.Map({
+    poskoMap = new maplibregl.Map(SambasMapGuard.getMapOptions({
         container: 'posko-map',
         style: {
             version: 8,
@@ -585,7 +596,8 @@ function initPoskoMap() {
         center: [109.2500, 1.3000],
         zoom: 9.5,
         maxZoom: 20
-    });
+    }));
+    SambasMapGuard.applyMask(poskoMap);
 
     poskoMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
@@ -896,7 +908,17 @@ function filterPosko() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const poskoSearch = document.getElementById('posko-search');
+    if (poskoSearch) poskoSearch.value = '';
     initPoskoMap();
+});
+
+window.addEventListener('pageshow', () => {
+    const poskoSearch = document.getElementById('posko-search');
+    if (poskoSearch && poskoSearch.value !== '') {
+        poskoSearch.value = '';
+        filterPosko();
+    }
 });
 </script>
 @endpush

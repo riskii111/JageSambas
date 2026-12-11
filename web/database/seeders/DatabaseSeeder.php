@@ -119,7 +119,7 @@ class DatabaseSeeder extends Seeder
         $pemangkatKota = $villagesByName['pemangkat|pemangkat kota'] ?? $tebasKuala;
 
         // 3 Akun Demo (password: "password")
-        $warga = User::firstOrCreate(
+        $warga = User::updateOrCreate(
             ['email' => 'warga@jagesambas.test'],
             [
                 'name' => 'Ahmad Fauzan (Warga)',
@@ -128,6 +128,7 @@ class DatabaseSeeder extends Seeder
                 'village_id' => $tebasKuala?->id,
                 'password' => 'password',
                 'is_active' => true,
+                'email_verified_at' => now(),
             ]
         );
 
@@ -141,6 +142,7 @@ class DatabaseSeeder extends Seeder
                 'village_id' => $tebasKuala?->id,
                 'password' => 'password',
                 'is_active' => true,
+                'email_verified_at' => now(),
             ]
         );
 
@@ -154,6 +156,7 @@ class DatabaseSeeder extends Seeder
                 'village_id' => null,
                 'password' => 'password',
                 'is_active' => true,
+                'email_verified_at' => now(),
             ]
         );
 
@@ -189,6 +192,116 @@ class DatabaseSeeder extends Seeder
                     'ai_extracted_json' => ['dusun' => 'Belum diketahui', 'rt_rw' => 'Belum diketahui'],
                     'is_duplicate_suspected' => true,
                     'status' => FloodReport::STATUS_MENUNGGU,
+                ]
+            );
+        }
+
+        // 6 Posko Evakuasi Resmi Kabupaten Sambas
+        $officialPosts = [
+            [
+                'name' => 'Gedung Serbaguna Kantor Camat Sambas',
+                'kecamatan' => 'Sambas',
+                'desa' => 'Dalam Kaum',
+                'address' => 'Jl. Pembangunan No. 12, Sambas',
+                'phone' => '0562-392112',
+                'capacity' => 250,
+                'occupancy' => 85,
+                'status' => 'aktif',
+                'facilities_json' => ['Dapur Umum', 'Pos Kesehatan', 'MCK', 'Listrik Genset', 'Tenda Logistik'],
+                'source_note' => '0.4 km dari Pusat Kecamatan',
+                'latitude' => 1.3640,
+                'longitude' => 109.3080,
+            ],
+            [
+                'name' => 'Aula Pertemuan Kantor Desa Dalam Kaum',
+                'kecamatan' => 'Sambas',
+                'desa' => 'Dalam Kaum',
+                'address' => 'Jl. Istana No. 04, Desa Dalam Kaum',
+                'phone' => '0812-5678-9011',
+                'capacity' => 150,
+                'occupancy' => 30,
+                'status' => 'aktif',
+                'facilities_json' => ['Dapur Umum', 'MCK', 'Ruang Ramah Anak', 'Tikar & Selimut'],
+                'source_note' => '0.8 km dari Dermaga Sambas',
+                'latitude' => 1.3625,
+                'longitude' => 109.3042,
+            ],
+            [
+                'name' => 'Gedung Serbaguna Tebas Kuala',
+                'kecamatan' => 'Tebas',
+                'desa' => 'Tebas Kuala',
+                'address' => 'Jl. Raya Tebas No. 45, Tebas Kuala',
+                'phone' => '0562-371089',
+                'capacity' => 200,
+                'occupancy' => 45,
+                'status' => 'aktif',
+                'facilities_json' => ['Dapur Umum', 'Pos Kesehatan', 'MCK', 'Ambulans Siaga'],
+                'source_note' => '0.6 km dari Pasar Tebas',
+                'latitude' => 1.2210,
+                'longitude' => 109.1670,
+            ],
+            [
+                'name' => 'GOR Pemangkat Kota',
+                'kecamatan' => 'Pemangkat',
+                'desa' => 'Pemangkat Kota',
+                'address' => 'Jl. Sejahtera No. 88, Pemangkat Kota',
+                'phone' => '0562-241012',
+                'capacity' => 300,
+                'occupancy' => 110,
+                'status' => 'aktif',
+                'facilities_json' => ['Dapur Umum', 'Pos Kesehatan', 'MCK', 'Gudang Logistik BPBD'],
+                'source_note' => '1.2 km dari Pelabuhan Pemangkat',
+                'latitude' => 1.1790,
+                'longitude' => 108.9750,
+            ],
+            [
+                'name' => 'Gedung Pertemuan Serbaguna Teluk Keramat',
+                'kecamatan' => 'Teluk Keramat',
+                'desa' => 'Sekura',
+                'address' => 'Jl. Raya Sekura No. 15, Teluk Keramat',
+                'phone' => '0852-4567-8901',
+                'capacity' => 180,
+                'occupancy' => 20,
+                'status' => 'aktif',
+                'facilities_json' => ['Dapur Umum', 'MCK', 'Pos Kesehatan', 'Air Bersih'],
+                'source_note' => '0.5 km dari Kantor Camat Teluk Keramat',
+                'latitude' => 1.4850,
+                'longitude' => 109.2150,
+            ],
+            [
+                'name' => 'Balai Pertemuan Warga Semparuk',
+                'kecamatan' => 'Semparuk',
+                'desa' => 'Semparuk',
+                'address' => 'Jl. Pendidikan No. 02, Semparuk',
+                'phone' => '0813-9876-5432',
+                'capacity' => 140,
+                'occupancy' => 0,
+                'status' => 'aktif',
+                'facilities_json' => ['MCK', 'Listrik Genset', 'Pos Kesehatan'],
+                'source_note' => '0.3 km dari Simpang Empat Semparuk',
+                'latitude' => 1.2134,
+                'longitude' => 109.0888,
+            ],
+        ];
+
+        foreach ($officialPosts as $posko) {
+            $v = $villagesByName[strtolower($posko['kecamatan'] . '|' . $posko['desa'])] ?? $pemangkatKota;
+            if (! $v) {
+                continue;
+            }
+            EvacuationPost::updateOrCreate(
+                ['name' => $posko['name'], 'village_id' => $v->id],
+                [
+                    'address' => $posko['address'],
+                    'phone' => $posko['phone'],
+                    'latitude' => $posko['latitude'],
+                    'longitude' => $posko['longitude'],
+                    'capacity' => $posko['capacity'],
+                    'occupancy' => $posko['occupancy'],
+                    'status' => $posko['status'],
+                    'source_note' => $posko['source_note'],
+                    'facilities_json' => $posko['facilities_json'],
+                    'updated_by' => $bpbd->id,
                 ]
             );
         }

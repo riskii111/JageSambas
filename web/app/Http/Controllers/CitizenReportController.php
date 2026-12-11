@@ -2,16 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\ExtractCitizenReportJob;
 use App\Models\AuditLog;
-use App\Models\District;
 use App\Models\FloodReport;
+use App\Models\User;
 use App\Models\Village;
+use App\Notifications\FloodReportSubmittedNotification;
 use App\Services\CitizenReportExtractorService;
+use App\Services\MapCacheService;
 use App\Services\SpatialVillageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -22,15 +27,12 @@ class CitizenReportController extends Controller
     public function __construct(
         private readonly SpatialVillageService $spatial,
         private readonly CitizenReportExtractorService $extractor,
+        private readonly MapCacheService $mapCache,
     ) {}
 
     public function create(Request $request): View
     {
-        $districts = Cache::remember('districts_with_villages_slim_v2', 3600, function () {
-            return District::with(['villages' => fn ($q) => $q->select(['id', 'district_id', 'code_adm4', 'name', 'latitude', 'longitude'])->orderBy('name')])
-                ->orderBy('name')
-                ->get();
-        });
+        $districts = $this->mapCache->getDistrictsWithVillages();
 
         $defaultVillage = $request->user()->village
             ?? Village::select(['id', 'district_id', 'name', 'latitude', 'longitude'])->where('name', 'Tebas Kuala')->first()
@@ -48,19 +50,12 @@ class CitizenReportController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $minLat = SpatialVillageService::MIN_LAT;
-        $maxLat = SpatialVillageService::MAX_LAT;
-        $minLng = SpatialVillageService::MIN_LNG;
-        $maxLng = SpatialVillageService::MAX_LNG;
-
-        $data = $request->validate([
+        $data = $request->validate(array_merge([
             'village_id' => ['required', 'exists:villages,id'],
-            'latitude' => ['required', 'numeric', "between:{$minLat},{$maxLat}"],
-            'longitude' => ['required', 'numeric', "between:{$minLng},{$maxLng}"],
             'water_level' => ['required', 'in:' . implode(',', array_keys(FloodReport::waterLevelLabels()))],
             'description' => ['required', 'string', 'min:8', 'max:1500'],
             'photo' => ['nullable', 'image', 'max:4096'],
-        ], [
+        ], SpatialVillageService::coordinateRules()), [
             'latitude.between' => 'Koordinat lintang harus berada di wilayah Kabupaten Sambas.',
             'longitude.between' => 'Koordinat bujur harus berada di wilayah Kabupaten Sambas.',
         ]);
@@ -69,7 +64,6 @@ class CitizenReportController extends Controller
         $lng = (float) $data['longitude'];
         $selectedVillage = Village::with('district')->findOrFail($data['village_id']);
 
-        // Validasi spasial: bila poligon desa tersedia, cek apakah titik berada dalam poligon desa terpilih
         if (! empty($selectedVillage->boundary_geojson) && ! $this->spatial->isPointInsideVillage($lat, $lng, $selectedVillage)) {
             $detected = $this->spatial->detectVillage($lat, $lng);
             $hint = $detected
@@ -82,46 +76,57 @@ class CitizenReportController extends Controller
         }
 
         $photoPath = $request->hasFile('photo')
-            ? $this->storeSanitizedPhoto($request->file('photo')->getRealPath())
+            ? $this->storeSanitizedPhoto($request->file('photo'))
             : null;
 
-        // Deteksi awal potensi duplikat (~250m & 3 jam terakhir di desa yang sama)
-        $isDuplicateSuspected = FloodReport::where('village_id', $data['village_id'])
-            ->where('status', '!=', FloodReport::STATUS_DITOLAK)
-            ->where('created_at', '>=', now()->subHours(3))
-            ->whereRaw('ABS(latitude - ?) < 0.0025 AND ABS(longitude - ?) < 0.0025', [$lat, $lng])
-            ->exists();
+        $deterministicExtraction = $this->extractor->extractDeterministic($data['description'], $data['water_level']);
 
-        $reportCode = 'JS-' . now()->format('Y') . '-' . strtoupper(Str::random(5));
+        $report = DB::transaction(function () use ($request, $selectedVillage, $lat, $lng, $data, $photoPath, $deterministicExtraction) {
+            // Deteksi awal potensi duplikat (~250m & 3 jam terakhir di desa yang sama)
+            $isDuplicateSuspected = FloodReport::where('village_id', $selectedVillage->id)
+                ->where('status', '!=', FloodReport::STATUS_DITOLAK)
+                ->where('created_at', '>=', now()->subHours(3))
+                ->whereRaw('ABS(latitude - ?) < 0.0025 AND ABS(longitude - ?) < 0.0025', [$lat, $lng])
+                ->exists();
 
-        $report = FloodReport::create([
-            'report_code' => $reportCode,
-            'user_id' => $request->user()->id,
-            'village_id' => $selectedVillage->id,
-            'latitude' => $lat,
-            'longitude' => $lng,
-            'water_level' => $data['water_level'],
-            'description' => $data['description'],
-            'photo_path' => $photoPath,
-            'ai_extracted_json' => $this->extractor->extract($data['description'], $data['water_level']),
-            'is_duplicate_suspected' => $isDuplicateSuspected,
-            'status' => FloodReport::STATUS_MENUNGGU,
-        ]);
+            do {
+                $reportCode = 'JS-' . now()->format('Y') . '-' . strtoupper(Str::random(5));
+            } while (FloodReport::where('report_code', $reportCode)->exists());
 
-        if (DB::connection()->getDriverName() === 'pgsql') {
-            DB::statement(
-                'UPDATE flood_reports SET geom = ST_SetSRID(ST_MakePoint(?, ?), 4326) WHERE id = ?',
-                [$lng, $lat, $report->id]
+            $report = FloodReport::create([
+                'report_code' => $reportCode,
+                'user_id' => $request->user()->id,
+                'village_id' => $selectedVillage->id,
+                'latitude' => $lat,
+                'longitude' => $lng,
+                'water_level' => $data['water_level'],
+                'description' => $data['description'],
+                'photo_path' => $photoPath,
+                'ai_extracted_json' => $deterministicExtraction,
+                'is_duplicate_suspected' => $isDuplicateSuspected,
+                'status' => FloodReport::STATUS_MENUNGGU,
+            ]);
+
+            if (DB::connection()->getDriverName() === 'pgsql') {
+                DB::statement(
+                    'UPDATE flood_reports SET geom = ST_SetSRID(ST_MakePoint(?, ?), 4326) WHERE id = ?',
+                    [$lng, $lat, $report->id]
+                );
+            }
+
+            AuditLog::record(
+                $request->user()->id,
+                'create_report',
+                "Mengirim laporan banjir {$report->report_code}",
+                $report,
+                ['village_id' => $report->village_id, 'duplicate_suspected' => $isDuplicateSuspected]
             );
-        }
 
-        AuditLog::record(
-            $request->user()->id,
-            'create_report',
-            "Mengirim laporan banjir {$report->report_code}",
-            $report,
-            ['village_id' => $report->village_id, 'duplicate_suspected' => $isDuplicateSuspected]
-        );
+            return $report;
+        });
+
+        ExtractCitizenReportJob::dispatch($report->id);
+        $this->notifyVillageOperators($report);
 
         return redirect()
             ->route('warga.laporan-saya')
@@ -130,15 +135,121 @@ class CitizenReportController extends Controller
 
     public function myReports(Request $request): View
     {
+        $userId = $request->user()->id;
+
+        $statusCounts = FloodReport::where('user_id', $userId)
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
         $reports = FloodReport::with('village.district')
-            ->where('user_id', $request->user()->id)
+            ->where('user_id', $userId)
             ->latest()
-            ->get();
+            ->paginate(15)
+            ->withQueryString();
 
         return view('warga.laporan-saya', [
             'reports' => $reports,
             'statusLabels' => FloodReport::statusLabels(),
+            'statusCounts' => $statusCounts,
+            'totalReports' => (int) $statusCounts->sum(),
         ]);
+    }
+
+    public function edit(Request $request, FloodReport $floodReport): View
+    {
+        Gate::forUser($request->user())->authorize('revise', $floodReport);
+
+        return view('warga.edit-laporan', [
+            'report' => $floodReport->load('village.district'),
+            'districts' => $this->mapCache->getDistrictsWithVillages(),
+            'waterLevels' => FloodReport::waterLevelLabels(),
+        ]);
+    }
+
+    public function update(Request $request, FloodReport $floodReport): RedirectResponse
+    {
+        Gate::forUser($request->user())->authorize('revise', $floodReport);
+
+        $data = $request->validate(array_merge([
+            'village_id' => ['required', 'exists:villages,id'],
+            'water_level' => ['required', 'in:' . implode(',', array_keys(FloodReport::waterLevelLabels()))],
+            'description' => ['required', 'string', 'min:8', 'max:1500'],
+            'photo' => ['nullable', 'image', 'max:4096'],
+        ], SpatialVillageService::coordinateRules()), [
+            'latitude.between' => 'Koordinat lintang harus berada di wilayah Kabupaten Sambas.',
+            'longitude.between' => 'Koordinat bujur harus berada di wilayah Kabupaten Sambas.',
+        ]);
+
+        $lat = (float) $data['latitude'];
+        $lng = (float) $data['longitude'];
+        $selectedVillage = Village::with('district')->findOrFail($data['village_id']);
+
+        if (! empty($selectedVillage->boundary_geojson) && ! $this->spatial->isPointInsideVillage($lat, $lng, $selectedVillage)) {
+            $detected = $this->spatial->detectVillage($lat, $lng);
+            $hint = $detected
+                ? "Titik koordinat terdeteksi berada di Desa {$detected->name} (Kec. {$detected->district?->name})."
+                : "Titik koordinat tidak berada di dalam batas poligon Desa {$selectedVillage->name}.";
+
+            return back()
+                ->withInput()
+                ->withErrors(['village_id' => "Lokasi GPS tidak cocok dengan desa yang dipilih. {$hint}"]);
+        }
+
+        $disk = config('filesystems.reports_disk', 'local');
+        $photoPath = $floodReport->photo_path;
+        if ($request->hasFile('photo')) {
+            $newPhotoPath = $this->storeSanitizedPhoto($request->file('photo'));
+            if ($photoPath && Storage::disk($disk)->exists($photoPath)) {
+                Storage::disk($disk)->delete($photoPath);
+            }
+            $photoPath = $newPhotoPath;
+        }
+
+        $deterministicExtraction = $this->extractor->extractDeterministic($data['description'], $data['water_level']);
+        if (! empty($floodReport->verifier_note)) {
+            $deterministicExtraction['previous_verifier_note'] = $floodReport->verifier_note;
+        }
+
+        DB::transaction(function () use ($request, $floodReport, $selectedVillage, $lat, $lng, $data, $photoPath, $deterministicExtraction): void {
+            $floodReport->update([
+                'village_id' => $selectedVillage->id,
+                'latitude' => $lat,
+                'longitude' => $lng,
+                'water_level' => $data['water_level'],
+                'description' => $data['description'],
+                'photo_path' => $photoPath,
+                'ai_extracted_json' => $deterministicExtraction,
+                'status' => FloodReport::STATUS_MENUNGGU,
+                'verifier_note' => null,
+                'verified_by' => null,
+                'verified_at' => null,
+                'resolved_at' => null,
+                'resolved_by' => null,
+            ]);
+
+            if (DB::connection()->getDriverName() === 'pgsql') {
+                DB::statement(
+                    'UPDATE flood_reports SET geom = ST_SetSRID(ST_MakePoint(?, ?), 4326) WHERE id = ?',
+                    [$lng, $lat, $floodReport->id]
+                );
+            }
+
+            AuditLog::record(
+                $request->user()->id,
+                'revise_report',
+                "Mengirim ulang revisi laporan banjir {$floodReport->report_code}",
+                $floodReport,
+                ['village_id' => $selectedVillage->id]
+            );
+        });
+
+        ExtractCitizenReportJob::dispatch($floodReport->id);
+        $this->notifyVillageOperators($floodReport->fresh(), true);
+
+        return redirect()
+            ->route('warga.laporan-saya')
+            ->with('success', "Revisi laporan {$floodReport->report_code} berhasil dikirim dan menunggu verifikasi ulang.");
     }
 
     /**
@@ -146,56 +257,107 @@ class CitizenReportController extends Controller
      */
     public function showPhoto(Request $request, FloodReport $floodReport): Response
     {
-        if (! $floodReport->photo_path || ! Storage::disk('local')->exists($floodReport->photo_path)) {
+        $disk = config('filesystems.reports_disk', 'local');
+
+        if (! $floodReport->photo_path || ! Storage::disk($disk)->exists($floodReport->photo_path)) {
             abort(404);
         }
 
-        $user = $request->user();
-        $canView = $floodReport->status === FloodReport::STATUS_TERVERIFIKASI
-            || ($user && (
-                $user->isAdminBpbd()
-                || ($user->isOperatorDesa() && $user->village_id === $floodReport->village_id)
-                || $user->id === $floodReport->user_id
-            ));
-
-        if (! $canView) {
+        if (! Gate::forUser($request->user())->allows('viewPhoto', $floodReport)) {
             abort(403, 'Foto laporan belum dapat diakses publik sebelum terverifikasi.');
         }
 
-        return Storage::disk('local')->response($floodReport->photo_path);
+        $response = Storage::disk($disk)->response($floodReport->photo_path);
+        $response->headers->set('Cache-Control', 'private, max-age=3600');
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+
+        return $response;
+    }
+
+    private function notifyVillageOperators(FloodReport $report, bool $isRevision = false): void
+    {
+        $operators = User::where('role', User::ROLE_OPERATOR_DESA)
+            ->where('village_id', $report->village_id)
+            ->where('is_active', true)
+            ->get();
+
+        if ($operators->isNotEmpty()) {
+            Notification::send($operators, new FloodReportSubmittedNotification($report, $isRevision));
+        }
     }
 
     /**
-     * Render ulang foto dengan GD ke disk privat agar seluruh metadata EXIF (GPS/perangkat) terhapus.
+     * Render ulang foto dengan GD ke disk privat agar seluruh metadata EXIF (GPS/perangkat) terhapus,
+     * dengan auto-rotate EXIF, resize maks 1600px, serta fallback aman bila ekstensi GD tidak tersedia.
      */
-    private function storeSanitizedPhoto(string $tempPath): string
+    private function storeSanitizedPhoto(UploadedFile $file): string
     {
-        $raw = file_get_contents($tempPath);
-        $filename = 'reports/' . Str::uuid() . '.jpg';
+        $disk = config('filesystems.reports_disk', 'local');
+        $tempPath = $file->getRealPath();
+        $raw = $tempPath ? @file_get_contents($tempPath) : false;
 
         if ($raw !== false && function_exists('imagecreatefromstring')) {
             $src = @imagecreatefromstring($raw);
             if ($src !== false) {
+                if (function_exists('exif_read_data') && $tempPath) {
+                    $exif = @exif_read_data($tempPath);
+                    $orientation = is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+                    $angle = match ($orientation) {
+                        3 => 180,
+                        6 => -90,
+                        8 => 90,
+                        default => 0,
+                    };
+                    if ($angle !== 0 && function_exists('imagerotate')) {
+                        $rotated = @imagerotate($src, $angle, 0);
+                        if ($rotated !== false) {
+                            $src = $rotated;
+                        }
+                    }
+                }
+
                 $w = imagesx($src);
                 $h = imagesy($src);
-                $clean = imagecreatetruecolor($w, $h);
-                imagecopy($clean, $src, 0, 0, 0, 0, $w, $h);
+                $maxDim = max($w, $h);
+                if ($maxDim > 1600) {
+                    $scale = 1600 / $maxDim;
+                    $targetW = max(1, (int) round($w * $scale));
+                    $targetH = max(1, (int) round($h * $scale));
+                } else {
+                    $targetW = $w;
+                    $targetH = $h;
+                }
+
+                $clean = imagecreatetruecolor($targetW, $targetH);
+                $white = imagecolorallocate($clean, 255, 255, 255);
+                imagefill($clean, 0, 0, $white);
+                imagecopyresampled($clean, $src, 0, 0, 0, 0, $targetW, $targetH, $w, $h);
+
                 ob_start();
-                imagejpeg($clean, null, 85);
+                imagejpeg($clean, null, 82);
                 $cleanBinary = ob_get_clean();
-                imagedestroy($src);
-                imagedestroy($clean);
+                unset($src, $clean);
 
                 if ($cleanBinary !== false) {
-                    Storage::disk('local')->put($filename, $cleanBinary);
+                    $filename = 'reports/' . Str::uuid() . '.jpg';
+                    Storage::disk($disk)->put($filename, $cleanBinary);
 
                     return $filename;
                 }
             }
         }
 
-        Storage::disk('local')->put($filename, $raw ?: '');
+        $ext = strtolower((string) ($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'jpg'));
+        if ($ext === 'jpeg') {
+            $ext = 'jpg';
+        }
+        if (! in_array($ext, ['jpg', 'png', 'webp'], true)) {
+            $ext = 'jpg';
+        }
 
-        return $filename;
+        $fallbackFilename = 'reports/' . Str::uuid() . '.' . $ext;
+        Storage::disk($disk)->put($fallbackFilename, $raw !== false ? $raw : '');
+
+        return $fallbackFilename;
     }
 }

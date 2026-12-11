@@ -6,21 +6,34 @@ use App\Models\AuditLog;
 use App\Models\EvacuationPost;
 use App\Models\FloodReport;
 use App\Models\Village;
+use App\Notifications\FloodReportStatusChangedNotification;
+use App\Services\MapCacheService;
+use App\Services\SpatialVillageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class VillageOperatorController extends Controller
 {
+    public function __construct(private readonly MapCacheService $mapCache) {}
+
     public function dashboard(Request $request): View
     {
         $village = $this->operatorVillage($request);
 
+        // Query 1: Ringkasan status laporan (GROUP BY status)
+        $statusCounts = FloodReport::where('village_id', $village->id)
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
         $counts = [
-            'menunggu' => FloodReport::where('village_id', $village->id)->where('status', FloodReport::STATUS_MENUNGGU)->count(),
-            'ditinjau' => FloodReport::where('village_id', $village->id)->where('status', FloodReport::STATUS_DITINJAU)->count(),
-            'terverifikasi' => FloodReport::where('village_id', $village->id)->where('status', FloodReport::STATUS_TERVERIFIKASI)->count(),
+            'menunggu' => (int) ($statusCounts[FloodReport::STATUS_MENUNGGU] ?? 0),
+            'ditinjau' => (int) ($statusCounts[FloodReport::STATUS_DITINJAU] ?? 0),
+            'terverifikasi' => (int) ($statusCounts[FloodReport::STATUS_TERVERIFIKASI] ?? 0),
             'posko_aktif' => EvacuationPost::where('village_id', $village->id)->where('status', 'aktif')->count(),
         ];
 
@@ -30,23 +43,38 @@ class VillageOperatorController extends Controller
             ->limit(10)
             ->get();
 
+        // Query 2: Tren harian 7 hari terakhir (GROUP BY DATE(created_at), kompatibel SQLite & PostgreSQL)
+        $startDay = now()->subDays(6)->startOfDay();
+        $dailyRaw = FloodReport::where('village_id', $village->id)
+            ->where('created_at', '>=', $startDay)
+            ->selectRaw('DATE(created_at) as report_date, COUNT(*) as aggregate')
+            ->groupByRaw('DATE(created_at)')
+            ->pluck('aggregate', 'report_date');
+
+        $dailyCounts = [];
+        foreach ($dailyRaw as $dateKey => $agg) {
+            $dailyCounts[substr((string) $dateKey, 0, 10)] = (int) $agg;
+        }
+
         $trendLabels = [];
         $trendCounts = [];
         for ($i = 6; $i >= 0; $i--) {
             $date = now()->subDays($i);
             $trendLabels[] = $date->translatedFormat('d M');
-            $trendCounts[] = FloodReport::where('village_id', $village->id)
-                ->whereDate('created_at', $date->toDateString())
-                ->count();
+            $trendCounts[] = $dailyCounts[$date->toDateString()] ?? 0;
         }
+
+        // Query 3: Distribusi ketinggian air (GROUP BY water_level)
+        $waterRaw = FloodReport::where('village_id', $village->id)
+            ->selectRaw('water_level, COUNT(*) as aggregate')
+            ->groupBy('water_level')
+            ->pluck('aggregate', 'water_level');
 
         $waterLabels = [];
         $waterCounts = [];
         foreach (FloodReport::waterLevelLabels() as $key => $lbl) {
             $waterLabels[] = explode(' (', $lbl)[0];
-            $waterCounts[] = FloodReport::where('village_id', $village->id)
-                ->where('water_level', $key)
-                ->count();
+            $waterCounts[] = (int) ($waterRaw[$key] ?? 0);
         }
 
         $rasterBounds = \App\Services\SpatialVillageService::rasterBounds();
@@ -67,14 +95,21 @@ class VillageOperatorController extends Controller
     {
         $village = $this->operatorVillage($request);
 
+        $statusCounts = FloodReport::where('village_id', $village->id)
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
         $reports = FloodReport::with('reporter')
             ->where('village_id', $village->id)
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
             ->latest()
-            ->get();
+            ->paginate(20)
+            ->withQueryString();
 
         $selectedReport = $request->filled('report_id')
-            ? $reports->firstWhere('id', $request->integer('report_id'))
+            ? ($reports->getCollection()->firstWhere('id', $request->integer('report_id'))
+                ?? FloodReport::with('reporter')->where('village_id', $village->id)->find($request->integer('report_id')))
             : $reports->first();
 
         return view('desa.verifikasi', [
@@ -83,6 +118,8 @@ class VillageOperatorController extends Controller
             'selectedReport' => $selectedReport,
             'statusLabels' => FloodReport::statusLabels(),
             'waterLevels' => FloodReport::waterLevelLabels(),
+            'totalAllReports' => (int) $statusCounts->sum(),
+            'statusCounts' => $statusCounts,
         ]);
     }
 
@@ -90,8 +127,7 @@ class VillageOperatorController extends Controller
     {
         $village = $this->operatorVillage($request);
 
-        // Kunci akses hanya untuk laporan di desa tugas Operator Desa
-        if ($floodReport->village_id !== $village->id) {
+        if (! Gate::forUser($request->user())->allows('verify', $floodReport)) {
             abort(403, 'Operator Desa tidak diizinkan mengubah laporan desa lain.');
         }
 
@@ -103,32 +139,55 @@ class VillageOperatorController extends Controller
             'verifier_note' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $aiJson = $floodReport->ai_extracted_json ?? [];
-        if (isset($data['dusun'])) {
-            $aiJson['dusun'] = $data['dusun'] ?: 'Belum diketahui';
-        }
-        if (isset($data['rt_rw'])) {
-            $aiJson['rt_rw'] = $data['rt_rw'] ?: 'Belum diketahui';
-        }
+        $previousStatus = $floodReport->status;
+        $newStatus = $data['status'];
 
-        $floodReport->update([
-            'status' => $data['status'],
-            'water_level' => $data['water_level'] ?? $floodReport->water_level,
-            'ai_extracted_json' => $aiJson,
-            'verifier_note' => $data['verifier_note'] ?? null,
-            'verified_by' => $request->user()->id,
-            'verified_at' => in_array($data['status'], [FloodReport::STATUS_TERVERIFIKASI, FloodReport::STATUS_DITOLAK], true)
-                ? now()
-                : $floodReport->verified_at,
-        ]);
+        DB::transaction(function () use ($request, $floodReport, $village, $data, $newStatus): void {
+            $aiJson = $floodReport->ai_extracted_json ?? [];
+            if (array_key_exists('dusun', $data)) {
+                $aiJson['dusun'] = $data['dusun'] ?: 'Belum diketahui';
+            }
+            if (array_key_exists('rt_rw', $data)) {
+                $aiJson['rt_rw'] = $data['rt_rw'] ?: 'Belum diketahui';
+            }
 
-        AuditLog::record(
-            $request->user()->id,
-            'verify_report',
-            "Mengubah status laporan {$floodReport->report_code} menjadi {$data['status']}",
-            $floodReport,
-            ['village_id' => $village->id, 'status' => $data['status']]
-        );
+            $payload = [
+                'status' => $newStatus,
+                'water_level' => $data['water_level'] ?? $floodReport->water_level,
+                'ai_extracted_json' => $aiJson,
+                'verifier_note' => $data['verifier_note'] ?? null,
+                'verified_by' => $request->user()->id,
+            ];
+
+            if ($newStatus === FloodReport::STATUS_TERVERIFIKASI) {
+                $payload['verified_at'] = $floodReport->verified_at ?? now();
+                $payload['resolved_at'] = null;
+                $payload['resolved_by'] = null;
+            } elseif ($newStatus === FloodReport::STATUS_DITOLAK) {
+                $payload['verified_at'] = now();
+            } elseif ($newStatus === FloodReport::STATUS_SELESAI) {
+                $payload['verified_at'] = $floodReport->verified_at ?? now();
+                $payload['resolved_at'] = now();
+                $payload['resolved_by'] = $request->user()->id;
+            }
+
+            $floodReport->update($payload);
+
+            AuditLog::record(
+                $request->user()->id,
+                'verify_report',
+                "Mengubah status laporan {$floodReport->report_code} menjadi {$newStatus}",
+                $floodReport,
+                ['village_id' => $village->id, 'status' => $newStatus]
+            );
+        });
+
+        $this->mapCache->flushPublicMapCache();
+
+        $floodReport->load('reporter');
+        if ($floodReport->reporter && $previousStatus !== $newStatus) {
+            $floodReport->reporter->notify(new FloodReportStatusChangedNotification($floodReport, $previousStatus, $newStatus));
+        }
 
         FloodReport::flushPublicCaches($village->id);
 
@@ -149,36 +208,30 @@ class VillageOperatorController extends Controller
     {
         $village = $this->operatorVillage($request);
 
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'latitude' => ['required', 'numeric', 'between:-90,90'],
-            'longitude' => ['required', 'numeric', 'between:-180,180'],
-            'capacity' => ['required', 'integer', 'min:1'],
-            'occupancy' => ['required', 'integer', 'min:0'],
-            'status' => ['required', 'in:aktif,penuh,nonaktif'],
-        ]);
+        $data = $this->validatePosko($request);
 
         $post = EvacuationPost::create([
             'village_id' => $village->id,
             'name' => $data['name'],
+            'address' => $data['address'] ?? null,
+            'phone' => $data['phone'] ?? null,
             'latitude' => $data['latitude'],
             'longitude' => $data['longitude'],
             'capacity' => $data['capacity'],
             'occupancy' => $data['occupancy'],
             'status' => $data['status'],
+            'facilities_json' => $this->parseFacilities($request->input('facilities')),
             'updated_by' => $request->user()->id,
         ]);
 
         AuditLog::record(
             $request->user()->id,
-            'update_evacuation_post',
-            "Menambah/memperbarui posko evakuasi {$post->name} di {$village->name}",
+            'create_evacuation_post',
+            "Menambah posko evakuasi {$post->name} di {$village->name}",
             $post
         );
 
-        Cache::forget('assistant_ref_villages_v1');
-        Cache::forget('assistant_ref_villages_v2');
-        Cache::forget('assistant_ref_districts_v1');
+        $this->mapCache->flushPublicMapCache();
 
         return redirect()->route('desa.posko')->with('success', "Posko {$post->name} berhasil disimpan.");
     }
@@ -187,20 +240,24 @@ class VillageOperatorController extends Controller
     {
         $village = $this->operatorVillage($request);
 
-        if ($evacuationPost->village_id !== $village->id) {
+        if (! Gate::forUser($request->user())->allows('manage', $evacuationPost)) {
             abort(403, 'Operator Desa tidak diizinkan mengubah posko desa lain.');
         }
 
-        $data = $request->validate([
-            'capacity' => ['required', 'integer', 'min:1'],
-            'occupancy' => ['required', 'integer', 'min:0'],
-            'status' => ['required', 'in:aktif,penuh,nonaktif'],
-        ]);
+        $data = $this->validatePosko($request, isUpdate: true);
 
         $evacuationPost->update([
+            'name' => $data['name'] ?? $evacuationPost->name,
+            'address' => array_key_exists('address', $data) ? $data['address'] : $evacuationPost->address,
+            'phone' => array_key_exists('phone', $data) ? $data['phone'] : $evacuationPost->phone,
+            'latitude' => $data['latitude'] ?? $evacuationPost->latitude,
+            'longitude' => $data['longitude'] ?? $evacuationPost->longitude,
             'capacity' => $data['capacity'],
             'occupancy' => $data['occupancy'],
             'status' => $data['status'],
+            'facilities_json' => $request->has('facilities')
+                ? $this->parseFacilities($request->input('facilities'))
+                : $evacuationPost->facilities_json,
             'updated_by' => $request->user()->id,
         ]);
 
@@ -208,25 +265,38 @@ class VillageOperatorController extends Controller
             $request->user()->id,
             'update_evacuation_post',
             "Memperbarui posko evakuasi {$evacuationPost->name} di {$village->name}",
-            $evacuationPost,
-            ['capacity' => $data['capacity'], 'occupancy' => $data['occupancy'], 'status' => $data['status']]
+            $evacuationPost
         );
 
-        Cache::forget('assistant_ref_villages_v1');
-        Cache::forget('assistant_ref_villages_v2');
-        Cache::forget('assistant_ref_districts_v1');
+        $this->mapCache->flushPublicMapCache();
+        FloodReport::flushPublicCaches($village->id);
 
-        return redirect()->route('desa.posko')->with('success', "Kapasitas & status posko {$evacuationPost->name} berhasil diperbarui.");
+        return redirect()->route('desa.posko')->with('success', "Posko {$evacuationPost->name} berhasil diperbarui.");
     }
 
-    private function operatorVillage(Request $request): Village
+    public function poskoDestroy(Request $request, EvacuationPost $evacuationPost): RedirectResponse
     {
-        $village = $request->user()->village;
-        if (! $village) {
-            abort(403, 'Akun Operator Desa belum dikaitkan dengan desa tugas.');
+        $village = $this->operatorVillage($request);
+
+        if (! Gate::forUser($request->user())->allows('manage', $evacuationPost)) {
+            abort(403, 'Operator Desa tidak diizinkan menghapus posko desa lain.');
         }
 
-        return $village->load('district');
+        $name = $evacuationPost->name;
+        $postId = $evacuationPost->id;
+        $evacuationPost->delete();
+
+        AuditLog::record(
+            $request->user()->id,
+            'delete_evacuation_post',
+            "Menghapus posko evakuasi {$name} (ID: {$postId}) di {$village->name}",
+            null,
+            ['evacuation_post_id' => $postId, 'village_id' => $village->id]
+        );
+
+        $this->mapCache->flushPublicMapCache();
+
+        return redirect()->route('desa.posko')->with('success', "Posko {$name} berhasil dihapus.");
     }
 
     /**
@@ -240,29 +310,30 @@ class VillageOperatorController extends Controller
         $endDate = $request->input('end_date');
         $status = $request->input('status');
 
-        $query = FloodReport::with(['reporter', 'village.district'])
-            ->where('village_id', $village->id);
+        $baseQuery = FloodReport::where('village_id', $village->id)
+            ->when($startDate, fn ($q) => $q->whereDate('created_at', '>=', $startDate))
+            ->when($endDate, fn ($q) => $q->whereDate('created_at', '<=', $endDate))
+            ->when($status, fn ($q) => $q->where('status', $status));
 
-        if ($startDate) {
-            $query->whereDate('created_at', '>=', $startDate);
-        }
-        if ($endDate) {
-            $query->whereDate('created_at', '<=', $endDate);
-        }
-        if ($status) {
-            $query->where('status', $status);
-        }
+        // Hitung agregat sebelum paginasi agar kartu ringkasan tetap akurat untuk seluruh periode
+        $totalReports = (clone $baseQuery)->count();
+        $verifiedReports = (clone $baseQuery)->where('status', FloodReport::STATUS_TERVERIFIKASI)->count();
 
-        $reports = $query->latest('created_at')->get();
+        $topWaterKey = (clone $baseQuery)
+            ->selectRaw('water_level, COUNT(*) as aggregate')
+            ->groupBy('water_level')
+            ->orderByDesc('aggregate')
+            ->value('water_level');
 
-        $totalReports = $reports->count();
-        $verifiedReports = $reports->where('status', FloodReport::STATUS_TERVERIFIKASI)->count();
-
-        $waterLevelCounts = $reports->groupBy('water_level')->map->count();
-        $mostFrequentKey = $waterLevelCounts->sortDesc()->keys()->first();
-        $mostFrequentWaterLevel = $mostFrequentKey
-            ? (FloodReport::waterLevelLabels()[$mostFrequentKey] ?? $mostFrequentKey)
+        $mostFrequentWaterLevel = $topWaterKey
+            ? (FloodReport::waterLevelLabels()[$topWaterKey] ?? $topWaterKey)
             : 'Belum Ada';
+
+        $reports = (clone $baseQuery)
+            ->with(['reporter', 'village.district'])
+            ->latest('created_at')
+            ->paginate(25)
+            ->withQueryString();
 
         return view('desa.rekap', [
             'village' => $village,
@@ -276,5 +347,125 @@ class VillageOperatorController extends Controller
             'statusLabels' => FloodReport::statusLabels(),
             'waterLevels' => FloodReport::waterLevelLabels(),
         ]);
+    }
+
+    public function exportCsv(Request $request): StreamedResponse
+    {
+        $village = $this->operatorVillage($request);
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+        $status = $request->input('status');
+
+        $query = FloodReport::with(['reporter', 'verifier'])
+            ->where('village_id', $village->id)
+            ->when($startDate, fn ($q) => $q->whereDate('created_at', '>=', $startDate))
+            ->when($endDate, fn ($q) => $q->whereDate('created_at', '<=', $endDate))
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->orderBy('id');
+
+        $safeVillage = preg_replace('/[^a-z0-9\-_]+/i', '_', strtolower($village->name));
+        $filename = "rekap_desa_{$safeVillage}.csv";
+
+        return response()->streamDownload(function () use ($query): void {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, [
+                'Kode Laporan',
+                'Tanggal Lapor',
+                'Pelapor',
+                'Dusun',
+                'RT/RW',
+                'Tinggi Air',
+                'Status',
+                'Latitude',
+                'Longitude',
+                'Deskripsi',
+                'Catatan Petugas',
+            ]);
+
+            $query->chunk(200, function ($rows) use ($handle): void {
+                foreach ($rows as $r) {
+                    fputcsv($handle, [
+                        $this->sanitizeCsvCell($r->report_code),
+                        $this->sanitizeCsvCell($r->created_at?->toDateTimeString()),
+                        $this->sanitizeCsvCell($r->reporter?->name ?? 'Warga Sambas'),
+                        $this->sanitizeCsvCell($r->ai_extracted_json['dusun'] ?? '-'),
+                        $this->sanitizeCsvCell($r->ai_extracted_json['rt_rw'] ?? '-'),
+                        $this->sanitizeCsvCell($r->waterLevelLabel()),
+                        $this->sanitizeCsvCell($r->statusLabel()),
+                        $this->sanitizeCsvCell((string) $r->latitude),
+                        $this->sanitizeCsvCell((string) $r->longitude),
+                        $this->sanitizeCsvCell($r->description),
+                        $this->sanitizeCsvCell($r->verifier_note ?? '-'),
+                    ]);
+                }
+            });
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    private function operatorVillage(Request $request): Village
+    {
+        $village = $request->user()->village;
+        if (! $village) {
+            abort(403, 'Akun Operator Desa belum dikaitkan dengan desa tugas.');
+        }
+
+        return $village->load('district');
+    }
+
+    private function validatePosko(Request $request, bool $isUpdate = false): array
+    {
+        $coordRules = SpatialVillageService::coordinateRules();
+        $nameRule = ['required', 'string', 'max:150'];
+
+        if ($isUpdate) {
+            array_unshift($nameRule, 'sometimes');
+            if (isset($coordRules['latitude']) && is_array($coordRules['latitude'])) {
+                array_unshift($coordRules['latitude'], 'sometimes');
+            }
+            if (isset($coordRules['longitude']) && is_array($coordRules['longitude'])) {
+                array_unshift($coordRules['longitude'], 'sometimes');
+            }
+        }
+
+        return $request->validate(array_merge([
+            'name' => $nameRule,
+            'address' => ['nullable', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'capacity' => ['required', 'integer', 'min:1'],
+            'occupancy' => ['required', 'integer', 'min:0', 'lte:capacity'],
+            'status' => ['required', 'in:aktif,penuh,nonaktif'],
+            'facilities' => ['nullable'],
+        ], $coordRules), [
+            'latitude.between' => 'Koordinat lintang posko harus berada di wilayah Kabupaten Sambas.',
+            'longitude.between' => 'Koordinat bujur posko harus berada di wilayah Kabupaten Sambas.',
+            'occupancy.lte' => 'Jumlah pengungsi terisi tidak boleh melebihi kapasitas posko.',
+        ]);
+    }
+
+    private function parseFacilities(mixed $raw): array
+    {
+        if (is_array($raw)) {
+            return array_values(array_filter(array_map(fn ($v) => trim((string) $v), $raw), fn ($v) => $v !== ''));
+        }
+
+        if (is_string($raw)) {
+            return array_values(array_filter(array_map('trim', explode(',', $raw)), fn ($v) => $v !== ''));
+        }
+
+        return [];
+    }
+
+    private function sanitizeCsvCell(?string $value): string
+    {
+        $str = (string) ($value ?? '');
+        if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $str;
+        }
+
+        return $str;
     }
 }

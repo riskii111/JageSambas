@@ -392,7 +392,7 @@
                 <!-- CTA "+ Lapor Banjir" -->
                 <button type="button" 
                         onclick="bukaModalGuest()" 
-                        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F5E83] hover:bg-[#1786B4] text-[#E1F2FA] font-black text-xs shadow-sm transition-all cursor-pointer border border-[#98D5EE]/35">
+                        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F5E83] hover:bg-[#1786B4] text-[#E1F2FA] hover:text-white font-black text-xs shadow-sm transition-all duration-200 cursor-pointer border border-[#98D5EE]/35 hover:border-[#98D5EE]/75">
                     <svg class="w-4 h-4 text-[#E1F2FA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                     </svg>
@@ -401,13 +401,13 @@
 
                 <!-- Tombol Masuk -->
                 <a href="{{ route('login') }}" 
-                   class="px-3.5 py-2 rounded-xl bg-[#0A3C55] hover:bg-[#04202E] text-[#E1F2FA] text-xs font-extrabold transition-all border border-[#98D5EE]/35">
+                   class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl border text-xs font-extrabold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#98D5EE]/60 {{ request()->routeIs('login') ? 'bg-[#E1F2FA] text-[#04202E] border-[#E1F2FA] shadow-sm' : 'bg-[#0A3C55]/90 text-[#E1F2FA] border-[#98D5EE]/45 hover:bg-[#1786B4] hover:text-white hover:border-[#98D5EE] hover:shadow-sm' }}">
                     Masuk
                 </a>
 
                 <!-- Tombol Daftar -->
                 <a href="{{ route('register') }}" 
-                   class="hidden sm:inline-block px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#E1F2FA] border border-white/20 text-xs font-bold transition-all">
+                   class="hidden sm:inline-flex items-center justify-center px-3.5 py-2 rounded-xl border text-xs transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#98D5EE]/60 {{ request()->routeIs('register') ? 'bg-[#E1F2FA] text-[#04202E] border-[#E1F2FA] font-extrabold shadow-sm' : 'bg-white/15 text-[#E1F2FA] border-[#98D5EE]/40 font-bold hover:bg-[#E1F2FA] hover:text-[#04202E] hover:border-[#E1F2FA] hover:shadow-sm' }}">
                     Daftar
                 </a>
             </div>
@@ -752,8 +752,124 @@
                     </div>
                 </a>
             @endif
+
+            @php
+                $unreadNotifCount = auth()->user()->unreadNotifications()->count();
+                $navActiveClass = auth()->user()->isOperatorDesa()
+                    ? 'bg-gradient-to-r from-[#35ACBE] to-[#258B9B] text-white ring-1 ring-[#7DE2DF]/50 active-glow font-bold shadow-md'
+                    : (auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin'
+                        ? 'bg-[#3A539F] text-white ring-1 ring-[#C2CCDF]/60 font-bold shadow-md'
+                        : 'bg-[#5A7A9A]/40 text-white ring-1 ring-[#69BFEF]/60 font-bold');
+                $navIdleClass = auth()->user()->isOperatorDesa()
+                    ? 'text-slate-300 hover:text-white hover:bg-white/10'
+                    : (auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin'
+                        ? 'text-[#C2CCDF] hover:text-white hover:bg-white/10'
+                        : 'text-[#EFF0F0]/75 hover:text-white hover:bg-white/10');
+                $popupBoxClass = auth()->user()->isOperatorDesa()
+                    ? 'bg-[#1A1D2E] text-[#F9FAFB] border-[#7DE2DF]/40'
+                    : (auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin'
+                        ? 'bg-[#1F2C5D] text-white border-[#C2CCDF]/50'
+                        : 'bg-[#151C4B] text-[#EFF0F0] border-[#69BFEF]/45');
+                $popupArrowClass = auth()->user()->isOperatorDesa()
+                    ? 'border-r-[#1A1D2E]'
+                    : (auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin'
+                        ? 'border-r-[#1F2C5D]'
+                        : 'border-r-[#151C4B]');
+                $dividerClass = auth()->user()->isOperatorDesa()
+                    ? 'bg-[#7DE2DF]/20'
+                    : (auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin'
+                        ? 'bg-[#C2CCDF]/25'
+                        : 'bg-[#69BFEF]/20');
+            @endphp
+
+            <div class="w-full h-px {{ $dividerClass }} my-1"></div>
+
+            <!-- Notifikasi -->
+            <a href="{{ route('notifications.index') }}"
+               class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('notifications.*') ? $navActiveClass : $navIdleClass }}"
+               title="Notifikasi">
+                <div class="sidebar-icon-box relative shrink-0">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
+                    @if($unreadNotifCount > 0)
+                        <span class="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
+                    @endif
+                </div>
+                <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden flex items-center gap-1.5">
+                    <span>Notifikasi</span>
+                    @if($unreadNotifCount > 0)
+                        <span class="px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-black leading-none">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
+                    @endif
+                </div>
+                <div class="sidebar-popup">
+                    <div class="{{ $popupBoxClass }} text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border relative">
+                        <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid {{ $popupArrowClass }} border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                        <span>Notifikasi{{ $unreadNotifCount > 0 ? " ({$unreadNotifCount})" : '' }}</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Profil & Kata Sandi -->
+            <a href="{{ route('profile.edit') }}"
+               class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('profile.*') ? $navActiveClass : $navIdleClass }}"
+               title="Profil & Sandi">
+                <div class="sidebar-icon-box shrink-0">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                    </svg>
+                </div>
+                <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
+                    <span>Profil &amp; Sandi</span>
+                </div>
+                <div class="sidebar-popup">
+                    <div class="{{ $popupBoxClass }} text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border relative">
+                        <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid {{ $popupArrowClass }} border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                        <span>Profil &amp; Sandi</span>
+                    </div>
+                </div>
+            </a>
         </nav>
     </aside>
+
+    <!-- HEADER MOBILE KHUSUS PENGGUNA LOGIN (NOTIFIKASI & PROFIL) -->
+    <header class="md:hidden w-full rounded-2xl px-3.5 py-2.5 text-white shadow-md flex items-center justify-between gap-3 no-print"
+            @if(auth()->user()->isOperatorDesa())
+                style="background: linear-gradient(135deg, #1A1D2E 0%, #111320 100%); border: 1px solid rgba(125, 226, 223, 0.25);"
+            @elseif(auth()->user()->isAdminBpbd())
+                style="background: linear-gradient(135deg, #1F2C5D 0%, #162047 100%); border: 1px solid rgba(194, 204, 223, 0.25);"
+            @else
+                style="background: linear-gradient(135deg, #151C4B 0%, #0E1438 100%); border: 1px solid rgba(105, 191, 239, 0.25);"
+            @endif>
+        <a href="{{ route('public.map') }}" class="flex items-center gap-2 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-white p-1 flex items-center justify-center shrink-0">
+                <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
+            </div>
+            <div class="truncate">
+                <span class="font-extrabold text-xs tracking-tight block leading-tight">JageSambas</span>
+                <span class="text-[10px] opacity-80 block leading-none truncate">{{ auth()->user()->name }}</span>
+            </div>
+        </a>
+        <div class="flex items-center gap-2 shrink-0">
+            <a href="{{ route('notifications.index') }}"
+               class="relative w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors {{ request()->routeIs('notifications.*') ? 'ring-1 ring-white/70 bg-white/20' : '' }}"
+               title="Notifikasi">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
+                @if($unreadNotifCount > 0)
+                    <span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
+                @endif
+            </a>
+            <a href="{{ route('profile.edit') }}"
+               class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors {{ request()->routeIs('profile.*') ? 'ring-1 ring-white/70 bg-white/20' : '' }}"
+               title="Profil & Sandi">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+            </a>
+        </div>
+    </header>
     @endauth
 
     <!-- AREA KONTEN UTAMA: MELEBAR PENUH DI DESKTOP PADA MODE GUEST (TANPA SIDEBAR) -->
@@ -763,6 +879,13 @@
             <div class="rounded-2xl bg-[#E3EED4] border border-[#AEC3B0] text-[#0F2A1D] px-4 py-3 text-sm font-semibold shadow-sm flex items-center justify-between">
                 <span>{{ session('success') }}</span>
                 <button onclick="this.parentElement.remove()" class="text-[#375534] hover:text-black font-bold">&times;</button>
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="rounded-2xl bg-red-50 border border-red-200 text-red-800 px-4 py-3 text-sm font-semibold shadow-sm flex items-center justify-between">
+                <span>{{ session('error') }}</span>
+                <button onclick="this.parentElement.remove()" class="text-red-600 hover:text-red-900 font-bold">&times;</button>
             </div>
         @endif
 

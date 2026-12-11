@@ -13,6 +13,15 @@ class FloodReport extends Model
     public const STATUS_PERBAIKAN = 'memerlukan_perbaikan';
     public const STATUS_TERVERIFIKASI = 'terverifikasi';
     public const STATUS_DITOLAK = 'ditolak';
+    public const STATUS_SELESAI = 'selesai';
+
+    public const WATER_LEVEL_RANK = [
+        'tidak_yakin' => 0,
+        'mata_kaki' => 1,
+        'selutut' => 2,
+        'sepinggang' => 3,
+        'sedada_plus' => 4,
+    ];
 
     protected $fillable = [
         'report_code',
@@ -29,6 +38,8 @@ class FloodReport extends Model
         'verifier_note',
         'verified_by',
         'verified_at',
+        'resolved_at',
+        'resolved_by',
     ];
 
     protected function casts(): array
@@ -37,6 +48,7 @@ class FloodReport extends Model
             'ai_extracted_json' => 'array',
             'is_duplicate_suspected' => 'boolean',
             'verified_at' => 'datetime',
+            'resolved_at' => 'datetime',
             'latitude' => 'float',
             'longitude' => 'float',
         ];
@@ -57,6 +69,43 @@ class FloodReport extends Model
         return $this->belongsTo(User::class, 'verified_by');
     }
 
+    public function resolver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'resolved_by');
+    }
+
+    public function scopeActiveOnMap($query)
+    {
+        return $query->where('status', self::STATUS_TERVERIFIKASI)
+            ->whereNull('resolved_at')
+            ->where('updated_at', '>=', now()->subHours(72));
+    }
+
+    public static function maxWaterLevel(iterable $levels): ?string
+    {
+        $bestLevel = null;
+        $bestRank = -1;
+
+        foreach ($levels as $level) {
+            if (! is_string($level) || $level === '') {
+                continue;
+            }
+
+            $rank = self::WATER_LEVEL_RANK[$level] ?? match ($level) {
+                'sedada' => 4,
+                'di_atas_kepala' => 5,
+                default => -1,
+            };
+
+            if ($rank > $bestRank) {
+                $bestRank = $rank;
+                $bestLevel = $level;
+            }
+        }
+
+        return $bestLevel;
+    }
+
     public static function statusLabels(): array
     {
         return [
@@ -65,6 +114,7 @@ class FloodReport extends Model
             self::STATUS_PERBAIKAN => 'Memerlukan Perbaikan',
             self::STATUS_TERVERIFIKASI => 'Terverifikasi',
             self::STATUS_DITOLAK => 'Ditolak',
+            self::STATUS_SELESAI => 'Selesai (Surut)',
         ];
     }
 

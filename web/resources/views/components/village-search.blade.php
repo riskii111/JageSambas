@@ -10,6 +10,7 @@
     $placeholder = $placeholder ?? 'Cari desa di Kab. Sambas...';
     $theme = $theme ?? 'guest'; // guest | warga | bpbd
     $onSelectJs = $onSelect ?? null;
+    $clearOnLoad = $clearOnLoad ?? ($selectedId === null || $selectedId === '');
 
     // Normalisasi koleksi desa dari $villages atau $districts (khusus wilayah Kab. Sambas)
     $normalizedVillages = collect();
@@ -103,6 +104,7 @@
      data-vs-autosubmit="{{ $autoSubmit ? '1' : '0' }}"
      data-vs-allowempty="{{ $allowEmpty ? '1' : '0' }}"
      data-vs-showcode="{{ $showCode ? '1' : '0' }}"
+     data-vs-clearonload="{{ $clearOnLoad ? '1' : '0' }}"
      data-vs-onselect="{{ $onSelectJs ?? '' }}"
      data-vs-item-hover="{{ $themeStyles['itemHover'] }}"
      data-vs-item-active="{{ $themeStyles['itemActive'] }}"
@@ -487,6 +489,11 @@
             });
         }
 
+        // Pastikan kotak pencarian selalu kosong saat masuk/kembali ke halaman (termasuk bfcache browser)
+        if (root.dataset.vsClearonload === '1') {
+            setSelection(null, false);
+        }
+
         // Helper eksternal bila JS halaman lain ingin set village secara terprogram
         root._setVillageById = function (id) {
             const found = villages.find(v => v.id === parseInt(id, 10));
@@ -494,8 +501,25 @@
         };
     }
 
+    function clearMarkedSearches() {
+        document.querySelectorAll('.jage-village-search[data-vs-clearonload="1"]').forEach(root => {
+            const input = root.querySelector('.jage-vs-input');
+            const hidden = root.querySelector('.jage-vs-hidden');
+            const clearBtn = root.querySelector('.jage-vs-clear');
+            const dropdown = root.querySelector('.jage-vs-dropdown');
+            if (input) input.value = '';
+            if (hidden) hidden.value = '';
+            if (clearBtn) clearBtn.classList.add('hidden');
+            if (dropdown) dropdown.classList.add('hidden');
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.jage-village-search').forEach(initVillageSearch);
+    });
+
+    window.addEventListener('pageshow', function () {
+        clearMarkedSearches();
     });
 })();
 </script>

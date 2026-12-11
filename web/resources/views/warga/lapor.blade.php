@@ -5,6 +5,7 @@
 @push('head')
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="{{ asset('js/sambas-map-guard.js') }}"></script>
 <style>
     .maplibregl-popup-content {
         border-radius: 14px !important;
@@ -55,7 +56,7 @@
                     'id' => 'village-select',
                     'name' => 'village_id',
                     'districts' => $districts,
-                    'selected' => old('village_id') ?? $defaultVillageId,
+                    'selected' => old('village_id'),
                     'required' => true,
                     'theme' => 'warga',
                     'placeholder' => 'Cari nama desa di Kabupaten Sambas...',
@@ -420,6 +421,8 @@
 <script>
 let miniMap = null;
 let reportMarker = null;
+let lastValidLat = 1.2195;
+let lastValidLng = 109.1705;
 const laporFloodMarkers = [];
 const laporPoskoMarkers = [];
 const laporDistrictMarkers = [];
@@ -536,13 +539,27 @@ function syncUserAvatar() {
 function updateCoords(lat, lng, fly = false) {
     const numLat = Number(lat);
     const numLng = Number(lng);
-    const latFormatted = numLat.toFixed(6);
-    const lngFormatted = numLng.toFixed(6);
-
     const latInput = document.getElementById('lat-input');
     const lngInput = document.getElementById('lng-input');
     const pLat = document.getElementById('preview-lat');
     const pLng = document.getElementById('preview-lng');
+
+    if (!SambasMapGuard.isPointInSambas(numLng, numLat)) {
+        const fallbackLat = Number(lastValidLat).toFixed(6);
+        const fallbackLng = Number(lastValidLng).toFixed(6);
+        if (latInput) latInput.value = fallbackLat;
+        if (lngInput) lngInput.value = fallbackLng;
+        if (pLat) pLat.textContent = fallbackLat;
+        if (pLng) pLng.textContent = fallbackLng;
+        if (reportMarker) reportMarker.setLngLat([lastValidLng, lastValidLat]);
+        SambasMapGuard.notifyOutsideSambas('Titik lokasi harus berada di dalam wilayah Kabupaten Sambas.');
+        return false;
+    }
+
+    lastValidLat = numLat;
+    lastValidLng = numLng;
+    const latFormatted = numLat.toFixed(6);
+    const lngFormatted = numLng.toFixed(6);
 
     if (latInput) latInput.value = latFormatted;
     if (lngInput) lngInput.value = lngFormatted;
@@ -564,6 +581,7 @@ function updateCoords(lat, lng, fly = false) {
     if (miniMap && fly) {
         miniMap.flyTo({ center: [numLng, numLat], zoom: 14, speed: 1.2 });
     }
+    return true;
 }
 
 function setGpsDetectStatus(msg, isOk) {
@@ -613,6 +631,11 @@ function ambilGps() {
     navigator.geolocation.getCurrentPosition(
         async pos => {
             if (btn) btn.classList.remove('animate-pulse');
+            const insideSambas = await SambasMapGuard.isPointInSambasAsync(pos.coords.longitude, pos.coords.latitude);
+            if (!insideSambas) {
+                SambasMapGuard.notifyOutsideSambas('Lokasi GPS Anda berada di luar wilayah Kabupaten Sambas. Silakan pilih titik di dalam peta Kabupaten Sambas.');
+                return;
+            }
             updateCoords(pos.coords.latitude, pos.coords.longitude, true);
             await detectAndSyncVillage(pos.coords.latitude, pos.coords.longitude);
         },
@@ -684,11 +707,14 @@ document.addEventListener('DOMContentLoaded', () => {
     syncUserAvatar();
     // Posisikan kontainer peta sesuai viewport mobile/desktop SEBELUM inisialisasi WebGL
     placeMapCard();
+    SambasMapGuard.loadBoundary();
 
     const latInput = document.getElementById('lat-input');
     const lngInput = document.getElementById('lng-input');
     let initLat = parseFloat(latInput?.value) || {{ (float) ($defaultLat ?? 1.2195) }};
     let initLng = parseFloat(lngInput?.value) || {{ (float) ($defaultLng ?? 109.1705) }};
+    lastValidLat = initLat;
+    lastValidLng = initLng;
     const initSvLink = document.getElementById('lapor-streetview-link');
     if (initSvLink && window.jageStreetViewUrl) {
         initSvLink.href = window.jageStreetViewUrl(initLat, initLng);
@@ -700,7 +726,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Inisialisasi Peta Mini MapLibre Multi-Layer
     if (typeof maplibregl !== 'undefined') {
-        miniMap = new maplibregl.Map({
+        miniMap = new maplibregl.Map(SambasMapGuard.getMapOptions({
             container: 'mini-map',
             style: {
                 version: 8,
@@ -730,7 +756,8 @@ document.addEventListener('DOMContentLoaded', () => {
             center: [initLng, initLat],
             zoom: 13,
             maxZoom: 20
-        });
+        }));
+        SambasMapGuard.applyMask(miniMap);
 
         miniMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
@@ -903,12 +930,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const lat = parseFloat(latInput.value);
         const lng = parseFloat(lngInput.value);
         if (!isNaN(lat) && !isNaN(lng)) {
-            updateCoords(lat, lng, false);
-            if (miniMap) miniMap.panTo([lng, lat]);
+            if (updateCoords(lat, lng, false) && miniMap) {
+                miniMap.panTo([lng, lat]);
+            }
         }
     };
-    if (latInput) latInput.addEventListener('input', handleManualInput);
-    if (lngInput) lngInput.addEventListener('input', handleManualInput);
+    if (latInput) latInput.addEventListener('change', handleManualInput);
+    if (lngInput) lngInput.addEventListener('change', handleManualInput);
 
     // Saat ganti desa lewat pencarian desa Kab. Sambas, pusatkan peta ke koordinat desa terpilih
     const villageSelect = document.getElementById('village-select');

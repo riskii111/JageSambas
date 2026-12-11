@@ -2,6 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\EvacuationPost;
+use App\Models\FloodReport;
+use App\Policies\EvacuationPostPolicy;
+use App\Policies\FloodReportPolicy;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +27,33 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        RateLimiter::for('auth-login', function (Request $request) {
+            return Limit::perMinute(10)->by(strtolower((string) $request->input('email')) . '|' . $request->ip());
+        });
+
+        RateLimiter::for('auth-register', function (Request $request) {
+            return Limit::perMinute(5)->by($request->ip());
+        });
+
+        RateLimiter::for('auth-otp', function (Request $request) {
+            $identifier = $request->session()->get('otp_user_id') ?: $request->ip();
+
+            return Limit::perMinute(6)->by($identifier . '|' . $request->ip());
+        });
+
+        RateLimiter::for('report-submit', function (Request $request) {
+            return Limit::perHour(10)->by((string) ($request->user()?->id ?: $request->ip()));
+        });
+
+        RateLimiter::for('public-api', function (Request $request) {
+            return Limit::perMinute(60)->by($request->ip());
+        });
+
+        RateLimiter::for('spatial-detect', function (Request $request) {
+            return Limit::perMinute(60)->by($request->ip());
+        });
+
+        Gate::policy(FloodReport::class, FloodReportPolicy::class);
+        Gate::policy(EvacuationPost::class, EvacuationPostPolicy::class);
     }
 }

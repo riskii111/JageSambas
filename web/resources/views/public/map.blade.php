@@ -5,6 +5,7 @@
 @push('head')
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="{{ asset('js/sambas-map-guard.js') }}"></script>
 <style>
     .maplibregl-popup-content {
         border-radius: 16px !important;
@@ -767,6 +768,12 @@ function geolocateMe() {
         async (position) => {
             if (btn) btn.classList.remove('animate-pulse');
             const { latitude, longitude } = position.coords;
+            const insideSambas = await SambasMapGuard.isPointInSambasAsync(longitude, latitude);
+            if (!insideSambas) {
+                SambasMapGuard.notifyOutsideSambas('Lokasi GPS Anda terdeteksi di luar wilayah Kabupaten Sambas. Peta hanya menampilkan area Kabupaten Sambas.');
+                showGpsBanner('📍 Lokasi GPS Anda di luar Kab. Sambas — peta tetap menampilkan Kab. Sambas.', [longitude, latitude]);
+                return;
+            }
 
             let popupHtml = `<div style="font-size:12px;color:#0F2A1D;"><strong>📍 Lokasi GPS Anda</strong><br><span style="font-family:monospace;font-size:11px;">${latitude.toFixed(5)}, ${longitude.toFixed(5)}</span></div>`;
             let outsideSambas = false;
@@ -868,7 +875,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     refreshAllAvatars();
     if (typeof maplibregl === 'undefined') return;
 
-    const map = new maplibregl.Map({
+    const map = new maplibregl.Map(SambasMapGuard.getMapOptions({
         container: 'public-map',
         style: {
             version: 8,
@@ -898,7 +905,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         center: initialMapCenter,
         zoom: initialMapZoom,
         maxZoom: 20
-    });
+    }));
+    SambasMapGuard.applyMask(map);
 
     // Simpan referensi peta global untuk navigasi GPS & Rute Evakuasi
     window.jageMap = map;

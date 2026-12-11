@@ -18,6 +18,9 @@ class EvacuationPost extends Model
         'status',
         'access_mode',
         'source_note',
+        'address',
+        'phone',
+        'facilities_json',
         'route_geojson',
         'updated_by',
     ];
@@ -26,8 +29,11 @@ class EvacuationPost extends Model
     {
         return [
             'route_geojson' => 'array',
+            'facilities_json' => 'array',
             'latitude' => 'float',
             'longitude' => 'float',
+            'capacity' => 'integer',
+            'occupancy' => 'integer',
         ];
     }
 
