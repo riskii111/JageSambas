@@ -327,30 +327,31 @@ class JageSambasRbacTest extends TestCase
         $this->assertNull($user->fresh()->otp_code);
     }
 
-    public function test_officer_login_requires_matching_official_officer_id(): void
+    public function test_officer_can_login_with_email_and_password_without_officer_id(): void
     {
-        // Petugas login tanpa officer_id -> ditolak
+        // Password salah -> ditolak
         $this->post('/login', [
             'email' => 'bpbd@test.local',
-            'password' => 'password',
-        ])->assertSessionHasErrors('officer_id');
+            'password' => 'salah-password',
+        ])->assertSessionHasErrors('email');
         $this->assertGuest();
 
-        // Petugas login dengan officer_id salah -> ditolak
+        // Admin BPBD login pakai email + password saja (tanpa officer_id) -> berhasil
         $this->post('/login', [
             'email' => 'bpbd@test.local',
             'password' => 'password',
-            'officer_id' => 'NIP-SEMBARANG-999',
-        ])->assertSessionHasErrors('officer_id');
-        $this->assertGuest();
-
-        // Petugas login dengan officer_id resmi yang sesuai -> berhasil
-        $this->post('/login', [
-            'email' => 'bpbd@test.local',
-            'password' => 'password',
-            'officer_id' => 'PUSDALOPS-6101-001',
         ])->assertRedirect('/bpbd/dashboard');
         $this->assertAuthenticatedAs($this->adminBpbd);
+
+        $this->post('/logout');
+        $this->assertGuest();
+
+        // Operator Desa login pakai email + password saja (tanpa officer_id) -> berhasil
+        $this->post('/login', [
+            'email' => 'op.tebas@test.local',
+            'password' => 'password',
+        ])->assertRedirect(route('desa.dashboard'));
+        $this->assertAuthenticatedAs($this->operatorTebas);
     }
 
     public function test_officer_registration_requires_valid_bpbd_agency_code(): void

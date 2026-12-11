@@ -55,7 +55,7 @@
                     'id' => 'village-select',
                     'name' => 'village_id',
                     'districts' => $districts,
-                    'selected' => old('village_id') ?? $defaultVillageId,
+                    'selected' => old('village_id'),
                     'required' => true,
                     'theme' => 'warga',
                     'placeholder' => 'Cari nama desa di Kabupaten Sambas...',

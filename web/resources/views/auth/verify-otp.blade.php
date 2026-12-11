@@ -30,7 +30,7 @@
                 <div class="bg-[#E1F2FA]/65 border border-[#98D5EE] rounded-xl p-3.5 text-xs text-[#04202E]">
                     <span class="font-bold uppercase tracking-wider text-[10px] text-[#0F5E83] block">ID Petugas Resmi Anda ({{ $user->roleLabel() }})</span>
                     <span class="font-mono-num text-sm font-extrabold text-[#04202E] mt-1 block">{{ $user->officer_id }}</span>
-                    <span class="text-[11px] text-[#0A3C55] mt-0.5 block">Catat ID Petugas ini untuk digunakan saat masuk melalui Tab Petugas Desa / BPBD.</span>
+                    <span class="text-[11px] text-[#0A3C55] mt-0.5 block">ID Petugas Resmi ini tercatat sebagai identitas verifikasi akun petugas Anda.</span>
                 </div>
             @endif
 
