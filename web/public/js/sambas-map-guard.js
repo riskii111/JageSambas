@@ -213,8 +213,18 @@
 
         // Pastikan layer vektor overlay & pin desa banjir berada di atas mask & garis batas
         const vectorOverlays = [
+            'sungai-osm-casing',
+            'sungai-osm-main',
+            'bpbd-sungai-casing',
+            'bpbd-sungai-main',
+            'desa-sungai-casing',
+            'desa-sungai-main',
             'batas-das-fill',
             'batas-das-line',
+            'bpbd-das-fill',
+            'bpbd-das-line',
+            'desa-das-fill',
+            'desa-das-line',
             'evac-route-casing',
             'evac-route-line',
             'village-points-circle',

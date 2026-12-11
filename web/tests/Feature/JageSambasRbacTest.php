@@ -1328,6 +1328,19 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('Titik Pilihan di Peta', $desaHtml);
         $this->assertStringContainsString('jageAddOsmRiverLayers', $desaHtml);
         $this->assertStringContainsString('BIG Skala 1:10.000', $desaHtml);
+        $escDeclPos = strpos($desaHtml, 'const escDesaPopup');
+        $escCallPos = strpos($desaHtml, 'escDesaPopup(');
+        $this->assertNotFalse($escDeclPos);
+        $this->assertNotFalse($escCallPos);
+        $this->assertLessThan($escCallPos, $escDeclPos, 'Deklarasi const escDesaPopup harus berada sebelum pemanggilannya agar tombol Operator Desa tidak crash (TDZ).');
+
+        $districtsSeed = json_decode((string) file_get_contents(public_path('data/districts_seed.json')), true) ?: [];
+        $this->assertCount(19, $districtsSeed);
+        foreach ($districtsSeed as $dRow) {
+            $this->assertNotEmpty($dRow['das_zone'] ?? null);
+            $this->assertGreaterThan(0, (int) ($dRow['population_total'] ?? 0));
+            $this->assertGreaterThan(0, (int) ($dRow['disability_total'] ?? 0));
+        }
 
         $bpbdHtml = $pages[4];
         $this->assertStringContainsString('Titik Pilihan di Peta', $bpbdHtml);

@@ -6,7 +6,10 @@
     "latitude": 1.045706,
     "longitude": 108.974187,
     "coord_source": "osm_kantor_camat",
-    "coord_note": "Kantor Kecamatan Selakau"
+    "coord_note": "Kantor Kecamatan Selakau",
+    "population_total": 38926,
+    "disability_total": 51,
+    "das_zone": "pesisir"
   },
   {
     "code": "ID6101011",
@@ -15,7 +18,10 @@
     "latitude": 1.060501,
     "longitude": 109.090186,
     "coord_source": "osm_kantor_camat",
-    "coord_note": "Kantor Kecamatan Selakau Timur"
+    "coord_note": "Kantor Kecamatan Selakau Timur",
+    "population_total": 13708,
+    "disability_total": 7,
+    "das_zone": "pesisir"
   },
   {
     "code": "ID6101020",
@@ -24,7 +30,10 @@
     "latitude": 1.175823,
     "longitude": 108.973611,
     "coord_source": "osm_kantor_camat",
-    "coord_note": "Kantor Camat Pemangkat"
+    "coord_note": "Kantor Camat Pemangkat",
+    "population_total": 52756,
+    "disability_total": 56,
+    "das_zone": "pesisir"
   },
   {
     "code": "ID6101021",
@@ -33,7 +42,10 @@
     "latitude": 1.197243,
     "longitude": 109.055472,
     "coord_source": "osm_kantor_camat",
-    "coord_note": "Kantor Bea Cukai Sintete"
+    "coord_note": "Kantor Bea Cukai Sintete",
+    "population_total": 30624,
+    "disability_total": 28,
+    "das_zone": "tengah_hilir"
   },
   {
     "code": "ID6101022",
@@ -42,7 +54,10 @@
     "latitude": 1.116794,
     "longitude": 109.024524,
     "coord_source": "osm_kantor_camat",
-    "coord_note": "Kantor Kecamatan Salatiga"
+    "coord_note": "Kantor Kecamatan Salatiga",
+    "population_total": 19687,
+    "disability_total": 27,
+    "das_zone": "tengah_hilir"
   },
   {
     "code": "ID6101030",
@@ -51,7 +66,10 @@
     "latitude": 1.222093,
     "longitude": 109.138413,
     "coord_source": "osm_kantor_camat",
-    "coord_note": "Kantor Kecamatan Tebas"
+    "coord_note": "Kantor Kecamatan Tebas",
+    "population_total": 82753,
+    "disability_total": 94,
+    "das_zone": "tengah_hilir"
   },
   {
     "code": "ID6101031",
@@ -60,7 +78,10 @@
     "latitude": 1.268971,
     "longitude": 109.124255,
     "coord_source": "osm_kantor_camat",
-    "coord_note": "Kantor Kecamatan Tekarang"
+    "coord_note": "Kantor Kecamatan Tekarang",
+    "population_total": 18531,
+    "disability_total": 23,
+    "das_zone": "tengah_hilir"
   },
   {
     "code": "ID6101040",
@@ -69,7 +90,10 @@
     "latitude": 1.361953,
     "longitude": 109.317406,
     "coord_source": "ibu_kota_desa",
-    "coord_note": "Dalam Kaum"
+    "coord_note": "Dalam Kaum",
+    "population_total": 61195,
+    "disability_total": 136,
+    "das_zone": "tengah_hilir"
   },
   {
     "code": "ID6101041",
@@ -78,7 +102,10 @@
     "latitude": 1.151871,
     "longitude": 109.474552,
     "coord_source": "osm_kantor_camat",
-    "coord_note": "Kantor Kecamatan Subah"
+    "coord_note": "Kantor Kecamatan Subah",
+    "population_total": 25033,
+    "disability_total": 24,
+    "das_zone": "hulu"
   },
   {
     "code": "ID6101042",
@@ -87,7 +114,10 @@
     "latitude": 1.282961,
     "longitude": 109.221397,
     "coord_source": "osm_kantor_camat",
-    "coord_note": "Kantor Kecamatan Sebawi"
+    "coord_note": "Kantor Kecamatan Sebawi",
+    "population_total": 21534,
+    "disability_total": 17,
+    "das_zone": "tengah_hilir"
   },
   {
     "code": "ID6101043",
@@ -96,7 +126,10 @@
     "latitude": 1.400703,
     "longitude": 109.382595,
     "coord_source": "osm_kantor_camat",
-    "coord_note": "Kantor Kecamatan Sajad"
+    "coord_note": "Kantor Kecamatan Sajad",
+    "population_total": 14401,
+    "disability_total": 13,
+    "das_zone": "tengah_hilir"
   },
   {
     "code": "ID6101050",
@@ -105,7 +138,10 @@
     "latitude": 1.31793,
     "longitude": 109.04827,
     "coord_source": "osm_kantor_camat",
-    "coord_note": "Kantor Kecamatan Jawai"
+    "coord_note": "Kantor Kecamatan Jawai",
+    "population_total": 48986,
+    "disability_total": 28,
+    "das_zone": "pesisir"
   },
   {
     "code": "ID6101051",
@@ -114,7 +150,10 @@
     "latitude": 1.267486,
     "longitude": 109.019312,
     "coord_source": "osm_kantor_camat",
-    "coord_note": "Kantor Kecamatan Jawai Selatan"
+    "coord_note": "Kantor Kecamatan Jawai Selatan",
+    "population_total": 21970,
+    "disability_total": 25,
+    "das_zone": "pesisir"
   },
   {
     "code": "ID6101060",
@@ -123,7 +162,10 @@
     "latitude": 1.470111,
     "longitude": 109.218421,
     "coord_source": "ibu_kota_desa",
-    "coord_note": "Sekura"
+    "coord_note": "Sekura",
+    "population_total": 77324,
+    "disability_total": 58,
+    "das_zone": "tengah_hilir"
   },
   {
     "code": "ID6101061",
@@ -132,7 +174,10 @@
     "latitude": 1.54221,
     "longitude": 109.364982,
     "coord_source": "osm_kantor_camat",
-    "coord_note": "Kantor Kecamatan Galing"
+    "coord_note": "Kantor Kecamatan Galing",
+    "population_total": 26255,
+    "disability_total": 64,
+    "das_zone": "tengah_hilir"
   },
   {
     "code": "ID6101062",
@@ -141,7 +186,10 @@
     "latitude": 1.546922,
     "longitude": 109.154029,
     "coord_source": "ibu_kota_desa",
-    "coord_note": "Simpang Empat"
+    "coord_note": "Simpang Empat",
+    "population_total": 26748,
+    "disability_total": 29,
+    "das_zone": "pesisir"
   },
   {
     "code": "ID6101070",
@@ -150,7 +198,10 @@
     "latitude": 1.426762,
     "longitude": 109.322778,
     "coord_source": "osm_kantor_camat",
-    "coord_note": "Kantor Kecamatan Sejangkung"
+    "coord_note": "Kantor Kecamatan Sejangkung",
+    "population_total": 28265,
+    "disability_total": 46,
+    "das_zone": "tengah_hilir"
   },
   {
     "code": "ID6101080",
@@ -159,7 +210,10 @@
     "latitude": 1.619929,
     "longitude": 109.643932,
     "coord_source": "osm_kantor_camat",
-    "coord_note": "Kantor Kecamatan Sajingan Besar"
+    "coord_note": "Kantor Kecamatan Sajingan Besar",
+    "population_total": 12953,
+    "disability_total": 23,
+    "das_zone": "hulu"
   },
   {
     "code": "ID6101090",
@@ -168,6 +222,9 @@
     "latitude": 1.739843,
     "longitude": 109.318165,
     "coord_source": "osm_kantor_camat",
-    "coord_note": "Kantor Kecamatan Paloh"
+    "coord_note": "Kantor Kecamatan Paloh",
+    "population_total": 31853,
+    "disability_total": 23,
+    "das_zone": "pesisir"
   }
 ]
