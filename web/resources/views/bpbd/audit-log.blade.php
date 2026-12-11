@@ -26,7 +26,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EEF2F8]">
             <div>
                 <h2 class="text-sm font-extrabold text-[#1F2C5D]">Riwayat Jejak Audit BPBD</h2>
-                <p class="text-[11px] text-[#829FB6]">Total {{ $logs->count() }} catatan aktivitas terbaru di sistem</p>
+                <p class="text-[11px] text-[#829FB6]">Total {{ $logs->total() }} catatan aktivitas di sistem</p>
             </div>
             <a href="{{ route('bpbd.rekap.csv') }}" class="px-3.5 py-2 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,6 +57,10 @@
                     @endforeach
                 </tbody>
             </table>
+        </div>
+
+        <div class="pt-2">
+            {{ $logs->links() }}
         </div>
     </div>
 </div>

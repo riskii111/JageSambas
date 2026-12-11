@@ -21,6 +21,14 @@ class SpatialVillageService
             && $lng <= self::MAX_LNG;
     }
 
+    public static function coordinateRules(): array
+    {
+        return [
+            'latitude' => ['required', 'numeric', 'between:' . self::MIN_LAT . ',' . self::MAX_LAT],
+            'longitude' => ['required', 'numeric', 'between:' . self::MIN_LNG . ',' . self::MAX_LNG],
+        ];
+    }
+
     /**
      * Pembulatan koordinat untuk endpoint publik (~1.1 km) agar lokasi rumah pelapor terlindungi.
      */
@@ -36,15 +44,11 @@ class SpatialVillageService
         }
 
         if (DB::connection()->getDriverName() === 'pgsql') {
-            $match = Village::select(Village::LIST_COLUMNS)
+            return Village::select(Village::LIST_COLUMNS)
                 ->whereRaw(
                     'geom IS NOT NULL AND ST_Contains(geom, ST_SetSRID(ST_MakePoint(?, ?), 4326))',
                     [$lng, $lat]
                 )->with('district')->first();
-
-            if ($match) {
-                return $match;
-            }
         }
 
         $candidates = Village::with('district')->whereNotNull('boundary_geojson')->get();
@@ -60,12 +64,9 @@ class SpatialVillageService
     public function isPointInsideVillage(float $lat, float $lng, Village $village): bool
     {
         if (DB::connection()->getDriverName() === 'pgsql') {
-            $exists = Village::where('id', $village->id)
+            return Village::where('id', $village->id)
                 ->whereRaw('geom IS NOT NULL AND ST_Contains(geom, ST_SetSRID(ST_MakePoint(?, ?), 4326))', [$lng, $lat])
                 ->exists();
-            if ($exists) {
-                return true;
-            }
         }
 
         if (empty($village->boundary_geojson)) {

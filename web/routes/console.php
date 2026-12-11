@@ -8,5 +8,12 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Sinkronisasi prakiraan cuaca BMKG otomatis setiap 3 jam (menghormati batas 60 req/menit)
-Schedule::command('jagesambas:fetch-bmkg --limit=25')->everyThreeHours();
+// Sinkronisasi prakiraan cuaca BMKG otomatis setiap 30 menit (rotasi 40 desa/siklus, jeda 1.1s menghormati batas 60 req/menit)
+Schedule::command('jagesambas:fetch-bmkg --limit=40 --delay-ms=1100')
+    ->everyThirtyMinutes()
+    ->withoutOverlapping();
+
+// Arsipkan otomatis laporan terverifikasi yang tidak diperbarui >72 jam menjadi selesai (surut)
+Schedule::command('jagesambas:auto-resolve-reports')
+    ->hourly()
+    ->withoutOverlapping();

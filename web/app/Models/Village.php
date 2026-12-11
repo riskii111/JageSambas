@@ -152,7 +152,7 @@ class Village extends Model
     public function computedSystemAlert(?int $verifiedReportsCount = null, ?string $upstreamHeavySummary = null, ?string $maxWaterLevel = null): array
     {
         $verifiedCount = $verifiedReportsCount
-            ?? $this->floodReports()->where('status', FloodReport::STATUS_TERVERIFIKASI)->count();
+            ?? $this->floodReports()->activeOnMap()->count();
 
         $weather = $this->relationLoaded('latestWeather') && $this->latestWeather !== null
             ? $this->latestWeather
@@ -169,16 +169,22 @@ class Village extends Model
         ?string $maxWaterLevel = null,
     ): array {
         if ($verifiedCount > 0) {
-            $waterGuide = match ($maxWaterLevel) {
-                'sedada', 'sedada_plus', 'di_atas_kepala' => ' Ketinggian air >60 cm (Siaga 3 / Awas): warga mulai mengungsi ke posko.',
-                'sepinggang' => ' Ketinggian air 30–60 cm (Siaga 2): pindahkan barang ke tempat tinggi & evakuasi kelompok rentan.',
+            $ampdLevel = match ($maxWaterLevel) {
+                'sedada_plus', 'sedada', 'di_atas_kepala' => 'awas',
+                'sepinggang', 'selutut' => 'siaga',
+                default => 'waspada',
+            };
+
+            $waterGuide = match ($ampdLevel) {
+                'awas' => ' Ketinggian air >60 cm (Siaga 3 / Awas): warga mulai mengungsi ke posko.',
+                'siaga' => ' Ketinggian air 30–60+ cm (Siaga 2): pindahkan barang ke tempat tinggi & evakuasi kelompok rentan.',
                 default => ' Pantau ketinggian air (amankan barang ke tempat tinggi jika air 10–30 cm dari lantai rumah).',
             };
 
             return [
                 'code' => 'kejadian_terlaporkan',
                 'label' => 'Kejadian Terlaporkan',
-                'ampd_level' => in_array($maxWaterLevel, ['sedada', 'sedada_plus', 'di_atas_kepala'], true) ? 'awas' : ($maxWaterLevel === 'sepinggang' ? 'siaga' : 'waspada'),
+                'ampd_level' => $ampdLevel,
                 'is_banjir_kiriman' => false,
                 'reason' => "{$verifiedCount} laporan kejadian terverifikasi aktif di desa ini.{$waterGuide}",
             ];

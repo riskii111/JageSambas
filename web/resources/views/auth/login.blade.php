@@ -2,7 +2,7 @@
 
 @section('content')
 @php
-    $initialMode = old('login_mode', 'warga');
+    $initialMode = old('login_mode', $errors->has('officer_id') || old('officer_id') ? 'petugas' : 'warga');
 @endphp
 
 <style>
@@ -96,15 +96,15 @@
                     Akun Pengujian Cepat (Klik untuk Isi Otomatis)
                 </p>
                 <div class="grid grid-cols-1 gap-1.5">
-                    <button type="button" onclick="fillDemo('petugas', 'bpbd@jagesambas.test', 'password')" class="text-left px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white border border-[#98D5EE]/75 hover:border-[#1786B4] transition flex items-center justify-between gap-2 shadow-2xs cursor-pointer">
+                    <button type="button" onclick="fillDemo('petugas', 'bpbd@jagesambas.test', 'password', 'PUSDALOPS-6101-001')" class="text-left px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white border border-[#98D5EE]/75 hover:border-[#1786B4] transition flex items-center justify-between gap-2 shadow-2xs cursor-pointer">
                         <span class="text-[#04202E] font-semibold">Admin BPBD Kab. Sambas</span>
-                        <span class="font-mono-num text-[10px] font-bold text-[#0F5E83] bg-[#E1F2FA] px-2 py-0.5 rounded-md">bpbd@jagesambas.test</span>
+                        <span class="font-mono-num text-[10px] font-bold text-[#0F5E83] bg-[#E1F2FA] px-2 py-0.5 rounded-md">PUSDALOPS-6101-001</span>
                     </button>
-                    <button type="button" onclick="fillDemo('petugas', 'operator.tebas@jagesambas.test', 'password')" class="text-left px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white border border-[#98D5EE]/75 hover:border-[#1786B4] transition flex items-center justify-between gap-2 shadow-2xs cursor-pointer">
+                    <button type="button" onclick="fillDemo('petugas', 'operator.tebas@jagesambas.test', 'password', 'OPD-61.01.04.2001')" class="text-left px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white border border-[#98D5EE]/75 hover:border-[#1786B4] transition flex items-center justify-between gap-2 shadow-2xs cursor-pointer">
                         <span class="text-[#04202E] font-semibold">Operator Desa Tebas Kuala</span>
-                        <span class="font-mono-num text-[10px] font-bold text-[#0F5E83] bg-[#E1F2FA] px-2 py-0.5 rounded-md">operator.tebas@jagesambas.test</span>
+                        <span class="font-mono-num text-[10px] font-bold text-[#0F5E83] bg-[#E1F2FA] px-2 py-0.5 rounded-md">OPD-61.01.04.2001</span>
                     </button>
-                    <button type="button" onclick="fillDemo('warga', 'warga@jagesambas.test', 'password')" class="text-left px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white border border-[#98D5EE]/75 hover:border-[#1786B4] transition flex items-center justify-between gap-2 shadow-2xs cursor-pointer">
+                    <button type="button" onclick="fillDemo('warga', 'warga@jagesambas.test', 'password', '')" class="text-left px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white border border-[#98D5EE]/75 hover:border-[#1786B4] transition flex items-center justify-between gap-2 shadow-2xs cursor-pointer">
                         <span class="text-[#04202E] font-semibold">Warga Pelapor</span>
                         <span class="font-mono-num text-[10px] font-bold text-[#0F5E83] bg-[#E1F2FA] px-2 py-0.5 rounded-md">warga@jagesambas.test</span>
                     </button>
@@ -156,6 +156,27 @@
                     @csrf
                     <input type="hidden" name="login_mode" id="login-mode-input" value="{{ $initialMode }}">
 
+                    {{-- Officer ID Field (Only visible on Petugas tab) --}}
+                    <div id="officer-id-wrap" class="{{ $initialMode === 'petugas' ? '' : 'hidden' }} bg-[#E1F2FA]/60 border border-[#98D5EE] rounded-xl p-3">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <label for="login-officer-id" class="block text-xs font-bold text-[#04202E]">
+                                ID Petugas Resmi <span class="text-rose-500">*</span>
+                            </label>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-[#0F5E83] bg-white px-2 py-0.5 rounded border border-[#98D5EE]/70">Wajib Petugas</span>
+                        </div>
+                        <input
+                            type="text"
+                            id="login-officer-id"
+                            name="officer_id"
+                            value="{{ old('officer_id') }}"
+                            placeholder="PUSDALOPS-6101-001 / OPD-61.01.02.2001"
+                            class="w-full rounded-lg border-slate-300 text-xs font-mono-num uppercase px-3 py-2 border bg-white text-[#04202E] focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition"
+                        >
+                        <p class="text-[10px] text-[#0A3C55]/85 mt-1 leading-snug">
+                            • Admin BPBD: <strong class="font-mono-num text-[#04202E]">PUSDALOPS-6101-XXX</strong> &nbsp;·&nbsp; Operator: <strong class="font-mono-num text-[#04202E]">OPD-61.01.XX.XXXX</strong>
+                        </p>
+                    </div>
+
                     <div>
                         <label id="login-email-label" class="block text-xs font-semibold text-[#0A3C55] mb-1">
                             {{ $initialMode === 'petugas' ? 'Email Dinas / Nomor HP Petugas' : 'Alamat Email atau Nomor HP Warga' }}
@@ -164,7 +185,12 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-[#0A3C55] mb-1">Kata Sandi</label>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <label for="login-password" class="block text-xs font-semibold text-[#0A3C55]">Kata Sandi</label>
+                            <a href="{{ route('password.request') }}" class="text-[11px] font-semibold text-[#0F5E83] hover:text-[#04202E] hover:underline transition">
+                                Lupa Kata Sandi?
+                            </a>
+                        </div>
                         <div class="relative">
                             <input type="password" id="login-password" name="password" required placeholder="Masukkan kata sandi kamu" class="w-full rounded-xl border-slate-300 text-sm pl-3.5 pr-10 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
                             <button type="button" onclick="togglePassword('login-password', this)" aria-label="Lihat Kata Sandi" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-[#0F5E83] transition cursor-pointer">
@@ -202,18 +228,25 @@
     function setLoginMode(mode) {
         const isPetugas = mode === 'petugas';
         document.getElementById('login-mode-input').value = mode;
+        const wrap = document.getElementById('officer-id-wrap');
+        const officerInput = document.getElementById('login-officer-id');
         const btnWarga = document.getElementById('tab-btn-warga');
         const btnPetugas = document.getElementById('tab-btn-petugas');
         const emailLabel = document.getElementById('login-email-label');
         const submitBtn = document.getElementById('login-submit-btn');
 
         if (isPetugas) {
+            wrap.classList.remove('hidden');
+            officerInput.required = true;
             btnPetugas.className = 'py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 bg-[#0A3C55] text-white shadow-sm cursor-pointer';
             btnWarga.className = 'py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 text-[#0A3C55] hover:text-[#04202E] cursor-pointer';
             emailLabel.textContent = 'Email Dinas / Nomor HP Petugas';
             submitBtn.textContent = 'Masuk sebagai Petugas Resmi';
             submitBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-[#0A3C55] hover:bg-[#04202E] text-white font-bold text-sm shadow-sm transition cursor-pointer';
         } else {
+            wrap.classList.add('hidden');
+            officerInput.required = false;
+            officerInput.value = '';
             btnWarga.className = 'py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 bg-white text-[#04202E] shadow-sm ring-1 ring-[#98D5EE]/60 cursor-pointer';
             btnPetugas.className = 'py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 text-[#0A3C55] hover:text-[#04202E] cursor-pointer';
             emailLabel.textContent = 'Alamat Email atau Nomor HP Warga';
@@ -222,10 +255,11 @@
         }
     }
 
-    function fillDemo(mode, email, password) {
+    function fillDemo(mode, email, password, officerId) {
         setLoginMode(mode);
         document.getElementById('login-email').value = email;
         document.getElementById('login-password').value = password;
+        document.getElementById('login-officer-id').value = officerId || '';
     }
 
     function togglePassword(inputId, btn) {

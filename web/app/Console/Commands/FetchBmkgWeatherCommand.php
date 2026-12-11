@@ -4,24 +4,40 @@ namespace App\Console\Commands;
 
 use App\Models\Village;
 use App\Models\WeatherObservation;
+use App\Services\MapCacheService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 
 class FetchBmkgWeatherCommand extends Command
 {
-    protected $signature = 'jagesambas:fetch-bmkg {--limit=10 : Jumlah desa per sekali jalan (batas 60 req/menit BMKG)}';
+    protected $signature = 'jagesambas:fetch-bmkg
+        {--limit=40 : Jumlah desa per sekali jalan (batas 60 req/menit BMKG)}
+        {--delay-ms=1100 : Jeda antar permintaan ke API BMKG dalam milidetik}
+        {--prune-days=14 : Hapus observasi cuaca lebih lama dari N hari}';
 
-    protected $description = 'Mengambil prakiraan cuaca BMKG per kode adm4 desa dan menyimpannya ke weather_observations.';
+    protected $description = 'Mengambil prakiraan cuaca BMKG per kode adm4 desa secara rotasi adil dan menyimpannya ke weather_observations.';
 
-    public function handle(): int
+    public function handle(MapCacheService $mapCache): int
     {
         $limit = max(1, (int) $this->option('limit'));
-        $baseUrl = config('services.bmkg.base_url', env('BMKG_API_BASE_URL', 'https://api.bmkg.go.id/publik/prakiraan-cuaca'));
+        $delayMs = max(0, (int) $this->option('delay-ms'));
+        $pruneDays = max(1, (int) $this->option('prune-days'));
+        $baseUrl = (string) config('services.bmkg.base_url', 'https://api.bmkg.go.id/publik/prakiraan-cuaca');
 
-        $villages = Village::orderBy('id')->limit($limit)->get();
+        $villages = Village::query()
+            ->orderByRaw(
+                "COALESCE((SELECT MAX(fetched_at) FROM weather_observations WHERE weather_observations.village_id = villages.id), '1970-01-01 00:00:00') ASC, villages.id ASC"
+            )
+            ->limit($limit)
+            ->get();
+
         $saved = 0;
 
-        foreach ($villages as $village) {
+        foreach ($villages as $index => $village) {
+            if ($index > 0 && $delayMs > 0 && ! app()->runningUnitTests()) {
+                usleep($delayMs * 1000);
+            }
+
             try {
                 $response = Http::timeout(8)->get($baseUrl, ['adm4' => $village->code_adm4]);
                 if (! $response->successful()) {
@@ -32,6 +48,9 @@ class FetchBmkgWeatherCommand extends Command
                 $payload = $response->json();
                 $slots = data_get($payload, 'data.0.cuaca', []);
                 foreach ($slots as $dayGroup) {
+                    if (! is_array($dayGroup)) {
+                        continue;
+                    }
                     foreach ($dayGroup as $item) {
                         if (empty($item['local_datetime'])) {
                             continue;
@@ -58,7 +77,11 @@ class FetchBmkgWeatherCommand extends Command
             }
         }
 
-        $this->info("Selesai sinkronisasi BMKG: {$saved} slot prakiraan tersimpan.");
+        $pruned = WeatherObservation::where('fetched_at', '<', now()->subDays($pruneDays))->delete();
+
+        $mapCache->flushPublicMapCache();
+
+        $this->info("Selesai sinkronisasi BMKG: {$saved} slot prakiraan tersimpan, {$pruned} observasi lama dibersihkan.");
 
         return self::SUCCESS;
     }

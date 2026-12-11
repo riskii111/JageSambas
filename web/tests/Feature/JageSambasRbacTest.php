@@ -10,7 +10,10 @@ use App\Models\Village;
 use App\Models\WeatherObservation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use App\Notifications\OtpVerificationNotification;
 use Tests\TestCase;
 
 class JageSambasRbacTest extends TestCase
@@ -188,13 +191,14 @@ class JageSambasRbacTest extends TestCase
         ])->assertSessionHasErrors('village_id');
 
         // Berhasil jika koordinat benar-benar di dalam poligon Tebas Kuala + unggah foto ke disk privat
+        $fakeJpg = base64_decode('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=');
         $this->post('/lapor', [
             'village_id' => $this->tebasKuala->id,
             'latitude' => 1.221,
             'longitude' => 109.171,
             'water_level' => 'selutut',
             'description' => 'Air masuk halaman rumah warga setinggi lutut.',
-            'photo' => UploadedFile::fake()->image('banjir.jpg', 320, 240),
+            'photo' => UploadedFile::fake()->createWithContent('banjir.jpg', $fakeJpg),
         ])->assertRedirect('/laporan-saya');
 
         $report = FloodReport::latest('id')->firstOrFail();
@@ -296,6 +300,8 @@ class JageSambasRbacTest extends TestCase
 
     public function test_warga_registration_requires_6_digit_email_otp_verification(): void
     {
+        Notification::fake();
+
         $this->post('/register', [
             'name' => 'Budi Santoso',
             'email' => 'budi.otp@test.local',
@@ -310,83 +316,95 @@ class JageSambasRbacTest extends TestCase
         $user = User::where('email', 'budi.otp@test.local')->firstOrFail();
         $this->assertFalse($user->is_active);
         $this->assertNotNull($user->otp_code);
-        $this->assertSame(6, strlen($user->otp_code));
+        $this->assertNotSame(6, strlen($user->otp_code));
+
+        $capturedOtp = null;
+        Notification::assertSentTo($user, OtpVerificationNotification::class, function (OtpVerificationNotification $notification) use (&$capturedOtp): bool {
+            $capturedOtp = $notification->otp;
+
+            return strlen($notification->otp) === 6;
+        });
+
+        $this->assertNotNull($capturedOtp);
+        $this->assertTrue(Hash::check($capturedOtp, $user->otp_code));
 
         // Kode OTP salah -> ditolak dan tetap guest
-        $this->post('/verify-otp', ['otp_code' => '000000'])
+        $this->post('/verify-otp', ['otp_code' => $capturedOtp === '000000' ? '111111' : '000000'])
             ->assertSessionHasErrors('otp_code');
         $this->assertGuest();
 
         // Kode OTP benar -> akun aktif, email_verified_at terisi, dan langsung login ke /laporan-saya
-        $this->post('/verify-otp', ['otp_code' => $user->otp_code])
+        $this->post('/verify-otp', ['otp_code' => $capturedOtp])
             ->assertRedirect('/laporan-saya');
 
         $this->assertAuthenticatedAs($user->fresh());
         $this->assertTrue($user->fresh()->is_active);
         $this->assertNotNull($user->fresh()->email_verified_at);
         $this->assertNull($user->fresh()->otp_code);
+        $this->assertSame(0, $user->fresh()->otp_attempts);
     }
 
-    public function test_officer_can_login_with_email_and_password_without_officer_id(): void
+    public function test_officer_login_requires_matching_official_officer_id(): void
     {
-        // Password salah -> ditolak
-        $this->post('/login', [
-            'email' => 'bpbd@test.local',
-            'password' => 'salah-password',
-        ])->assertSessionHasErrors('email');
-        $this->assertGuest();
-
-        // Admin BPBD login pakai email + password saja (tanpa officer_id) -> berhasil
+        // Petugas login tanpa officer_id -> ditolak
         $this->post('/login', [
             'email' => 'bpbd@test.local',
             'password' => 'password',
+        ])->assertSessionHasErrors('officer_id');
+        $this->assertGuest();
+
+        // Petugas login dengan officer_id salah -> ditolak
+        $this->post('/login', [
+            'email' => 'bpbd@test.local',
+            'password' => 'password',
+            'officer_id' => 'NIP-SEMBARANG-999',
+        ])->assertSessionHasErrors('officer_id');
+        $this->assertGuest();
+
+        // Petugas login dengan officer_id resmi yang sesuai -> berhasil
+        $this->post('/login', [
+            'email' => 'bpbd@test.local',
+            'password' => 'password',
+            'officer_id' => 'PUSDALOPS-6101-001',
         ])->assertRedirect('/bpbd/dashboard');
         $this->assertAuthenticatedAs($this->adminBpbd);
-
-        $this->post('/logout');
-        $this->assertGuest();
-
-        // Operator Desa login pakai email + password saja (tanpa officer_id) -> berhasil
-        $this->post('/login', [
-            'email' => 'op.tebas@test.local',
-            'password' => 'password',
-        ])->assertRedirect(route('desa.dashboard'));
-        $this->assertAuthenticatedAs($this->operatorTebas);
     }
 
-    public function test_officer_registration_requires_valid_bpbd_agency_code(): void
+    public function test_public_registration_is_warga_only_and_ignores_officer_fields(): void
     {
-        // Daftar sebagai Admin BPBD tanpa / dengan agency_code salah -> ditolak
+        Notification::fake();
+
+        // Tanpa village_id -> ditolak walaupun mencoba mengirim parameter petugas
         $this->post('/register', [
             'register_mode' => 'petugas',
             'role' => 'admin_bpbd',
-            'agency_code' => 'KODE-NGASAL-123',
+            'agency_code' => 'BPBD-SAMBAS-2026',
             'name' => 'Penipu Ngaku BPBD',
             'email' => 'penipu@test.local',
             'phone' => '081200001111',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertSessionHasErrors('agency_code');
+        ])->assertSessionHasErrors('village_id');
 
         $this->assertDatabaseMissing('users', ['email' => 'penipu@test.local']);
 
-        // Daftar sebagai Operator Desa dengan agency_code resmi BPBD-SAMBAS-2026 -> berhasil lanjut ke OTP
+        // Meskipun menyertakan role=operator_desa & agency_code, /register tetap hanya membuat akun Warga
         $this->post('/register', [
             'register_mode' => 'petugas',
             'role' => 'operator_desa',
             'agency_code' => 'BPBD-SAMBAS-2026',
             'village_id' => $this->tebasKuala->id,
-            'name' => 'Petugas Resmi Tebas',
-            'email' => 'petugas.resmi@test.local',
+            'name' => 'Pendaftar Coba Role',
+            'email' => 'coba.role@test.local',
             'phone' => '081200002222',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ])->assertRedirect('/verify-otp');
 
-        $officer = User::where('email', 'petugas.resmi@test.local')->firstOrFail();
-        $this->assertSame(User::ROLE_OPERATOR_DESA, $officer->role);
-        $this->assertSame('OPD-61.01.02.2001', $officer->officer_id);
-        $this->assertFalse($officer->is_active);
+        $created = User::where('email', 'coba.role@test.local')->firstOrFail();
+        $this->assertSame(User::ROLE_WARGA, $created->role);
+        $this->assertNull($created->officer_id);
+        $this->assertFalse($created->is_active);
     }
 
     public function test_renkon_thresholds_and_upstream_downstream_das_banjir_kiriman(): void

@@ -5,7 +5,6 @@
 @section('content')
 <div class="space-y-5 w-full">
 
-    <!-- 1. TOP HEADER BAR: KONSISTEN DENGAN IDENTITAS VISUAL JAGESAMBAS -->
     <header class="bg-white border border-[#C2CCDF] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-xl bg-[#1F2C5D] text-white flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#3A539F]/40">
@@ -15,19 +14,18 @@
             </div>
             <div>
                 <h1 class="text-sm md:text-base font-extrabold text-[#1F2C5D] tracking-tight leading-tight">Semua Laporan Banjir Se-Kabupaten Sambas</h1>
-                <p class="text-[10px] md:text-[11px] text-[#829FB6] font-medium leading-none">Rekap, pengawasan, dan riwayat validasi laporan warga lintas kecamatan</p>
+                <p class="text-[10px] md:text-[11px] text-[#829FB6] font-medium leading-none">Rekap, pengawasan, dan override verifikasi laporan warga lintas kecamatan</p>
             </div>
         </div>
 
         @include('components.profile-badge')
     </header>
 
-    <!-- 2. KARTU FILTER & PENCARIAN -->
     <div class="bg-white border border-[#C2CCDF] rounded-3xl p-5 shadow-xs space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EEF2F8]">
             <div>
                 <h2 class="text-sm font-extrabold text-[#1F2C5D]">Daftar Pengawasan Laporan Masuk</h2>
-                <p class="text-[11px] text-[#829FB6]">Ditemukan {{ $reports->count() }} laporan sesuai filter</p>
+                <p class="text-[11px] text-[#829FB6]">Ditemukan {{ $reports->total() }} laporan sesuai filter</p>
             </div>
             <form method="GET" class="flex flex-wrap items-center gap-2">
                 @include('components.village-search', [
@@ -39,7 +37,7 @@
                     'allowEmpty' => true,
                     'autoSubmit' => true,
                     'theme' => 'bpbd',
-                    'wrapperClass' => 'w-60 sm:w-72',
+                    'wrapperClass' => 'w-56 sm:w-64',
                     'placeholder' => 'Cari desa di Kab. Sambas...',
                 ])
                 <select name="status" onchange="this.form.submit()" class="rounded-xl border border-[#C2CCDF] px-3 py-1.5 text-xs bg-white text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
@@ -48,9 +46,14 @@
                         <option value="{{ $k }}" @selected(request('status') === $k)>{{ $lbl }}</option>
                     @endforeach
                 </select>
-                @if(request('village_id') || request('status'))
+                <input type="date" name="start_date" value="{{ request('start_date') }}" onchange="this.form.submit()" class="rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs bg-white text-[#1F2C5D]">
+                <input type="date" name="end_date" value="{{ request('end_date') }}" onchange="this.form.submit()" class="rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs bg-white text-[#1F2C5D]">
+                <a href="{{ route('bpbd.rekap.csv', request()->query()) }}" class="px-3 py-1.5 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-bold transition-all">
+                    Ekspor CSV
+                </a>
+                @if(request('village_id') || request('status') || request('start_date') || request('end_date'))
                     <a href="{{ route('bpbd.laporan') }}" class="px-3 py-1.5 rounded-xl border border-[#C2CCDF] text-xs font-bold text-[#1F2C5D] hover:bg-[#EEF2F8] transition-all">
-                        Reset Filter
+                        Reset
                     </a>
                 @endif
             </form>
@@ -65,52 +68,69 @@
                         <th class="py-2.5 pr-3 font-bold">Ketinggian Air</th>
                         <th class="py-2.5 pr-3 font-bold">Pelapor</th>
                         <th class="py-2.5 pr-3 font-bold">Waktu Masuk</th>
-                        <th class="py-2.5 font-bold">Status Verifikasi</th>
+                        <th class="py-2.5 pr-3 font-bold">Status</th>
+                        <th class="py-2.5 font-bold">Verifikasi / Override BPBD</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#EEF2F8]">
                     @forelse($reports as $r)
-                        <tr class="hover:bg-[#F7F9FC] transition-colors">
-                            <td class="py-3 pr-3 font-mono font-extrabold text-[#3A539F]">{{ $r->report_code }}</td>
+                        <tr class="hover:bg-[#F7F9FC] transition-colors align-top">
+                            <td class="py-3 pr-3 font-mono font-extrabold text-[#3A539F] whitespace-nowrap">{{ $r->report_code }}</td>
                             <td class="py-3 pr-3">
                                 <p class="font-bold text-[#1F2C5D]">Desa {{ $r->village?->name }}</p>
                                 <p class="text-[10px] text-[#829FB6]">Kec. {{ $r->village?->district?->name }}</p>
                             </td>
-                            <td class="py-3 pr-3 font-semibold text-[#1F2C5D]">{{ $r->waterLevelLabel() }}</td>
+                            <td class="py-3 pr-3 font-semibold text-[#1F2C5D] whitespace-nowrap">{{ $r->waterLevelLabel() }}</td>
                             <td class="py-3 pr-3">
                                 <p class="font-medium text-slate-700">{{ $r->reporter?->name ?? 'Anonim' }}</p>
                                 <p class="text-[10px] text-[#829FB6] font-mono">{{ $r->latitude }}, {{ $r->longitude }}</p>
                             </td>
-                            <td class="py-3 pr-3 text-[#829FB6]">{{ $r->created_at->translatedFormat('d M Y, H:i') }}</td>
-                            <td class="py-3">
+                            <td class="py-3 pr-3 text-[#829FB6] whitespace-nowrap">{{ $r->created_at->translatedFormat('d M Y, H:i') }}</td>
+                            <td class="py-3 pr-3 whitespace-nowrap">
                                 @if($r->status === 'terverifikasi')
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">
-                                        Terverifikasi
-                                    </span>
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">Terverifikasi</span>
+                                @elseif($r->status === 'selesai')
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-200 text-slate-700 border border-slate-300">Selesai</span>
                                 @elseif($r->status === 'sedang_ditinjau')
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#EEF2F8] text-[#3A539F] border border-[#C2CCDF]">
-                                        Sedang Ditinjau
-                                    </span>
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#EEF2F8] text-[#3A539F] border border-[#C2CCDF]">Ditinjau</span>
+                                @elseif($r->status === 'memerlukan_perbaikan')
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-orange-100 text-orange-800 border border-orange-300">Perbaikan</span>
                                 @elseif($r->status === 'ditolak')
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-100 text-red-800 border border-red-300">
-                                        Ditolak
-                                    </span>
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-100 text-red-800 border border-red-300">Ditolak</span>
                                 @else
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">
-                                        Menunggu
-                                    </span>
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">Menunggu</span>
                                 @endif
+                            </td>
+                            <td class="py-3">
+                                <form method="POST" action="{{ route('bpbd.laporan.verify', $r) }}" class="flex flex-wrap items-center gap-1.5">
+                                    @csrf
+                                    @method('PATCH')
+                                    <select name="status" class="rounded-lg border border-[#C2CCDF] px-2 py-1 text-[11px] bg-white text-[#1F2C5D]">
+                                        @foreach($statusLabels as $sk => $sl)
+                                            <option value="{{ $sk }}" @selected($r->status === $sk)>{{ $sl }}</option>
+                                        @endforeach
+                                    </select>
+                                    <input type="text" name="verifier_note" value="{{ $r->verifier_note }}" placeholder="Catatan BPBD (opsional)"
+                                           class="w-36 rounded-lg border border-[#C2CCDF] px-2 py-1 text-[11px] text-[#1F2C5D]">
+                                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-[11px] font-bold cursor-pointer">
+                                        Simpan
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-8 text-center text-[#829FB6] text-xs">
+                            <td colspan="7" class="py-8 text-center text-[#829FB6] text-xs">
                                 Tidak ada data laporan yang sesuai dengan filter pencarian.
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        <div class="pt-2">
+            {{ $reports->links() }}
         </div>
     </div>
 

@@ -4,27 +4,25 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Session\TokenMismatchException;
-use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');
+        $middleware->append(\App\Http\Middleware\SecurityHeadersMiddleware::class);
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,
-        ]);
-        $middleware->validateCsrfTokens(except: [
-            'verify-otp',
-            'verify-otp/resend',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (TokenMismatchException $e, $request) {
             return redirect()->back()
                 ->withInput($request->except(['password', 'password_confirmation']))
-                ->withErrors(['email' => 'Sesi halaman telah diperbarui. Silakan klik tombol sekali lagi.']);
+                ->with('error', 'Sesi halaman telah diperbarui. Silakan coba kirim ulang.');
         });
     })->create();

@@ -9,14 +9,24 @@ use App\Models\FloodReport;
 use App\Models\SusceptibilityModel;
 use App\Models\User;
 use App\Models\Village;
+use App\Models\WeatherObservation;
+use App\Notifications\FloodReportStatusChangedNotification;
+use App\Notifications\VillageAlertEscalatedNotification;
+use App\Services\MapCacheService;
+use App\Services\SpatialVillageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BpbdAdminController extends Controller
 {
+    public function __construct(private readonly MapCacheService $mapCache) {}
+
     public function dashboard(): View
     {
         $villages = Village::select(Village::LIST_COLUMNS)
@@ -25,40 +35,18 @@ class BpbdAdminController extends Controller
             ->orderBy('name')
             ->get();
 
-        $rows = Cache::remember('bpbd_weather_rows_v3', 60, function () {
-            return \App\Models\WeatherObservation::join('villages', 'villages.id', '=', 'weather_observations.village_id')
-                ->select([
-                    'weather_observations.id',
-                    'weather_observations.village_id',
-                    'weather_observations.forecast_time',
-                    'weather_observations.weather_condition',
-                    'weather_observations.rainfall_mm',
-                    'weather_observations.temperature_c',
-                    'weather_observations.humidity_pct',
-                    'weather_observations.source',
-                    'weather_observations.fetched_at',
-                    'villages.district_id',
-                ])
-                ->orderByDesc('weather_observations.forecast_time')
-                ->get();
-        });
-        $districtWeather = [];
-        $villageWeather = [];
-        foreach ($rows as $w) {
-            if (! isset($villageWeather[$w->village_id])) {
-                $villageWeather[$w->village_id] = $w;
-            }
-            $did = $w->district_id;
-            if ($did && ! isset($districtWeather[$did])) {
-                $districtWeather[$did] = $w;
-            }
-        }
+        $districtWeather = $this->mapCache->getLatestWeatherByDistrict();
+        $villageWeather = $this->mapCache->getLatestWeatherByVillage();
 
         $villages->each(function (Village $v) use ($villageWeather, $districtWeather): void {
-            $v->setRelation('latestWeather', $villageWeather[$v->id] ?? ($districtWeather[$v->district_id] ?? null));
+            $w = $villageWeather[$v->id] ?? ($districtWeather[$v->district_id] ?? null);
+            if (is_array($w)) {
+                $w = new WeatherObservation($w);
+            }
+            $v->setRelation('latestWeather', $w);
         });
 
-        $publishedModel = SusceptibilityModel::where('status', 'published')->latest('published_at')->first();
+        $publishedModel = $this->mapCache->getPublishedModel();
 
         $kpis = [
             'total_reports' => FloodReport::count(),
@@ -85,15 +73,75 @@ class BpbdAdminController extends Controller
                 $q->whereHas('village', fn ($vq) => $vq->where('district_id', $request->integer('district_id')));
             })
             ->when($request->filled('village_id'), fn ($q) => $q->where('village_id', $request->integer('village_id')))
+            ->when($request->filled('start_date'), fn ($q) => $q->whereDate('created_at', '>=', $request->string('start_date')))
+            ->when($request->filled('end_date'), fn ($q) => $q->whereDate('created_at', '<=', $request->string('end_date')))
             ->latest()
-            ->get();
+            ->paginate(25)
+            ->withQueryString();
 
         return view('bpbd.laporan', [
             'districts' => $districts,
             'villages' => $villages,
             'reports' => $reports,
             'statusLabels' => FloodReport::statusLabels(),
+            'waterLevels' => FloodReport::waterLevelLabels(),
         ]);
+    }
+
+    public function verifyOverride(Request $request, FloodReport $floodReport): RedirectResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', 'in:' . implode(',', array_keys(FloodReport::statusLabels()))],
+            'water_level' => ['nullable', 'in:' . implode(',', array_keys(FloodReport::waterLevelLabels()))],
+            'verifier_note' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $previousStatus = $floodReport->status;
+        $newStatus = $data['status'];
+
+        DB::transaction(function () use ($request, $floodReport, $data, $previousStatus, $newStatus): void {
+            $payload = [
+                'status' => $newStatus,
+                'water_level' => $data['water_level'] ?? $floodReport->water_level,
+                'verifier_note' => $data['verifier_note'] ?? $floodReport->verifier_note,
+                'verified_by' => $request->user()->id,
+            ];
+
+            if ($newStatus === FloodReport::STATUS_TERVERIFIKASI) {
+                $payload['verified_at'] = $floodReport->verified_at ?? now();
+                $payload['resolved_at'] = null;
+                $payload['resolved_by'] = null;
+            } elseif ($newStatus === FloodReport::STATUS_DITOLAK) {
+                $payload['verified_at'] = now();
+            } elseif ($newStatus === FloodReport::STATUS_SELESAI) {
+                $payload['verified_at'] = $floodReport->verified_at ?? now();
+                $payload['resolved_at'] = now();
+                $payload['resolved_by'] = $request->user()->id;
+            }
+
+            $floodReport->update($payload);
+
+            AuditLog::record(
+                $request->user()->id,
+                'bpbd_verify_override',
+                "Admin BPBD mengubah status laporan {$floodReport->report_code} ({$previousStatus} -> {$newStatus})",
+                $floodReport,
+                [
+                    'village_id' => $floodReport->village_id,
+                    'previous_status' => $previousStatus,
+                    'new_status' => $newStatus,
+                ]
+            );
+        });
+
+        $this->mapCache->flushPublicMapCache();
+
+        $floodReport->load('reporter');
+        if ($floodReport->reporter && $previousStatus !== $newStatus) {
+            $floodReport->reporter->notify(new FloodReportStatusChangedNotification($floodReport, $previousStatus, $newStatus));
+        }
+
+        return back()->with('success', "Status laporan {$floodReport->report_code} berhasil diperbarui oleh Admin BPBD.");
     }
 
     public function updateAlertStatus(Request $request, Village $village): RedirectResponse
@@ -102,14 +150,31 @@ class BpbdAdminController extends Controller
             'official_alert_status' => ['required', 'in:' . implode(',', array_keys(Village::alertStatuses()))],
         ]);
 
-        $village->update(['official_alert_status' => $data['official_alert_status']]);
+        $previousStatus = (string) $village->official_alert_status;
+        $newStatus = $data['official_alert_status'];
+
+        $village->update(['official_alert_status' => $newStatus]);
 
         AuditLog::record(
             $request->user()->id,
             'update_official_alert',
-            "Menetapkan status siaga resmi {$village->name} menjadi {$data['official_alert_status']}",
-            $village
+            "Menetapkan status siaga resmi {$village->name} menjadi {$newStatus}",
+            $village,
+            ['previous_status' => $previousStatus, 'new_status' => $newStatus]
         );
+
+        $this->mapCache->flushPublicMapCache();
+
+        if (in_array($newStatus, ['siaga', 'awas'], true) && $previousStatus !== $newStatus) {
+            $recipients = User::where('village_id', $village->id)
+                ->where('is_active', true)
+                ->whereIn('role', [User::ROLE_OPERATOR_DESA, User::ROLE_WARGA])
+                ->get();
+
+            if ($recipients->isNotEmpty()) {
+                Notification::send($recipients, new VillageAlertEscalatedNotification($village->fresh('district'), $previousStatus, $newStatus));
+            }
+        }
 
         return back()->with('success', "Status siaga resmi {$village->name} diperbarui.");
     }
@@ -144,22 +209,108 @@ class BpbdAdminController extends Controller
         return view('bpbd.model-ai', compact('models', 'publishedModel', 'kpis', 'priorityVillages', 'krbValidation', 'krbVillages'));
     }
 
-    public function publishModel(Request $request, SusceptibilityModel $model): RedirectResponse
+    public function storeModel(Request $request): RedirectResponse
     {
-        SusceptibilityModel::where('status', 'published')->update(['status' => 'archived']);
+        $data = $request->validate([
+            'version' => ['required', 'string', 'max:60', 'unique:susceptibility_models,version'],
+            'algorithm' => ['required', 'string', 'max:120'],
+            'trained_at' => ['nullable', 'date'],
+            'dataset_info' => ['nullable', 'string', 'max:2000'],
+            'auc_roc' => ['nullable', 'numeric', 'between:0,1'],
+            'f1_score' => ['nullable', 'numeric', 'between:0,1'],
+            'accuracy' => ['nullable', 'numeric', 'between:0,1'],
+            'note' => ['nullable', 'string', 'max:500'],
+            'metrics_json' => ['nullable', 'string'],
+            'feature_importance_json' => ['nullable', 'string'],
+            'layer_file' => ['nullable', 'file', 'max:20480'],
+        ]);
 
-        $model->update([
-            'status' => 'published',
-            'published_by' => $request->user()->id,
-            'published_at' => now(),
+        $metrics = [];
+        if (! empty($data['metrics_json'])) {
+            $decodedMetrics = json_decode($data['metrics_json'], true);
+            if (! is_array($decodedMetrics)) {
+                return back()->withInput()->withErrors(['metrics_json' => 'Format JSON metrik tidak valid.']);
+            }
+            $metrics = $decodedMetrics;
+        }
+        foreach (['auc_roc', 'f1_score', 'accuracy'] as $metricKey) {
+            if (isset($data[$metricKey]) && $data[$metricKey] !== '') {
+                $metrics[$metricKey] = (float) $data[$metricKey];
+            }
+        }
+        if (! empty($data['note'])) {
+            $metrics['note'] = $data['note'];
+        }
+
+        $featureImportance = [];
+        if (! empty($data['feature_importance_json'])) {
+            $decodedFeatures = json_decode($data['feature_importance_json'], true);
+            if (! is_array($decodedFeatures)) {
+                return back()->withInput()->withErrors(['feature_importance_json' => 'Format JSON feature importance tidak valid.']);
+            }
+            $featureImportance = $decodedFeatures;
+        }
+
+        $layerFilePath = null;
+        if ($request->hasFile('layer_file')) {
+            $file = $request->file('layer_file');
+            $ext = strtolower((string) $file->getClientOriginalExtension());
+            if (! in_array($ext, ['geojson', 'json'], true)) {
+                return back()->withInput()->withErrors(['layer_file' => 'Berkas layer harus berekstensi .geojson atau .json.']);
+            }
+
+            $raw = (string) @file_get_contents($file->getRealPath());
+            $decodedGeo = json_decode($raw, true);
+            if (! is_array($decodedGeo) || json_last_error() !== JSON_ERROR_NONE) {
+                return back()->withInput()->withErrors(['layer_file' => 'Isi berkas GeoJSON tidak valid.']);
+            }
+
+            $safeName = Str::slug($data['version']) . '-' . Str::random(6) . '.geojson';
+            Storage::disk('local')->put("models/{$safeName}", $raw);
+            $layerFilePath = "models/{$safeName}";
+        }
+
+        $model = SusceptibilityModel::create([
+            'version' => $data['version'],
+            'algorithm' => $data['algorithm'],
+            'trained_at' => $data['trained_at'] ?? now(),
+            'dataset_info' => $data['dataset_info'] ?? null,
+            'metrics_json' => $metrics,
+            'feature_importance_json' => $featureImportance,
+            'layer_file_path' => $layerFilePath,
+            'status' => 'draft',
         ]);
 
         AuditLog::record(
             $request->user()->id,
-            'publish_susceptibility_model',
-            "Mempublikasikan layer kerawanan {$model->version} ({$model->algorithm})",
+            'create_susceptibility_model',
+            "Menambahkan draf model kerawanan {$model->version} ({$model->algorithm})",
             $model
         );
+
+        return redirect()->route('bpbd.model-ai')->with('success', "Draf model {$model->version} berhasil disimpan.");
+    }
+
+    public function publishModel(Request $request, SusceptibilityModel $model): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $model): void {
+            SusceptibilityModel::where('status', 'published')->update(['status' => 'archived']);
+
+            $model->update([
+                'status' => 'published',
+                'published_by' => $request->user()->id,
+                'published_at' => now(),
+            ]);
+
+            AuditLog::record(
+                $request->user()->id,
+                'publish_susceptibility_model',
+                "Mempublikasikan layer kerawanan {$model->version} ({$model->algorithm})",
+                $model
+            );
+        });
+
+        $this->mapCache->flushPublicMapCache();
 
         return redirect()->route('bpbd.model-ai')->with('success', "Model {$model->version} berhasil dipublikasikan ke Peta Publik.");
     }
@@ -167,7 +318,8 @@ class BpbdAdminController extends Controller
     public function operators(): View
     {
         $operators = User::with(['village' => fn ($q) => $q->select(['id', 'district_id', 'code_adm4', 'name'])->with('district')])
-            ->where('role', User::ROLE_OPERATOR_DESA)
+            ->whereIn('role', [User::ROLE_OPERATOR_DESA, User::ROLE_ADMIN_BPBD])
+            ->orderBy('role')
             ->orderBy('name')
             ->get();
 
@@ -178,26 +330,34 @@ class BpbdAdminController extends Controller
 
     public function storeOperator(Request $request): RedirectResponse
     {
+        $role = (string) $request->input('role', User::ROLE_OPERATOR_DESA);
+
         $data = $request->validate([
+            'role' => ['nullable', 'in:' . User::ROLE_OPERATOR_DESA . ',' . User::ROLE_ADMIN_BPBD],
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:30'],
-            'village_id' => ['required', 'exists:villages,id'],
-            'officer_id' => ['nullable', 'string', 'max:60'],
-            'password' => ['required', 'string', 'min:6'],
+            'village_id' => $role === User::ROLE_OPERATOR_DESA ? ['required', 'exists:villages,id'] : ['nullable', 'exists:villages,id'],
+            'officer_id' => ['nullable', 'string', 'max:60', 'unique:users,officer_id'],
+            'password' => ['required', 'string', 'min:8'],
         ]);
 
-        $village = Village::findOrFail($data['village_id']);
+        $targetRole = $data['role'] ?? User::ROLE_OPERATOR_DESA;
+        $village = $targetRole === User::ROLE_OPERATOR_DESA
+            ? Village::findOrFail($data['village_id'])
+            : null;
+
         $officerId = ! empty($data['officer_id'])
             ? strtoupper(trim($data['officer_id']))
-            : 'OPD-' . ($village->code_adm4 ?? $village->id);
+            : $this->generateUniqueOfficerId($targetRole, $village);
 
         $operator = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
+            'email_verified_at' => now(),
             'phone' => $data['phone'] ?? null,
-            'village_id' => $data['village_id'],
-            'role' => User::ROLE_OPERATOR_DESA,
+            'village_id' => $targetRole === User::ROLE_OPERATOR_DESA ? $village?->id : null,
+            'role' => $targetRole,
             'officer_id' => $officerId,
             'password' => $data['password'],
             'is_active' => true,
@@ -205,43 +365,158 @@ class BpbdAdminController extends Controller
 
         AuditLog::record(
             $request->user()->id,
-            'create_operator_desa',
-            "Menambahkan akun Operator Desa {$operator->name} (ID: {$officerId})",
+            $targetRole === User::ROLE_ADMIN_BPBD ? 'create_admin_bpbd' : 'create_operator_desa',
+            "Menambahkan akun {$operator->roleLabel()} {$operator->name} (ID: {$officerId})",
             $operator
         );
 
-        return redirect()->route('bpbd.operator')->with('success', "Akun Operator Desa {$operator->name} berhasil dibuat dengan ID Petugas: {$officerId}.");
+        return redirect()->route('bpbd.operator')->with('success', "Akun {$operator->roleLabel()} {$operator->name} berhasil dibuat dengan ID Petugas: {$officerId}.");
+    }
+
+    public function updateOperator(Request $request, User $user): RedirectResponse
+    {
+        $this->ensureOfficerUser($user);
+
+        $targetRole = (string) $request->input('role', $user->role);
+
+        $data = $request->validate([
+            'role' => ['nullable', 'in:' . User::ROLE_OPERATOR_DESA . ',' . User::ROLE_ADMIN_BPBD],
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:150', 'unique:users,email,' . $user->id],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'village_id' => $targetRole === User::ROLE_OPERATOR_DESA ? ['required', 'exists:villages,id'] : ['nullable', 'exists:villages,id'],
+            'officer_id' => ['nullable', 'string', 'max:60', 'unique:users,officer_id,' . $user->id],
+        ]);
+
+        $finalRole = $data['role'] ?? $user->role;
+        if ((int) $user->id === (int) $request->user()->id && $finalRole !== User::ROLE_ADMIN_BPBD) {
+            return back()->with('error', 'Anda tidak dapat menurunkan peran akun Anda sendiri.');
+        }
+
+        $villageId = $finalRole === User::ROLE_OPERATOR_DESA ? $data['village_id'] : null;
+        $officerId = ! empty($data['officer_id'])
+            ? strtoupper(trim($data['officer_id']))
+            : $user->officer_id;
+
+        $user->update([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'] ?? null,
+            'role' => $finalRole,
+            'village_id' => $villageId,
+            'officer_id' => $officerId,
+        ]);
+
+        AuditLog::record(
+            $request->user()->id,
+            'update_operator',
+            "Memperbarui data petugas {$user->name} ({$user->roleLabel()})",
+            $user
+        );
+
+        return redirect()->route('bpbd.operator')->with('success', "Data petugas {$user->name} berhasil diperbarui.");
+    }
+
+    public function toggleOperatorActive(Request $request, User $user): RedirectResponse
+    {
+        $this->ensureOfficerUser($user);
+
+        if ((int) $user->id === (int) $request->user()->id) {
+            return back()->with('error', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
+        }
+
+        $user->update(['is_active' => ! $user->is_active]);
+        $stateText = $user->is_active ? 'mengaktifkan' : 'menonaktifkan';
+
+        AuditLog::record(
+            $request->user()->id,
+            'toggle_operator_active',
+            "Admin BPBD {$stateText} akun petugas {$user->name}",
+            $user,
+            ['is_active' => $user->is_active]
+        );
+
+        return redirect()->route('bpbd.operator')->with('success', "Status akun {$user->name} berhasil diubah menjadi " . ($user->is_active ? 'Aktif' : 'Nonaktif') . '.');
+    }
+
+    public function resetOperatorPassword(Request $request, User $user): RedirectResponse
+    {
+        $this->ensureOfficerUser($user);
+
+        $rules = ['required', 'string', 'min:8'];
+        if ($request->has('password_confirmation')) {
+            $rules[] = 'confirmed';
+        }
+
+        $data = $request->validate([
+            'password' => $rules,
+        ]);
+
+        $user->update(['password' => $data['password']]);
+
+        AuditLog::record(
+            $request->user()->id,
+            'reset_operator_password',
+            "Mereset kata sandi akun petugas {$user->name}",
+            $user
+        );
+
+        return redirect()->route('bpbd.operator')->with('success', "Kata sandi untuk {$user->name} berhasil direset.");
     }
 
     public function auditLog(): View
     {
-        $logs = AuditLog::with(['user.village' => fn ($q) => $q->select(['id', 'district_id', 'code_adm4', 'name'])])->latest()->limit(50)->get();
+        $logs = AuditLog::with(['user.village' => fn ($q) => $q->select(['id', 'district_id', 'code_adm4', 'name'])])
+            ->latest()
+            ->paginate(30);
 
         return view('bpbd.audit-log', compact('logs'));
     }
 
-    public function exportCsv(): StreamedResponse
+    public function exportCsv(Request $request): StreamedResponse
     {
-        $reports = FloodReport::with(['village.district', 'verifier'])
-            ->where('status', FloodReport::STATUS_TERVERIFIKASI)
-            ->latest('verified_at')
-            ->get();
+        $query = FloodReport::with(['village.district', 'verifier'])
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
+            ->when($request->filled('district_id'), function ($q) use ($request) {
+                $q->whereHas('village', fn ($vq) => $vq->where('district_id', $request->integer('district_id')));
+            })
+            ->when($request->filled('village_id'), fn ($q) => $q->where('village_id', $request->integer('village_id')))
+            ->when($request->filled('start_date'), fn ($q) => $q->whereDate('created_at', '>=', $request->string('start_date')))
+            ->when($request->filled('end_date'), fn ($q) => $q->whereDate('created_at', '<=', $request->string('end_date')))
+            ->orderBy('id');
 
-        return response()->streamDownload(function () use ($reports): void {
+        return response()->streamDownload(function () use ($query): void {
             $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['Kode Laporan', 'Kecamatan', 'Desa', 'Tinggi Air', 'Latitude', 'Longitude', 'Deskripsi', 'Waktu Verifikasi']);
-            foreach ($reports as $r) {
-                fputcsv($handle, [
-                    $r->report_code,
-                    $r->village?->district?->name,
-                    $r->village?->name,
-                    $r->waterLevelLabel(),
-                    $r->latitude,
-                    $r->longitude,
-                    $r->description,
-                    $r->verified_at?->toDateTimeString(),
-                ]);
-            }
+            fputcsv($handle, [
+                'Kode Laporan',
+                'Kecamatan',
+                'Desa',
+                'Status',
+                'Tinggi Air',
+                'Latitude',
+                'Longitude',
+                'Deskripsi',
+                'Waktu Lapor',
+                'Waktu Verifikasi',
+            ]);
+
+            $query->chunk(200, function ($reports) use ($handle): void {
+                foreach ($reports as $r) {
+                    fputcsv($handle, [
+                        $this->sanitizeCsvCell($r->report_code),
+                        $this->sanitizeCsvCell($r->village?->district?->name),
+                        $this->sanitizeCsvCell($r->village?->name),
+                        $this->sanitizeCsvCell($r->statusLabel()),
+                        $this->sanitizeCsvCell($r->waterLevelLabel()),
+                        $this->sanitizeCsvCell((string) $r->latitude),
+                        $this->sanitizeCsvCell((string) $r->longitude),
+                        $this->sanitizeCsvCell($r->description),
+                        $this->sanitizeCsvCell($r->created_at?->toDateTimeString()),
+                        $this->sanitizeCsvCell($r->verified_at?->toDateTimeString()),
+                    ]);
+                }
+            });
+
             fclose($handle);
         }, 'rekap_banjir_jagesambas.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -253,10 +528,8 @@ class BpbdAdminController extends Controller
      */
     public function peta(): View
     {
-        $districts = District::with(['villages' => fn ($q) => $q->select(Village::LIST_COLUMNS)->orderBy('name')])
-            ->orderBy('name')
-            ->get();
-        $publishedModel = SusceptibilityModel::where('status', 'published')->latest('published_at')->first();
+        $districts = $this->mapCache->getDistrictsWithVillages();
+        $publishedModel = $this->mapCache->getPublishedModel();
         $totalReports = FloodReport::count();
         $verifiedReports = FloodReport::where('status', FloodReport::STATUS_TERVERIFIKASI)->count();
         $totalPosts = EvacuationPost::count();
@@ -269,9 +542,7 @@ class BpbdAdminController extends Controller
      */
     public function poskoIndex(): View
     {
-        $districts = District::with(['villages' => fn ($q) => $q->select(Village::LIST_COLUMNS)->orderBy('name')])
-            ->orderBy('name')
-            ->get();
+        $districts = $this->mapCache->getDistrictsWithVillages();
         $posts = EvacuationPost::with(['village' => fn ($q) => $q->select(Village::LIST_COLUMNS)->with('district')])
             ->latest()
             ->get();
@@ -284,24 +555,19 @@ class BpbdAdminController extends Controller
      */
     public function poskoStore(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'village_id' => ['required', 'exists:villages,id'],
-            'name' => ['required', 'string', 'max:150'],
-            'latitude' => ['required', 'numeric', 'between:-90,90'],
-            'longitude' => ['required', 'numeric', 'between:-180,180'],
-            'capacity' => ['required', 'integer', 'min:1'],
-            'occupancy' => ['required', 'integer', 'min:0'],
-            'status' => ['required', 'in:aktif,penuh,nonaktif'],
-        ]);
+        $data = $this->validatePosko($request);
 
         $post = EvacuationPost::create([
             'village_id' => $data['village_id'],
             'name' => $data['name'],
+            'address' => $data['address'] ?? null,
+            'phone' => $data['phone'] ?? null,
             'latitude' => $data['latitude'],
             'longitude' => $data['longitude'],
             'capacity' => $data['capacity'],
             'occupancy' => $data['occupancy'],
             'status' => $data['status'],
+            'facilities_json' => $this->parseFacilities($request->input('facilities')),
             'updated_by' => $request->user()->id,
         ]);
 
@@ -312,6 +578,130 @@ class BpbdAdminController extends Controller
             $post
         );
 
+        $this->mapCache->flushPublicMapCache();
+
         return redirect()->route('bpbd.posko')->with('success', "Posko {$post->name} berhasil disimpan.");
+    }
+
+    public function poskoUpdate(Request $request, EvacuationPost $evacuationPost): RedirectResponse
+    {
+        $data = $this->validatePosko($request, requireVillage: false);
+
+        $evacuationPost->update([
+            'village_id' => $data['village_id'] ?? $evacuationPost->village_id,
+            'name' => $data['name'],
+            'address' => $data['address'] ?? null,
+            'phone' => $data['phone'] ?? null,
+            'latitude' => $data['latitude'],
+            'longitude' => $data['longitude'],
+            'capacity' => $data['capacity'],
+            'occupancy' => $data['occupancy'],
+            'status' => $data['status'],
+            'facilities_json' => $this->parseFacilities($request->input('facilities')),
+            'updated_by' => $request->user()->id,
+        ]);
+
+        AuditLog::record(
+            $request->user()->id,
+            'update_evacuation_post_bpbd',
+            "Admin BPBD memperbarui posko evakuasi {$evacuationPost->name}",
+            $evacuationPost
+        );
+
+        $this->mapCache->flushPublicMapCache();
+
+        return redirect()->route('bpbd.posko')->with('success', "Posko {$evacuationPost->name} berhasil diperbarui.");
+    }
+
+    public function poskoDestroy(Request $request, EvacuationPost $evacuationPost): RedirectResponse
+    {
+        $name = $evacuationPost->name;
+        $postId = $evacuationPost->id;
+        $evacuationPost->delete();
+
+        AuditLog::record(
+            $request->user()->id,
+            'delete_evacuation_post_bpbd',
+            "Admin BPBD menghapus posko evakuasi {$name} (ID: {$postId})",
+            null,
+            ['evacuation_post_id' => $postId]
+        );
+
+        $this->mapCache->flushPublicMapCache();
+
+        return redirect()->route('bpbd.posko')->with('success', "Posko {$name} berhasil dihapus.");
+    }
+
+    private function ensureOfficerUser(User $user): void
+    {
+        if (! in_array($user->role, [User::ROLE_OPERATOR_DESA, User::ROLE_ADMIN_BPBD], true)) {
+            abort(404);
+        }
+    }
+
+    private function generateUniqueOfficerId(string $role, ?Village $village): string
+    {
+        if ($role === User::ROLE_ADMIN_BPBD) {
+            $seq = 1;
+            do {
+                $candidate = 'PUSDALOPS-6101-' . str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
+                $seq++;
+            } while (User::where('officer_id', $candidate)->exists());
+
+            return $candidate;
+        }
+
+        $base = 'OPD-' . ($village?->code_adm4 ?? $village?->id ?? Str::upper(Str::random(4)));
+        if (! User::where('officer_id', $base)->exists()) {
+            return $base;
+        }
+
+        $suffix = 2;
+        while (User::where('officer_id', "{$base}-{$suffix}")->exists()) {
+            $suffix++;
+        }
+
+        return "{$base}-{$suffix}";
+    }
+
+    private function validatePosko(Request $request, bool $requireVillage = true): array
+    {
+        return $request->validate(array_merge([
+            'village_id' => [$requireVillage ? 'required' : 'nullable', 'exists:villages,id'],
+            'name' => ['required', 'string', 'max:150'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'capacity' => ['required', 'integer', 'min:1'],
+            'occupancy' => ['required', 'integer', 'min:0', 'lte:capacity'],
+            'status' => ['required', 'in:aktif,penuh,nonaktif'],
+            'facilities' => ['nullable'],
+        ], SpatialVillageService::coordinateRules()), [
+            'latitude.between' => 'Koordinat lintang posko harus berada di wilayah Kabupaten Sambas.',
+            'longitude.between' => 'Koordinat bujur posko harus berada di wilayah Kabupaten Sambas.',
+            'occupancy.lte' => 'Jumlah pengungsi terisi tidak boleh melebihi kapasitas posko.',
+        ]);
+    }
+
+    private function parseFacilities(mixed $raw): array
+    {
+        if (is_array($raw)) {
+            return array_values(array_filter(array_map(fn ($v) => trim((string) $v), $raw), fn ($v) => $v !== ''));
+        }
+
+        if (is_string($raw)) {
+            return array_values(array_filter(array_map('trim', explode(',', $raw)), fn ($v) => $v !== ''));
+        }
+
+        return [];
+    }
+
+    private function sanitizeCsvCell(?string $value): string
+    {
+        $str = (string) ($value ?? '');
+        if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $str;
+        }
+
+        return $str;
     }
 }
