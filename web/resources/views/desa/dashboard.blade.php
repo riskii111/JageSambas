@@ -421,6 +421,8 @@
             `))
             .addTo(map);
 
+        const escDesaPopup = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
         // Pin laporan desa yang masih dalam antrean/tinjauan (terverifikasi sudah dirender seragam dengan pin ungu se-Sambas)
         @foreach($recentReports as $rep)
             @if($rep->status !== \App\Models\FloodReport::STATUS_TERVERIFIKASI && $rep->latitude && $rep->longitude)
@@ -451,7 +453,6 @@
         const desaDistrictMarkers = [];
         const desaVillageIdLookup = {};
         const desaVillageHoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
-        const escDesaPopup = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
         function syncDesaMarkers(markers, isVisible) {
             markers.forEach(m => {

@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\Village;
 use App\Models\WeatherObservation;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
@@ -41,6 +42,9 @@ class DatabaseSeeder extends Seeder
                     'capital_name' => $dSeed['capital_name'] ?? null,
                     'latitude' => $dSeed['latitude'] ?? null,
                     'longitude' => $dSeed['longitude'] ?? null,
+                    'population_total' => $dSeed['population_total'] ?? null,
+                    'disability_total' => $dSeed['disability_total'] ?? null,
+                    'das_zone' => $dSeed['das_zone'] ?? null,
                 ], static fn ($v) => $v !== null)
             );
 
@@ -196,110 +200,178 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // 6 Posko Evakuasi Resmi Kabupaten Sambas
+        // Bersihkan posko placeholder demo lama agar database tim seragam memakai posko resmi Renkon + OSM
+        EvacuationPost::whereIn('name', [
+            'Gedung Serbaguna Kantor Camat Sambas',
+            'Aula Pertemuan Kantor Desa Dalam Kaum',
+            'Gedung Serbaguna Tebas Kuala',
+            'GOR Pemangkat Kota',
+            'Gedung Pertemuan Serbaguna Teluk Keramat',
+            'Balai Pertemuan Warga Semparuk',
+            'Balai Desa Tebas Kuala',
+        ])->delete();
+
+        // 14 Titik GPS Posko Resmi Renkon Banjir BPBD Kab. Sambas 2026-2028 (Hal. 68-69)
         $officialPosts = [
             [
-                'name' => 'Gedung Serbaguna Kantor Camat Sambas',
-                'kecamatan' => 'Sambas',
-                'desa' => 'Dalam Kaum',
-                'address' => 'Jl. Pembangunan No. 12, Sambas',
-                'phone' => '0562-392112',
-                'capacity' => 250,
-                'occupancy' => 85,
-                'status' => 'aktif',
-                'facilities_json' => ['Dapur Umum', 'Pos Kesehatan', 'MCK', 'Listrik Genset', 'Tenda Logistik'],
-                'source_note' => '0.4 km dari Pusat Kecamatan',
-                'latitude' => 1.3640,
-                'longitude' => 109.3080,
-            ],
-            [
-                'name' => 'Aula Pertemuan Kantor Desa Dalam Kaum',
-                'kecamatan' => 'Sambas',
-                'desa' => 'Dalam Kaum',
-                'address' => 'Jl. Istana No. 04, Desa Dalam Kaum',
-                'phone' => '0812-5678-9011',
-                'capacity' => 150,
-                'occupancy' => 30,
-                'status' => 'aktif',
-                'facilities_json' => ['Dapur Umum', 'MCK', 'Ruang Ramah Anak', 'Tikar & Selimut'],
-                'source_note' => '0.8 km dari Dermaga Sambas',
-                'latitude' => 1.3625,
-                'longitude' => 109.3042,
-            ],
-            [
-                'name' => 'Gedung Serbaguna Tebas Kuala',
-                'kecamatan' => 'Tebas',
-                'desa' => 'Tebas Kuala',
-                'address' => 'Jl. Raya Tebas No. 45, Tebas Kuala',
-                'phone' => '0562-371089',
+                'code_adm4' => '61.01.01.2001',
+                'name' => 'Pos Komando PDB — Kantor BPBD Kabupaten Sambas',
+                'post_category' => 'Pos Komando',
+                'latitude' => 1.363290,
+                'longitude' => 109.325049,
                 'capacity' => 200,
-                'occupancy' => 45,
-                'status' => 'aktif',
-                'facilities_json' => ['Dapur Umum', 'Pos Kesehatan', 'MCK', 'Ambulans Siaga'],
-                'source_note' => '0.6 km dari Pasar Tebas',
-                'latitude' => 1.2210,
-                'longitude' => 109.1670,
+                'access_mode' => 'Pusat Komando Darat & Radio VHF 145,100 MHz',
+                'facilities_json' => ['Pusat Komando PDB', 'Radio VHF 145,100 MHz', 'Koordinasi Pusdalops'],
             ],
             [
-                'name' => 'GOR Pemangkat Kota',
-                'kecamatan' => 'Pemangkat',
-                'desa' => 'Pemangkat Kota',
-                'address' => 'Jl. Sejahtera No. 88, Pemangkat Kota',
-                'phone' => '0562-241012',
-                'capacity' => 300,
-                'occupancy' => 110,
-                'status' => 'aktif',
-                'facilities_json' => ['Dapur Umum', 'Pos Kesehatan', 'MCK', 'Gudang Logistik BPBD'],
-                'source_note' => '1.2 km dari Pelabuhan Pemangkat',
-                'latitude' => 1.1790,
-                'longitude' => 108.9750,
+                'code_adm4' => '61.01.01.2001',
+                'name' => 'Pos Pendamping — Aula Kantor Bupati Sambas',
+                'post_category' => 'Pos Pendamping',
+                'latitude' => 1.360281,
+                'longitude' => 109.328706,
+                'capacity' => 250,
+                'access_mode' => 'Kendaraan Darat (Jalan Pembangunan No. 82)',
+                'facilities_json' => ['Pos Pendamping', 'Koordinasi Lintas Sektor', 'Ruang Logistik'],
             ],
             [
-                'name' => 'Gedung Pertemuan Serbaguna Teluk Keramat',
-                'kecamatan' => 'Teluk Keramat',
-                'desa' => 'Sekura',
-                'address' => 'Jl. Raya Sekura No. 15, Teluk Keramat',
-                'phone' => '0852-4567-8901',
+                'code_adm4' => '61.01.06.2005',
+                'name' => 'Pos Pendukung — Dermaga Sejangkung',
+                'post_category' => 'Pos Pendukung (Dermaga Air)',
+                'latitude' => 1.436245,
+                'longitude' => 109.316441,
+                'capacity' => 120,
+                'access_mode' => 'Perahu Karet / Bandong / Speedboat',
+                'facilities_json' => ['Dermaga Evakuasi Air', 'Perahu Karet / Speedboat', 'Area Sandar'],
+            ],
+            [
+                'code_adm4' => '61.01.01.2001',
+                'name' => 'Pos Pendukung — Dermaga Wisata Sambas',
+                'post_category' => 'Pos Pendukung (Dermaga Air)',
+                'latitude' => 1.362765,
+                'longitude' => 109.314489,
+                'capacity' => 120,
+                'access_mode' => 'Perahu Karet / Bandong / Speedboat',
+                'facilities_json' => ['Dermaga Evakuasi Air', 'Perahu Karet / Speedboat', 'Area Sandar'],
+            ],
+            [
+                'code_adm4' => '61.01.10.2005',
+                'name' => 'Gereja Katolik Stasi Santo Benediktus, Tebuah Seraub',
+                'post_category' => 'Pos Lapangan',
+                'latitude' => 1.104023,
+                'longitude' => 109.520398,
+                'capacity' => 150,
+                'access_mode' => 'Kendaraan Darat (Truk / Pick Up / Motor Trail)',
+                'facilities_json' => ['Pos Lapangan', 'Penampungan Sementara', 'Akses Darat'],
+            ],
+            [
+                'code_adm4' => '61.01.04.2012',
+                'name' => 'Gedung Olahraga Sungai Kelambu',
+                'post_category' => 'Pos Lapangan',
+                'latitude' => 1.175074,
+                'longitude' => 109.124792,
                 'capacity' => 180,
-                'occupancy' => 20,
-                'status' => 'aktif',
-                'facilities_json' => ['Dapur Umum', 'MCK', 'Pos Kesehatan', 'Air Bersih'],
-                'source_note' => '0.5 km dari Kantor Camat Teluk Keramat',
-                'latitude' => 1.4850,
-                'longitude' => 109.2150,
+                'access_mode' => 'Perahu Lokal / Perahu Karet / Kendaraan Darat',
+                'facilities_json' => ['Pos Lapangan', 'Penampungan Sementara', 'Koordinasi Evakuasi'],
             ],
             [
-                'name' => 'Balai Pertemuan Warga Semparuk',
-                'kecamatan' => 'Semparuk',
-                'desa' => 'Semparuk',
-                'address' => 'Jl. Pendidikan No. 02, Semparuk',
-                'phone' => '0813-9876-5432',
+                'code_adm4' => '61.01.04.2012',
+                'name' => 'SD Negeri 9 Sungai Kelambu',
+                'post_category' => 'Pos Lapangan',
+                'latitude' => 1.186299,
+                'longitude' => 109.129730,
                 'capacity' => 140,
-                'occupancy' => 0,
-                'status' => 'aktif',
-                'facilities_json' => ['MCK', 'Listrik Genset', 'Pos Kesehatan'],
-                'source_note' => '0.3 km dari Simpang Empat Semparuk',
-                'latitude' => 1.2134,
-                'longitude' => 109.0888,
+                'access_mode' => 'Perahu Lokal / Perahu Karet / Kendaraan Darat',
+                'facilities_json' => ['Pos Lapangan', 'Penampungan Sementara', 'Koordinasi Evakuasi'],
+            ],
+            [
+                'code_adm4' => '61.01.04.2016',
+                'name' => 'Gedung Olahraga Batu Makjage',
+                'post_category' => 'Pos Lapangan',
+                'latitude' => 1.163353,
+                'longitude' => 109.158960,
+                'capacity' => 160,
+                'access_mode' => 'Perahu Lokal / Perahu Karet / Kendaraan Darat',
+                'facilities_json' => ['Pos Lapangan', 'Penampungan Sementara', 'Koordinasi Evakuasi'],
+            ],
+            [
+                'code_adm4' => '61.01.04.2016',
+                'name' => 'MIN 3 Sebebal (Batu Makjage)',
+                'post_category' => 'Pos Lapangan',
+                'latitude' => 1.167503,
+                'longitude' => 109.164231,
+                'capacity' => 130,
+                'access_mode' => 'Perahu Lokal / Perahu Karet / Kendaraan Darat',
+                'facilities_json' => ['Pos Lapangan', 'Penampungan Sementara', 'Koordinasi Evakuasi'],
+            ],
+            [
+                'code_adm4' => '61.01.04.2018',
+                'name' => 'SD Negeri 14 Pelanjau (Bukit Segoler)',
+                'post_category' => 'Pos Lapangan',
+                'latitude' => 1.137395,
+                'longitude' => 109.149720,
+                'capacity' => 140,
+                'access_mode' => 'Perahu Lokal / Perahu Karet / Kendaraan Darat',
+                'facilities_json' => ['Pos Lapangan', 'Penampungan Sementara', 'Koordinasi Evakuasi'],
+            ],
+            [
+                'code_adm4' => '61.01.04.2018',
+                'name' => 'Rumah Adat Dayak Pelanjau (Bukit Segoler)',
+                'post_category' => 'Pos Lapangan',
+                'latitude' => 1.133231,
+                'longitude' => 109.151912,
+                'capacity' => 120,
+                'access_mode' => 'Perahu Lokal / Perahu Karet / Kendaraan Darat',
+                'facilities_json' => ['Pos Lapangan', 'Penampungan Sementara', 'Koordinasi Evakuasi'],
+            ],
+            [
+                'code_adm4' => '61.01.06.2012',
+                'name' => 'Kantor Desa Sepantai',
+                'post_category' => 'Pos Lapangan',
+                'latitude' => 1.301344,
+                'longitude' => 109.554703,
+                'capacity' => 150,
+                'access_mode' => 'Perahu Lokal / Perahu Karet / Speedboat',
+                'facilities_json' => ['Pos Lapangan', 'Penampungan Sementara', 'Akses Sungai'],
+            ],
+            [
+                'code_adm4' => '61.01.06.2011',
+                'name' => "SDN 12 Semakuan (Semanga')",
+                'post_category' => 'Pos Lapangan',
+                'latitude' => 1.405655,
+                'longitude' => 109.474434,
+                'capacity' => 160,
+                'access_mode' => 'Perahu Lokal / Perahu Karet / Speedboat',
+                'facilities_json' => ['Pos Lapangan', 'Penampungan Sementara', 'Akses Sungai'],
+            ],
+            [
+                'code_adm4' => '61.01.07.2015',
+                'name' => 'IP2TP Selakau (Gayung Bersambut)',
+                'post_category' => 'Pos Lapangan',
+                'latitude' => 1.013362,
+                'longitude' => 108.983505,
+                'capacity' => 180,
+                'access_mode' => 'Evakuasi Darat Menjauhi Pantai & Muara',
+                'facilities_json' => ['Pos Lapangan', 'Penampungan Sementara', 'Zona Pesisir'],
             ],
         ];
 
         foreach ($officialPosts as $posko) {
-            $v = $villagesByName[strtolower($posko['kecamatan'] . '|' . $posko['desa'])] ?? $pemangkatKota;
+            $v = $villagesByAdm4[$posko['code_adm4']] ?? $pemangkatKota;
             if (! $v) {
                 continue;
             }
             EvacuationPost::updateOrCreate(
-                ['name' => $posko['name'], 'village_id' => $v->id],
+                ['name' => $posko['name']],
                 [
-                    'address' => $posko['address'],
-                    'phone' => $posko['phone'],
+                    'village_id' => $v->id,
+                    'post_category' => $posko['post_category'],
                     'latitude' => $posko['latitude'],
                     'longitude' => $posko['longitude'],
                     'capacity' => $posko['capacity'],
-                    'occupancy' => $posko['occupancy'],
-                    'status' => $posko['status'],
-                    'source_note' => $posko['source_note'],
+                    'occupancy' => 0,
+                    'status' => 'aktif',
+                    'access_mode' => $posko['access_mode'],
+                    'source_note' => 'Renkon Banjir BPBD Kab. Sambas 2026–2028 (Hal. 68–69)',
                     'facilities_json' => $posko['facilities_json'],
                     'updated_by' => $bpbd->id,
                 ]
@@ -327,6 +399,10 @@ class DatabaseSeeder extends Seeder
 
         // Metadata model Random Forest riil dari olahan paket data
         if (! empty($modelMeta['version'])) {
+            SusceptibilityModel::where('version', '!=', $modelMeta['version'])
+                ->where('status', 'published')
+                ->update(['status' => 'archived']);
+
             SusceptibilityModel::updateOrCreate(
                 ['version' => $modelMeta['version']],
                 [
@@ -348,5 +424,7 @@ class DatabaseSeeder extends Seeder
             ['action' => 'seed_paket_data', 'description' => 'Import 19 kecamatan, 193 desa, observasi BMKG, dan model kerawanan awal'],
             ['user_id' => $bpbd->id]
         );
+
+        Cache::flush();
     }
 }
