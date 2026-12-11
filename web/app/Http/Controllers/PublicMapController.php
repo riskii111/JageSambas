@@ -36,7 +36,7 @@ class PublicMapController extends Controller
         $selectedVillage = $request->filled('village_id')
             ? ($allVillages->firstWhere('id', $request->integer('village_id'))
                 ?? Village::select(Village::LIST_COLUMNS)->with('district')->find($request->integer('village_id')))
-            : ($villages->firstWhere('name', 'Tebas Kuala') ?? $villages->first());
+            : null;
 
         $districtWeatherMap = Cache::remember('district_latest_weather_map_v3', 120, function () {
             $rows = \App\Models\WeatherObservation::join('villages', 'villages.id', '=', 'weather_observations.village_id')
