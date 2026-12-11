@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Cache;
+
 class ClimatologyDataService
 {
     public const PALOH_OFFICIAL_REL = 'data/bmkg_paloh_official.json';
@@ -48,30 +50,37 @@ class ClimatologyDataService
 
     private function resolveDataset(string $officialPath, string $simulatedPath): ?array
     {
-        if (is_file($officialPath)) {
-            $decoded = json_decode((string) file_get_contents($officialPath), true);
-            if (is_array($decoded) && empty($decoded['is_simulated'])) {
-                $decoded['resolved_mode'] = 'official';
-                $decoded['is_simulated'] = false;
+        $allowSimulated = (bool) config('services.jagesambas.allow_simulated_climatology', true);
+        $officialMtime = is_file($officialPath) ? (string) (@filemtime($officialPath) ?: 0) : '0';
+        $simulatedMtime = is_file($simulatedPath) ? (string) (@filemtime($simulatedPath) ?: 0) : '0';
+        $cacheKey = 'climatology_ds:' . (int) $allowSimulated . ':' . md5("{$officialPath}:{$officialMtime}|{$simulatedPath}:{$simulatedMtime}");
 
-                return $decoded;
+        return Cache::remember($cacheKey, 300, static function () use ($officialPath, $simulatedPath, $allowSimulated): ?array {
+            if (is_file($officialPath)) {
+                $decoded = json_decode((string) file_get_contents($officialPath), true);
+                if (is_array($decoded) && empty($decoded['is_simulated'])) {
+                    $decoded['resolved_mode'] = 'official';
+                    $decoded['is_simulated'] = false;
+
+                    return $decoded;
+                }
             }
-        }
 
-        if (! config('services.jagesambas.allow_simulated_climatology', true)) {
+            if (! $allowSimulated) {
+                return null;
+            }
+
+            if (is_file($simulatedPath)) {
+                $decoded = json_decode((string) file_get_contents($simulatedPath), true);
+                if (is_array($decoded)) {
+                    $decoded['resolved_mode'] = 'simulated';
+                    $decoded['is_simulated'] = true;
+
+                    return $decoded;
+                }
+            }
+
             return null;
-        }
-
-        if (is_file($simulatedPath)) {
-            $decoded = json_decode((string) file_get_contents($simulatedPath), true);
-            if (is_array($decoded)) {
-                $decoded['resolved_mode'] = 'simulated';
-                $decoded['is_simulated'] = true;
-
-                return $decoded;
-            }
-        }
-
-        return null;
+        });
     }
 }

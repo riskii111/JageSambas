@@ -46,7 +46,7 @@ return [
     ],
 
     'jagesambas' => [
-        'allow_simulated_climatology' => env('JAGESAMBAS_ALLOW_SIMULATED', true),
+        'allow_simulated_climatology' => env('JAGESAMBAS_ALLOW_SIMULATED', env('APP_ENV', 'local') !== 'production'),
         'enable_bwsk_layer' => env('JAGESAMBAS_ENABLE_BWSK_LAYER', true),
         'big_wms_url' => env('BIG_PASUT_WMS_URL', 'https://srgi.big.go.id/spatial_service/pasut_raster/wms'),
         'big_station_url' => env('BIG_PASUT_STATION_URL', 'https://srgi.big.go.id/api/pasut/stations/single/PMKT'),

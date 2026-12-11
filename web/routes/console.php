@@ -17,3 +17,8 @@ Schedule::command('jagesambas:fetch-bmkg --limit=40 --delay-ms=1100')
 Schedule::command('jagesambas:auto-resolve-reports')
     ->hourly()
     ->withoutOverlapping();
+
+// Sinkronisasi berkala konstanta pasang surut BIG SRGI Ina-Tide PMKT Pemangkat setiap pekan
+Schedule::command('jagesambas:fetch-big-tide')
+    ->weeklyOn(1, '02:00')
+    ->withoutOverlapping();

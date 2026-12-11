@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Cache;
+
 class BwskHydrologyService
 {
     private const DEFAULT_DATA_FILE = 'data/bwsk_pda_sambas.json';
@@ -21,6 +23,21 @@ class BwskHydrologyService
         }
 
         $path = $customPath ?? public_path(self::DEFAULT_DATA_FILE);
+        if ($customPath !== null) {
+            return $this->readPayloadFromPath($path);
+        }
+
+        $mtime = is_file($path) ? (string) (@filemtime($path) ?: 0) : 'missing';
+
+        return Cache::remember(
+            'bwsk_pda_payload:' . (int) config('services.jagesambas.enable_bwsk_layer', true) . ':' . $mtime,
+            300,
+            fn () => $this->readPayloadFromPath($path)
+        );
+    }
+
+    private function readPayloadFromPath(string $path): array
+    {
         if (! is_file($path)) {
             return [
                 'enabled' => false,

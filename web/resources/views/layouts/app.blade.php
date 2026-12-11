@@ -344,7 +344,7 @@
     <!-- TOP NAVIGATION BAR PENUH KHUSUS MODE GUEST (НЕБО PALETTE) -->
     <!-- ======================================================== -->
     <header class="w-full sticky top-0 z-50 shadow-md border-b border-[#98D5EE]/25" style="background: linear-gradient(135deg, #04202E 0%, #0A3C55 58%, #0F5E83 100%);">
-        <div class="w-full px-4 md:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="w-full px-3 sm:px-4 lg:px-6 h-16 flex items-center justify-between gap-2 lg:gap-4 min-w-0">
             
             <!-- Sisi Kiri: Logo JageSambas + Subjudul -->
             <a href="{{ route('public.map') }}" class="flex items-center gap-3 shrink-0 group outline-none">
@@ -358,7 +358,7 @@
             </a>
 
             <!-- Sisi Tengah (Desktop - Menu Publik Terbatas) -->
-            <nav class="hidden md:flex items-center gap-1.5 font-bold text-xs">
+            <nav class="hidden lg:flex items-center gap-1.5 font-bold text-xs whitespace-nowrap">
                 <!-- 1. Peta Kerawanan (Aktif) -->
                 <a href="{{ route('public.map') }}" 
                    class="px-3.5 py-2 rounded-xl transition-all flex items-center gap-2 {{ request()->routeIs('public.map') ? 'bg-[#0F5E83] text-white shadow-xs font-black ring-1 ring-[#98D5EE]/45' : 'text-[#E1F2FA]/90 hover:bg-white/10 hover:text-white' }}">
@@ -387,27 +387,27 @@
                 </a>
             </nav>
 
-            <!-- Sisi Kanan: Tombol CTA "+ Lapor Banjir" & "Masuk" / "Daftar" -->
-            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                <!-- CTA "+ Lapor Banjir" -->
+            <!-- Sisi Kanan: Tombol CTA "Lapor Banjir" & "Masuk" / "Daftar" -->
+            <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
+                <!-- CTA "Lapor Banjir" -->
                 <button type="button" 
                         onclick="bukaModalGuest()" 
-                        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F5E83] hover:bg-[#1786B4] text-[#E1F2FA] hover:text-white font-black text-xs shadow-sm transition-all duration-200 cursor-pointer border border-[#98D5EE]/35 hover:border-[#98D5EE]/75">
-                    <svg class="w-4 h-4 text-[#E1F2FA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0F5E83] hover:bg-[#1786B4] text-[#E1F2FA] hover:text-white font-black text-xs shadow-sm transition-all duration-200 cursor-pointer border border-[#98D5EE]/35 hover:border-[#98D5EE]/75 whitespace-nowrap">
+                    <svg class="w-4 h-4 text-[#E1F2FA] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                     </svg>
-                    <span>+ Lapor Banjir</span>
+                    <span>Lapor Banjir</span>
                 </button>
 
                 <!-- Tombol Masuk -->
                 <a href="{{ route('login') }}" 
-                   class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl border text-xs font-extrabold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#98D5EE]/60 {{ request()->routeIs('login') ? 'bg-[#E1F2FA] text-[#04202E] border-[#E1F2FA] shadow-sm' : 'bg-[#0A3C55]/90 text-[#E1F2FA] border-[#98D5EE]/45 hover:bg-[#1786B4] hover:text-white hover:border-[#98D5EE] hover:shadow-sm' }}">
+                   class="inline-flex items-center justify-center px-3 py-2 rounded-xl border text-xs font-extrabold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#98D5EE]/60 whitespace-nowrap {{ request()->routeIs('login') ? 'bg-[#E1F2FA] text-[#04202E] border-[#E1F2FA] shadow-sm' : 'bg-[#0A3C55]/90 text-[#E1F2FA] border-[#98D5EE]/45 hover:bg-[#1786B4] hover:text-white hover:border-[#98D5EE] hover:shadow-sm' }}">
                     Masuk
                 </a>
 
                 <!-- Tombol Daftar -->
                 <a href="{{ route('register') }}" 
-                   class="hidden sm:inline-flex items-center justify-center px-3.5 py-2 rounded-xl border text-xs transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#98D5EE]/60 {{ request()->routeIs('register') ? 'bg-[#E1F2FA] text-[#04202E] border-[#E1F2FA] font-extrabold shadow-sm' : 'bg-white/15 text-[#E1F2FA] border-[#98D5EE]/40 font-bold hover:bg-[#E1F2FA] hover:text-[#04202E] hover:border-[#E1F2FA] hover:shadow-sm' }}">
+                   class="hidden sm:inline-flex items-center justify-center px-3 py-2 rounded-xl border text-xs transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#98D5EE]/60 whitespace-nowrap {{ request()->routeIs('register') ? 'bg-[#E1F2FA] text-[#04202E] border-[#E1F2FA] font-extrabold shadow-sm' : 'bg-white/15 text-[#E1F2FA] border-[#98D5EE]/40 font-bold hover:bg-[#E1F2FA] hover:text-[#04202E] hover:border-[#E1F2FA] hover:shadow-sm' }}">
                     Daftar
                 </a>
             </div>
@@ -873,7 +873,7 @@
     @endauth
 
     <!-- AREA KONTEN UTAMA: MELEBAR PENUH DI DESKTOP PADA MODE GUEST (TANPA SIDEBAR) -->
-    <main class="{{ auth()->check() ? 'flex-1 flex flex-col min-w-0 space-y-4 pb-20 md:pb-0' : 'flex-1 flex flex-col min-w-0 px-3 md:px-5 py-4 space-y-4 pb-20 md:pb-6 w-full' }}">
+    <main class="{{ auth()->check() ? 'flex-1 flex flex-col min-w-0 space-y-4 pb-20 md:pb-0' : 'flex-1 flex flex-col min-w-0 px-3 md:px-5 py-4 space-y-4 pb-20 lg:pb-6 w-full' }}">
         
         @if(session('success'))
             <div class="rounded-2xl bg-[#E3EED4] border border-[#AEC3B0] text-[#0F2A1D] px-4 py-3 text-sm font-semibold shadow-sm flex items-center justify-between">
@@ -1039,8 +1039,8 @@
         </nav>
         @endif
     @else
-    <!-- MODE GUEST: PALET НЕБО (PETA, POSKO, PANDUAN, + LAPOR) -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#98D5EE]/25 shadow-2xl z-50 flex items-center justify-around px-2 select-none"
+    <!-- MODE GUEST: PALET НЕБО (PETA, POSKO, PANDUAN, LAPOR) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#98D5EE]/25 shadow-2xl z-50 flex items-center justify-around px-2 select-none"
          style="background: linear-gradient(135deg, #04202E 0%, #0A3C55 60%, #0F5E83 100%);">
         <!-- 1. Peta -->
         <a href="{{ route('public.map') }}" 

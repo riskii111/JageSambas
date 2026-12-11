@@ -142,11 +142,11 @@
 
                 {{-- 2-Tab Role Switcher --}}
                 <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#E1F2FA]/75 border border-[#98D5EE]/60 rounded-xl mb-3.5 text-xs font-semibold">
-                    <button type="button" id="tab-btn-warga" onclick="setLoginMode('warga')" class="py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
+                    <button type="button" id="tab-btn-warga" onclick="setLoginMode('warga')" class="py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer {{ $initialMode !== 'petugas' ? 'bg-[#0F5E83] text-white shadow-sm' : 'text-[#0A3C55] hover:text-[#04202E]' }}">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                         <span>Warga Pelapor</span>
                     </button>
-                    <button type="button" id="tab-btn-petugas" onclick="setLoginMode('petugas')" class="py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
+                    <button type="button" id="tab-btn-petugas" onclick="setLoginMode('petugas')" class="py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer {{ $initialMode === 'petugas' ? 'bg-[#0A3C55] text-white shadow-sm' : 'text-[#0A3C55] hover:text-[#04202E]' }}">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
                         <span>Petugas Desa / BPBD</span>
                     </button>
@@ -247,7 +247,7 @@
             wrap.classList.add('hidden');
             officerInput.required = false;
             officerInput.value = '';
-            btnWarga.className = 'py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 bg-white text-[#04202E] shadow-sm ring-1 ring-[#98D5EE]/60 cursor-pointer';
+            btnWarga.className = 'py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 bg-[#0F5E83] text-white shadow-sm cursor-pointer';
             btnPetugas.className = 'py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 text-[#0A3C55] hover:text-[#04202E] cursor-pointer';
             emailLabel.textContent = 'Alamat Email atau Nomor HP Warga';
             submitBtn.textContent = 'Masuk';

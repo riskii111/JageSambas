@@ -17,7 +17,7 @@
 @endpush
 
 @section('content')
-<div class="flex flex-col gap-6 w-full max-w-full">
+<div class="flex flex-col gap-6 w-full min-w-0 max-w-full">
 
     <!-- TOP HEADER BAR OPERATOR DESA (PALET DR. WHITE, COLD BLUE, LAGUNA & DARK KNIGHT) -->
     <header class="bg-white border border-[#E2E8F0] rounded-3xl p-3 md:py-3 md:px-5 shadow-xs flex items-center justify-between gap-3">
@@ -276,7 +276,7 @@
     </div>
 
     <!-- BARIS 4: LAPORAN WARGA TERBARU DI PALING BAWAH (w-full) -->
-    <div class="bg-white border border-[#E2E8F0] rounded-3xl p-5 md:p-6 shadow-xs space-y-4 w-full">
+    <div class="bg-white border border-[#E2E8F0] rounded-3xl p-5 md:p-6 shadow-xs space-y-4 w-full min-w-0 overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
             <div>
                 <h2 class="text-sm md:text-base font-black text-[#1A1D2E]">Laporan Warga Terbaru — Desa {{ $village->name }}</h2>
@@ -421,6 +421,8 @@
             `))
             .addTo(map);
 
+        const escDesaPopup = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
         // Pin laporan desa yang masih dalam antrean/tinjauan (terverifikasi sudah dirender seragam dengan pin ungu se-Sambas)
         @foreach($recentReports as $rep)
             @if($rep->status !== \App\Models\FloodReport::STATUS_TERVERIFIKASI && $rep->latitude && $rep->longitude)
@@ -451,7 +453,6 @@
         const desaDistrictMarkers = [];
         const desaVillageIdLookup = {};
         const desaVillageHoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
-        const escDesaPopup = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
         function syncDesaMarkers(markers, isVisible) {
             markers.forEach(m => {

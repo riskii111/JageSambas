@@ -6,13 +6,21 @@ use App\Http\Controllers\Controller;
 use App\Models\District;
 use App\Models\FloodReport;
 use App\Models\Village;
+use App\Services\BigTideService;
+use App\Services\BmkgWeatherService;
+use App\Services\BwskHydrologyService;
 use App\Services\MapCacheService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 
 class PublicStatusController extends Controller
 {
-    public function __construct(private readonly MapCacheService $mapCache) {}
+    public function __construct(
+        private readonly MapCacheService $mapCache,
+        private readonly BmkgWeatherService $bmkg,
+        private readonly BigTideService $bigTide,
+        private readonly BwskHydrologyService $bwsk,
+    ) {}
 
     /**
      * Endpoint terbuka status kewaspadaan banjir seluruh desa di Kabupaten Sambas (tanpa PII).
@@ -27,9 +35,11 @@ class PublicStatusController extends Controller
                 return $d->villages->each(fn (Village $v) => $v->setRelation('district', $d));
             })->sortBy('name')->values();
 
-            $districtWeather = $this->mapCache->getLatestWeatherByDistrict();
+            $districtWeather = $this->bmkg->resolveCurrentDistrictWeatherMap();
             $villageWeather = $this->mapCache->getLatestWeatherByVillage();
             $upstreamHeavySummary = $this->mapCache->resolveUpstreamHeavySummary($districts, $districtWeather);
+            $coastalTide = $this->bigTide->getCurrentSummary();
+            $bwskHydrology = $this->bwsk->publicPayload();
 
             $activeReports = FloodReport::activeOnMap()
                 ->select(['id', 'village_id', 'water_level'])
@@ -48,6 +58,7 @@ class PublicStatusController extends Controller
                 $districtWeather,
                 $upstreamHeavySummary,
                 $reportsByVillage,
+                $coastalTide,
                 &$alertCounts
             ): array {
                 $wArr = $villageWeather[$v->id] ?? ($districtWeather[$v->district_id] ?? null);
@@ -59,7 +70,14 @@ class PublicStatusController extends Controller
                     ? FloodReport::maxWaterLevel($villageReports->pluck('water_level'))
                     : null;
 
-                $sysAlert = Village::evaluateAlertMatrix($v, $weather, $activeCount, $upstreamHeavySummary, $maxWaterLevel);
+                $sysAlert = Village::evaluateAlertMatrix(
+                    $v,
+                    $weather,
+                    $activeCount,
+                    $upstreamHeavySummary,
+                    $maxWaterLevel,
+                    $v->is_coastal ? $coastalTide : null
+                );
                 $level = (string) ($sysAlert['ampd_level'] ?? 'normal');
                 $alertCounts[$level] = ($alertCounts[$level] ?? 0) + 1;
 
@@ -90,6 +108,8 @@ class PublicStatusController extends Controller
                     'active_verified_reports' => $activeReports->count(),
                     'alert_counts' => $alertCounts,
                 ],
+                'coastal_tide' => $coastalTide,
+                'bwsk_pda' => $bwskHydrology,
                 'villages' => $villages,
             ];
         });

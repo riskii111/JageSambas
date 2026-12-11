@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SyncBmkgWeatherJob;
 use App\Models\AuditLog;
 use App\Models\District;
 use App\Models\EvacuationPost;
@@ -20,10 +21,12 @@ use App\Services\MapCacheService;
 use App\Services\SpatialVillageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -61,8 +64,9 @@ class BpbdAdminController extends Controller
         $publishedModel = $this->mapCache->getPublishedModel();
 
         $historyPath = public_path('data/bpbd_flood_history_2017_2025.json');
+        $historyMtime = is_file($historyPath) ? (string) (@filemtime($historyPath) ?: 0) : '0';
         $floodHistory = is_file($historyPath)
-            ? (json_decode((string) file_get_contents($historyPath), true) ?: null)
+            ? Cache::remember("bpbd_flood_history_2017_2025:{$historyMtime}", 900, static fn () => json_decode((string) file_get_contents($historyPath), true) ?: null)
             : null;
 
         $kalbarNowcast = $bmkg->fetchKalbarNowcast();
@@ -126,23 +130,19 @@ class BpbdAdminController extends Controller
         ]);
     }
 
-    public function syncBmkg(Request $request, BmkgWeatherService $bmkg): RedirectResponse
+    public function syncBmkg(Request $request): RedirectResponse
     {
-        $res = $bmkg->syncDistrictForecasts(19);
-        BmkgWeatherService::flushWeatherCaches();
-        $this->mapCache->flushPublicMapCache();
+        if (! Cache::add(SyncBmkgWeatherJob::LOCK_KEY, $request->user()->id, 300)) {
+            return redirect()
+                ->route('bpbd.dashboard')
+                ->with('info', 'Sinkronisasi cuaca BMKG sedang berjalan di latar belakang. Mohon tunggu beberapa saat.');
+        }
 
-        AuditLog::record(
-            $request->user()->id,
-            'sync_bmkg_weather',
-            "Sinkronisasi prakiraan cuaca BMKG {$res['districts_succeeded']}/{$res['districts_attempted']} kecamatan ({$res['slots_saved']} slot)",
-            null,
-            $res
-        );
+        SyncBmkgWeatherJob::dispatch($request->user()->id);
 
         return redirect()
             ->route('bpbd.dashboard')
-            ->with('success', "Sinkronisasi BMKG selesai: {$res['slots_saved']} slot diperbarui dari {$res['districts_succeeded']}/{$res['districts_attempted']} kecamatan ({$res['synced_at_wib']}).");
+            ->with('success', 'Sinkronisasi cuaca BMKG dijadwalkan di latar belakang dan akan memperbarui data 19 kecamatan.');
     }
 
     public function verifyOverride(Request $request, FloodReport $floodReport): RedirectResponse
@@ -396,11 +396,16 @@ class BpbdAdminController extends Controller
     {
         $role = (string) $request->input('role', User::ROLE_OPERATOR_DESA);
 
+        $request->merge([
+            'email' => strtolower(trim((string) $request->input('email', ''))),
+            'phone' => User::normalizePhone($request->input('phone')),
+        ]);
+
         $data = $request->validate([
             'role' => ['nullable', 'in:' . User::ROLE_OPERATOR_DESA . ',' . User::ROLE_ADMIN_BPBD],
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', 'max:30', 'unique:users,phone'],
             'village_id' => $role === User::ROLE_OPERATOR_DESA ? ['required', 'exists:villages,id'] : ['nullable', 'exists:villages,id'],
             'officer_id' => ['nullable', 'string', 'max:60', 'unique:users,officer_id'],
             'password' => ['required', 'string', 'min:8'],
@@ -443,13 +448,18 @@ class BpbdAdminController extends Controller
 
         $targetRole = (string) $request->input('role', $user->role);
 
+        $request->merge([
+            'email' => strtolower(trim((string) $request->input('email', ''))),
+            'phone' => User::normalizePhone($request->input('phone')),
+        ]);
+
         $data = $request->validate([
             'role' => ['nullable', 'in:' . User::ROLE_OPERATOR_DESA . ',' . User::ROLE_ADMIN_BPBD],
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:150', 'unique:users,email,' . $user->id],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone' => ['nullable', 'string', 'max:30', Rule::unique('users', 'phone')->ignore($user->id)],
             'village_id' => $targetRole === User::ROLE_OPERATOR_DESA ? ['required', 'exists:villages,id'] : ['nullable', 'exists:villages,id'],
-            'officer_id' => ['nullable', 'string', 'max:60', 'unique:users,officer_id,' . $user->id],
+            'officer_id' => ['nullable', 'string', 'max:60', Rule::unique('users', 'officer_id')->ignore($user->id)],
         ]);
 
         $finalRole = $data['role'] ?? $user->role;
@@ -490,6 +500,9 @@ class BpbdAdminController extends Controller
         }
 
         $user->update(['is_active' => ! $user->is_active]);
+        if (! $user->is_active) {
+            $user->revokeActiveSessions();
+        }
         $stateText = $user->is_active ? 'mengaktifkan' : 'menonaktifkan';
 
         AuditLog::record(
@@ -517,6 +530,7 @@ class BpbdAdminController extends Controller
         ]);
 
         $user->update(['password' => $data['password']]);
+        $user->revokeActiveSessions();
 
         AuditLog::record(
             $request->user()->id,
