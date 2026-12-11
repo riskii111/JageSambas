@@ -157,7 +157,7 @@
                     </div>
                     <button type="button" id="btn-toggle-villages" onclick="toggleVillagePointsLayer()"
                             class="px-2.5 py-1 rounded-xl text-xs font-bold border border-[#0F2A1D]/30 bg-[#0F2A1D] text-white hover:bg-[#375534] transition-colors cursor-pointer">
-                        Titik Desa
+                        Desa Banjir
                     </button>
                     <button type="button" id="btn-toggle-floods" onclick="toggleFloodMarkers()"
                             class="px-2.5 py-1 rounded-xl text-xs font-bold border border-purple-700/30 bg-purple-600 text-white hover:bg-purple-700 transition-colors cursor-pointer">
@@ -179,6 +179,12 @@
                             class="px-2.5 py-1 rounded-xl text-xs font-bold border border-[#AEC3B0]/50 bg-[#F8FAF9] text-[#0F2A1D] hover:bg-[#E3EED4] transition-colors cursor-pointer">
                         Layer DAS
                     </button>
+                    @if(!empty($bwskHydrology['enabled']) && !empty($bwskHydrology['stations']))
+                        <button type="button" id="btn-toggle-pda" onclick="togglePdaMarkers()"
+                                class="px-2.5 py-1 rounded-xl text-xs font-bold border border-teal-700/30 bg-teal-600 text-white hover:bg-teal-700 transition-colors cursor-pointer">
+                            Pos Duga Air ({{ count($bwskHydrology['stations']) }})
+                        </button>
+                    @endif
                     <button type="button" id="btn-route-nearest" onclick="routeToNearestPost()"
                             class="px-2.5 py-1 rounded-xl text-xs font-bold border border-sky-600/30 bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer">
                         Rute Posko Terdekat
@@ -206,8 +212,11 @@
                 <!-- Floating Legenda di Atas Peta (Pojok Kiri Bawah) -->
                 <div id="map-legend" class="absolute bottom-3 left-3 max-w-[92%] bg-white/95 backdrop-blur-md border border-[#AEC3B0]/50 rounded-2xl p-2.5 shadow-lg space-y-1 text-xs font-semibold text-[#0F2A1D] z-10">
                     <div class="flex flex-wrap items-center gap-3">
-                        <span class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 border-2 border-white ring-1 ring-[#0F2A1D]/50"></span> Titik Desa (<span id="legend-village-count">193</span>)
+                        <span class="flex items-center gap-1.5" title="Penanda desa yang pernah terdampak banjir (Rekap BPBD 2017–2025)">
+                            Pin Desa Banjir (<span id="legend-village-count">124</span>):
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 border border-white ring-1 ring-red-700/40 inline-block"></span>&ge;5th</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-600 border border-white ring-1 ring-orange-700/40 inline-block"></span>3–4th</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-yellow-500 border border-white ring-1 ring-yellow-700/40 inline-block"></span>1–2th</span>
                         </span>
                         <span class="flex items-center gap-1.5">
                             <span class="w-3 h-3 rounded-full bg-purple-600 ring-2 ring-purple-300 shadow-sm animate-pulse"></span> Banjir Terverifikasi (<span id="legend-flood-count">0</span>)
@@ -218,6 +227,11 @@
                         <span class="flex items-center gap-1.5">
                             <span class="w-3 h-3 rounded-full bg-[#1F2C5D] border border-white shadow-sm"></span> Ibukota Kec.
                         </span>
+                        @if(!empty($bwskHydrology['enabled']) && !empty($bwskHydrology['stations']))
+                            <span class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-full bg-teal-600 border border-white shadow-sm"></span> Pos Duga Air ({{ count($bwskHydrology['stations']) }})
+                            </span>
+                        @endif
                         <span id="legend-scale-items" class="flex flex-wrap items-center gap-2.5">
                             <span class="flex items-center gap-1">
                                 <span class="w-3 h-3 rounded-sm bg-red-500/80 border border-red-700/40"></span> Tinggi
@@ -251,6 +265,7 @@
                         <button type="button" onclick="clearEvacRoute()" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button>
                     </div>
                     <p id="evac-route-target" class="font-extrabold text-[#0F2A1D] leading-snug"></p>
+                    <p id="evac-route-origin" class="hidden text-[10.5px] font-semibold text-slate-600"></p>
                     <p id="evac-route-meta" class="font-semibold text-sky-700"></p>
                     <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-sky-100">
                         <button type="button" id="btn-sim-evac" onclick="toggleEvacSimulation()"
@@ -266,7 +281,21 @@
                            target="_blank"
                            rel="noopener noreferrer"
                            class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors">
-                            🗺️ Buka Google Maps ↗
+                            🗺️ Google Maps ↗
+                        </a>
+                        <a id="evac-streetview-link"
+                           href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=1.363290,109.325049"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="px-2.5 py-1 rounded-lg bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] text-[11px] font-bold transition-colors">
+                            👁️ Street View 360° ↗
+                        </a>
+                        <a id="evac-origin-streetview-link"
+                           href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=1.362000,109.304000"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="hidden px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition-colors">
+                            👁️ 360° Titik Awal ↗
                         </a>
                     </div>
                 </div>
@@ -408,9 +437,89 @@
                                 @if($fetchedWib) · Update: {{ $fetchedWib }} @endif
                             </p>
                         @endif
-                        <p class="text-[11px] text-[#6B9071]">
-                            Pasang Surut: {{ $selectedVillage->is_coastal ? 'Wilayah Pesisir / Zona III Rob (pantau BIG Pemangkat)' : 'Wilayah Pedalaman (Tidak Terdampak Pasut Laut Langsung)' }}
-                        </p>
+                        @if($selectedVillage->is_coastal && !empty($coastalTide))
+                            @php
+                                $tideBadgeCls = match($coastalTide['status_code'] ?? 'normal') {
+                                    'tinggi' => 'bg-red-100 text-red-800 border-red-300',
+                                    'menengah' => 'bg-sky-100 text-sky-800 border-sky-300',
+                                    default => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                                };
+                                $tideMinH = max(0.0, (float) ($coastalTide['datum']['lat_m'] ?? 0.4) - 0.1);
+                                $tideMaxH = max($tideMinH + 0.5, (float) ($coastalTide['datum']['hat_m'] ?? 2.5));
+                            @endphp
+                            <div class="pt-1.5 mt-1 border-t border-[#AEC3B0]/25 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2 text-[10px]">
+                                    <span class="font-bold text-[#0F2A1D]">Pasang Surut Ina-Tide BIG ({{ $coastalTide['station_code'] }}):</span>
+                                    <span class="px-2 py-0.5 rounded-full font-extrabold border {{ $tideBadgeCls }}">
+                                        {{ $coastalTide['status_label'] }}
+                                    </span>
+                                </div>
+                                <p class="text-[11px] text-[#0F2A1D]">
+                                    Tinggi saat ini:
+                                    <strong class="text-[#0A3C55]">{{ number_format((float) $coastalTide['current_height_m'], 2, ',', '.') }} m</strong>
+                                    <span class="text-[#6B9071]">(tren {{ $coastalTide['current_trend'] }} · {{ $coastalTide['current_time_wib'] }})</span>
+                                </p>
+                                <p class="text-[10px] text-[#6B9071] leading-snug">
+                                    Puncak pasang: <strong class="text-[#0F2A1D]">{{ number_format((float) ($coastalTide['peak_high']['height_m'] ?? 0), 2, ',', '.') }} m</strong> ({{ $coastalTide['peak_high']['time_wib'] ?? '-' }})
+                                    · Surut: <strong class="text-[#0F2A1D]">{{ number_format((float) ($coastalTide['peak_low']['height_m'] ?? 0), 2, ',', '.') }} m</strong> ({{ $coastalTide['peak_low']['time_wib'] ?? '-' }})
+                                </p>
+                                <p class="text-[10px] text-[#6B9071]">
+                                    Datum: MSL {{ number_format((float) ($coastalTide['datum']['msl_m'] ?? 1.42), 2, ',', '.') }} m · HAT {{ number_format((float) ($coastalTide['datum']['hat_m'] ?? 2.44), 2, ',', '.') }} m · F = {{ number_format((float) ($coastalTide['classification']['formzahl'] ?? 0.72), 2, ',', '.') }}
+                                </p>
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                                    <button type="button"
+                                            onclick="document.getElementById('big-tide-24h-box')?.classList.toggle('hidden')"
+                                            class="font-bold text-[#375534] hover:underline cursor-pointer">
+                                        📊 Kurva Pasut 24 Jam (BIG)
+                                    </button>
+                                    <a href="{{ $coastalTide['source_url'] ?? 'https://srgi.big.go.id/tides' }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="font-bold text-sky-700 hover:underline">
+                                        Ina-Tide BIG ↗
+                                    </a>
+                                </div>
+                                <div id="big-tide-24h-box" class="hidden pt-1.5 space-y-1">
+                                    <div class="bg-[#F8FAF9] border border-[#AEC3B0]/40 rounded-xl p-2">
+                                        <div class="h-16 flex items-end gap-[2px]">
+                                            @foreach(($coastalTide['hourly_24h'] ?? []) as $slot)
+                                                @php
+                                                    $hVal = (float) ($slot['height_m'] ?? 0);
+                                                    $pct = max(12, min(100, (int) round((($hVal - $tideMinH) / ($tideMaxH - $tideMinH)) * 100)));
+                                                    $barCls = ! empty($slot['is_current'])
+                                                        ? 'bg-[#0F2A1D]'
+                                                        : (! empty($slot['is_peak']) ? 'bg-amber-500' : 'bg-sky-500/80');
+                                                @endphp
+                                                <div title="{{ $slot['hour_label'] }} WIB: {{ number_format($hVal, 2, ',', '.') }} m"
+                                                     class="flex-1 rounded-t-xs {{ $barCls }}"
+                                                     style="height: {{ $pct }}%"></div>
+                                            @endforeach
+                                        </div>
+                                        <div class="flex justify-between text-[9px] text-[#6B9071] font-semibold mt-1">
+                                            <span>00:00</span>
+                                            <span>06:00</span>
+                                            <span>12:00</span>
+                                            <span>18:00</span>
+                                            <span>23:00 WIB</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-[9px] text-[#6B9071]">Prediksi Harmonik Ina-Tide BIG 2024 (Stasiun {{ $coastalTide['station_code'] }} {{ $coastalTide['station_name'] }}). Batang gelap = jam saat ini, oranye = puncak hari ini.</p>
+                                </div>
+                            </div>
+                        @elseif($selectedVillage->is_coastal)
+                            <p class="text-[11px] text-[#6B9071]">
+                                Pasang Surut: Wilayah Pesisir / Zona III Rob (pantau BIG Pemangkat)
+                            </p>
+                        @else
+                            <p class="text-[11px] text-[#6B9071]">
+                                Pasang Surut: Wilayah Pedalaman (Tidak Terdampak Pasut Laut Langsung)
+                            </p>
+                            @if(!empty($coastalTide))
+                                <p class="text-[10px] text-[#829FB6]">
+                                    Ref. Muara Pemangkat (BIG {{ $coastalTide['station_code'] }}): {{ number_format((float) $coastalTide['current_height_m'], 2, ',', '.') }} m · {{ $coastalTide['status_label'] }}
+                                </p>
+                            @endif
+                        @endif
 
                         <div class="pt-1.5 mt-1 border-t border-[#AEC3B0]/25 space-y-1.5">
                             <div class="flex items-center justify-between gap-2 text-[10px]">
@@ -466,10 +575,25 @@
                     <div class="pt-2 border-t border-[#AEC3B0]/20">
                         <p class="text-[11px] text-[#AEC3B0] font-semibold">Posko Evakuasi Desa:</p>
                         @forelse($activePosts as $post)
-                            <p class="text-xs font-bold text-white mt-1 flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                                {{ $post->name }} ({{ $post->occupancy }}/{{ $post->capacity }} Jiwa)
-                            </p>
+                            <div class="mt-1.5 space-y-1">
+                                <p class="text-xs font-bold text-white flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                                    <span>{{ $post->name }} ({{ $post->occupancy }}/{{ $post->capacity }} Jiwa)</span>
+                                </p>
+                                <div class="flex flex-wrap items-center gap-1.5 pl-3">
+                                    <button type="button"
+                                            onclick="drawEvacRouteTo({{ (float) $post->longitude }}, {{ (float) $post->latitude }}, '{{ addslashes($post->name) }}')"
+                                            class="px-2 py-0.5 rounded-lg bg-[#375534] hover:bg-[#6B9071] text-[#E3EED4] text-[10px] font-bold transition-colors cursor-pointer">
+                                        🧭 Arahkan
+                                    </button>
+                                    <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={{ number_format((float) $post->latitude, 6, '.', '') }},{{ number_format((float) $post->longitude, 6, '.', '') }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#E3EED4] text-[10px] font-bold transition-colors">
+                                        👁️ 360° ↗
+                                    </a>
+                                </div>
+                            </div>
                         @empty
                             <p class="text-xs text-[#AEC3B0]/80 mt-0.5">Belum ada posko aktif terdaftar di desa ini.</p>
                         @endforelse
@@ -598,13 +722,21 @@ function showGpsBanner(msg, showZoomCoords = null) {
     banner.classList.remove('hidden');
 }
 
-function buildGoogleMapsDirUrl(destLat, destLng) {
-    let url = `https://www.google.com/maps/dir/?api=1&destination=${destLat},${destLng}&travelmode=driving`;
-    if (userGpsMarker) {
+function buildGoogleMapsDirUrl(destLat, destLng, originOverride = null) {
+    let originLat = null;
+    let originLng = null;
+    if (originOverride && isFinite(Number(originOverride.lat)) && isFinite(Number(originOverride.lng))) {
+        originLat = Number(originOverride.lat);
+        originLng = Number(originOverride.lng);
+    } else if (window.clickedOriginPoint && isFinite(Number(window.clickedOriginPoint.lat)) && isFinite(Number(window.clickedOriginPoint.lng))) {
+        originLat = Number(window.clickedOriginPoint.lat);
+        originLng = Number(window.clickedOriginPoint.lng);
+    } else if (userGpsMarker) {
         const ll = userGpsMarker.getLngLat();
-        url += `&origin=${ll.lat.toFixed(6)},${ll.lng.toFixed(6)}`;
+        originLat = ll.lat;
+        originLng = ll.lng;
     }
-    return url;
+    return window.jageGoogleMapsDirUrl(destLat, destLng, originLat, originLng);
 }
 
 function escapeMapPopup(v) {
@@ -748,13 +880,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     maxzoom: 19,
                     attribution: '&copy; OpenStreetMap contributors'
                 },
-                satelit: {
-                    type: 'raster',
-                    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-                    tileSize: 256,
-                    maxzoom: 17,
-                    attribution: 'Tiles &copy; Esri World Imagery'
-                },
+                satelit: window.jageSatelliteSourceConfig(),
                 medan: {
                     type: 'raster',
                     tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
@@ -771,7 +897,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         },
         center: initialMapCenter,
         zoom: initialMapZoom,
-        maxZoom: 19
+        maxZoom: 20
     });
 
     // Simpan referensi peta global untuk navigasi GPS & Rute Evakuasi
@@ -781,11 +907,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.jageFloodMarkers = [];
     window.jagePoskoMarkers = [];
     window.jageDistrictMarkers = [];
+    window.jagePdaMarkers = [];
     window.kerawananVisible = true;
     window.villagePointsVisible = true;
     window.floodMarkersVisible = true;
     window.poskoMarkersVisible = true;
     window.districtMarkersVisible = true;
+    window.pdaMarkersVisible = true;
     let mapLoaded = false;
     const rasterBounds = @json($rasterBounds);
 
@@ -871,6 +999,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     map.on('load', async () => {
         mapLoaded = true;
         map.resize();
+        window.registerJageFloodPinIcons(map);
         if (Array.isArray(rasterBounds) && rasterBounds.length === 4) {
             map.addSource('kerawanan-raster', {
                 type: 'image',
@@ -986,7 +1115,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
 
             map.on('click', 'batas-desa-hit', (e) => {
-                if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest('.maplibregl-marker')) {
+                if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest('.maplibregl-marker, .maplibregl-popup')) {
                     return;
                 }
                 const vpHits = map.getLayer('village-points-circle')
@@ -1000,7 +1129,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const p = feat.properties;
                 const adm4 = p.code_adm4 || '';
                 const vId = villageIdByAdm4[adm4] || null;
+                const clickLat = Number(e.lngLat.lat);
+                const clickLng = Number(e.lngLat.lng);
                 window.highlightVillagePolygon(adm4);
+                window.setClickedOriginPoint(clickLng, clickLat, vId, 'Titik di Desa ' + String(p.desa || '-'));
 
                 let yearsArr = [];
                 if (Array.isArray(p.bpbd_flood_years)) {
@@ -1019,22 +1151,67 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const huluWarn = (String(p.susceptibility_level || '').toLowerCase() === 'rendah' && histCount > 0)
                     ? `<div style="margin-top:4px;padding:4px 6px;border-radius:6px;background:#FEF3C7;color:#92400E;font-size:10.5px;">⚠ Wilayah hulu/bandang: tetap waspada meski skor ML Rendah.</div>`
                     : '';
+                const svClickUrl = window.jageStreetViewUrl(clickLat, clickLng);
+                const gmapsClickUrl = window.jageGoogleMapsDirUrl(clickLat, clickLng);
                 const detailLink = vId
-                    ? `<a href="/?village_id=${vId}" style="display:inline-block;margin-top:6px;padding:4px 9px;border-radius:8px;background:#0F2A1D;color:#E3EED4;font-weight:700;font-size:11px;text-decoration:none;">Buka Detail Desa →</a>`
+                    ? `<a href="/?village_id=${vId}" style="padding:4px 8px;border-radius:8px;background:#0F2A1D;color:#E3EED4;font-weight:700;font-size:10.5px;text-decoration:none;">Buka Detail Desa →</a>`
                     : '';
 
                 new maplibregl.Popup({ offset: 12 })
                     .setLngLat(e.lngLat)
                     .setHTML(`
-                        <div style="font-size:11.5px;line-height:1.45;max-width:240px;color:#0F2A1D;">
+                        <div style="font-size:11.5px;line-height:1.45;max-width:265px;color:#0F2A1D;">
                             <strong style="font-size:13px;">Desa ${escapeMapPopup(p.desa)}</strong><br>
                             <span style="color:#6B9071;">Kec. ${escapeMapPopup(p.kecamatan)} · Elev ${p.elevasi_m ?? '-'} m</span>
                             <hr style="margin:5px 0;border-color:#E3EED4;">
                             <div><strong>ML Relatif:</strong> ${escapeMapPopup(mlLvl)} (${mlScore}, ${pctHigh} merah)</div>
                             <div><strong>KRB 2024–28:</strong> Bahaya ${escapeMapPopup(String(p.krb_bahaya_kelas || '-').toUpperCase())} · Risiko ${escapeMapPopup(String(p.krb_risiko_kelas || '-').toUpperCase())}</div>
                             <div><strong>Riwayat BPBD:</strong> ${escapeMapPopup(histLine)}</div>
+                            <div style="font-size:10.5px;color:#0284C7;font-weight:700;margin-top:4px;">📍 Titik klik: ${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</div>
+                            <div style="font-size:9.5px;color:#64748B;margin-top:3px;">Batas desa resmi BIG Skala 1:10.000 (TASWIL 2023 · SRGI 2013).</div>
                             ${huluWarn}
-                            ${detailLink}
+                            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                                <a href="${svClickUrl}" target="_blank" rel="noopener noreferrer" style="padding:4px 8px;border-radius:8px;background:#0284C7;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">👁️ Street View 360° ↗</a>
+                                <button type="button" onclick="routeFromCurrentClickedPoint()" style="padding:4px 8px;border-radius:8px;background:#0369A1;color:#fff;font-weight:700;font-size:10.5px;border:none;cursor:pointer;">🧭 Rute Posko dari Sini</button>
+                                <a href="${gmapsClickUrl}" target="_blank" rel="noopener noreferrer" style="padding:4px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">🗺️ Rute ke Sini ↗</a>
+                                ${detailLink}
+                            </div>
+                        </div>
+                    `)
+                    .addTo(map);
+            });
+
+            map.on('click', (e) => {
+                if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest('.maplibregl-marker, .maplibregl-popup')) {
+                    return;
+                }
+                const vpHits = map.getLayer('village-points-circle')
+                    ? map.queryRenderedFeatures(e.point, { layers: ['village-points-circle'] })
+                    : [];
+                if (vpHits.length > 0) return;
+                const polyHits = map.getLayer('batas-desa-hit')
+                    ? map.queryRenderedFeatures(e.point, { layers: ['batas-desa-hit'] })
+                    : [];
+                if (polyHits.length > 0) return;
+
+                const clickLat = Number(e.lngLat.lat);
+                const clickLng = Number(e.lngLat.lng);
+                window.setClickedOriginPoint(clickLng, clickLat, null, 'Titik pilihan di peta');
+                const svClickUrl = window.jageStreetViewUrl(clickLat, clickLng);
+                const gmapsClickUrl = window.jageGoogleMapsDirUrl(clickLat, clickLng);
+
+                new maplibregl.Popup({ offset: 12 })
+                    .setLngLat(e.lngLat)
+                    .setHTML(`
+                        <div style="font-size:11.5px;line-height:1.45;max-width:255px;color:#0F2A1D;">
+                            <strong style="font-size:12.5px;">Titik Pilihan di Peta</strong><br>
+                            <span style="color:#0284C7;font-weight:700;font-size:10.5px;">📍 ${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</span>
+                            <div style="font-size:10.5px;color:#6B9071;margin-top:3px;">Cek lokasi di Street View 360° atau cari posko terdekat dari titik ini.</div>
+                            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                                <a href="${svClickUrl}" target="_blank" rel="noopener noreferrer" style="padding:4px 8px;border-radius:8px;background:#0284C7;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">👁️ Street View 360° ↗</a>
+                                <button type="button" onclick="routeFromCurrentClickedPoint()" style="padding:4px 8px;border-radius:8px;background:#0F2A1D;color:#E3EED4;font-weight:700;font-size:10.5px;border:none;cursor:pointer;">🧭 Cari Posko Terdekat</button>
+                                <a href="${gmapsClickUrl}" target="_blank" rel="noopener noreferrer" style="padding:4px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">🗺️ Rute ke Sini ↗</a>
+                            </div>
                         </div>
                     `)
                     .addTo(map);
@@ -1068,8 +1245,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!window.jageMap || !mapLoaded || !window.jageVillages.length || window.jageMap.getSource('village-points')) {
             return;
         }
+        window.registerJageFloodPinIcons(window.jageMap);
         const features = window.jageVillages
-            .filter(v => v.longitude !== null && v.latitude !== null)
+            .filter(v => v.longitude !== null && v.latitude !== null && Number(v.bpbd_flood_years_count || 0) > 0)
             .map(v => ({
                 type: 'Feature',
                 geometry: { type: 'Point', coordinates: [Number(v.longitude), Number(v.latitude)] },
@@ -1085,31 +1263,16 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             }));
 
+        if (!features.length) {
+            return;
+        }
+
         window.jageMap.addSource('village-points', {
             type: 'geojson',
             data: { type: 'FeatureCollection', features }
         });
 
-        window.jageMap.addLayer({
-            id: 'village-points-circle',
-            type: 'circle',
-            source: 'village-points',
-            layout: { visibility: window.villagePointsVisible ? 'visible' : 'none' },
-            paint: {
-                'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 4, 12, 6, 15, 8],
-                'circle-color': [
-                    'match',
-                    ['get', 'ml'],
-                    'tinggi', '#DC2626',
-                    'sedang', '#D97706',
-                    'rendah', '#059669',
-                    '#0F2A1D'
-                ],
-                'circle-stroke-color': '#FFFFFF',
-                'circle-stroke-width': 1.5,
-                'circle-opacity': 0.92
-            }
-        });
+        window.jageMap.addLayer(window.jageFloodPinLayerSpec('village-points-circle', 'village-points', window.villagePointsVisible));
 
         window.jageMap.on('mouseenter', 'village-points-circle', (e) => {
             window.jageMap.getCanvas().style.cursor = 'pointer';
@@ -1118,7 +1281,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const p = f.properties;
             villageHoverPopup
                 .setLngLat(f.geometry.coordinates)
-                .setHTML(`<div style="font-size:11px;font-weight:700;color:#0F2A1D;">Desa ${escapeMapPopup(p.name)}<br><span style="font-weight:500;color:#6B9071;">Kec. ${escapeMapPopup(p.district)} · ML ${escapeMapPopup(String(p.ml).toUpperCase())}</span></div>`)
+                .setHTML(`<div style="font-size:11px;font-weight:700;color:#0F2A1D;">Desa ${escapeMapPopup(p.name)}<br><span style="font-weight:500;color:#6B9071;">Kec. ${escapeMapPopup(p.district)} · ${window.jageFloodCategoryLabel(p.hist_count)}</span></div>`)
                 .addTo(window.jageMap);
         });
 
@@ -1131,18 +1294,25 @@ document.addEventListener('DOMContentLoaded', async () => {
             const f = e.features && e.features[0];
             if (!f) return;
             const p = f.properties;
+            const coords = f.geometry.coordinates;
+            const svUrl = window.jageStreetViewUrl(coords[1], coords[0]);
             window.highlightVillagePolygon(p.code_adm4 || '');
-            new maplibregl.Popup({ offset: 12 })
-                .setLngLat(f.geometry.coordinates)
+            new maplibregl.Popup({ offset: 16 })
+                .setLngLat(coords)
                 .setHTML(`
-                    <div style="font-size:11.5px;line-height:1.45;max-width:230px;color:#0F2A1D;">
+                    <div style="font-size:11.5px;line-height:1.45;max-width:245px;color:#0F2A1D;">
                         <strong style="font-size:13px;">Desa ${escapeMapPopup(p.name)}</strong><br>
-                        <span style="color:#6B9071;">Pusat Desa · Kec. ${escapeMapPopup(p.district)}, Sambas</span>
+                        <span style="color:#6B9071;">Kec. ${escapeMapPopup(p.district)}, Sambas</span>
                         <hr style="margin:5px 0;border-color:#E3EED4;">
+                        <div><strong>Kategori Banjir:</strong> ${window.jageFloodCategoryLabel(p.hist_count)}</div>
                         <div><strong>Kerawanan ML:</strong> ${escapeMapPopup(String(p.ml).toUpperCase())} (${p.score})</div>
-                        <div><strong>Riwayat BPBD:</strong> ${p.hist_count > 0 ? p.hist_count + ' thn banjir' : '0 thn tercatat'}</div>
                         <div><strong>Status:</strong> ${escapeMapPopup(p.alert_label)}</div>
-                        <a href="/?village_id=${p.id}" style="display:inline-block;margin-top:6px;padding:4px 9px;border-radius:8px;background:#0F2A1D;color:#E3EED4;font-weight:700;font-size:11px;text-decoration:none;">Buka Detail Desa →</a>
+                        <div style="font-size:10px;color:#6B9071;margin-top:3px;">Penanda desa terdampak banjir (Rekap BPBD 2017–2025).</div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                            <a href="/?village_id=${p.id}" style="padding:4px 8px;border-radius:8px;background:#0F2A1D;color:#E3EED4;font-weight:700;font-size:11px;text-decoration:none;">Detail Desa →</a>
+                            <a href="${svUrl}" target="_blank" rel="noopener noreferrer" style="padding:4px 8px;border-radius:8px;background:#0284C7;color:#fff;font-weight:700;font-size:11px;text-decoration:none;">👁️ Street View 360° ↗</a>
+                            <button type="button" onclick="routeFromClickedPoint(${Number(coords[0])}, ${Number(coords[1])}, ${Number(p.id) || 'null'})" style="padding:4px 8px;border-radius:8px;background:#0369A1;color:#fff;font-weight:700;font-size:11px;border:none;cursor:pointer;">🧭 Rute Posko</button>
+                        </div>
                     </div>
                 `)
                 .addTo(window.jageMap);
@@ -1194,6 +1364,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         syncMarkerVisibility(window.jageDistrictMarkers, window.districtMarkersVisible);
         setToggleBtnVisual('btn-toggle-districts', window.districtMarkersVisible, 'bg-[#1F2C5D]', 'border-[#1F2C5D]/30');
     };
+
+    @if(!empty($bwskHydrology['enabled']) && !empty($bwskHydrology['stations']))
+    window.togglePdaMarkers = function () {
+        window.pdaMarkersVisible = !window.pdaMarkersVisible;
+        syncMarkerVisibility(window.jagePdaMarkers, window.pdaMarkersVisible);
+        setToggleBtnVisual('btn-toggle-pda', window.pdaMarkersVisible, 'bg-teal-600', 'border-teal-700/30');
+    };
+    @endif
 
     window.activeEvacRoute = null;
     let simTimer = null;
@@ -1354,58 +1532,141 @@ document.addEventListener('DOMContentLoaded', async () => {
         );
     };
 
+    window.clickedOriginPoint = null;
+    window.clickedPointMarker = null;
+
+    window.setClickedOriginPoint = function (lng, lat, villageId = null, label = 'Titik pilihan di peta') {
+        const nLng = Number(lng);
+        const nLat = Number(lat);
+        if (!isFinite(nLng) || !isFinite(nLat) || !window.jageMap) return;
+        const vId = villageId !== null && villageId !== undefined && !isNaN(Number(villageId)) ? Number(villageId) : null;
+        window.clickedOriginPoint = {
+            lng: nLng,
+            lat: nLat,
+            villageId: vId,
+            label: label || 'Titik pilihan di peta',
+        };
+        if (window.clickedPointMarker) {
+            window.clickedPointMarker.setLngLat([nLng, nLat]);
+        } else {
+            window.clickedPointMarker = new maplibregl.Marker({ color: '#0284C7' })
+                .setLngLat([nLng, nLat])
+                .addTo(window.jageMap);
+        }
+    };
+
+    window.clearClickedOriginPoint = function () {
+        if (window.clickedPointMarker) {
+            window.clickedPointMarker.remove();
+            window.clickedPointMarker = null;
+        }
+        window.clickedOriginPoint = null;
+    };
+
+    window.routeFromCurrentClickedPoint = function () {
+        if (!window.clickedOriginPoint) return;
+        window.routeToNearestPost({
+            startLng: window.clickedOriginPoint.lng,
+            startLat: window.clickedOriginPoint.lat,
+            villageId: window.clickedOriginPoint.villageId,
+            originLabel: window.clickedOriginPoint.label,
+        });
+    };
+
+    window.routeFromClickedPoint = function (lng, lat, villageId = null) {
+        const nLng = Number(lng);
+        const nLat = Number(lat);
+        const vId = villageId !== null && villageId !== undefined && !isNaN(Number(villageId)) ? Number(villageId) : null;
+        const matched = vId !== null ? (window.jageVillages || []).find(v => Number(v.id) === vId) : null;
+        const originLabel = matched ? ('Desa ' + matched.name) : 'Titik pilihan di peta';
+        window.setClickedOriginPoint(nLng, nLat, vId, originLabel);
+        window.routeToNearestPost({
+            startLng: nLng,
+            startLat: nLat,
+            villageId: vId,
+            originLabel,
+        });
+    };
+
     window.clearEvacRoute = function () {
         window.stopEvacSimulation();
+        window.clearClickedOriginPoint();
         window.activeEvacRoute = null;
         if (window.jageMap && window.jageMap.getSource('evac-route')) {
             window.jageMap.getSource('evac-route').setData({ type: 'FeatureCollection', features: [] });
         }
+        document.getElementById('evac-route-origin')?.classList.add('hidden');
+        document.getElementById('evac-origin-streetview-link')?.classList.add('hidden');
         document.getElementById('evac-route-panel')?.classList.add('hidden');
     };
 
-    window.drawEvacRouteTo = async function (destLng, destLat, destName) {
+    window.drawEvacRouteTo = async function (destLng, destLat, destName, opts = {}) {
         if (!window.jageMap) return;
         window.stopEvacSimulation();
         let startLng = {{ $selectedVillage?->longitude ?? 109.304 }};
         let startLat = {{ $selectedVillage?->latitude ?? 1.362 }};
-        if (userGpsMarker) {
+        let originLabel = null;
+        let customOrigin = null;
+        if (opts && opts.startLng != null && opts.startLat != null && isFinite(Number(opts.startLng)) && isFinite(Number(opts.startLat))) {
+            startLng = Number(opts.startLng);
+            startLat = Number(opts.startLat);
+            originLabel = opts.originLabel || 'Titik pilihan di peta';
+            customOrigin = { lat: startLat, lng: startLng };
+        } else if (window.clickedOriginPoint && isFinite(Number(window.clickedOriginPoint.lng)) && isFinite(Number(window.clickedOriginPoint.lat))) {
+            startLng = Number(window.clickedOriginPoint.lng);
+            startLat = Number(window.clickedOriginPoint.lat);
+            originLabel = window.clickedOriginPoint.label || 'Titik pilihan di peta';
+            customOrigin = { lat: startLat, lng: startLng };
+        } else if (userGpsMarker) {
             const ll = userGpsMarker.getLngLat();
             startLng = ll.lng;
             startLat = ll.lat;
+            originLabel = 'Lokasi GPS Anda';
+            customOrigin = { lat: startLat, lng: startLng };
         }
 
+        const straightKm = haversineKm([startLng, startLat], [destLng, destLat]);
         let routeGeom = { type: 'LineString', coordinates: [[startLng, startLat], [destLng, destLat]] };
-        let distKm = 0;
-        let etaMin = 0;
+        let distKm = straightKm.toFixed(2);
+        let etaMin = Math.max(2, Math.round((straightKm / 20) * 60));
         let modeNote = 'Estimasi garis lurus';
+        let isDirectFallback = true;
 
         try {
             const url = `https://router.project-osrm.org/route/v1/driving/${startLng},${startLat};${destLng},${destLat}?overview=full&geometries=geojson`;
             const res = await fetch(url);
             const json = await res.json();
             if (json.code === 'Ok' && json.routes?.length) {
-                routeGeom = json.routes[0].geometry;
-                distKm = (json.routes[0].distance / 1000).toFixed(2);
-                etaMin = Math.max(1, Math.round(json.routes[0].duration / 60));
-                modeNote = 'Jaringan jalan OSRM';
+                const osrmKm = json.routes[0].distance / 1000;
+                // Tolak detour OSRM yang tidak wajar akibat jalan lokal/penyeberangan belum tersambung di OSM
+                if (osrmKm <= Math.max(4.0, straightKm * 3.0)) {
+                    routeGeom = json.routes[0].geometry;
+                    distKm = osrmKm.toFixed(2);
+                    etaMin = Math.max(1, Math.round(json.routes[0].duration / 60));
+                    modeNote = 'Jaringan jalan OSRM';
+                    isDirectFallback = false;
+                } else {
+                    distKm = straightKm.toFixed(2);
+                    etaMin = Math.max(2, Math.round((straightKm / 15) * 60));
+                    modeNote = 'Jarak lurus — jalan OSM terputus, gunakan akses lokal/perahu';
+                    isDirectFallback = true;
+                }
             }
         } catch (err) {
-            const dx = (destLng - startLng) * 111.32 * Math.cos(startLat * Math.PI / 180);
-            const dy = (destLat - startLat) * 111.32;
-            distKm = Math.sqrt(dx * dx + dy * dy).toFixed(2);
-            etaMin = Math.max(1, Math.round((distKm / 30) * 60));
+            // Fallback garis lurus bila OSRM offline
         }
 
         if (!distKm || Number(distKm) === 0) {
-            const dx = (destLng - startLng) * 111.32 * Math.cos(startLat * Math.PI / 180);
-            const dy = (destLat - startLat) * 111.32;
-            distKm = Math.sqrt(dx * dx + dy * dy).toFixed(2);
-            etaMin = Math.max(1, Math.round((distKm / 30) * 60));
+            distKm = Math.max(0.05, straightKm).toFixed(2);
+            etaMin = Math.max(1, Math.round((parseFloat(distKm) / 20) * 60));
         }
 
         const fc = { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: routeGeom }] };
         if (window.jageMap.getSource('evac-route')) {
             window.jageMap.getSource('evac-route').setData(fc);
+            if (window.jageMap.getLayer('evac-route-line')) {
+                window.jageMap.setPaintProperty('evac-route-line', 'line-dasharray', isDirectFallback ? [2, 2] : [1, 0]);
+            }
         } else {
             window.jageMap.addSource('evac-route', { type: 'geojson', data: fc });
             window.jageMap.addLayer({
@@ -1418,59 +1679,175 @@ document.addEventListener('DOMContentLoaded', async () => {
                 id: 'evac-route-line',
                 type: 'line',
                 source: 'evac-route',
-                paint: { 'line-color': '#0284C7', 'line-width': 4 }
+                paint: {
+                    'line-color': '#0284C7',
+                    'line-width': 4,
+                    'line-dasharray': isDirectFallback ? [2, 2] : [1, 0]
+                }
             });
         }
 
         const coords = routeGeom.coordinates;
         window.activeEvacRoute = { coords, distKm, etaMin, modeNote, destName, destLng, destLat };
         const bounds = coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]));
-        window.jageMap.fitBounds(bounds, { padding: 60, maxZoom: 14 });
+        window.jageMap.fitBounds(bounds, { padding: 60, maxZoom: 15 });
+
+        document.getElementById('btn-sim-evac')?.classList.remove('hidden');
+        document.getElementById('btn-live-gps')?.classList.remove('hidden');
+        document.getElementById('evac-gmaps-link')?.classList.remove('hidden');
+        document.getElementById('evac-streetview-link')?.classList.remove('hidden');
 
         const panel = document.getElementById('evac-route-panel');
         document.getElementById('evac-route-target').textContent = destName;
-        document.getElementById('evac-route-meta').textContent = `${distKm} km · ~${etaMin} menit (${modeNote})`;
+        const originEl = document.getElementById('evac-route-origin');
+        if (originEl) {
+            if (originLabel) {
+                originEl.textContent = `Dari: ${originLabel} (${startLat.toFixed(5)}, ${startLng.toFixed(5)})`;
+                originEl.classList.remove('hidden');
+            } else {
+                originEl.textContent = '';
+                originEl.classList.add('hidden');
+            }
+        }
+        const rangeWarn = (opts && opts.isAutoRecommend && Number(distKm) >= 10.0 && Number(distKm) <= 15.0)
+            ? ' · ⚠ Jarak 10–15 km (pastikan akses aman)'
+            : '';
+        document.getElementById('evac-route-meta').textContent = `${distKm} km · ~${etaMin} menit (${modeNote})${rangeWarn}`;
         const gmapsLink = document.getElementById('evac-gmaps-link');
         if (gmapsLink) {
-            gmapsLink.href = buildGoogleMapsDirUrl(destLat, destLng);
+            gmapsLink.href = buildGoogleMapsDirUrl(destLat, destLng, customOrigin);
+        }
+        const svLink = document.getElementById('evac-streetview-link');
+        if (svLink) {
+            svLink.href = window.jageStreetViewUrl(destLat, destLng);
+        }
+        const originSvLink = document.getElementById('evac-origin-streetview-link');
+        if (originSvLink) {
+            if (originLabel) {
+                originSvLink.href = window.jageStreetViewUrl(startLat, startLng);
+                originSvLink.classList.remove('hidden');
+            } else {
+                originSvLink.classList.add('hidden');
+            }
         }
         panel?.classList.remove('hidden');
     };
 
-    window.routeToNearestPost = async function () {
+    window.routeToNearestPost = async function (opts = {}) {
         if (!window.jagePosts.length) return;
         let refLng = {{ $selectedVillage?->longitude ?? 109.304 }};
         let refLat = {{ $selectedVillage?->latitude ?? 1.362 }};
-        if (userGpsMarker) {
+        let effectiveVillageId = {{ $selectedVillage?->id ?? 'null' }};
+        let effectiveOriginLabel = null;
+        if (opts && opts.startLng != null && opts.startLat != null && isFinite(Number(opts.startLng)) && isFinite(Number(opts.startLat))) {
+            refLng = Number(opts.startLng);
+            refLat = Number(opts.startLat);
+            effectiveVillageId = opts.villageId !== undefined ? opts.villageId : null;
+            effectiveOriginLabel = opts.originLabel || 'Titik pilihan di peta';
+        } else if (window.clickedOriginPoint && isFinite(Number(window.clickedOriginPoint.lng)) && isFinite(Number(window.clickedOriginPoint.lat))) {
+            refLng = Number(window.clickedOriginPoint.lng);
+            refLat = Number(window.clickedOriginPoint.lat);
+            effectiveVillageId = window.clickedOriginPoint.villageId ?? null;
+            effectiveOriginLabel = window.clickedOriginPoint.label || 'Titik pilihan di peta';
+        } else if (userGpsMarker) {
             const ll = userGpsMarker.getLngLat();
             refLng = ll.lng;
             refLat = ll.lat;
+            effectiveOriginLabel = 'Lokasi GPS Anda';
         }
 
-        const officialPosts = window.jagePosts.filter(p => p.is_official);
-        const candidatesPool = officialPosts.length > 0 ? officialPosts : window.jagePosts;
-        const ranked = candidatesPool
-            .map(p => ({ p, km: haversineKm([refLng, refLat], [p.longitude, p.latitude]) }))
-            .sort((a, b) => a.km - b.km)
-            .slice(0, 3);
+        let refVillageCenter = [{{ $selectedVillage?->longitude ?? 109.304 }}, {{ $selectedVillage?->latitude ?? 1.362 }}];
+        if (effectiveVillageId !== null) {
+            const matchedV = (window.jageVillages || []).find(v => Number(v.id) === Number(effectiveVillageId));
+            if (matchedV && matchedV.longitude !== null && matchedV.latitude !== null) {
+                refVillageCenter = [Number(matchedV.longitude), Number(matchedV.latitude)];
+            }
+        }
 
-        let best = ranked[0].p;
+        const routeOpts = effectiveOriginLabel
+            ? { isAutoRecommend: true, startLng: refLng, startLat: refLat, originLabel: effectiveOriginLabel }
+            : { isAutoRecommend: true };
+
+        // Prioritas #1: Posko aktif di desa yang sama (bila titik acuan masih di sekitar desa tersebut)
+        const distFromSelectedKm = haversineKm([refLng, refLat], refVillageCenter);
+        const sameVillagePosts = (effectiveVillageId !== null && distFromSelectedKm <= 10.0)
+            ? window.jagePosts.filter(p => Number(p.village_id) === Number(effectiveVillageId) && p.latitude !== null && p.longitude !== null)
+            : [];
+
+        if (sameVillagePosts.length > 0) {
+            const bestSame = sameVillagePosts
+                .map(p => ({ p, km: haversineKm([refLng, refLat], [p.longitude, p.latitude]) }))
+                .sort((a, b) => a.km - b.km)[0].p;
+            window.drawEvacRouteTo(bestSame.longitude, bestSame.latitude, bestSame.name, routeOpts);
+            return;
+        }
+
+        // Prioritas #2: Cari dari seluruh posko aktif (Resmi + Kandidat OSM) dalam radius <= 15 km
+        const allRanked = window.jagePosts
+            .filter(p => p.latitude !== null && p.longitude !== null)
+            .map(p => ({ p, km: haversineKm([refLng, refLat], [p.longitude, p.latitude]) }))
+            .sort((a, b) => a.km - b.km);
+
+        if (!allRanked.length) return;
+
+        const withinRadius = allRanked.filter(item => item.km <= 15.0);
+        if (!withinRadius.length) {
+            window.stopEvacSimulation();
+            window.activeEvacRoute = null;
+            if (window.jageMap && window.jageMap.getSource('evac-route')) {
+                window.jageMap.getSource('evac-route').setData({ type: 'FeatureCollection', features: [] });
+            }
+            const nearest = allRanked[0];
+            document.getElementById('evac-route-target').textContent = 'Belum Ada Posko Terdaftar (≤ 15 km)';
+            const originEl = document.getElementById('evac-route-origin');
+            if (originEl) {
+                if (effectiveOriginLabel) {
+                    originEl.textContent = `Dari: ${effectiveOriginLabel} (${refLat.toFixed(5)}, ${refLng.toFixed(5)})`;
+                    originEl.classList.remove('hidden');
+                } else {
+                    originEl.textContent = '';
+                    originEl.classList.add('hidden');
+                }
+            }
+            document.getElementById('evac-route-meta').textContent =
+                `Posko terdekat (${nearest.p.name}) berjarak ${nearest.km.toFixed(1)} km (>15 km). Evakuasi mandiri ke kantor desa / dataran tinggi terdekat, hubungi Pusdalops BPBD (0821-4930-0028), atau klik pin posko biru di peta bila ingin rute manual.`;
+            document.getElementById('btn-sim-evac')?.classList.add('hidden');
+            document.getElementById('btn-live-gps')?.classList.add('hidden');
+            document.getElementById('evac-gmaps-link')?.classList.add('hidden');
+            document.getElementById('evac-streetview-link')?.classList.add('hidden');
+            const originSvLink = document.getElementById('evac-origin-streetview-link');
+            if (originSvLink) {
+                if (effectiveOriginLabel) {
+                    originSvLink.href = window.jageStreetViewUrl(refLat, refLng);
+                    originSvLink.classList.remove('hidden');
+                } else {
+                    originSvLink.classList.add('hidden');
+                }
+            }
+            document.getElementById('evac-route-panel')?.classList.remove('hidden');
+            return;
+        }
+
+        const topCandidates = withinRadius.slice(0, 3);
+        let best = topCandidates[0].p;
         try {
             const results = await Promise.allSettled(
-                ranked.map(async ({ p }) => {
+                topCandidates.map(async ({ p, km: straightKm }) => {
                     const url = `https://router.project-osrm.org/route/v1/driving/${refLng},${refLat};${p.longitude},${p.latitude}?overview=false`;
                     const res = await fetch(url);
                     const json = await res.json();
                     if (json.code === 'Ok' && json.routes?.length) {
-                        return { p, distM: json.routes[0].distance };
+                        const osrmKm = json.routes[0].distance / 1000;
+                        const effectiveKm = osrmKm > Math.max(4.0, straightKm * 3.0) ? straightKm : osrmKm;
+                        return { p, effectiveKm };
                     }
                     throw new Error('no route');
                 })
             );
-            let minDistM = Infinity;
+            let minKm = Infinity;
             results.forEach(r => {
-                if (r.status === 'fulfilled' && r.value.distM < minDistM) {
-                    minDistM = r.value.distM;
+                if (r.status === 'fulfilled' && r.value.effectiveKm < minKm) {
+                    minKm = r.value.effectiveKm;
                     best = r.value.p;
                 }
             });
@@ -1478,28 +1855,18 @@ document.addEventListener('DOMContentLoaded', async () => {
             // Gunakan kandidat Haversine terdekat jika OSRM offline
         }
 
-        window.drawEvacRouteTo(best.longitude, best.latitude, best.name);
+        window.drawEvacRouteTo(best.longitude, best.latitude, best.name, routeOpts);
     };
 
     window.riverLayerVisible = false;
     window.toggleRiverLayer = async function () {
         if (!window.jageMap) return;
         const btn = document.getElementById('btn-toggle-river');
-        if (!window.jageMap.getSource('sungai-hydrorivers')) {
+        if (!window.jageMap.getSource('sungai-osm')) {
             try {
-                const res = await fetch('/data/sungai_hydrorivers_sambas.geojson');
+                const res = await fetch('/data/sungai_osm_sambas.geojson');
                 const riverGj = await res.json();
-                window.jageMap.addSource('sungai-hydrorivers', { type: 'geojson', data: riverGj });
-                window.jageMap.addLayer({
-                    id: 'sungai-hydrorivers-line',
-                    type: 'line',
-                    source: 'sungai-hydrorivers',
-                    paint: {
-                        'line-color': '#0EA5E9',
-                        'line-width': ['interpolate', ['linear'], ['coalesce', ['get', 'orde'], 3], 1, 1.0, 6, 2.8],
-                        'line-opacity': 0.8
-                    }
-                });
+                window.jageAddOsmRiverLayers(window.jageMap, 'sungai-osm', 'sungai-osm', riverGj);
                 window.riverLayerVisible = true;
                 if (window.jageMap.getLayer('village-points-circle')) {
                     window.jageMap.moveLayer('village-points-circle');
@@ -1510,7 +1877,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         } else {
             window.riverLayerVisible = !window.riverLayerVisible;
-            window.jageMap.setLayoutProperty('sungai-hydrorivers-line', 'visibility', window.riverLayerVisible ? 'visible' : 'none');
+            window.jageSetRiverLayersVisibility(window.jageMap, 'sungai-osm', window.riverLayerVisible);
         }
         if (btn) {
             btn.classList.toggle('bg-sky-600', window.riverLayerVisible);
@@ -1570,9 +1937,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.jageVillages = data.villages || [];
         renderVillagePointsLayer();
 
+        const floodedVillagesCount = window.jageVillages.filter(v => Number(v.bpbd_flood_years_count || 0) > 0).length;
         const villageCountEl = document.getElementById('legend-village-count');
-        if (villageCountEl && window.jageVillages.length) {
-            villageCountEl.textContent = String(window.jageVillages.length);
+        if (villageCountEl) {
+            villageCountEl.textContent = String(floodedVillagesCount);
         }
 
         const verifiedReports = data.verified_reports || [];
@@ -1603,6 +1971,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ? `<span style="display:inline-block;margin-bottom:3px;padding:1px 6px;border-radius:6px;background:#0F2A1D;color:#E3EED4;font-size:10px;font-weight:700;">Resmi Renkon BPBD</span><br>`
                 : '';
             const gmapsHref = buildGoogleMapsDirUrl(p.latitude, p.longitude);
+            const svHref = window.jageStreetViewUrl(p.latitude, p.longitude);
             const marker = new maplibregl.Marker({ color: '#0284C7' })
                 .setLngLat([p.longitude, p.latitude])
                 .setPopup(new maplibregl.Popup({ offset: 25 }).setHTML(
@@ -1611,9 +1980,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <strong style="color:#0F2A1D;font-size:13px;">Posko: ${escapeMapPopup(p.name)}</strong><br>
                         <span style="color:#0284C7;font-weight:700;">Kapasitas: ${p.occupancy}/${p.capacity} Jiwa</span><br>
                         <small style="color:#6B9071;">${escapeMapPopup(p.post_category || 'Posko')} · Status: ${escapeMapPopup(p.status)}</small>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
                             <button type="button" onclick="drawEvacRouteTo(${p.longitude}, ${p.latitude}, '${safeName}')" style="padding:4px 8px;border-radius:8px;background:#0284C7;color:#fff;font-weight:700;font-size:11px;border:none;cursor:pointer;">Rute di Peta</button>
                             <a href="${gmapsHref}" target="_blank" rel="noopener noreferrer" style="padding:4px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:11px;text-decoration:none;">Google Maps ↗</a>
+                            <a href="${svHref}" target="_blank" rel="noopener noreferrer" style="padding:4px 8px;border-radius:8px;background:#0F2A1D;color:#E3EED4;font-weight:700;font-size:11px;text-decoration:none;">👁️ Street View ↗</a>
                         </div>
                     </div>`
                 ))
@@ -1639,6 +2009,34 @@ document.addEventListener('DOMContentLoaded', async () => {
                 .addTo(map);
             window.jageDistrictMarkers.push(dMarker);
         });
+
+        if (data.bwsk_pda?.enabled && Array.isArray(data.bwsk_pda.stations)) {
+            data.bwsk_pda.stations.forEach(st => {
+                if (st.latitude === null || st.longitude === null) return;
+                const pdaEl = document.createElement('div');
+                pdaEl.className = 'w-4 h-4 rounded-full bg-teal-600 border-2 border-white shadow-md cursor-pointer';
+                pdaEl.title = `PDA ${st.name}`;
+                const th = st.thresholds_cm || {};
+                const thText = (th.waspada || th.siaga || th.awas)
+                    ? `Waspada ${th.waspada ?? '-'} · Siaga ${th.siaga ?? '-'} · Awas ${th.awas ?? '-'} cm`
+                    : 'Ambang TMA belum tersedia';
+                const pdaMarker = new maplibregl.Marker({ element: pdaEl })
+                    .setLngLat([st.longitude, st.latitude])
+                    .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(
+                        `<div style="font-size:11.5px;line-height:1.45;color:#0F2A1D;">
+                            <span style="display:inline-block;margin-bottom:2px;padding:1px 6px;border-radius:6px;background:#0D9488;color:#fff;font-size:10px;font-weight:700;">Pos Duga Air BWSK I</span><br>
+                            <strong>${escapeMapPopup(st.name)}</strong> (${escapeMapPopup(st.station_code)})<br>
+                            <span style="color:#6B9071;">${escapeMapPopup(st.river)} · Zona ${escapeMapPopup(st.das_zone)}</span>
+                            <hr style="margin:4px 0;border-color:#E3EED4;">
+                            <div><strong>Periode:</strong> ${escapeMapPopup(st.observation_period || '-')}</div>
+                            <div><strong>TMA Maks/Min:</strong> ${st.max_tma_cm ?? '-'} / ${st.min_tma_cm ?? '-'} cm</div>
+                            <div><strong>Ambang:</strong> ${escapeMapPopup(thText)}</div>
+                        </div>`
+                    ))
+                    .addTo(map);
+                window.jagePdaMarkers.push(pdaMarker);
+            });
+        }
     } catch (e) {
         console.warn('Gagal memuat data peta publik:', e);
     }

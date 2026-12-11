@@ -98,7 +98,7 @@
                     </div>
                     <button type="button" id="btn-bpbd-villages" onclick="toggleBpbdVillages()"
                             class="px-2.5 py-1 rounded-xl font-bold border border-[#1F2C5D]/30 bg-[#1F2C5D] text-white hover:bg-[#3A539F] transition-colors cursor-pointer">
-                        Titik Desa (193)
+                        Desa Banjir
                     </button>
                     <button type="button" id="btn-bpbd-floods" onclick="toggleBpbdFloods()"
                             class="px-2.5 py-1 rounded-xl font-bold border border-purple-700/30 bg-purple-600 text-white hover:bg-purple-700 transition-colors cursor-pointer">
@@ -120,6 +120,12 @@
                             class="px-2.5 py-1 rounded-xl font-bold border border-[#C2CCDF] bg-[#F7F9FC] text-[#1F2C5D] hover:bg-[#EEF2F8] transition-colors cursor-pointer">
                         Layer DAS
                     </button>
+                    @if(!empty($bwskHydrology['enabled']) && !empty($bwskHydrology['stations']))
+                        <button type="button" id="btn-bpbd-pda" onclick="toggleBpbdPda()"
+                                class="px-2.5 py-1 rounded-xl font-bold border border-teal-700/30 bg-teal-600 text-white hover:bg-teal-700 transition-colors cursor-pointer">
+                            Pos Duga Air ({{ count($bwskHydrology['stations']) }})
+                        </button>
+                    @endif
                 </div>
             </div>
 
@@ -136,9 +142,11 @@
 
             <div class="flex flex-wrap items-center justify-between text-xs text-[#829FB6] pt-1 gap-2">
                 <div class="flex flex-wrap items-center gap-3.5 text-[#1F2C5D] font-semibold">
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 border border-white ring-1 ring-[#1F2C5D]/50 inline-block"></span>
-                        Titik Desa (193)
+                    <span class="flex items-center gap-1.5" title="Penanda desa terdampak banjir BPBD 2017–2025">
+                        Pin Desa Banjir (<span id="bpbd-legend-flood-villages">124</span>):
+                        <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
+                        <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
+                        <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
                     </span>
                     <span class="flex items-center gap-1.5">
                         <span class="w-3 h-3 rounded-full bg-purple-600 ring-2 ring-purple-300 inline-block"></span>
@@ -152,6 +160,12 @@
                         <span class="w-3 h-3 rounded-full bg-[#1F2C5D] inline-block"></span>
                         Ibukota Kec. ({{ $districts->count() }})
                     </span>
+                    @if(!empty($bwskHydrology['enabled']) && !empty($bwskHydrology['stations']))
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-teal-600 inline-block"></span>
+                            Pos Duga Air ({{ count($bwskHydrology['stations']) }})
+                        </span>
+                    @endif
                     <span id="bpbd-legend-scale" class="flex items-center gap-2 text-[11px] text-[#829FB6]">
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>
@@ -254,13 +268,7 @@
                         maxzoom: 19,
                         attribution: '&copy; OpenStreetMap contributors'
                     },
-                    satelit: {
-                        type: 'raster',
-                        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-                        tileSize: 256,
-                        maxzoom: 17,
-                        attribution: 'Tiles &copy; Esri World Imagery'
-                    },
+                    satelit: window.jageSatelliteSourceConfig(),
                     medan: {
                         type: 'raster',
                         tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
@@ -277,7 +285,7 @@
             },
             center: [109.30, 1.36],
             zoom: 10,
-            maxZoom: 19
+            maxZoom: 20
         });
 
         bpbdMapInstance = map;
@@ -311,9 +319,11 @@
         let bpbdDistrictsVisible = true;
         let bpbdRiverVisible = false;
         let bpbdDasVisible = false;
+        let bpbdPdaVisible = true;
         const bpbdFloodMarkers = [];
         const bpbdPoskoMarkers = [];
         const bpbdDistrictMarkers = [];
+        const bpbdPdaMarkers = [];
         const bpbdVillageHoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
 
         const escMapHtml = (s) => String(s ?? '')
@@ -428,6 +438,7 @@
 
         map.on('load', async () => {
             map.resize();
+            window.registerJageFloodPinIcons(map);
             if (Array.isArray(bpbdRasterBounds) && bpbdRasterBounds.length === 4) {
                 map.addSource('bpbd-kerawanan-raster', {
                     type: 'image',
@@ -505,7 +516,7 @@
                 map.on('mouseenter', 'bpbd-batas-desa-hit', () => { map.getCanvas().style.cursor = 'pointer'; });
                 map.on('mouseleave', 'bpbd-batas-desa-hit', () => { map.getCanvas().style.cursor = ''; });
                 map.on('click', 'bpbd-batas-desa-hit', (e) => {
-                    if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest('.maplibregl-marker')) return;
+                    if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest('.maplibregl-marker, .maplibregl-popup')) return;
                     const circleHits = map.getLayer('bpbd-village-points-circle')
                         ? map.queryRenderedFeatures(e.point, { layers: ['bpbd-village-points-circle'] })
                         : [];
@@ -516,6 +527,10 @@
                     const p = feat.properties;
                     window.highlightBpbdVillage(p.code_adm4 || '');
                     const vId = bpbdVillageIdByAdm4[p.code_adm4 || ''] || null;
+                    const clickLat = Number(e.lngLat.lat);
+                    const clickLng = Number(e.lngLat.lng);
+                    const svUrl = window.jageStreetViewUrl(clickLat, clickLng);
+                    const gmapsUrl = window.jageGoogleMapsDirUrl(clickLat, clickLng);
                     let yearsArr = [];
                     if (Array.isArray(p.bpbd_flood_years)) {
                         yearsArr = p.bpbd_flood_years;
@@ -526,19 +541,55 @@
                     const histLine = histCount > 0 ? `${histCount} thn (${yearsArr.join(', ')})` : '0 thn tercatat';
                     const mlScore = p.susceptibility_score !== undefined && p.susceptibility_score !== null ? Number(p.susceptibility_score).toFixed(3) : '-';
                     const detailLink = vId
-                        ? `<a href="/?village_id=${vId}" target="_blank" style="display:inline-block;margin-top:6px;padding:3px 8px;border-radius:8px;background:#1F2C5D;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">Buka di Peta Publik ↗</a>`
+                        ? `<a href="/?village_id=${vId}" target="_blank" style="padding:3px 8px;border-radius:8px;background:#1F2C5D;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">Buka di Peta Publik ↗</a>`
                         : '';
                     new maplibregl.Popup({ offset: 12 })
                         .setLngLat(e.lngLat)
                         .setHTML(`
-                            <div style="font-size:11.5px;line-height:1.45;max-width:235px;color:#1F2C5D;">
+                            <div style="font-size:11.5px;line-height:1.45;max-width:255px;color:#1F2C5D;">
                                 <strong style="font-size:13px;">Desa ${escMapHtml(p.desa)}</strong><br>
                                 <span style="color:#64748B;">Kec. ${escMapHtml(p.kecamatan)} · Elev ${p.elevasi_m ?? '-'} m</span>
                                 <hr style="margin:5px 0;border-color:#EEF2F8;">
                                 <div><strong>ML Relatif:</strong> ${escMapHtml(String(p.susceptibility_level || '-').toUpperCase())} (${mlScore})</div>
                                 <div><strong>KRB 2024–28:</strong> Bahaya ${escMapHtml(String(p.krb_bahaya_kelas || '-').toUpperCase())}</div>
                                 <div><strong>Riwayat BPBD:</strong> ${escMapHtml(histLine)}</div>
-                                ${detailLink}
+                                <div style="font-size:10.5px;color:#0284C7;font-weight:700;margin-top:4px;">📍 Titik klik: ${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</div>
+                                <div style="font-size:9.5px;color:#64748B;margin-top:3px;">Batas desa resmi BIG Skala 1:10.000 (TASWIL 2023 · SRGI 2013).</div>
+                                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                                    <a href="${svUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#0284C7;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">👁️ Street View 360° ↗</a>
+                                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">🗺️ Rute Maps ↗</a>
+                                    ${detailLink}
+                                </div>
+                            </div>
+                        `)
+                        .addTo(map);
+                });
+
+                map.on('click', (e) => {
+                    if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest('.maplibregl-marker, .maplibregl-popup')) return;
+                    const circleHits = map.getLayer('bpbd-village-points-circle')
+                        ? map.queryRenderedFeatures(e.point, { layers: ['bpbd-village-points-circle'] })
+                        : [];
+                    if (circleHits.length > 0) return;
+                    const polyHits = map.getLayer('bpbd-batas-desa-hit')
+                        ? map.queryRenderedFeatures(e.point, { layers: ['bpbd-batas-desa-hit'] })
+                        : [];
+                    if (polyHits.length > 0) return;
+
+                    const clickLat = Number(e.lngLat.lat);
+                    const clickLng = Number(e.lngLat.lng);
+                    const svUrl = window.jageStreetViewUrl(clickLat, clickLng);
+                    const gmapsUrl = window.jageGoogleMapsDirUrl(clickLat, clickLng);
+                    new maplibregl.Popup({ offset: 12 })
+                        .setLngLat(e.lngLat)
+                        .setHTML(`
+                            <div style="font-size:11.5px;line-height:1.45;max-width:240px;color:#1F2C5D;">
+                                <strong style="font-size:12.5px;">Titik Pilihan di Peta</strong><br>
+                                <span style="color:#0284C7;font-weight:700;font-size:10.5px;">📍 ${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</span>
+                                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                                    <a href="${svUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#0284C7;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">👁️ Street View 360° ↗</a>
+                                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">🗺️ Rute Maps ↗</a>
+                                </div>
                             </div>
                         `)
                         .addTo(map);
@@ -548,70 +599,63 @@
             }
 
             if (Array.isArray(bpbdVillagePointsData) && bpbdVillagePointsData.length && !map.getSource('bpbd-village-points')) {
-                const villageFeatures = bpbdVillagePointsData.map(v => ({
-                    type: 'Feature',
-                    geometry: { type: 'Point', coordinates: [v.lng, v.lat] },
-                    properties: v
-                }));
-                map.addSource('bpbd-village-points', {
-                    type: 'geojson',
-                    data: { type: 'FeatureCollection', features: villageFeatures }
-                });
-                map.addLayer({
-                    id: 'bpbd-village-points-circle',
-                    type: 'circle',
-                    source: 'bpbd-village-points',
-                    layout: { visibility: bpbdVillagesVisible ? 'visible' : 'none' },
-                    paint: {
-                        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 4, 12, 6, 15, 7.5],
-                        'circle-color': [
-                            'match',
-                            ['get', 'ml'],
-                            'tinggi', '#DC2626',
-                            'sedang', '#D97706',
-                            'rendah', '#059669',
-                            '#1F2C5D'
-                        ],
-                        'circle-stroke-color': '#FFFFFF',
-                        'circle-stroke-width': 1.5,
-                        'circle-opacity': 0.92
-                    }
-                });
+                const villageFeatures = bpbdVillagePointsData
+                    .filter(v => Number(v.hist_count || 0) > 0)
+                    .map(v => ({
+                        type: 'Feature',
+                        geometry: { type: 'Point', coordinates: [v.lng, v.lat] },
+                        properties: v
+                    }));
+                const bpbdFloodCntEl = document.getElementById('bpbd-legend-flood-villages');
+                if (bpbdFloodCntEl) bpbdFloodCntEl.textContent = String(villageFeatures.length);
+                if (villageFeatures.length) {
+                    map.addSource('bpbd-village-points', {
+                        type: 'geojson',
+                        data: { type: 'FeatureCollection', features: villageFeatures }
+                    });
+                    map.addLayer(window.jageFloodPinLayerSpec('bpbd-village-points-circle', 'bpbd-village-points', bpbdVillagesVisible));
 
-                map.on('mouseenter', 'bpbd-village-points-circle', (e) => {
-                    map.getCanvas().style.cursor = 'pointer';
-                    const f = e.features && e.features[0];
-                    if (!f) return;
-                    const p = f.properties;
-                    bpbdVillageHoverPopup
-                        .setLngLat(f.geometry.coordinates)
-                        .setHTML(`<div style="font-size:11px;font-weight:700;color:#1F2C5D;">Desa ${escMapHtml(p.name)}<br><span style="font-weight:500;color:#64748B;">Kec. ${escMapHtml(p.district)} · ML ${escMapHtml(String(p.ml).toUpperCase())}</span></div>`)
-                        .addTo(map);
-                });
-                map.on('mouseleave', 'bpbd-village-points-circle', () => {
-                    map.getCanvas().style.cursor = '';
-                    bpbdVillageHoverPopup.remove();
-                });
-                map.on('click', 'bpbd-village-points-circle', (e) => {
-                    const f = e.features && e.features[0];
-                    if (!f) return;
-                    const p = f.properties;
-                    window.highlightBpbdVillage(p.code_adm4 || '');
-                    new maplibregl.Popup({ offset: 12 })
-                        .setLngLat(f.geometry.coordinates)
-                        .setHTML(`
-                            <div style="font-size:11.5px;line-height:1.45;color:#1F2C5D;">
-                                <strong style="font-size:13px;">Desa ${escMapHtml(p.name)}</strong><br>
-                                <span style="color:#64748B;">Pusat Desa · Kec. ${escMapHtml(p.district)}, Sambas</span>
-                                <hr style="margin:5px 0;border-color:#EEF2F8;">
-                                <div><strong>Kerawanan ML:</strong> ${escMapHtml(String(p.ml).toUpperCase())} (${escMapHtml(p.score)})</div>
-                                <div><strong>Riwayat BPBD:</strong> ${Number(p.hist_count) > 0 ? p.hist_count + ' thn banjir' : '0 thn tercatat'}</div>
-                                <div><strong>Status Resmi:</strong> ${escMapHtml(p.official_status)}</div>
-                                <a href="/?village_id=${p.id}" target="_blank" style="display:inline-block;margin-top:5px;padding:3px 8px;border-radius:8px;background:#1F2C5D;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">Buka di Peta Publik ↗</a>
-                            </div>
-                        `)
-                        .addTo(map);
-                });
+                    map.on('mouseenter', 'bpbd-village-points-circle', (e) => {
+                        map.getCanvas().style.cursor = 'pointer';
+                        const f = e.features && e.features[0];
+                        if (!f) return;
+                        const p = f.properties;
+                        bpbdVillageHoverPopup
+                            .setLngLat(f.geometry.coordinates)
+                            .setHTML(`<div style="font-size:11px;font-weight:700;color:#1F2C5D;">Desa ${escMapHtml(p.name)}<br><span style="font-weight:500;color:#64748B;">Kec. ${escMapHtml(p.district)} · ${window.jageFloodCategoryLabel(p.hist_count)}</span></div>`)
+                            .addTo(map);
+                    });
+                    map.on('mouseleave', 'bpbd-village-points-circle', () => {
+                        map.getCanvas().style.cursor = '';
+                        bpbdVillageHoverPopup.remove();
+                    });
+                    map.on('click', 'bpbd-village-points-circle', (e) => {
+                        const f = e.features && e.features[0];
+                        if (!f) return;
+                        const p = f.properties;
+                        const coords = f.geometry.coordinates;
+                        const svUrl = window.jageStreetViewUrl(coords[1], coords[0]);
+                        window.highlightBpbdVillage(p.code_adm4 || '');
+                        new maplibregl.Popup({ offset: 16 })
+                            .setLngLat(coords)
+                            .setHTML(`
+                                <div style="font-size:11.5px;line-height:1.45;color:#1F2C5D;">
+                                    <strong style="font-size:13px;">Desa ${escMapHtml(p.name)}</strong><br>
+                                    <span style="color:#64748B;">Kec. ${escMapHtml(p.district)}, Sambas</span>
+                                    <hr style="margin:5px 0;border-color:#EEF2F8;">
+                                    <div><strong>Kategori Banjir:</strong> ${window.jageFloodCategoryLabel(p.hist_count)}</div>
+                                    <div><strong>Kerawanan ML:</strong> ${escMapHtml(String(p.ml).toUpperCase())} (${escMapHtml(p.score)})</div>
+                                    <div><strong>Status Resmi:</strong> ${escMapHtml(p.official_status)}</div>
+                                    <div style="font-size:10px;color:#64748B;margin-top:3px;">Penanda desa terdampak banjir (Rekap BPBD 2017–2025).</div>
+                                    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                                        <a href="/?village_id=${p.id}" target="_blank" style="padding:3px 8px;border-radius:8px;background:#1F2C5D;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">Peta Publik ↗</a>
+                                        <a href="${svUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#0284C7;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">👁️ Street View ↗</a>
+                                    </div>
+                                </div>
+                            `)
+                            .addTo(map);
+                    });
+                }
             }
 
             if (map.getLayer('bpbd-village-points-circle')) {
@@ -644,19 +688,21 @@
             setBpbdBtnVisual('btn-bpbd-districts', bpbdDistrictsVisible, 'bg-[#1F2C5D]', 'border-[#1F2C5D]/30');
         };
 
+        @if(!empty($bwskHydrology['enabled']) && !empty($bwskHydrology['stations']))
+        window.toggleBpbdPda = function () {
+            bpbdPdaVisible = !bpbdPdaVisible;
+            syncBpbdMarkers(bpbdPdaMarkers, bpbdPdaVisible);
+            setBpbdBtnVisual('btn-bpbd-pda', bpbdPdaVisible, 'bg-teal-600', 'border-teal-700/30');
+        };
+        @endif
+
         window.toggleBpbdRiver = async function () {
             if (!bpbdMapInstance) return;
             if (!bpbdMapInstance.getSource('bpbd-sungai')) {
                 try {
-                    const res = await fetch('/data/sungai_hydrorivers_sambas.geojson');
+                    const res = await fetch('/data/sungai_osm_sambas.geojson');
                     const gj = await res.json();
-                    bpbdMapInstance.addSource('bpbd-sungai', { type: 'geojson', data: gj });
-                    bpbdMapInstance.addLayer({
-                        id: 'bpbd-sungai-line',
-                        type: 'line',
-                        source: 'bpbd-sungai',
-                        paint: { 'line-color': '#0EA5E9', 'line-width': ['interpolate', ['linear'], ['coalesce', ['get', 'orde'], 3], 1, 1.0, 6, 2.8], 'line-opacity': 0.8 }
-                    });
+                    window.jageAddOsmRiverLayers(bpbdMapInstance, 'bpbd-sungai', 'bpbd-sungai', gj);
                     bpbdRiverVisible = true;
                     if (bpbdMapInstance.getLayer('bpbd-village-points-circle')) bpbdMapInstance.moveLayer('bpbd-village-points-circle');
                 } catch (err) {
@@ -665,7 +711,7 @@
                 }
             } else {
                 bpbdRiverVisible = !bpbdRiverVisible;
-                bpbdMapInstance.setLayoutProperty('bpbd-sungai-line', 'visibility', bpbdRiverVisible ? 'visible' : 'none');
+                window.jageSetRiverLayersVisibility(bpbdMapInstance, 'bpbd-sungai', bpbdRiverVisible);
             }
             setBpbdBtnVisual('btn-bpbd-river', bpbdRiverVisible, 'bg-sky-600', 'border-sky-700/30');
         };
@@ -764,7 +810,10 @@
                         <span style="color:#0284C7;font-weight:700;">${escMapHtml(p.category)} · ${escMapHtml(p.status)}</span><br>
                         <span style="color:#475569;">Desa ${escMapHtml(p.village)}, Kec. ${escMapHtml(p.district)}</span><br>
                         <span style="color:#1F2C5D;font-weight:700;">Kapasitas: ${p.occupancy}/${p.capacity} Jiwa</span><br>
-                        <a href="${gmapsHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:5px;padding:3px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">Google Maps ↗</a>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">
+                            <a href="${gmapsHref}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">Google Maps ↗</a>
+                            <a href="${window.jageStreetViewUrl(p.lat, p.lng)}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#1F2C5D;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">👁️ Street View ↗</a>
+                        </div>
                     </div>
                 `))
                 .addTo(map);
@@ -789,6 +838,35 @@
                 .addTo(map);
             bpbdFloodMarkers.push(m);
         });
+
+        @if(!empty($bwskHydrology['enabled']) && !empty($bwskHydrology['stations']))
+            const bpbdPdaStations = @json($bwskHydrology['stations']);
+            bpbdPdaStations.forEach(st => {
+                if (st.latitude === null || st.longitude === null) return;
+                const el = document.createElement('div');
+                el.className = 'w-4 h-4 rounded-full bg-teal-600 border-2 border-white shadow-md cursor-pointer';
+                el.title = `PDA ${st.name}`;
+                const th = st.thresholds_cm || {};
+                const thLine = (th.waspada || th.siaga || th.awas)
+                    ? `Waspada ${th.waspada ?? '-'} · Siaga ${th.siaga ?? '-'} · Awas ${th.awas ?? '-'} cm`
+                    : 'Ambang TMA belum tersedia';
+                const pdaM = new maplibregl.Marker({ element: el })
+                    .setLngLat([st.longitude, st.latitude])
+                    .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(`
+                        <div style="font-size:11.5px;line-height:1.45;color:#1F2C5D;">
+                            <span style="display:inline-block;margin-bottom:2px;padding:1px 6px;border-radius:6px;background:#0D9488;color:#fff;font-size:10px;font-weight:700;">Pos Duga Air BWSK I</span><br>
+                            <strong>${escMapHtml(st.name)}</strong> (${escMapHtml(st.station_code)})<br>
+                            <span style="color:#64748B;">${escMapHtml(st.river)} · Zona ${escMapHtml(st.das_zone)}</span>
+                            <hr style="margin:4px 0;border-color:#EEF2F8;">
+                            <div><strong>Periode:</strong> ${escMapHtml(st.observation_period || '-')}</div>
+                            <div><strong>TMA Maks/Min:</strong> ${st.max_tma_cm ?? '-'} / ${st.min_tma_cm ?? '-'} cm</div>
+                            <div><strong>Ambang:</strong> ${escMapHtml(thLine)}</div>
+                        </div>
+                    `))
+                    .addTo(map);
+                bpbdPdaMarkers.push(pdaM);
+            });
+        @endif
     });
 </script>
 @endpush

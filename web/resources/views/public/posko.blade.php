@@ -200,6 +200,12 @@
                                    class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1">
                                     <span>🗺️ Rute Google Maps ↗</span>
                                 </a>
+                                <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={{ number_format((float) $posko['latitude'], 6, '.', '') }},{{ number_format((float) $posko['longitude'], 6, '.', '') }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="px-3 py-1.5 rounded-xl bg-[#375534] hover:bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold transition-all shadow-xs flex items-center gap-1">
+                                    <span>👁️ Street View 360° ↗</span>
+                                </a>
                             </div>
 
                             <a href="tel:{{ preg_replace('/[^0-9]/', '', $posko['phone']) }}" 
@@ -356,7 +362,7 @@
                     </button>
                     <button type="button" id="btn-posko-villages" onclick="togglePoskoVillages()"
                             class="px-2 py-1 rounded-lg border border-[#0F2A1D]/30 bg-[#0F2A1D] text-white transition-colors cursor-pointer">
-                        Titik Desa
+                        Desa Banjir
                     </button>
                     <button type="button" id="btn-posko-floods" onclick="togglePoskoFloods()"
                             class="px-2 py-1 rounded-lg border border-purple-700/30 bg-purple-600 text-white transition-colors cursor-pointer">
@@ -379,8 +385,11 @@
 
                 <!-- Legenda Ringkas Konsisten -->
                 <div class="flex flex-wrap items-center gap-2.5 text-[10px] font-semibold text-[#0F2A1D]">
-                    <span class="flex items-center gap-1">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 border border-white ring-1 ring-[#0F2A1D]/40"></span> Titik Desa (193)
+                    <span class="flex items-center gap-1" title="Penanda desa terdampak banjir BPBD 2017–2025">
+                        Pin Banjir (<span id="posko-legend-flood-villages">124</span>):
+                        <span class="inline-flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
+                        <span class="inline-flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
+                        <span class="inline-flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
                     </span>
                     <span class="flex items-center gap-1">
                         <span class="w-2.5 h-2.5 rounded-full bg-purple-600 ring-1 ring-purple-300"></span> Banjir (<span id="posko-legend-flood-count">0</span>)
@@ -558,13 +567,7 @@ function initPoskoMap() {
                     maxzoom: 19,
                     attribution: '&copy; OpenStreetMap contributors'
                 },
-                satelit: {
-                    type: 'raster',
-                    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-                    tileSize: 256,
-                    maxzoom: 17,
-                    attribution: 'Tiles &copy; Esri World Imagery'
-                },
+                satelit: window.jageSatelliteSourceConfig(),
                 medan: {
                     type: 'raster',
                     tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
@@ -581,7 +584,7 @@ function initPoskoMap() {
         },
         center: [109.2500, 1.3000],
         zoom: 9.5,
-        maxZoom: 19
+        maxZoom: 20
     });
 
     poskoMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
@@ -589,6 +592,7 @@ function initPoskoMap() {
     // Marker Posko Evakuasi (#0284C7 - konsisten lintas role)
     mapPoskoData.forEach(p => {
         const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving`;
+        const svUrl = window.jageStreetViewUrl(p.lat, p.lng);
         const marker = new maplibregl.Marker({ color: '#0284C7' })
             .setLngLat([p.lng, p.lat])
             .setPopup(new maplibregl.Popup({ offset: 22 }).setHTML(
@@ -596,7 +600,10 @@ function initPoskoMap() {
                     <strong style="color:#151C4B;">${escPoskoHtml(p.name)}</strong><br>
                     <span style="color:#5A7A9A;font-size:11px;">${escPoskoHtml(p.address)}</span><br>
                     <span style="color:#0284C7;font-weight:700;">Tampung: ${p.occupancy}/${p.capacity} Jiwa</span><br>
-                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px;padding:4px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:11px;text-decoration:none;">🗺️ Rute Google Maps ↗</a>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                        <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="padding:4px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:11px;text-decoration:none;">🗺️ Google Maps ↗</a>
+                        <a href="${svUrl}" target="_blank" rel="noopener noreferrer" style="padding:4px 8px;border-radius:8px;background:#0F2A1D;color:#E3EED4;font-weight:700;font-size:11px;text-decoration:none;">👁️ Street View ↗</a>
+                    </div>
                 </div>`
             ))
             .addTo(poskoMap);
@@ -605,9 +612,46 @@ function initPoskoMap() {
     });
 
     const hoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
+    let poskoClickMarker = null;
+
+    poskoMap.on('click', (e) => {
+        if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest('.maplibregl-marker, .maplibregl-popup')) {
+            return;
+        }
+        const pinHits = poskoMap.getLayer('posko-village-points-circle')
+            ? poskoMap.queryRenderedFeatures(e.point, { layers: ['posko-village-points-circle'] })
+            : [];
+        if (pinHits.length > 0) return;
+
+        const clickLat = Number(e.lngLat.lat);
+        const clickLng = Number(e.lngLat.lng);
+        if (poskoClickMarker) {
+            poskoClickMarker.setLngLat([clickLng, clickLat]);
+        } else {
+            poskoClickMarker = new maplibregl.Marker({ color: '#0284C7' })
+                .setLngLat([clickLng, clickLat])
+                .addTo(poskoMap);
+        }
+        const svUrl = window.jageStreetViewUrl(clickLat, clickLng);
+        const gmapsUrl = window.jageGoogleMapsDirUrl(clickLat, clickLng);
+        new maplibregl.Popup({ offset: 12 })
+            .setLngLat(e.lngLat)
+            .setHTML(`
+                <div style="font-size:11.5px;line-height:1.45;max-width:240px;color:#0F2A1D;">
+                    <strong style="font-size:12.5px;">Titik Pilihan di Peta</strong><br>
+                    <span style="color:#0284C7;font-weight:700;font-size:10.5px;">📍 ${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</span>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                        <a href="${svUrl}" target="_blank" rel="noopener noreferrer" style="padding:4px 8px;border-radius:8px;background:#0284C7;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">👁️ Street View 360° ↗</a>
+                        <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="padding:4px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">🗺️ Rute ke Sini ↗</a>
+                    </div>
+                </div>
+            `)
+            .addTo(poskoMap);
+    });
 
     poskoMap.on('load', async () => {
         poskoMap.resize();
+        window.registerJageFloodPinIcons(poskoMap);
 
         if (Array.isArray(poskoRasterBounds) && poskoRasterBounds.length === 4) {
             poskoMap.addSource('posko-kerawanan-raster', {
@@ -656,7 +700,7 @@ function initPoskoMap() {
             const data = await res.json();
 
             const features = (data.villages || [])
-                .filter(v => v.longitude !== null && v.latitude !== null)
+                .filter(v => v.longitude !== null && v.latitude !== null && Number(v.bpbd_flood_years_count || 0) > 0)
                 .map(v => ({
                     type: 'Feature',
                     geometry: { type: 'Point', coordinates: [Number(v.longitude), Number(v.latitude)] },
@@ -671,24 +715,15 @@ function initPoskoMap() {
                     }
                 }));
 
+            const poskoFloodVillCntEl = document.getElementById('posko-legend-flood-villages');
+            if (poskoFloodVillCntEl) poskoFloodVillCntEl.textContent = String(features.length);
+
             if (features.length && !poskoMap.getSource('posko-village-points')) {
                 poskoMap.addSource('posko-village-points', {
                     type: 'geojson',
                     data: { type: 'FeatureCollection', features }
                 });
-                poskoMap.addLayer({
-                    id: 'posko-village-points-circle',
-                    type: 'circle',
-                    source: 'posko-village-points',
-                    layout: { visibility: poskoVillagesVisible ? 'visible' : 'none' },
-                    paint: {
-                        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 3.8, 12, 5.5, 15, 7],
-                        'circle-color': ['match', ['get', 'ml'], 'tinggi', '#DC2626', 'sedang', '#D97706', 'rendah', '#059669', '#0F2A1D'],
-                        'circle-stroke-color': '#FFFFFF',
-                        'circle-stroke-width': 1.2,
-                        'circle-opacity': 0.90
-                    }
-                });
+                poskoMap.addLayer(window.jageFloodPinLayerSpec('posko-village-points-circle', 'posko-village-points', poskoVillagesVisible));
 
                 poskoMap.on('mouseenter', 'posko-village-points-circle', (e) => {
                     poskoMap.getCanvas().style.cursor = 'pointer';
@@ -697,7 +732,7 @@ function initPoskoMap() {
                     const p = f.properties;
                     hoverPopup
                         .setLngLat(f.geometry.coordinates)
-                        .setHTML(`<div style="font-size:11px;font-weight:700;color:#0F2A1D;">Desa ${escPoskoHtml(p.name)}<br><span style="font-weight:500;color:#6B9071;">Kec. ${escPoskoHtml(p.district)} · ML ${escPoskoHtml(String(p.ml).toUpperCase())}</span></div>`)
+                        .setHTML(`<div style="font-size:11px;font-weight:700;color:#0F2A1D;">Desa ${escPoskoHtml(p.name)}<br><span style="font-weight:500;color:#6B9071;">Kec. ${escPoskoHtml(p.district)} · ${window.jageFloodCategoryLabel(p.hist_count)}</span></div>`)
                         .addTo(poskoMap);
                 });
                 poskoMap.on('mouseleave', 'posko-village-points-circle', () => {
@@ -708,17 +743,22 @@ function initPoskoMap() {
                     const f = e.features && e.features[0];
                     if (!f) return;
                     const p = f.properties;
+                    const coords = f.geometry.coordinates;
+                    const svUrl = window.jageStreetViewUrl(coords[1], coords[0]);
                     highlightPoskoVillage(p.code_adm4 || '');
-                    new maplibregl.Popup({ offset: 12 })
-                        .setLngLat(f.geometry.coordinates)
+                    new maplibregl.Popup({ offset: 16 })
+                        .setLngLat(coords)
                         .setHTML(`
                             <div style="font-size:11.5px;line-height:1.45;color:#0F2A1D;">
                                 <strong style="font-size:12.5px;">Desa ${escPoskoHtml(p.name)}</strong><br>
-                                <span style="color:#6B9071;">Pusat Desa · Kec. ${escPoskoHtml(p.district)}, Sambas</span>
+                                <span style="color:#6B9071;">Kec. ${escPoskoHtml(p.district)}, Sambas</span>
                                 <hr style="margin:4px 0;border-color:#E3EED4;">
+                                <div><strong>Kategori Banjir:</strong> ${window.jageFloodCategoryLabel(p.hist_count)}</div>
                                 <div><strong>Kerawanan ML:</strong> ${escPoskoHtml(String(p.ml).toUpperCase())} (${escPoskoHtml(p.score)})</div>
-                                <div><strong>Riwayat BPBD:</strong> ${Number(p.hist_count) > 0 ? p.hist_count + ' thn banjir' : '0 thn tercatat'}</div>
-                                <a href="/?village_id=${p.id}" style="display:inline-block;margin-top:5px;padding:3px 8px;border-radius:8px;background:#0F2A1D;color:#E3EED4;font-weight:700;font-size:10.5px;text-decoration:none;">Buka Peta Utama ↗</a>
+                                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">
+                                    <a href="/?village_id=${p.id}" style="padding:3px 8px;border-radius:8px;background:#0F2A1D;color:#E3EED4;font-weight:700;font-size:10.5px;text-decoration:none;">Peta Utama ↗</a>
+                                    <a href="${svUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#0284C7;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">👁️ Street View ↗</a>
+                                </div>
                             </div>
                         `)
                         .addTo(poskoMap);

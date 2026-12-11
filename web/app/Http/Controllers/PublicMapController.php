@@ -7,8 +7,10 @@ use App\Models\EvacuationPost;
 use App\Models\FloodReport;
 use App\Models\SusceptibilityModel;
 use App\Models\Village;
+use App\Services\BigTideService;
 use App\Services\BmkgWeatherService;
 use App\Services\BpbdKnowledgeAssistantService;
+use App\Services\BwskHydrologyService;
 use App\Services\SpatialVillageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,6 +22,8 @@ class PublicMapController extends Controller
     public function __construct(
         private readonly SpatialVillageService $spatial,
         private readonly BmkgWeatherService $bmkg,
+        private readonly BigTideService $bigTide,
+        private readonly BwskHydrologyService $bwsk,
     ) {}
 
     public function index(Request $request): View
@@ -59,6 +63,8 @@ class PublicMapController extends Controller
 
         $upstreamHeavySummary = $this->resolveUpstreamHeavySummary($districts, $districtWeatherMap);
         $kalbarNowcast = $this->bmkg->fetchKalbarNowcast();
+        $coastalTide = $this->bigTide->getCurrentSummary();
+        $bwskHydrology = $this->bwsk->publicPayload();
 
         $verifiedReportsQuery = $selectedVillage
             ? FloodReport::where('village_id', $selectedVillage->id)
@@ -70,7 +76,12 @@ class PublicMapController extends Controller
             : null;
 
         $systemAlert = $selectedVillage
-            ? $selectedVillage->computedSystemAlert($verifiedReportsCount, $upstreamHeavySummary, $maxWaterLevel)
+            ? $selectedVillage->computedSystemAlert(
+                $verifiedReportsCount,
+                $upstreamHeavySummary,
+                $maxWaterLevel,
+                $selectedVillage->is_coastal ? $coastalTide : null
+            )
             : null;
 
         $evacuationGuidance = $selectedVillage
@@ -104,6 +115,8 @@ class PublicMapController extends Controller
             'upstreamHeavySummary' => $upstreamHeavySummary,
             'weatherMeta' => $weatherMeta,
             'kalbarNowcast' => $kalbarNowcast,
+            'coastalTide' => $coastalTide,
+            'bwskHydrology' => $bwskHydrology,
             'activePosts' => $activePosts,
             'publishedModel' => $publishedModel,
             'rasterBounds' => $rasterBounds,
@@ -129,11 +142,20 @@ class PublicMapController extends Controller
 
         $allDistricts = District::select(['id', 'name'])->get();
         $upstreamHeavySummary = $this->resolveUpstreamHeavySummary($allDistricts, $districtWeather);
+        $coastalTide = $this->bigTide->getCurrentSummary();
+        $bwskHydrology = $this->bwsk->publicPayload();
 
-        $villages = $villageCollection->map(function (Village $v) use ($districtWeather, $upstreamHeavySummary) {
+        $villages = $villageCollection->map(function (Village $v) use ($districtWeather, $upstreamHeavySummary, $coastalTide) {
                 $wArr = $districtWeather[$v->district_id] ?? null;
                 $weather = $wArr ? (object) $wArr : null;
-                $sysAlert = Village::evaluateAlertMatrix($v, $weather, (int) $v->verified_reports_count, $upstreamHeavySummary);
+                $sysAlert = Village::evaluateAlertMatrix(
+                    $v,
+                    $weather,
+                    (int) $v->verified_reports_count,
+                    $upstreamHeavySummary,
+                    null,
+                    $v->is_coastal ? $coastalTide : null
+                );
 
                 return [
                     'id' => $v->id,
@@ -236,6 +258,8 @@ class PublicMapController extends Controller
             'villages' => $villages,
             'verified_reports' => $verifiedReports,
             'evacuation_posts' => $evacuationPosts,
+            'coastal_tide' => $coastalTide,
+            'bwsk_pda' => $bwskHydrology,
         ]);
     }
 

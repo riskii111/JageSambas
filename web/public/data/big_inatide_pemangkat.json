@@ -1,0 +1,83 @@
+{
+  "is_simulated": false,
+  "source": "Badan Informasi Geospasial (BIG) — SRGI Ina-Tide Model Pasut 2024 (OGC WMS pasut_raster)",
+  "source_url": "https://srgi.big.go.id/tides",
+  "fetched_at": "2026-12-11T07:53:00+00:00",
+  "station": {
+    "code": "PMKT",
+    "name": "Pemangkat",
+    "latitude": 1.17983,
+    "longitude": 108.9682,
+    "model_sample_latitude": 1.18,
+    "model_sample_longitude": 108.90,
+    "note": "Koordinat stasiun dari BIG SRGI (/api/pasut/stations/single/PMKT); konstanta harmonik 2024 dari raster lepas pantai Perairan Pemangkat (pasut_raster WMS)."
+  },
+  "datum": {
+    "msl_m": 1.4184,
+    "hat_m": 2.4404,
+    "lat_m": 0.6154,
+    "tidal_range_m": 1.8250,
+    "unit": "meter"
+  },
+  "classification": {
+    "formzahl": 0.720,
+    "tide_type": "Campuran Condong Harian Ganda (Mixed, Mainly Semidiurnal)",
+    "explanation": "Dua kali pasang dan dua kali surut per hari dengan tinggi berbeda (0,25 < F <= 1,50)."
+  },
+  "constituents": {
+    "M2": {
+      "amplitude_cm": 32.625595,
+      "amplitude_m": 0.326256,
+      "phase_deg_raw": -105.996490,
+      "phase_deg_greenwich": 254.003510
+    },
+    "S2": {
+      "amplitude_cm": 14.461413,
+      "amplitude_m": 0.144614,
+      "phase_deg_raw": -80.462357,
+      "phase_deg_greenwich": 279.537643
+    },
+    "N2": {
+      "amplitude_cm": 7.033814,
+      "amplitude_m": 0.070338,
+      "phase_deg_raw": -130.425293,
+      "phase_deg_greenwich": 229.574707
+    },
+    "K2": {
+      "amplitude_cm": 4.391904,
+      "amplitude_m": 0.043919,
+      "phase_deg_raw": -82.013412,
+      "phase_deg_greenwich": 277.986588
+    },
+    "K1": {
+      "amplitude_cm": 15.190085,
+      "amplitude_m": 0.151901,
+      "phase_deg_raw": -50.617634,
+      "phase_deg_greenwich": 309.382366
+    },
+    "O1": {
+      "amplitude_cm": 18.710104,
+      "amplitude_m": 0.187101,
+      "phase_deg_raw": -93.162109,
+      "phase_deg_greenwich": 266.837891
+    },
+    "P1": {
+      "amplitude_cm": 5.138768,
+      "amplitude_m": 0.051388,
+      "phase_deg_raw": -49.660652,
+      "phase_deg_greenwich": 310.339348
+    },
+    "M4": {
+      "amplitude_cm": 0.842627,
+      "amplitude_m": 0.008426,
+      "phase_deg_raw": -11.121767,
+      "phase_deg_greenwich": 348.878233
+    },
+    "MS4": {
+      "amplitude_cm": 1.060197,
+      "amplitude_m": 0.010602,
+      "phase_deg_raw": 6.858681,
+      "phase_deg_greenwich": 6.858681
+    }
+  }
+}

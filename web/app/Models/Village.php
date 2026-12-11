@@ -174,10 +174,10 @@ class Village extends Model
     ];
 
     /**
-     * Matriks Kewaspadaan Sistem (Bab 3.3 + Ambang Batas Renkon BPBD 2026–2028 + Konektivitas DAS Hulu–Hilir).
+     * Matriks Kewaspadaan Sistem (Bab 3.3 + Ambang Batas Renkon BPBD 2026–2028 + Konektivitas DAS Hulu–Hilir + Pasut BIG).
      * Tidak pernah menampilkan "Normal" jika data cuaca atau analisis kerawanan belum tersedia.
      */
-    public function computedSystemAlert(?int $verifiedReportsCount = null, ?string $upstreamHeavySummary = null, ?string $maxWaterLevel = null): array
+    public function computedSystemAlert(?int $verifiedReportsCount = null, ?string $upstreamHeavySummary = null, ?string $maxWaterLevel = null, ?array $coastalTide = null): array
     {
         $verifiedCount = $verifiedReportsCount
             ?? $this->floodReports()->where('status', FloodReport::STATUS_TERVERIFIKASI)->count();
@@ -186,7 +186,7 @@ class Village extends Model
             ? $this->latestWeather
             : $this->effectiveWeather();
 
-        return self::evaluateAlertMatrix($this, $weather, $verifiedCount, $upstreamHeavySummary, $maxWaterLevel);
+        return self::evaluateAlertMatrix($this, $weather, $verifiedCount, $upstreamHeavySummary, $maxWaterLevel, $coastalTide);
     }
 
     public static function evaluateAlertMatrix(
@@ -195,6 +195,7 @@ class Village extends Model
         int $verifiedCount,
         ?string $upstreamHeavySummary = null,
         ?string $maxWaterLevel = null,
+        ?array $coastalTide = null,
     ): array {
         if ($verifiedCount > 0) {
             $paraGuide = match ($maxWaterLevel) {
@@ -228,6 +229,18 @@ class Village extends Model
         $isModerateRain = $rain >= 5.0 || str_contains($cond, 'sedang');
         $districtLower = strtolower((string) ($v->district?->name ?? ''));
 
+        $tideCode = (string) ($coastalTide['status_code'] ?? '');
+        $tideCur = isset($coastalTide['current_height_m']) ? (float) $coastalTide['current_height_m'] : null;
+        $tidePeakH = $coastalTide['peak_high']['height_m'] ?? null;
+        $tidePeakTime = $coastalTide['peak_high']['time_wib'] ?? '-';
+        $isHighTide = $v->is_coastal
+            && $coastalTide !== null
+            && ($tideCode === 'tinggi' || ($tideCur !== null && $tideCur >= 2.05));
+
+        $robHighNote = ($isHighTide && $tideCur !== null && $tidePeakH !== null)
+            ? " Pasang tinggi BIG PMKT Pemangkat ({$tideCur} m, puncak {$tidePeakH} m pukul {$tidePeakTime}): waspada genangan rob/pasang muara."
+            : '';
+
         // Ambang batas resmi curah hujan Renkon BPBD Sambas 2026–2028 (Hal. 22)
         if ($rain > 150.0) {
             return [
@@ -235,7 +248,7 @@ class Village extends Model
                 'label' => 'Awas — Hujan Ekstrem (>150 mm)',
                 'ampd_level' => 'awas',
                 'is_banjir_kiriman' => false,
-                'reason' => "Curah hujan ekstrem {$rain} mm melampaui ambang batas Siaga 3 Renkon (>150 mm). Risiko banjir besar/longsor; aktifkan evakuasi.",
+                'reason' => "Curah hujan ekstrem {$rain} mm melampaui ambang batas Siaga 3 Renkon (>150 mm). Risiko banjir besar/longsor; aktifkan evakuasi.{$robHighNote}",
             ];
         }
 
@@ -245,7 +258,7 @@ class Village extends Model
                 'label' => 'Siaga — Hujan Sangat Lebat (101–150 mm)',
                 'ampd_level' => 'siaga',
                 'is_banjir_kiriman' => false,
-                'reason' => "Curah hujan sangat lebat {$rain} mm (ambang Siaga 2 Renkon). Potensi banjir meluas; siapkan posko & evakuasi kelompok rentan.",
+                'reason' => "Curah hujan sangat lebat {$rain} mm (ambang Siaga 2 Renkon). Potensi banjir meluas; siapkan posko & evakuasi kelompok rentan.{$robHighNote}",
             ];
         }
 
@@ -255,7 +268,7 @@ class Village extends Model
                 'label' => 'Waspada — Hujan Lebat (50–100 mm)',
                 'ampd_level' => 'waspada',
                 'is_banjir_kiriman' => false,
-                'reason' => "Curah hujan lebat {$rain} mm (ambang Siaga 1 Renkon). Potensi genangan lokal; aktifkan posko siaga.",
+                'reason' => "Curah hujan lebat {$rain} mm (ambang Siaga 1 Renkon). Potensi genangan lokal; aktifkan posko siaga.{$robHighNote}",
             ];
         }
 
@@ -270,21 +283,35 @@ class Village extends Model
                 'label' => 'Waspada Potensi Banjir Kiriman (Hulu DAS)',
                 'ampd_level' => 'waspada',
                 'is_banjir_kiriman' => true,
-                'reason' => "Terdeteksi hujan lebat di wilayah hulu DAS Sambas ({$upstreamHeavySummary}) yang berpotensi meluap ke wilayah tengah/hilir meski cuaca lokal sedang tidak hujan lebat.",
+                'reason' => "Terdeteksi hujan lebat di wilayah hulu DAS Sambas ({$upstreamHeavySummary}) yang berpotensi meluap ke wilayah tengah/hilir meski cuaca lokal sedang tidak hujan lebat.{$robHighNote}",
             ];
         }
 
-        if (($v->susceptibility_level === 'tinggi' && $isModerateRain) || ($v->susceptibility_level === 'sedang' && $isHeavyRain)) {
+        if (($v->susceptibility_level === 'tinggi' && ($isModerateRain || $isHeavyRain)) || ($v->susceptibility_level === 'sedang' && $isHeavyRain)) {
+            $reason = $isHighTide && $tideCur !== null && $tidePeakH !== null
+                ? "Kombinasi compound flood: kerawanan {$v->susceptibility_level}, prakiraan {$weather->weather_condition} ({$rain} mm), dan pasang tinggi BIG PMKT Pemangkat ({$tideCur} m, puncak {$tidePeakH} m pukul {$tidePeakTime})."
+                : "Kombinasi kerawanan {$v->susceptibility_level} dengan prakiraan {$weather->weather_condition} ({$rain} mm).{$robHighNote}";
+
             return [
                 'code' => 'waspada',
                 'label' => 'Waspada (Indikator Sistem)',
                 'ampd_level' => 'waspada',
                 'is_banjir_kiriman' => false,
-                'reason' => "Kombinasi kerawanan {$v->susceptibility_level} dengan prakiraan {$weather->weather_condition} ({$rain} mm).",
+                'reason' => $reason,
             ];
         }
 
-        $robNote = $v->is_coastal ? ' Wilayah pesisir/Zona Rob: tetap pantau pasang laut (BIG Pemangkat).' : '';
+        if ($v->is_coastal) {
+            if ($isHighTide && $tideCur !== null && $tidePeakH !== null) {
+                $robNote = $robHighNote;
+            } elseif ($coastalTide !== null && $tideCur !== null && $tidePeakH !== null) {
+                $robNote = " Wilayah pesisir (Ina-Tide BIG PMKT: {$tideCur} m, puncak hari ini {$tidePeakH} m pukul {$tidePeakTime}).";
+            } else {
+                $robNote = ' Wilayah pesisir/Zona Rob: tetap pantau pasang laut (BIG Pemangkat).';
+            }
+        } else {
+            $robNote = '';
+        }
 
         return [
             'code' => 'normal_indikator',

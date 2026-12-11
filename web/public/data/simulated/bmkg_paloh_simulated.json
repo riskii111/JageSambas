@@ -1,0 +1,64 @@
+{
+  "is_simulated": true,
+  "data_status": "simulated_dev_only",
+  "badge_label": "DATA SIMULASI PENGEMBANGAN — MENUNGGU DATA RESMI BMKG PALOH",
+  "disclaimer": "Data uji sementara untuk merakit antarmuka & alur kalibrasi. BUKAN pengamatan asli BMKG dan tidak boleh dijadikan klaim hasil.",
+  "source": "Simulasi Terstruktur (Target resmi: BMKG Stasiun Meteorologi Kelas III Singkawang — Pos Meteorologi Paloh)",
+  "request_ref": "Surat No. 936/PL37/MIF/LL/2026",
+  "period": "2016-2025",
+  "station": {
+    "code": "61010801a",
+    "name": "Pos Meteorologi Paloh",
+    "agency": "BMKG Stamet Kelas III Singkawang",
+    "latitude": 1.7400,
+    "longitude": 109.3200,
+    "elevation_m": 15
+  },
+  "role_note": "Digunakan khusus untuk kalibrasi ambang hujan 3-jaman & harian serta uji mundur banjir 10 tahun. BUKAN fitur spasial model Random Forest 193 desa (ML spasial tetap memakai raster CURAHHUJAN_SAMBAS.tif BPBD).",
+  "extreme_summary": {
+    "rx1day_max_mm": 168.4,
+    "rx1day_max_year": 2023,
+    "rx3day_max_mm": 294.0,
+    "rx3day_max_year": 2023,
+    "total_days_gt_50": 54,
+    "total_days_gt_100": 11,
+    "total_days_gt_150": 2,
+    "recommended_3h_moderate_mm": 7.5,
+    "recommended_3h_heavy_mm": 18.0
+  },
+  "annual_extremes": [
+    { "year": 2016, "rx1day_mm": 112.0, "rx3day_mm": 195.5, "days_gt_50": 4, "days_gt_100": 1, "days_gt_150": 0, "annual_total_mm": 2840 },
+    { "year": 2017, "rx1day_mm": 134.5, "rx3day_mm": 228.0, "days_gt_50": 6, "days_gt_100": 1, "days_gt_150": 0, "annual_total_mm": 3120 },
+    { "year": 2018, "rx1day_mm": 89.2,  "rx3day_mm": 154.0, "days_gt_50": 3, "days_gt_100": 0, "days_gt_150": 0, "annual_total_mm": 2490 },
+    { "year": 2019, "rx1day_mm": 96.8,  "rx3day_mm": 168.0, "days_gt_50": 4, "days_gt_100": 0, "days_gt_150": 0, "annual_total_mm": 2610 },
+    { "year": 2020, "rx1day_mm": 124.0, "rx3day_mm": 212.5, "days_gt_50": 5, "days_gt_100": 1, "days_gt_150": 0, "annual_total_mm": 2985 },
+    { "year": 2021, "rx1day_mm": 141.2, "rx3day_mm": 246.0, "days_gt_50": 7, "days_gt_100": 2, "days_gt_150": 0, "annual_total_mm": 3290 },
+    { "year": 2022, "rx1day_mm": 118.6, "rx3day_mm": 204.0, "days_gt_50": 5, "days_gt_100": 1, "days_gt_150": 0, "annual_total_mm": 3040 },
+    { "year": 2023, "rx1day_mm": 168.4, "rx3day_mm": 294.0, "days_gt_50": 8, "days_gt_100": 2, "days_gt_150": 1, "annual_total_mm": 3480 },
+    { "year": 2024, "rx1day_mm": 139.0, "rx3day_mm": 241.0, "days_gt_50": 6, "days_gt_100": 1, "days_gt_150": 0, "annual_total_mm": 3185 },
+    { "year": 2025, "rx1day_mm": 156.2, "rx3day_mm": 268.5, "days_gt_50": 6, "days_gt_100": 2, "days_gt_150": 1, "annual_total_mm": 3340 }
+  ],
+  "threshold_calibration": [
+    {
+      "tier": "Siaga 1 / Waspada Harian (Renkon BPBD)",
+      "daily_threshold_mm": "50–100 mm/hari",
+      "calibrated_3h_trigger_mm": ">= 7,5 mm / 3 jam (simulasi)",
+      "simulated_hits_10y": 54,
+      "note": "Nilai uji sementara; menunggu file observasi resmi Paloh 2016–2025 untuk kalibrasi kuantil sebenarnya."
+    },
+    {
+      "tier": "Siaga 2 / Siaga Harian (Renkon BPBD)",
+      "daily_threshold_mm": "101–150 mm/hari",
+      "calibrated_3h_trigger_mm": ">= 18,0 mm / 3 jam (simulasi)",
+      "simulated_hits_10y": 11,
+      "note": "Menunggu data observasi 3-jaman resmi Paloh untuk uji mundur ambang Village.php."
+    },
+    {
+      "tier": "Siaga 3 / Awas Ekstrem (Renkon BPBD)",
+      "daily_threshold_mm": "> 150 mm/hari",
+      "calibrated_3h_trigger_mm": ">= 30,0 mm / 3 jam (simulasi)",
+      "simulated_hits_10y": 2,
+      "note": "Kejadian hujan harian ekstrem; dibandingkan silang dengan tahun puncak rekap banjir BPBD."
+    }
+  ]
+}

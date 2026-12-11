@@ -896,7 +896,7 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('maxzoom: 17', $publicHtml);
         $this->assertStringContainsString('maxzoom: 19', $publicHtml);
         $this->assertStringContainsString('batas_desa_kerawanan_sambas.geojson', $publicHtml);
-        $this->assertStringContainsString('sungai_hydrorivers_sambas.geojson', $publicHtml);
+        $this->assertStringContainsString('sungai_osm_sambas.geojson', $publicHtml);
         $this->assertStringContainsString('google.com/maps/dir', $publicHtml);
         $this->assertStringContainsString('stamet-singkawang.bmkg.go.id', $publicHtml);
         $this->assertStringContainsString('H08_EH_Kalbar.png', $publicHtml);
@@ -981,7 +981,7 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('kerawanan_raster_sambas.png', $bpbdPetaHtml);
         $this->assertStringContainsString('bpbd-village-points-circle', $bpbdPetaHtml);
         $this->assertStringContainsString('batas_desa_kerawanan_sambas.geojson', $bpbdPetaHtml);
-        $this->assertStringContainsString('sungai_hydrorivers_sambas.geojson', $bpbdPetaHtml);
+        $this->assertStringContainsString('sungai_osm_sambas.geojson', $bpbdPetaHtml);
         $this->assertStringContainsString('setBpbdBasemap', $bpbdPetaHtml);
         $this->assertStringContainsString('setBpbdThematicLayer', $bpbdPetaHtml);
         $this->assertStringContainsString('toggleBpbdFloods', $bpbdPetaHtml);
@@ -993,7 +993,7 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('kerawanan_raster_sambas.png', $desaDashHtml);
         $this->assertStringContainsString('desa-village-points-circle', $desaDashHtml);
         $this->assertStringContainsString('batas_desa_kerawanan_sambas.geojson', $desaDashHtml);
-        $this->assertStringContainsString('sungai_hydrorivers_sambas.geojson', $desaDashHtml);
+        $this->assertStringContainsString('sungai_osm_sambas.geojson', $desaDashHtml);
         $this->assertStringContainsString('setDesaBasemap', $desaDashHtml);
         $this->assertStringContainsString('setDesaThematicLayer', $desaDashHtml);
         $this->assertStringContainsString('toggleDesaFloods', $desaDashHtml);
@@ -1070,5 +1070,246 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('bpbd-batas-desa-selected-line', $this->actingAs($this->adminBpbd)->get('/bpbd/peta')->assertOk()->getContent());
         $this->assertStringContainsString('desa-batas-desa-selected-line', $this->actingAs($this->operatorTebas)->get('/desa/dashboard')->assertOk()->getContent());
         $this->assertStringContainsString('posko-batas-desa-selected-line', $this->get('/posko-evakuasi')->assertOk()->getContent());
+    }
+
+    public function test_big_inatide_pemangkat_service_computes_real_harmonic_tide_and_renders_for_coastal_villages(): void
+    {
+        $raw = json_decode((string) file_get_contents(public_path('data/big_inatide_pemangkat.json')), true);
+        $this->assertIsArray($raw);
+        $this->assertFalse($raw['is_simulated'] ?? true);
+        $this->assertSame('PMKT', $raw['station']['code'] ?? null);
+
+        $formzahl = (float) ($raw['classification']['formzahl'] ?? 0.0);
+        $this->assertGreaterThanOrEqual(0.25, $formzahl);
+        $this->assertLessThanOrEqual(1.50, $formzahl);
+
+        $tideService = app(\App\Services\BigTideService::class);
+        $summary = $tideService->getCurrentSummary();
+        $this->assertIsArray($summary);
+        $this->assertFalse($summary['is_simulated']);
+        $this->assertSame('PMKT', $summary['station_code']);
+        $this->assertCount(24, $summary['hourly_24h']);
+        $this->assertGreaterThanOrEqual(0.45, $summary['current_height_m']);
+        $this->assertLessThanOrEqual(2.55, $summary['current_height_m']);
+        $this->assertGreaterThanOrEqual($summary['peak_low']['height_m'], $summary['peak_high']['height_m']);
+
+        foreach ($summary['hourly_24h'] as $slot) {
+            $this->assertGreaterThanOrEqual(0.40, $slot['height_m']);
+            $this->assertLessThanOrEqual(2.55, $slot['height_m']);
+        }
+
+        // Validasi compound flood / rob note pada Village::evaluateAlertMatrix saat pasang tinggi
+        $highTideMock = [
+            'status_code' => 'tinggi',
+            'status_label' => 'Pasang Tinggi — Waspada Rob',
+            'current_height_m' => 2.18,
+            'peak_high' => ['height_m' => 2.24, 'time_wib' => '14:00 WIB'],
+        ];
+        $compoundAlert = Village::evaluateAlertMatrix(
+            $this->pemangkatKota,
+            (object) ['rainfall_mm' => 18.5, 'weather_condition' => 'Hujan Lebat'],
+            0,
+            null,
+            null,
+            $highTideMock
+        );
+        $this->assertSame('waspada', $compoundAlert['code']);
+        $this->assertStringContainsString('compound flood', strtolower($compoundAlert['reason']));
+        $this->assertStringContainsString('BIG PMKT Pemangkat', $compoundAlert['reason']);
+
+        $normalHighTideAlert = Village::evaluateAlertMatrix(
+            $this->pemangkatKota,
+            (object) ['rainfall_mm' => 0.0, 'weather_condition' => 'Cerah Berawan'],
+            0,
+            null,
+            null,
+            $highTideMock
+        );
+        $this->assertSame('normal_indikator', $normalHighTideAlert['code']);
+        $this->assertStringContainsString('BIG PMKT Pemangkat', $normalHighTideAlert['reason']);
+
+        Cache::flush();
+        $coastalHtml = $this->get('/?village_id=' . $this->pemangkatKota->id)->assertOk()->getContent();
+        $this->assertStringContainsString('Ina-Tide BIG', $coastalHtml);
+        $this->assertStringContainsString('PMKT', $coastalHtml);
+
+        $mapJson = $this->getJson('/api/public/map-data')->assertOk();
+        $mapJson->assertJsonPath('coastal_tide.station_code', 'PMKT');
+        $mapJson->assertJsonPath('coastal_tide.is_simulated', false);
+    }
+
+    public function test_bmkg_paloh_and_staklim_simulated_modules_render_clear_banners_and_respect_disable_flag(): void
+    {
+        config(['services.jagesambas.allow_simulated_climatology' => true]);
+
+        $dashboardHtml = $this->actingAs($this->adminBpbd)->get('/bpbd/dashboard')->assertOk()->getContent();
+        $this->assertStringContainsString('2C. Analitik Curah Hujan', $dashboardHtml);
+        $this->assertStringContainsString('DATA SIMULASI PENGEMBANGAN', $dashboardHtml);
+        $this->assertStringContainsString('Pos Meteorologi Paloh', $dashboardHtml);
+        $this->assertStringContainsString('Stasiun Klimatologi', $dashboardHtml);
+        $this->assertStringContainsString('Subah', $dashboardHtml);
+        $this->assertStringContainsString('Tebas', $dashboardHtml);
+        $this->assertStringContainsString('Selakau', $dashboardHtml);
+
+        // Peta publik warga TIDAK boleh menampilkan modul simulasi pengembangan
+        auth()->logout();
+        $publicHtml = $this->get('/')->assertOk()->getContent();
+        $this->assertStringNotContainsString('DATA SIMULASI PENGEMBANGAN', $publicHtml);
+
+        // Saat flag simulasi dimatikan (mis. untuk build produksi sebelum data turun), panel simulasi tersembunyi rapi
+        config(['services.jagesambas.allow_simulated_climatology' => false]);
+        $climatology = app(\App\Services\ClimatologyDataService::class);
+        $disabledBundle = $climatology->getDashboardBundle();
+        $this->assertFalse($disabledBundle['has_any']);
+
+        $disabledHtml = $this->actingAs($this->adminBpbd)->get('/bpbd/dashboard')->assertOk()->getContent();
+        $this->assertStringNotContainsString('DATA SIMULASI PENGEMBANGAN', $disabledHtml);
+        $this->assertStringNotContainsString('2C. Analitik Curah Hujan', $disabledHtml);
+
+        // Saat file resmi disediakan, data resmi harus memprioritaskan diri di atas simulasi meski flag aktif
+        config(['services.jagesambas.allow_simulated_climatology' => true]);
+        $tmpOfficial = tempnam(sys_get_temp_dir(), 'paloh_off_');
+        file_put_contents($tmpOfficial, json_encode([
+            'is_simulated' => false,
+            'station' => ['code' => '61010801a', 'name' => 'Pos Meteorologi Paloh Resmi'],
+            'annual_extremes' => [['year' => 2024, 'rx1day_mm' => 150.0]],
+        ]));
+
+        try {
+            $resolved = $climatology->loadPalohDataset($tmpOfficial, public_path(\App\Services\ClimatologyDataService::PALOH_SIMULATED_REL));
+            $this->assertIsArray($resolved);
+            $this->assertFalse($resolved['is_simulated']);
+            $this->assertSame('official', $resolved['resolved_mode']);
+            $this->assertSame('Pos Meteorologi Paloh Resmi', $resolved['station']['name']);
+        } finally {
+            @unlink($tmpOfficial);
+        }
+    }
+
+    public function test_bwsk_pda_feature_flag_hides_empty_layer_and_activates_when_official_data_provided(): void
+    {
+        $bwsk = app(\App\Services\BwskHydrologyService::class);
+        $defaultPayload = $bwsk->publicPayload();
+        $this->assertFalse($defaultPayload['enabled']);
+        $this->assertSame([], $defaultPayload['stations']);
+
+        Cache::flush();
+        $mapData = $this->getJson('/api/public/map-data')->assertOk();
+        $mapData->assertJsonPath('bwsk_pda.enabled', false);
+        $mapData->assertJsonCount(0, 'bwsk_pda.stations');
+
+        $publicHtml = $this->get('/')->assertOk()->getContent();
+        $this->assertStringNotContainsString('btn-toggle-pda', $publicHtml);
+
+        $bpbdPetaHtml = $this->actingAs($this->adminBpbd)->get('/bpbd/peta')->assertOk()->getContent();
+        $this->assertStringNotContainsString('btn-bpbd-pda', $bpbdPetaHtml);
+
+        // Uji aktivasi otomatis saat JSON resmi BWSK I dengan stasiun valid tersedia
+        $tmpBwsk = tempnam(sys_get_temp_dir(), 'bwsk_off_');
+        file_put_contents($tmpBwsk, json_encode([
+            'enabled' => true,
+            'is_simulated' => false,
+            'agency' => 'Balai Wilayah Sungai Kalimantan I',
+            'stations' => [[
+                'station_code' => 'PDA-TEST-01',
+                'name' => 'PDA Sungai Sambas',
+                'river' => 'Sungai Sambas Besar',
+                'das_zone' => 'tengah_hilir',
+                'latitude' => 1.362,
+                'longitude' => 109.304,
+                'observation_period' => '2016-2025',
+                'max_tma_cm' => 340,
+                'min_tma_cm' => 95,
+            ]],
+        ]));
+
+        try {
+            $activePayload = $bwsk->publicPayload($tmpBwsk);
+            $this->assertTrue($activePayload['enabled']);
+            $this->assertSame(1, $activePayload['stations_count']);
+            $this->assertSame('PDA-TEST-01', $activePayload['stations'][0]['station_code']);
+        } finally {
+            @unlink($tmpBwsk);
+        }
+    }
+
+    public function test_flood_village_pins_smart_routing_hd_satellite_and_street_view_across_all_maps(): void
+    {
+        $villages = json_decode((string) file_get_contents(public_path('data/villages_seed.json')), true);
+        $this->assertCount(193, $villages);
+
+        $tumuk = collect($villages)->firstWhere('name', 'Tumuk Manggis');
+        $this->assertSame('osm_place_village', $tumuk['coord_source'] ?? null);
+
+        $tanjungMekar = collect($villages)->firstWhere('name', 'Tanjung Mekar');
+        $this->assertNotNull($tanjungMekar);
+        $this->assertLessThan(1.382, (float) $tanjungMekar['latitude'], 'Koordinat Tanjung Mekar harus mengikuti poligon resmi BIG 1:10.000.');
+
+        $floodedVillages = collect($villages)->filter(fn ($v) => (int) ($v['bpbd_flood_years_count'] ?? 0) > 0);
+        $this->assertCount(124, $floodedVillages);
+        $floodedCentroids = $floodedVillages->filter(fn ($v) => ($v['coord_source'] ?? '') === 'polygon_centroid')->count();
+        $this->assertSame(0, $floodedCentroids, 'Tidak boleh ada desa banjir yang masih memakai polygon_centroid.');
+
+        $this->assertFileExists(public_path('data/sungai_osm_sambas.geojson'));
+        $this->assertFileExists(public_path('data/sungai_hydrorivers_sambas.geojson'));
+
+        $helperJsPath = public_path('js/jagesambas-map-helpers.js');
+        $this->assertFileExists($helperJsPath);
+        $helperJs = (string) file_get_contents($helperJsPath);
+        $this->assertStringContainsString('registerJageFloodPinIcons', $helperJs);
+        $this->assertStringContainsString('jageFloodPinLayerSpec', $helperJs);
+        $this->assertStringContainsString('jageSatelliteSourceConfig', $helperJs);
+        $this->assertStringContainsString('jageStreetViewUrl', $helperJs);
+        $this->assertStringContainsString('jageGoogleMapsDirUrl', $helperJs);
+        $this->assertStringContainsString('jageAddOsmRiverLayers', $helperJs);
+        $this->assertStringContainsString('jageSetRiverLayersVisibility', $helperJs);
+
+        $pages = [
+            $this->get('/')->assertOk()->getContent(),
+            $this->get('/posko-evakuasi')->assertOk()->getContent(),
+            $this->actingAs($this->warga)->get('/lapor')->assertOk()->getContent(),
+            $this->actingAs($this->operatorTebas)->get('/desa/dashboard')->assertOk()->getContent(),
+            $this->actingAs($this->adminBpbd)->get('/bpbd/peta')->assertOk()->getContent(),
+        ];
+
+        foreach ($pages as $html) {
+            $this->assertStringContainsString('jagesambas-map-helpers.js', $html);
+            $this->assertStringContainsString('registerJageFloodPinIcons', $html);
+            $this->assertStringContainsString('jageSatelliteSourceConfig', $html);
+            $this->assertStringContainsString('maxZoom: 20', $html);
+            $this->assertStringContainsString('jageStreetViewUrl', $html);
+            $this->assertStringContainsString('jageGoogleMapsDirUrl', $html);
+            $this->assertStringNotContainsString('isStyleLoaded()', $html);
+        }
+
+        // Validasi logika perbaikan rute posko, klik titik sembarang 360°, & rute dari titik pilihan
+        $publicHtml = $pages[0];
+        $this->assertStringContainsString('sameVillagePosts', $publicHtml);
+        $this->assertStringContainsString('<= 15.0', $publicHtml);
+        $this->assertStringContainsString('straightKm * 3.0', $publicHtml);
+        $this->assertStringContainsString('evac-streetview-link', $publicHtml);
+        $this->assertStringContainsString('routeFromCurrentClickedPoint', $publicHtml);
+        $this->assertStringContainsString('setClickedOriginPoint', $publicHtml);
+        $this->assertStringContainsString('evac-route-origin', $publicHtml);
+        $this->assertStringContainsString('evac-origin-streetview-link', $publicHtml);
+        $this->assertStringContainsString('jageAddOsmRiverLayers', $publicHtml);
+        $this->assertStringContainsString('BIG Skala 1:10.000', $publicHtml);
+
+        $poskoHtml = $pages[1];
+        $this->assertStringContainsString('poskoClickMarker', $poskoHtml);
+
+        $laporHtml = $pages[2];
+        $this->assertStringContainsString('lapor-streetview-link', $laporHtml);
+        $this->assertStringContainsString('lapor-gmaps-link', $laporHtml);
+
+        $desaHtml = $pages[3];
+        $this->assertStringContainsString('Titik Pilihan di Peta', $desaHtml);
+        $this->assertStringContainsString('jageAddOsmRiverLayers', $desaHtml);
+        $this->assertStringContainsString('BIG Skala 1:10.000', $desaHtml);
+
+        $bpbdHtml = $pages[4];
+        $this->assertStringContainsString('Titik Pilihan di Peta', $bpbdHtml);
+        $this->assertStringContainsString('jageAddOsmRiverLayers', $bpbdHtml);
+        $this->assertStringContainsString('BIG Skala 1:10.000', $bpbdHtml);
     }
 }

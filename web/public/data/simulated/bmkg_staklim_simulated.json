@@ -1,0 +1,106 @@
+{
+  "is_simulated": true,
+  "data_status": "simulated_dev_only",
+  "badge_label": "DATA SIMULASI PENGEMBANGAN — MENUNGGU DATA BLENDING RESMI STAKLIM KALBAR",
+  "disclaimer": "Data uji sementara berformat tabel bulanan & sifat hujan (BN/N/AN). BUKAN pengamatan/blending asli BMKG.",
+  "agency": "BMKG Stasiun Klimatologi Kelas II Kalimantan Barat",
+  "data_type": "Data Blending Curah Hujan Bulanan & Sifat Hujan (BN/N/AN)",
+  "request_ref": "Surat No. 937/PL37/MIF/LL/2026",
+  "period": "2021-2025",
+  "role_note": "Digunakan untuk profil klimatologi 4 zona DAS & analisis anomali Atas Normal (AN) terhadap bulan banjir besar. BUKAN interpolasi pengganti raster curah hujan ML.",
+  "sifat_hujan_definitions": {
+    "BN": "Bawah Normal (< 85% normal 30 tahun BMKG)",
+    "N": "Normal (85%–115% normal 30 tahun BMKG)",
+    "AN": "Atas Normal (> 115% normal 30 tahun BMKG)"
+  },
+  "stations": [
+    {
+      "key": "subah",
+      "code": "61011001a",
+      "name": "Pos Hujan Subah",
+      "zone_label": "Hulu DAS",
+      "latitude": 1.206972,
+      "longitude": 109.563278
+    },
+    {
+      "key": "tebas",
+      "code": "61010401a",
+      "name": "Pos Hujan Tebas",
+      "zone_label": "Tengah–Hilir DAS",
+      "latitude": 1.201361,
+      "longitude": 109.166417
+    },
+    {
+      "key": "selakau",
+      "code": "61010701a",
+      "name": "Pos Hujan Selakau",
+      "zone_label": "Pesisir Selatan / Zona Rob",
+      "latitude": 1.077139,
+      "longitude": 108.969389
+    }
+  ],
+  "monthly_profile": {
+    "subah": [
+      { "month": "Jan", "month_num": 1,  "mm": 412.0, "sifat": "AN" },
+      { "month": "Feb", "month_num": 2,  "mm": 286.0, "sifat": "N" },
+      { "month": "Mar", "month_num": 3,  "mm": 318.0, "sifat": "AN" },
+      { "month": "Apr", "month_num": 4,  "mm": 265.0, "sifat": "N" },
+      { "month": "Mei", "month_num": 5,  "mm": 224.0, "sifat": "N" },
+      { "month": "Jun", "month_num": 6,  "mm": 178.0, "sifat": "BN" },
+      { "month": "Jul", "month_num": 7,  "mm": 152.0, "sifat": "BN" },
+      { "month": "Agu", "month_num": 8,  "mm": 169.0, "sifat": "BN" },
+      { "month": "Sep", "month_num": 9,  "mm": 248.0, "sifat": "N" },
+      { "month": "Okt", "month_num": 10, "mm": 334.0, "sifat": "AN" },
+      { "month": "Nov", "month_num": 11, "mm": 389.0, "sifat": "AN" },
+      { "month": "Des", "month_num": 12, "mm": 436.0, "sifat": "AN" }
+    ],
+    "tebas": [
+      { "month": "Jan", "month_num": 1,  "mm": 385.0, "sifat": "AN" },
+      { "month": "Feb", "month_num": 2,  "mm": 248.0, "sifat": "N" },
+      { "month": "Mar", "month_num": 3,  "mm": 274.0, "sifat": "N" },
+      { "month": "Apr", "month_num": 4,  "mm": 236.0, "sifat": "N" },
+      { "month": "Mei", "month_num": 5,  "mm": 212.0, "sifat": "N" },
+      { "month": "Jun", "month_num": 6,  "mm": 164.0, "sifat": "BN" },
+      { "month": "Jul", "month_num": 7,  "mm": 138.0, "sifat": "BN" },
+      { "month": "Agu", "month_num": 8,  "mm": 158.0, "sifat": "BN" },
+      { "month": "Sep", "month_num": 9,  "mm": 231.0, "sifat": "N" },
+      { "month": "Okt", "month_num": 10, "mm": 312.0, "sifat": "N" },
+      { "month": "Nov", "month_num": 11, "mm": 362.0, "sifat": "AN" },
+      { "month": "Des", "month_num": 12, "mm": 398.0, "sifat": "AN" }
+    ],
+    "selakau": [
+      { "month": "Jan", "month_num": 1,  "mm": 368.0, "sifat": "AN" },
+      { "month": "Feb", "month_num": 2,  "mm": 234.0, "sifat": "N" },
+      { "month": "Mar", "month_num": 3,  "mm": 292.0, "sifat": "AN" },
+      { "month": "Apr", "month_num": 4,  "mm": 228.0, "sifat": "N" },
+      { "month": "Mei", "month_num": 5,  "mm": 198.0, "sifat": "N" },
+      { "month": "Jun", "month_num": 6,  "mm": 148.0, "sifat": "BN" },
+      { "month": "Jul", "month_num": 7,  "mm": 124.0, "sifat": "BN" },
+      { "month": "Agu", "month_num": 8,  "mm": 142.0, "sifat": "BN" },
+      { "month": "Sep", "month_num": 9,  "mm": 219.0, "sifat": "N" },
+      { "month": "Okt", "month_num": 10, "mm": 295.0, "sifat": "N" },
+      { "month": "Nov", "month_num": 11, "mm": 344.0, "sifat": "AN" },
+      { "month": "Des", "month_num": 12, "mm": 379.0, "sifat": "AN" }
+    ]
+  },
+  "flood_month_overlay": [
+    {
+      "period_label": "Jan 2023",
+      "trigger_zone": "Hulu (Subah) & Hilir (Tebas)",
+      "simulated_sifat": "AN",
+      "note": "Simulasi overlay puncak musim hujan; siap dicocokkan langsung dengan PDF blending Staklim 2021–2025."
+    },
+    {
+      "period_label": "Mar 2024",
+      "trigger_zone": "Hulu (Subah) & Pesisir Selatan (Selakau)",
+      "simulated_sifat": "AN",
+      "note": "Simulasi anomali sifat hujan Atas Normal (AN); menunggu angka resmi SPION Staklim."
+    },
+    {
+      "period_label": "Jan 2025",
+      "trigger_zone": "Seluruh 4 Penjuru DAS",
+      "simulated_sifat": "AN",
+      "note": "Simulasi kombinasi hujan bulanan tinggi dan pasang pesisir; siap ditukar file resmi."
+    }
+  ]
+}

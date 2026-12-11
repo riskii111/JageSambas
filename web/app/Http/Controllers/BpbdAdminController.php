@@ -9,7 +9,10 @@ use App\Models\FloodReport;
 use App\Models\SusceptibilityModel;
 use App\Models\User;
 use App\Models\Village;
+use App\Services\BigTideService;
 use App\Services\BmkgWeatherService;
+use App\Services\BwskHydrologyService;
+use App\Services\ClimatologyDataService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -18,8 +21,12 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BpbdAdminController extends Controller
 {
-    public function dashboard(BmkgWeatherService $bmkg): View
-    {
+    public function dashboard(
+        BmkgWeatherService $bmkg,
+        ClimatologyDataService $climatology,
+        BigTideService $bigTide,
+        BwskHydrologyService $bwsk,
+    ): View {
         $villages = Village::select(Village::LIST_COLUMNS)
             ->with('district')
             ->withCount(['floodReports as verified_reports_count' => fn ($q) => $q->where('status', FloodReport::STATUS_TERVERIFIKASI)])
@@ -58,7 +65,21 @@ class BpbdAdminController extends Controller
             'active_operators' => User::where('role', User::ROLE_OPERATOR_DESA)->where('is_active', true)->count(),
         ];
 
-        return view('bpbd.dashboard', compact('villages', 'publishedModel', 'kpis', 'floodHistory', 'bmkgStatus', 'kalbarNowcast'));
+        $climatologyBundle = $climatology->getDashboardBundle();
+        $coastalTide = $bigTide->getCurrentSummary();
+        $bwskHydrology = $bwsk->publicPayload();
+
+        return view('bpbd.dashboard', compact(
+            'villages',
+            'publishedModel',
+            'kpis',
+            'floodHistory',
+            'bmkgStatus',
+            'kalbarNowcast',
+            'climatologyBundle',
+            'coastalTide',
+            'bwskHydrology'
+        ));
     }
 
     public function laporan(Request $request): View
@@ -295,7 +316,7 @@ class BpbdAdminController extends Controller
     /**
      * Peta Sebaran Multi-Layer Kabupaten Sambas untuk Admin BPBD
      */
-    public function peta(): View
+    public function peta(BwskHydrologyService $bwsk): View
     {
         $districts = District::with(['villages' => fn ($q) => $q->select(Village::LIST_COLUMNS)->orderBy('name')])
             ->orderBy('name')
@@ -315,6 +336,7 @@ class BpbdAdminController extends Controller
             ->get();
 
         $rasterBounds = \App\Services\SpatialVillageService::rasterBounds();
+        $bwskHydrology = $bwsk->publicPayload();
 
         return view('bpbd.peta', compact(
             'districts',
@@ -324,7 +346,8 @@ class BpbdAdminController extends Controller
             'totalPosts',
             'posts',
             'verifiedReportMarkers',
-            'rasterBounds'
+            'rasterBounds',
+            'bwskHydrology'
         ));
     }
 

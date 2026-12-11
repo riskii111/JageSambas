@@ -1,0 +1,30 @@
+{
+  "enabled": false,
+  "is_simulated": false,
+  "status": "awaiting_official_data",
+  "agency": "Balai Wilayah Sungai Kalimantan I (BWSK I)",
+  "das": "DAS Sambas (Sungai Sambas Besar, Sungai Sambas Kecil, Sungai Bantanan)",
+  "request_ref": "Surat No. 938/PL37/MIF/LL/2026",
+  "schema_note": "Layer opsional berbasis feature-flag. Selama enabled=false atau stations kosong, layer Pos Duga Air otomatis disembunyikan tanpa dummy di peta.",
+  "schema_example": {
+    "station_code": "PDA-SAMBAS-01",
+    "name": "Pos Duga Air Contoh",
+    "river": "Sungai Sambas Besar",
+    "das_zone": "tengah_hilir",
+    "latitude": 1.362,
+    "longitude": 109.304,
+    "observation_period": "2016-2025",
+    "latest_tma_cm": null,
+    "max_tma_cm": null,
+    "min_tma_cm": null,
+    "thresholds_cm": {
+      "normal_max": null,
+      "waspada": null,
+      "siaga": null,
+      "awas": null
+    },
+    "has_discharge": false,
+    "has_cross_section": false
+  },
+  "stations": []
+}

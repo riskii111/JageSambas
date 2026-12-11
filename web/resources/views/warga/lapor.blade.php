@@ -265,7 +265,7 @@
                     </button>
                     <button type="button" id="btn-lapor-villages" onclick="toggleLaporVillages()"
                             class="px-2 py-1 rounded-lg border border-[#151C4B]/30 bg-[#151C4B] text-white transition-colors cursor-pointer">
-                        Titik Desa
+                        Desa Banjir
                     </button>
                     <button type="button" id="btn-lapor-floods" onclick="toggleLaporFloods()"
                             class="px-2 py-1 rounded-lg border border-purple-700/30 bg-purple-600 text-white transition-colors cursor-pointer">
@@ -292,13 +292,34 @@
                     </div>
                 </div>
 
+                <!-- Aksi Cek Lokasi Terpilih (Street View 360° & Rute Google Maps) -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <a id="lapor-streetview-link"
+                       href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={{ old('latitude', $defaultLatStr) }},{{ old('longitude', $defaultLngStr) }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="flex-1 text-center px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition-colors">
+                        👁️ Cek Street View 360° Titik Ini ↗
+                    </a>
+                    <a id="lapor-gmaps-link"
+                       href="https://www.google.com/maps/dir/?api=1&destination={{ old('latitude', $defaultLatStr) }},{{ old('longitude', $defaultLngStr) }}&travelmode=driving"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors">
+                        🗺️ Rute Google Maps ↗
+                    </a>
+                </div>
+
                 <!-- Legenda Ringkas -->
                 <div class="flex flex-wrap items-center gap-2.5 text-[10px] font-semibold text-[#151C4B]">
                     <span class="flex items-center gap-1">
                         <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> Pin Laporan Anda
                     </span>
-                    <span class="flex items-center gap-1">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 border border-white ring-1 ring-[#151C4B]/40"></span> Titik Desa (193)
+                    <span class="flex items-center gap-1" title="Penanda desa terdampak banjir BPBD 2017–2025">
+                        Pin Banjir (<span id="lapor-legend-flood-villages">124</span>):
+                        <span class="inline-flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
+                        <span class="inline-flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
+                        <span class="inline-flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
                     </span>
                     <span class="flex items-center gap-1">
                         <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span> Banjir (<span id="lapor-legend-flood-count">0</span>)
@@ -528,6 +549,15 @@ function updateCoords(lat, lng, fly = false) {
     if (pLat) pLat.textContent = latFormatted;
     if (pLng) pLng.textContent = lngFormatted;
 
+    const svLink = document.getElementById('lapor-streetview-link');
+    if (svLink && window.jageStreetViewUrl) {
+        svLink.href = window.jageStreetViewUrl(numLat, numLng);
+    }
+    const gmapsLink = document.getElementById('lapor-gmaps-link');
+    if (gmapsLink && window.jageGoogleMapsDirUrl) {
+        gmapsLink.href = window.jageGoogleMapsDirUrl(numLat, numLng);
+    }
+
     if (reportMarker) {
         reportMarker.setLngLat([numLng, numLat]);
     }
@@ -659,6 +689,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const lngInput = document.getElementById('lng-input');
     let initLat = parseFloat(latInput?.value) || {{ (float) ($defaultLat ?? 1.2195) }};
     let initLng = parseFloat(lngInput?.value) || {{ (float) ($defaultLng ?? 109.1705) }};
+    const initSvLink = document.getElementById('lapor-streetview-link');
+    if (initSvLink && window.jageStreetViewUrl) {
+        initSvLink.href = window.jageStreetViewUrl(initLat, initLng);
+    }
+    const initGmapsLink = document.getElementById('lapor-gmaps-link');
+    if (initGmapsLink && window.jageGoogleMapsDirUrl) {
+        initGmapsLink.href = window.jageGoogleMapsDirUrl(initLat, initLng);
+    }
 
     // Inisialisasi Peta Mini MapLibre Multi-Layer
     if (typeof maplibregl !== 'undefined') {
@@ -674,13 +712,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         maxzoom: 19,
                         attribution: '&copy; OpenStreetMap contributors'
                     },
-                    satelit: {
-                        type: 'raster',
-                        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-                        tileSize: 256,
-                        maxzoom: 17,
-                        attribution: 'Tiles &copy; Esri World Imagery'
-                    },
+                    satelit: window.jageSatelliteSourceConfig(),
                     medan: {
                         type: 'raster',
                         tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
@@ -697,7 +729,7 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             center: [initLng, initLat],
             zoom: 13,
-            maxZoom: 19
+            maxZoom: 20
         });
 
         miniMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
@@ -714,8 +746,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         miniMap.on('click', (e) => {
-            // Jangan pindahkan pin laporan bila pengguna mengklik marker posko/banjir/kecamatan untuk melihat popup-nya
-            if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest('.maplibregl-marker')) {
+            // Jangan pindahkan pin laporan bila pengguna mengklik marker/popup untuk melihat detailnya
+            if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest('.maplibregl-marker, .maplibregl-popup')) {
                 return;
             }
             updateCoords(e.lngLat.lat, e.lngLat.lng, false);
@@ -726,6 +758,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         miniMap.on('load', async () => {
             miniMap.resize();
+            window.registerJageFloodPinIcons(miniMap);
 
             if (Array.isArray(laporRasterBounds) && laporRasterBounds.length === 4) {
                 miniMap.addSource('lapor-kerawanan-raster', {
@@ -760,7 +793,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = await res.json();
 
                 const features = (data.villages || [])
-                    .filter(v => v.longitude !== null && v.latitude !== null)
+                    .filter(v => v.longitude !== null && v.latitude !== null && Number(v.bpbd_flood_years_count || 0) > 0)
                     .map(v => ({
                         type: 'Feature',
                         geometry: { type: 'Point', coordinates: [Number(v.longitude), Number(v.latitude)] },
@@ -768,28 +801,20 @@ document.addEventListener('DOMContentLoaded', () => {
                             id: v.id,
                             name: v.name,
                             district: v.district || '-',
-                            ml: String(v.susceptibility_level || 'belum').toLowerCase()
+                            ml: String(v.susceptibility_level || 'belum').toLowerCase(),
+                            hist_count: Number(v.bpbd_flood_years_count || 0)
                         }
                     }));
+
+                const laporFloodVillCntEl = document.getElementById('lapor-legend-flood-villages');
+                if (laporFloodVillCntEl) laporFloodVillCntEl.textContent = String(features.length);
 
                 if (features.length && !miniMap.getSource('lapor-village-points')) {
                     miniMap.addSource('lapor-village-points', {
                         type: 'geojson',
                         data: { type: 'FeatureCollection', features }
                     });
-                    miniMap.addLayer({
-                        id: 'lapor-village-points-circle',
-                        type: 'circle',
-                        source: 'lapor-village-points',
-                        layout: { visibility: laporVillagesVisible ? 'visible' : 'none' },
-                        paint: {
-                            'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 3.8, 12, 5.5, 15, 7],
-                            'circle-color': ['match', ['get', 'ml'], 'tinggi', '#DC2626', 'sedang', '#D97706', 'rendah', '#059669', '#151C4B'],
-                            'circle-stroke-color': '#FFFFFF',
-                            'circle-stroke-width': 1.2,
-                            'circle-opacity': 0.88
-                        }
-                    });
+                    miniMap.addLayer(window.jageFloodPinLayerSpec('lapor-village-points-circle', 'lapor-village-points', laporVillagesVisible));
 
                     // Hover saja (tanpa click popup) agar klik di atas peta selalu bebas menempatkan pin laporan
                     miniMap.on('mouseenter', 'lapor-village-points-circle', (e) => {
@@ -798,7 +823,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         const p = f.properties;
                         laporHoverPopup
                             .setLngLat(f.geometry.coordinates)
-                            .setHTML(`<div style="font-size:11px;font-weight:700;color:#151C4B;">Desa ${escLaporHtml(p.name)}<br><span style="font-weight:500;color:#5A7A9A;">Kec. ${escLaporHtml(p.district)} · ML ${escLaporHtml(String(p.ml).toUpperCase())}</span></div>`)
+                            .setHTML(`<div style="font-size:11px;font-weight:700;color:#151C4B;">Desa ${escLaporHtml(p.name)}<br><span style="font-weight:500;color:#5A7A9A;">Kec. ${escLaporHtml(p.district)} · ${window.jageFloodCategoryLabel(p.hist_count)}</span></div>`)
                             .addTo(miniMap);
                     });
                     miniMap.on('mouseleave', 'lapor-village-points-circle', () => {
@@ -838,7 +863,10 @@ document.addEventListener('DOMContentLoaded', () => {
                             <div style="font-size:11.5px;line-height:1.45;">
                                 <strong style="color:#151C4B;">Posko: ${escLaporHtml(p.name)}</strong><br>
                                 <span style="color:#0284C7;font-weight:700;">Kapasitas: ${p.occupancy}/${p.capacity} Jiwa</span><br>
-                                <a href="${gmapsHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:4px;padding:3px 7px;border-radius:7px;background:#059669;color:#fff;font-weight:700;font-size:10px;text-decoration:none;">Google Maps ↗</a>
+                                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">
+                                    <a href="${gmapsHref}" target="_blank" rel="noopener noreferrer" style="padding:3px 7px;border-radius:7px;background:#059669;color:#fff;font-weight:700;font-size:10px;text-decoration:none;">Google Maps ↗</a>
+                                    <a href="${window.jageStreetViewUrl(p.latitude, p.longitude)}" target="_blank" rel="noopener noreferrer" style="padding:3px 7px;border-radius:7px;background:#151C4B;color:#fff;font-weight:700;font-size:10px;text-decoration:none;">👁️ Street View ↗</a>
+                                </div>
                             </div>
                         `))
                         .addTo(miniMap);

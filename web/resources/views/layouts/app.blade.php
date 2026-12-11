@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'JageSambas — Kewaspadaan Banjir Kab. Sambas')</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <script src="{{ asset('js/jagesambas-map-helpers.js') }}"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {

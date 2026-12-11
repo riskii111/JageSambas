@@ -67,6 +67,18 @@
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ ($kalbarNowcast['status'] ?? 'kondusif') === 'peringatan' ? 'bg-red-100 text-red-800 border-red-300' : 'bg-white text-[#1F2C5D] border-[#C2CCDF]' }}">
                     Nowcast Kalbar (Stamet Singkawang): {{ ucfirst($kalbarNowcast['status'] ?? 'kondusif') }}
                 </span>
+                @if(!empty($coastalTide))
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ ($coastalTide['status_code'] ?? 'normal') === 'tinggi' ? 'bg-red-50 text-red-800 border-red-300' : 'bg-sky-50 text-sky-900 border-sky-200' }}">
+                        Ina-Tide BIG {{ $coastalTide['station_code'] }}: {{ number_format((float) $coastalTide['current_height_m'], 2, ',', '.') }} m ({{ $coastalTide['status_label'] }})
+                    </span>
+                @endif
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ !empty($bwskHydrology['enabled']) ? 'bg-teal-50 text-teal-800 border-teal-300' : 'bg-white text-[#64748B] border-[#C2CCDF]' }}">
+                    @if(!empty($bwskHydrology['enabled']))
+                        Pos Duga Air BWSK I: {{ $bwskHydrology['stations_count'] ?? 0 }} Pos Aktif
+                    @else
+                        BWSK I: Menunggu Data Resmi (Slot Siap)
+                    @endif
+                </span>
             </div>
             <p class="text-[11px] text-[#64748B]">
                 Slot prakiraan 3-jaman terdekat waktu sekarang (<a href="https://stamet-singkawang.bmkg.go.id/#prakiraan-cuaca" target="_blank" rel="noopener noreferrer" class="font-bold text-[#3A539F] hover:underline">BMKG Stamet Singkawang ↗</a>).
@@ -184,6 +196,148 @@
         </div>
     @endif
 
+    @if(!empty($climatologyBundle['has_any']))
+        @php
+            $palohData = $climatologyBundle['paloh'] ?? null;
+            $staklimData = $climatologyBundle['staklim'] ?? null;
+            $anySim = !empty($climatologyBundle['any_simulated']);
+        @endphp
+        <!-- 2C. ANALITIK CURAH HUJAN & KALIBRASI AMBANG (BMKG PALOH & STAKLIM KALBAR) -->
+        <div class="bg-white border border-[#C2CCDF] rounded-3xl p-5 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EEF2F8]">
+                <div>
+                    <h2 class="text-sm font-extrabold text-[#1F2C5D]">2C. Analitik Curah Hujan &amp; Kalibrasi Ambang (BMKG Paloh &amp; Staklim Kalbar)</h2>
+                    <p class="text-[11px] text-[#829FB6]">Modul kalibrasi ambang waktu &amp; profil klimatologi 4 zona DAS (bukan fitur spasial model ML 193 desa)</p>
+                </div>
+                @if($anySim)
+                    <span class="px-3 py-1 rounded-full text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-400 uppercase tracking-wide">
+                        ⚠ DATA SIMULASI PENGEMBANGAN
+                    </span>
+                @else
+                    <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300 uppercase tracking-wide">
+                        ✓ DATA RESMI TERVERIFIKASI BMKG
+                    </span>
+                @endif
+            </div>
+
+            @if($anySim)
+                <div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-3.5 text-xs text-amber-950 space-y-1">
+                    <p class="font-black text-amber-900 uppercase tracking-wide">
+                        ⚠ DATA SIMULASI PENGEMBANGAN (BUKAN PENGAMATAN ASLI)
+                    </p>
+                    <p class="text-[11px] leading-relaxed">
+                        Grafik pada panel 2C di bawah ini masih menggunakan <em>fixture</em> simulasi terstruktur berisolasi sambil menunggu pengiriman data resmi BMKG Paloh &amp; Staklim Kalbar.
+                        Sistem otomatis beralih ke data resmi saat file <code>bmkg_paloh_official.json</code> / <code>bmkg_staklim_official.json</code> tersedia, dan dilarang mengklaim angka simulasi ini sebagai pengamatan lapangan.
+                    </p>
+                </div>
+            @endif
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <!-- Kiri (6 kol): BMKG Stamet Singkawang / Pos Meteorologi Paloh -->
+                @if(!empty($palohData))
+                    @php $pSum = $palohData['extreme_summary'] ?? []; @endphp
+                    <div class="lg:col-span-6 bg-[#F7F9FC] border border-[#C2CCDF]/80 rounded-2xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-extrabold text-[#1F2C5D]">
+                                    {{ $palohData['station']['name'] ?? 'Pos Meteorologi Paloh' }} ({{ $palohData['station']['code'] ?? '61010801a' }})
+                                </p>
+                                <p class="text-[10px] text-[#64748B]">
+                                    {{ $palohData['station']['agency'] ?? 'BMKG Stamet Kelas III Singkawang' }} · {{ $palohData['period'] ?? '2016-2025' }}
+                                </p>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ !empty($palohData['is_simulated']) ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-emerald-100 text-emerald-800 border border-emerald-200' }}">
+                                {{ !empty($palohData['is_simulated']) ? 'SIMULASI' : 'RESMI' }}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 text-xs">
+                            <div class="bg-white border border-[#C2CCDF]/70 rounded-xl p-2.5">
+                                <p class="text-[10px] font-bold text-[#829FB6]">Rx1day Maks</p>
+                                <p class="text-sm font-black text-[#1F2C5D]">{{ number_format((float) ($pSum['rx1day_max_mm'] ?? 0), 1, ',', '.') }} mm</p>
+                                <p class="text-[9px] text-[#64748B]">Tahun {{ $pSum['rx1day_max_year'] ?? '-' }}</p>
+                            </div>
+                            <div class="bg-white border border-[#C2CCDF]/70 rounded-xl p-2.5">
+                                <p class="text-[10px] font-bold text-[#829FB6]">Rx3day Maks</p>
+                                <p class="text-sm font-black text-[#3A539F]">{{ number_format((float) ($pSum['rx3day_max_mm'] ?? 0), 1, ',', '.') }} mm</p>
+                                <p class="text-[9px] text-[#64748B]">Akumulasi 3 hari</p>
+                            </div>
+                            <div class="bg-white border border-[#C2CCDF]/70 rounded-xl p-2.5">
+                                <p class="text-[10px] font-bold text-[#829FB6]">Ambang 3-Jam</p>
+                                <p class="text-sm font-black text-amber-700">&ge;{{ number_format((float) ($pSum['recommended_3h_heavy_mm'] ?? 15), 1, ',', '.') }} mm</p>
+                                <p class="text-[9px] text-[#64748B]">Kalibrasi Village.php</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <p class="text-[11px] font-bold text-[#1F2C5D]">Profil Ekstrem 10 Tahun (2016–2025)</p>
+                            <div class="inline-flex rounded-xl border border-[#C2CCDF] bg-white p-0.5 text-[10px] font-bold">
+                                <button type="button" id="btn-paloh-rx1" onclick="renderPalohChart('rx1day')"
+                                        class="px-2 py-0.5 rounded-lg bg-[#1F2C5D] text-white cursor-pointer transition-colors">
+                                    Rx1day Harian (mm)
+                                </button>
+                                <button type="button" id="btn-paloh-d50" onclick="renderPalohChart('days50')"
+                                        class="px-2 py-0.5 rounded-lg text-[#1F2C5D] hover:bg-[#EEF2F8] cursor-pointer transition-colors">
+                                    Hari &gt;50 mm
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="bmkg-paloh-chart" class="h-36 pt-5 px-1 pb-1 flex items-end justify-between gap-1.5 border-b border-[#C2CCDF]/80"></div>
+                        <p id="bmkg-paloh-detail" class="text-[10px] text-[#475569] leading-relaxed">
+                            {{ $palohData['role_note'] ?? '' }}
+                        </p>
+                    </div>
+                @endif
+
+                <!-- Kanan (6 kol): BMKG Stasiun Klimatologi Kalbar (Data Blending 3 Titik) -->
+                @if(!empty($staklimData))
+                    <div class="lg:col-span-6 bg-[#F7F9FC] border border-[#C2CCDF]/80 rounded-2xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-extrabold text-[#1F2C5D]">
+                                    {{ $staklimData['agency'] ?? 'BMKG Stasiun Klimatologi Kalbar' }}
+                                </p>
+                                <p class="text-[10px] text-[#64748B]">
+                                    {{ $staklimData['data_type'] ?? 'Data Blending Bulanan & Sifat Hujan' }} · {{ $staklimData['period'] ?? '2021-2025' }}
+                                </p>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ !empty($staklimData['is_simulated']) ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-emerald-100 text-emerald-800 border border-emerald-200' }}">
+                                {{ !empty($staklimData['is_simulated']) ? 'SIMULASI BLENDING' : 'RESMI BLENDING' }}
+                            </span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                            @foreach(($staklimData['stations'] ?? []) as $st)
+                                <button type="button"
+                                        data-staklim-station="{{ $st['key'] }}"
+                                        onclick="renderStaklimChart('{{ $st['key'] }}')"
+                                        class="staklim-tab-btn px-2.5 py-1 rounded-xl border border-[#C2CCDF] cursor-pointer transition-colors {{ $loop->first ? 'bg-[#1F2C5D] text-white' : 'bg-white text-[#1F2C5D] hover:bg-[#EEF2F8]' }}">
+                                    {{ str_replace('Pos Hujan ', '', $st['name']) }} ({{ $st['zone_label'] }})
+                                </button>
+                            @endforeach
+                        </div>
+
+                        <div id="bmkg-staklim-chart" class="h-36 pt-5 px-1 pb-1 flex items-end justify-between gap-1 border-b border-[#C2CCDF]/80"></div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#475569]">
+                            <div class="flex items-center gap-2.5 font-semibold">
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-500"></span> AN (Atas Normal)</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#3A539F]"></span> N (Normal)</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400"></span> BN (Bawah Normal)</span>
+                            </div>
+                            <span id="bmkg-staklim-station-code" class="font-mono text-[10px] text-[#64748B]"></span>
+                        </div>
+
+                        <p id="bmkg-staklim-detail" class="text-[10px] text-[#475569] leading-relaxed">
+                            {{ $staklimData['role_note'] ?? '' }}
+                        </p>
+                    </div>
+                @endif
+            </div>
+        </div>
+    @endif
+
     <!-- 3. KONTROL STATUS SIAGA RESMI DESA -->
     <div class="bg-white border border-[#C2CCDF] rounded-3xl p-5 shadow-xs space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EEF2F8]">
@@ -282,9 +436,105 @@
 @push('scripts')
 @php
     $chartTrendRows = !empty($floodHistory['yearly_trend']) ? $floodHistory['yearly_trend'] : [];
+    $palohChartRows = !empty($climatologyBundle['paloh']['annual_extremes']) ? $climatologyBundle['paloh']['annual_extremes'] : [];
+    $staklimStations = !empty($climatologyBundle['staklim']['stations']) ? $climatologyBundle['staklim']['stations'] : [];
+    $staklimProfiles = !empty($climatologyBundle['staklim']['monthly_profile']) ? $climatologyBundle['staklim']['monthly_profile'] : [];
 @endphp
 <script>
     const bpbdTrendRows = @json($chartTrendRows);
+    const palohChartRows = @json($palohChartRows);
+    const staklimStations = @json($staklimStations);
+    const staklimProfiles = @json($staklimProfiles);
+
+    function renderPalohChart(mode) {
+        const container = document.getElementById('bmkg-paloh-chart');
+        const detailEl = document.getElementById('bmkg-paloh-detail');
+        const btnRx1 = document.getElementById('btn-paloh-rx1');
+        const btnD50 = document.getElementById('btn-paloh-d50');
+        if (!container || !Array.isArray(palohChartRows) || !palohChartRows.length) return;
+
+        const isRx1 = mode === 'rx1day';
+        if (btnRx1 && btnD50) {
+            btnRx1.classList.toggle('bg-[#1F2C5D]', isRx1);
+            btnRx1.classList.toggle('text-white', isRx1);
+            btnRx1.classList.toggle('text-[#1F2C5D]', !isRx1);
+            btnD50.classList.toggle('bg-[#1F2C5D]', !isRx1);
+            btnD50.classList.toggle('text-white', !isRx1);
+            btnD50.classList.toggle('text-[#1F2C5D]', isRx1);
+        }
+
+        const values = palohChartRows.map(r => isRx1 ? (r.rx1day_mm || 0) : (r.days_gt_50 || 0));
+        const maxVal = Math.max(1, ...values);
+        container.innerHTML = '';
+
+        palohChartRows.forEach(row => {
+            const val = isRx1 ? (row.rx1day_mm || 0) : (row.days_gt_50 || 0);
+            const pct = val > 0 ? Math.max(10, Math.round((val / maxVal) * 100)) : 4;
+            const barColor = isRx1 ? 'bg-[#3A539F] hover:bg-[#1F2C5D]' : 'bg-amber-500 hover:bg-amber-600';
+            const labelVal = isRx1 ? Math.round(val) : `${val}h`;
+
+            const col = document.createElement('button');
+            col.type = 'button';
+            col.className = 'flex-1 h-full flex flex-col items-center justify-end gap-1 group cursor-pointer focus:outline-none';
+            col.innerHTML = `
+                <span class="text-[9px] font-extrabold text-[#1F2C5D] leading-none">${labelVal}</span>
+                <div class="w-full max-w-[26px] ${barColor} rounded-t-md transition-all duration-300" style="height:${pct}%"></div>
+                <span class="text-[9px] font-bold text-[#64748B]">${row.year}</span>
+            `;
+            col.addEventListener('click', () => {
+                if (!detailEl) return;
+                detailEl.textContent = `Tahun ${row.year}: Rx1day ${row.rx1day_mm} mm, Rx3day ${row.rx3day_mm} mm, hari >50 mm sebanyak ${row.days_gt_50} hari (>100 mm: ${row.days_gt_100} hari, >150 mm: ${row.days_gt_150} hari).`;
+            });
+            container.appendChild(col);
+        });
+    }
+
+    function renderStaklimChart(stationKey) {
+        const container = document.getElementById('bmkg-staklim-chart');
+        const detailEl = document.getElementById('bmkg-staklim-detail');
+        const codeEl = document.getElementById('bmkg-staklim-station-code');
+        const series = staklimProfiles[stationKey] || [];
+        if (!container || !Array.isArray(series) || !series.length) return;
+
+        document.querySelectorAll('.staklim-tab-btn').forEach(btn => {
+            const active = btn.dataset.staklimStation === stationKey;
+            btn.classList.toggle('bg-[#1F2C5D]', active);
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('bg-white', !active);
+            btn.classList.toggle('text-[#1F2C5D]', !active);
+        });
+
+        const stMeta = staklimStations.find(s => s.key === stationKey);
+        if (codeEl && stMeta) {
+            codeEl.textContent = `${stMeta.name} (${stMeta.code}) · ${stMeta.zone_label}`;
+        }
+
+        const maxVal = Math.max(1, ...series.map(m => m.mm || 0));
+        container.innerHTML = '';
+
+        series.forEach(m => {
+            const val = m.mm || 0;
+            const pct = val > 0 ? Math.max(10, Math.round((val / maxVal) * 100)) : 4;
+            const sifat = String(m.sifat || 'N').toUpperCase();
+            const barColor = sifat === 'AN'
+                ? 'bg-red-500 hover:bg-red-600'
+                : (sifat === 'BN' ? 'bg-amber-400 hover:bg-amber-500' : 'bg-[#3A539F] hover:bg-[#1F2C5D]');
+
+            const col = document.createElement('button');
+            col.type = 'button';
+            col.className = 'flex-1 h-full flex flex-col items-center justify-end gap-0.5 group cursor-pointer focus:outline-none';
+            col.innerHTML = `
+                <span class="text-[8px] font-extrabold text-[#1F2C5D] leading-none">${Math.round(val)}</span>
+                <div class="w-full max-w-[20px] ${barColor} rounded-t-md transition-all duration-300" style="height:${pct}%"></div>
+                <span class="text-[9px] font-bold text-[#64748B]">${m.month}</span>
+            `;
+            col.addEventListener('click', () => {
+                if (!detailEl) return;
+                detailEl.textContent = `${stMeta ? stMeta.name : stationKey} — ${m.month}: ${val} mm · Sifat Hujan ${sifat} (BN <85%, N 85–115%, AN >115% normal BMKG).`;
+            });
+            container.appendChild(col);
+        });
+    }
 
     function renderFloodHistoryChart(mode) {
         const container = document.getElementById('bpbd-history-chart');
@@ -332,6 +582,10 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         renderFloodHistoryChart('houses');
+        renderPalohChart('rx1day');
+        if (Array.isArray(staklimStations) && staklimStations.length) {
+            renderStaklimChart(staklimStations[0].key);
+        }
     });
 
     function filterBpbdDashboardVillages(village, hidden, root, typedText) {
