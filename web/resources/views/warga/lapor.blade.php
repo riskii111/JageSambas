@@ -286,8 +286,8 @@
                 <div class="rounded-2xl overflow-hidden border border-[#5A7A9A]/25 shadow-inner relative h-[260px]">
                     <div id="mini-map" class="w-full h-full"></div>
                     
-                    <!-- Floating Coordinates Overlay -->
-                    <div class="absolute bottom-2 left-2 right-2 bg-white/95 backdrop-blur-xs border border-[#5A7A9A]/30 rounded-xl px-2.5 py-1.5 shadow-sm flex items-center justify-between text-[10px] font-mono font-bold text-[#151C4B] z-10 pointer-events-none">
+                    <!-- Floating Coordinates Overlay (posisi kiri atas agar tidak menumpuk atribusi peta di pojok kanan bawah) -->
+                    <div class="absolute top-2 left-2 bg-white/95 backdrop-blur-xs border border-[#5A7A9A]/30 rounded-xl px-2.5 py-1 shadow-sm inline-flex items-center gap-2.5 text-[10px] font-mono font-bold text-[#151C4B] z-10 pointer-events-none">
                         <span>Lat: <span id="preview-lat" class="text-[#5A7A9A]">{{ old('latitude', $defaultLatStr) }}</span></span>
                         <span>Lng: <span id="preview-lng" class="text-[#5A7A9A]">{{ old('longitude', $defaultLngStr) }}</span></span>
                     </div>

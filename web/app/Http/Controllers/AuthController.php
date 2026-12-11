@@ -36,9 +36,12 @@ class AuthController extends Controller
         $loginValue = trim($credentials['email']);
         $isEmail = filter_var($loginValue, FILTER_VALIDATE_EMAIL) !== false;
 
-        $candidate = $isEmail
-            ? User::whereRaw('LOWER(email) = ?', [strtolower($loginValue)])->first()
-            : User::where('phone', $loginValue)->first();
+        if ($isEmail) {
+            $candidate = User::whereRaw('LOWER(email) = ?', [strtolower($loginValue)])->first();
+        } else {
+            $normalizedPhone = User::normalizePhone($loginValue) ?? $loginValue;
+            $candidate = User::where('phone', $normalizedPhone)->first();
+        }
 
         // Verifikasi kata sandi terlebih dahulu untuk mencegah enumerasi akun maupun peran.
         if (! $candidate || ! Hash::check($credentials['password'], (string) $candidate->password)) {
@@ -114,7 +117,23 @@ class AuthController extends Controller
         ]);
 
         $email = strtolower(trim($data['email']));
+        $normalizedPhone = User::normalizePhone($data['phone']);
+        if ($normalizedPhone === null) {
+            return back()
+                ->withInput($request->except(['password', 'password_confirmation']))
+                ->withErrors(['phone' => 'Nomor WhatsApp/HP wajib diisi dengan format yang valid.']);
+        }
+
         $existing = User::whereRaw('LOWER(email) = ?', [$email])->first();
+
+        $phoneConflict = User::where('phone', $normalizedPhone)
+            ->when($existing, fn ($q) => $q->where('id', '!=', $existing->id))
+            ->exists();
+        if ($phoneConflict) {
+            return back()
+                ->withInput($request->except(['password', 'password_confirmation']))
+                ->withErrors(['phone' => 'Nomor WhatsApp/HP ini sudah terdaftar pada akun lain.']);
+        }
 
         if ($existing) {
             if ($existing->is_active || $existing->email_verified_at !== null || $existing->role !== User::ROLE_WARGA) {
@@ -125,7 +144,7 @@ class AuthController extends Controller
 
             $existing->update([
                 'name' => $data['name'],
-                'phone' => $data['phone'],
+                'phone' => $normalizedPhone,
                 'role' => User::ROLE_WARGA,
                 'officer_id' => null,
                 'village_id' => $data['village_id'],
@@ -137,7 +156,7 @@ class AuthController extends Controller
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $email,
-                'phone' => $data['phone'],
+                'phone' => $normalizedPhone,
                 'role' => User::ROLE_WARGA,
                 'officer_id' => null,
                 'village_id' => $data['village_id'],

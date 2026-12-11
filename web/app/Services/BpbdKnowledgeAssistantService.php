@@ -15,7 +15,12 @@ class BpbdKnowledgeAssistantService
     private const PUSDALOPS_PHONE = '0821-4930-0028';
     private const PUSDALOPS_VHF = '145,100 MHz';
 
-    public function __construct(private readonly BmkgWeatherService $bmkg) {}
+    public function __construct(
+        private readonly BmkgWeatherService $bmkg,
+        private readonly BigTideService $bigTide,
+        private readonly BwskHydrologyService $bwsk,
+        private readonly MapCacheService $mapCache,
+    ) {}
 
     /**
      * Jawab pertanyaan kebencanaan warga/petugas secara terarah (grounded) pada dokumen resmi BPBD
@@ -23,6 +28,13 @@ class BpbdKnowledgeAssistantService
      */
     public function ask(string $question, ?int $villageId = null): array
     {
+        $normalizedQuestion = mb_strtolower((string) preg_replace('/\s+/', ' ', trim($question)));
+        $cacheKey = 'assistant_ask_v' . $this->mapCache->cacheVersion() . ':' . md5($normalizedQuestion . '|' . ($villageId ?? 0));
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
         $live = $this->buildLiveContext($question, $villageId);
         $sources = $live['sources'];
 
@@ -31,36 +43,43 @@ class BpbdKnowledgeAssistantService
 
         if ($apiKey !== '') {
             try {
-                $response = Http::timeout(15)->post(
-                    "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}",
-                    [
-                        'systemInstruction' => [
-                            'parts' => [[
-                                'text' => $this->systemInstruction(),
+                $response = Http::timeout(15)
+                    ->withHeaders([
+                        'x-goog-api-key' => $apiKey,
+                    ])
+                    ->post(
+                        "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent",
+                        [
+                            'systemInstruction' => [
+                                'parts' => [[
+                                    'text' => $this->systemInstruction(),
+                                ]],
+                            ],
+                            'contents' => [[
+                                'parts' => [[
+                                    'text' => $this->buildUserPrompt($question, $live['text']),
+                                ]],
                             ]],
-                        ],
-                        'contents' => [[
-                            'parts' => [[
-                                'text' => $this->buildUserPrompt($question, $live['text']),
-                            ]],
-                        ]],
-                        'generationConfig' => [
-                            'temperature' => 0.0,
-                            'maxOutputTokens' => 512,
-                        ],
-                    ]
-                );
+                            'generationConfig' => [
+                                'temperature' => 0.0,
+                                'maxOutputTokens' => 512,
+                            ],
+                        ]
+                    );
 
                 if ($response->successful()) {
                     $answerText = $this->extractResponseText($response->json());
                     if ($answerText !== '') {
-                        return [
+                        $result = [
                             'answer' => $answerText,
                             'mode' => 'gemini_grounded',
                             'model' => $model,
                             'sources' => $sources,
                             'matched_locations' => $live['matched_locations'],
                         ];
+                        Cache::put($cacheKey, $result, 300);
+
+                        return $result;
                     }
                 }
             } catch (\Throwable) {
@@ -140,6 +159,8 @@ class BpbdKnowledgeAssistantService
 
         $districtWeatherMap = $this->bmkg->resolveCurrentDistrictWeatherMap();
         $kalbarNowcast = $this->bmkg->fetchKalbarNowcast();
+        $coastalTide = $this->bigTide->getCurrentSummary();
+        $bwskHydrology = $this->bwsk->publicPayload();
 
         $upstreamHeavySummary = $this->resolveUpstreamHeavySummary($districts, $districtWeatherMap);
 
@@ -200,7 +221,14 @@ class BpbdKnowledgeAssistantService
 
             $wArr = $districtWeatherMap[$v->district_id] ?? null;
             $weatherObj = $wArr ? (object) $wArr : null;
-            $sysAlert = Village::evaluateAlertMatrix($v, $weatherObj, $verifiedCount, $upstreamHeavySummary, $maxWaterLevel);
+            $sysAlert = Village::evaluateAlertMatrix(
+                $v,
+                $weatherObj,
+                $verifiedCount,
+                $upstreamHeavySummary,
+                $maxWaterLevel,
+                $v->is_coastal ? $coastalTide : null
+            );
             $guidance = $v->evacuationGuidance($sysAlert['ampd_level'] ?? 'normal');
 
             $posts = EvacuationPost::where('village_id', $v->id)
@@ -321,6 +349,15 @@ class BpbdKnowledgeAssistantService
         }
         $lines[] = '- Pantauan hulu DAS (Kec. Subah & Kec. Sajingan Besar): '
             . ($upstreamHeavySummary !== null ? "TERDETEKSI HUJAN LEBAT di {$upstreamHeavySummary}" : 'Belum terdeteksi hujan lebat (>=50 mm) di hulu DAS.');
+        if ($coastalTide) {
+            $lines[] = "- Pasang Surut Pesisir BIG Ina-Tide (Stasiun {$coastalTide['station_code']} {$coastalTide['station_name']}): "
+                . "tinggi saat ini {$coastalTide['current_height_m']} m ({$coastalTide['current_trend']}, {$coastalTide['status_label']}), "
+                . "puncak pasang hari ini {$coastalTide['peak_high']['height_m']} m ({$coastalTide['peak_high']['time_wib']}).";
+        }
+        $lines[] = '- Pos Duga Air (PDA) BWS Kalimantan I DAS Sambas: '
+            . (! empty($bwskHydrology['enabled'])
+                ? "{$bwskHydrology['stations_count']} stasiun resmi aktif."
+                : 'Belum aktif (menunggu rilis data resmi BWSK I).');
 
         if (! empty($matchedVillagesData)) {
             $lines[] = "\nDetail Desa Terpilih / Disebut Pengguna:";
@@ -386,7 +423,8 @@ class BpbdKnowledgeAssistantService
             }
         }
 
-        $sources = $this->resolveSources($question, ! empty($matchedVillagesData) || ! empty($matchedDistrictsData));
+        $hasCoastalMatch = collect($matchedVillagesData)->contains(fn (array $mv): bool => ! empty($mv['is_coastal']));
+        $sources = $this->resolveSources($question, ! empty($matchedVillagesData) || ! empty($matchedDistrictsData), $hasCoastalMatch);
 
         return [
             'text' => implode("\n", $lines),
@@ -396,6 +434,8 @@ class BpbdKnowledgeAssistantService
             'upstream_heavy_summary' => $upstreamHeavySummary,
             'latest_bmkg_sync_wib' => $latestSyncWib,
             'kalbar_nowcast' => $kalbarNowcast,
+            'coastal_tide' => $coastalTide,
+            'bwsk_pda' => $bwskHydrology,
             'total_villages' => $totalVillages,
             'total_active_posts' => $totalActivePosts,
             'total_verified_reports' => $totalVerifiedReports,
@@ -435,7 +475,7 @@ class BpbdKnowledgeAssistantService
         return empty($heavyUpstream) ? null : implode(', ', $heavyUpstream);
     }
 
-    private function resolveSources(string $question, bool $hasLocationMatch): array
+    private function resolveSources(string $question, bool $hasLocationMatch, bool $hasCoastalMatch = false): array
     {
         $q = strtolower($question);
         $sources = [
@@ -445,6 +485,9 @@ class BpbdKnowledgeAssistantService
 
         if ($hasLocationMatch || str_contains($q, 'cuaca') || str_contains($q, 'posko') || str_contains($q, 'desa') || str_contains($q, 'kecamatan')) {
             $sources[] = 'Data Live BMKG & Posko BPBD';
+        }
+        if ($hasCoastalMatch || preg_match('/\b(pasang|surut|rob|pesisir|ina-tide|pmkt|big)\b/i', $q)) {
+            $sources[] = 'BIG SRGI Ina-Tide (Stasiun PMKT Pemangkat)';
         }
         if (str_contains($q, 'model') || str_contains($q, 'random forest') || str_contains($q, 'auc') || str_contains($q, 'fabdem') || str_contains($q, 'ml')) {
             $sources[] = 'Model ML RF-v2.0-FABDEM120m';

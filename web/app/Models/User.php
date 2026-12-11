@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
@@ -100,5 +102,37 @@ class User extends Authenticatable
             self::ROLE_OPERATOR_DESA => 'desa.dashboard',
             default => 'warga.laporan-saya',
         };
+    }
+
+    public static function normalizePhone(?string $phone): ?string
+    {
+        if ($phone === null) {
+            return null;
+        }
+
+        $cleaned = preg_replace('/[\s\-\.\(\)]+/', '', trim($phone));
+        if ($cleaned === null || $cleaned === '') {
+            return null;
+        }
+
+        if (str_starts_with($cleaned, '+62')) {
+            $cleaned = '0' . substr($cleaned, 3);
+        } elseif (str_starts_with($cleaned, '62') && strlen($cleaned) >= 10) {
+            $cleaned = '0' . substr($cleaned, 2);
+        }
+
+        return $cleaned !== '' ? $cleaned : null;
+    }
+
+    public function revokeActiveSessions(): void
+    {
+        $this->setRememberToken(Str::random(60));
+        $this->saveQuietly();
+
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))
+                ->where('user_id', $this->id)
+                ->delete();
+        }
     }
 }

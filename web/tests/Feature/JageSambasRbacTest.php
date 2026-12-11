@@ -575,12 +575,15 @@ class JageSambasRbacTest extends TestCase
             $body = json_encode($request->data());
 
             return str_contains($request->url(), 'generativelanguage.googleapis.com')
+                && ! str_contains($request->url(), '?key=')
+                && $request->hasHeader('x-goog-api-key', 'fake-test-gemini-key')
                 && ! str_contains((string) $body, 'Warga Rahasia')
                 && ! str_contains((string) $body, '081234567890')
                 && ! str_contains((string) $body, '1.171234');
         });
 
         // 3. Uji fallback deterministik saat API Gemini mengembalikan 500
+        Cache::flush();
         $resFallback = $this->postJson('/api/assistant/ask', [
             'question' => 'Bagaimana kondisi Pemangkat Kota dan ambang hujan Renkon?',
             'village_id' => $this->pemangkatKota->id,

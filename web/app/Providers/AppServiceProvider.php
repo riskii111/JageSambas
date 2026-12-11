@@ -53,6 +53,10 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->ip());
         });
 
+        RateLimiter::for('assistant-ask', function (Request $request) {
+            return Limit::perMinute(10)->by($request->ip());
+        });
+
         Gate::policy(FloodReport::class, FloodReportPolicy::class);
         Gate::policy(EvacuationPost::class, EvacuationPostPolicy::class);
     }

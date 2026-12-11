@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\District;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -28,9 +30,15 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
+        if ($request->has('phone')) {
+            $request->merge([
+                'phone' => User::normalizePhone($request->input('phone')),
+            ]);
+        }
+
         $rules = [
             'name' => ['required', 'string', 'max:120'],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', 'max:30', Rule::unique('users', 'phone')->ignore($user->id)],
         ];
 
         if ($user->isWarga()) {
@@ -39,13 +47,14 @@ class ProfileController extends Controller
 
         $data = $request->validate($rules, [
             'name.required' => 'Nama lengkap wajib diisi.',
+            'phone.unique' => 'Nomor WhatsApp/HP ini sudah digunakan akun lain.',
             'village_id.required' => 'Silakan pilih desa domisili di Kabupaten Sambas.',
             'village_id.exists' => 'Desa yang dipilih tidak valid.',
         ]);
 
         $updateData = [
             'name' => $data['name'],
-            'phone' => $data['phone'] ?? $user->phone,
+            'phone' => array_key_exists('phone', $data) ? $data['phone'] : $user->phone,
         ];
 
         if ($user->isWarga() && array_key_exists('village_id', $data)) {

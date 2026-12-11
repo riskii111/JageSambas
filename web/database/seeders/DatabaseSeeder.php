@@ -122,82 +122,86 @@ class DatabaseSeeder extends Seeder
         $tebasKuala = $villagesByName['tebas|tebas kuala'] ?? Village::first();
         $pemangkatKota = $villagesByName['pemangkat|pemangkat kota'] ?? $tebasKuala;
 
-        // 3 Akun Demo (password: "password")
-        $warga = User::updateOrCreate(
-            ['email' => 'warga@jagesambas.test'],
-            [
-                'name' => 'Ahmad Fauzan (Warga)',
-                'phone' => '085245108821',
-                'role' => User::ROLE_WARGA,
-                'village_id' => $tebasKuala?->id,
-                'password' => 'password',
-                'is_active' => true,
-                'email_verified_at' => now(),
-            ]
-        );
+        $bpbd = null;
 
-        $operatorTebas = User::updateOrCreate(
-            ['email' => 'operator.tebas@jagesambas.test'],
-            [
-                'name' => 'Hendra Saputra (Operator Tebas Kuala)',
-                'phone' => '085211112222',
-                'role' => User::ROLE_OPERATOR_DESA,
-                'officer_id' => 'OPD-' . ($tebasKuala?->code_adm4 ?? '61.01.02.2001'),
-                'village_id' => $tebasKuala?->id,
-                'password' => 'password',
-                'is_active' => true,
-                'email_verified_at' => now(),
-            ]
-        );
-
-        $bpbd = User::updateOrCreate(
-            ['email' => 'bpbd@jagesambas.test'],
-            [
-                'name' => 'Rina Mariana (Pusdalops BPBD)',
-                'phone' => '085233334444',
-                'role' => User::ROLE_ADMIN_BPBD,
-                'officer_id' => 'PUSDALOPS-6101-001',
-                'village_id' => null,
-                'password' => 'password',
-                'is_active' => true,
-                'email_verified_at' => now(),
-            ]
-        );
-
-        // Contoh laporan awal menggunakan titik nyata di poligon Tebas Kuala & Pemangkat Kota
-        if ($tebasKuala) {
-            $tebasKuala->update(['official_alert_status' => 'waspada']);
-            FloodReport::firstOrCreate(
-                ['report_code' => 'JS-2026-0140'],
+        if (! app()->isProduction()) {
+            // 3 Akun Demo (password: "password") — hanya dibuat di luar produksi
+            $warga = User::updateOrCreate(
+                ['email' => 'warga@jagesambas.test'],
                 [
-                    'user_id' => $warga->id,
-                    'village_id' => $tebasKuala->id,
-                    'latitude' => $tebasKuala->latitude,
-                    'longitude' => $tebasKuala->longitude,
-                    'water_level' => 'selutut',
-                    'description' => 'Air menggenangi ruas jalan utama desa sejak subuh.',
-                    'ai_extracted_json' => ['dusun' => 'Belum diketahui', 'rt_rw' => 'Belum diketahui'],
-                    'status' => FloodReport::STATUS_TERVERIFIKASI,
-                    'verifier_note' => 'Terverifikasi petugas desa di lapangan.',
-                    'verified_by' => $operatorTebas->id,
-                    'verified_at' => now()->subHour(),
+                    'name' => 'Ahmad Fauzan (Warga)',
+                    'phone' => '085245108821',
+                    'role' => User::ROLE_WARGA,
+                    'village_id' => $tebasKuala?->id,
+                    'password' => 'password',
+                    'is_active' => true,
+                    'email_verified_at' => now(),
                 ]
             );
 
-            FloodReport::firstOrCreate(
-                ['report_code' => 'JS-2026-0142'],
+            $operatorTebas = User::updateOrCreate(
+                ['email' => 'operator.tebas@jagesambas.test'],
                 [
-                    'user_id' => $warga->id,
-                    'village_id' => $tebasKuala->id,
-                    'latitude' => $tebasKuala->latitude + 0.0005,
-                    'longitude' => $tebasKuala->longitude + 0.0005,
-                    'water_level' => 'selutut',
-                    'description' => 'Genangan di sekitar jalan utama desa masih setinggi lutut.',
-                    'ai_extracted_json' => ['dusun' => 'Belum diketahui', 'rt_rw' => 'Belum diketahui'],
-                    'is_duplicate_suspected' => true,
-                    'status' => FloodReport::STATUS_MENUNGGU,
+                    'name' => 'Hendra Saputra (Operator Tebas Kuala)',
+                    'phone' => '085211112222',
+                    'role' => User::ROLE_OPERATOR_DESA,
+                    'officer_id' => 'OPD-' . ($tebasKuala?->code_adm4 ?? '61.01.02.2001'),
+                    'village_id' => $tebasKuala?->id,
+                    'password' => 'password',
+                    'is_active' => true,
+                    'email_verified_at' => now(),
                 ]
             );
+
+            $bpbd = User::updateOrCreate(
+                ['email' => 'bpbd@jagesambas.test'],
+                [
+                    'name' => 'Rina Mariana (Pusdalops BPBD)',
+                    'phone' => '085233334444',
+                    'role' => User::ROLE_ADMIN_BPBD,
+                    'officer_id' => 'PUSDALOPS-6101-001',
+                    'village_id' => null,
+                    'password' => 'password',
+                    'is_active' => true,
+                    'email_verified_at' => now(),
+                ]
+            );
+
+            // Contoh laporan awal menggunakan titik nyata di poligon Tebas Kuala & Pemangkat Kota
+            if ($tebasKuala) {
+                $tebasKuala->update(['official_alert_status' => 'waspada']);
+                FloodReport::firstOrCreate(
+                    ['report_code' => 'JS-2026-0140'],
+                    [
+                        'user_id' => $warga->id,
+                        'village_id' => $tebasKuala->id,
+                        'latitude' => $tebasKuala->latitude,
+                        'longitude' => $tebasKuala->longitude,
+                        'water_level' => 'selutut',
+                        'description' => 'Air menggenangi ruas jalan utama desa sejak subuh.',
+                        'ai_extracted_json' => ['dusun' => 'Belum diketahui', 'rt_rw' => 'Belum diketahui'],
+                        'status' => FloodReport::STATUS_TERVERIFIKASI,
+                        'verifier_note' => 'Terverifikasi petugas desa di lapangan.',
+                        'verified_by' => $operatorTebas->id,
+                        'verified_at' => now()->subHour(),
+                    ]
+                );
+
+                FloodReport::firstOrCreate(
+                    ['report_code' => 'JS-2026-0142'],
+                    [
+                        'user_id' => $warga->id,
+                        'village_id' => $tebasKuala->id,
+                        'latitude' => $tebasKuala->latitude + 0.0005,
+                        'longitude' => $tebasKuala->longitude + 0.0005,
+                        'water_level' => 'selutut',
+                        'description' => 'Genangan di sekitar jalan utama desa masih setinggi lutut.',
+                        'ai_extracted_json' => ['dusun' => 'Belum diketahui', 'rt_rw' => 'Belum diketahui'],
+                        'is_duplicate_suspected' => true,
+                        'status' => FloodReport::STATUS_MENUNGGU,
+                    ]
+                );
+            }
         }
 
         // Bersihkan posko placeholder demo lama agar database tim seragam memakai posko resmi Renkon + OSM
@@ -373,7 +377,7 @@ class DatabaseSeeder extends Seeder
                     'access_mode' => $posko['access_mode'],
                     'source_note' => 'Renkon Banjir BPBD Kab. Sambas 2026–2028 (Hal. 68–69)',
                     'facilities_json' => $posko['facilities_json'],
-                    'updated_by' => $bpbd->id,
+                    'updated_by' => $bpbd?->id,
                 ]
             );
         }
@@ -392,7 +396,7 @@ class DatabaseSeeder extends Seeder
                     'capacity' => $fac['capacity'],
                     'occupancy' => $fac['occupancy'],
                     'status' => $fac['status'],
-                    'updated_by' => $bpbd->id,
+                    'updated_by' => $bpbd?->id,
                 ]
             );
         }
@@ -414,7 +418,7 @@ class DatabaseSeeder extends Seeder
                     'feature_importance_json' => $modelMeta['feature_importance_json'],
                     'layer_file_path' => $modelMeta['layer_file_path'],
                     'status' => 'published',
-                    'published_by' => $bpbd->id,
+                    'published_by' => $bpbd?->id,
                     'published_at' => now(),
                 ]
             );
@@ -422,7 +426,7 @@ class DatabaseSeeder extends Seeder
 
         AuditLog::firstOrCreate(
             ['action' => 'seed_paket_data', 'description' => 'Import 19 kecamatan, 193 desa, observasi BMKG, dan model kerawanan awal'],
-            ['user_id' => $bpbd->id]
+            ['user_id' => $bpbd?->id]
         );
 
         Cache::flush();

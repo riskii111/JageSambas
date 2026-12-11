@@ -13,9 +13,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
+        $trustedRaw = (string) env('TRUSTED_PROXIES', '*');
+        $trustedProxies = $trustedRaw === '*' || trim($trustedRaw) === ''
+            ? '*'
+            : array_values(array_filter(array_map('trim', explode(',', $trustedRaw)), static fn (string $p): bool => $p !== ''));
+
+        $middleware->trustProxies(at: $trustedProxies);
         $middleware->append(\App\Http\Middleware\SecurityHeadersMiddleware::class);
         $middleware->alias([
+            'active' => \App\Http\Middleware\EnsureUserIsActive::class,
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,
         ]);
     })
