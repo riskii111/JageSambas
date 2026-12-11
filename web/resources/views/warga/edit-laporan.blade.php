@@ -1,0 +1,210 @@
+@extends('layouts.app')
+
+@section('title', 'Perbaiki Laporan Banjir — JageSambas')
+
+@push('head')
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+    .maplibregl-popup-content {
+        border-radius: 14px !important;
+        padding: 10px 14px !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+    }
+</style>
+@endpush
+
+@section('content')
+<div class="space-y-4 w-full">
+
+    <header class="bg-white border border-[#5A7A9A]/25 rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[#151C4B] text-[#69BFEF] flex items-center justify-center shadow-xs shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-sm md:text-base font-extrabold text-[#151C4B] tracking-tight leading-tight">Perbaiki Laporan · {{ $report->report_code }}</h1>
+                <p class="text-[10px] md:text-[11px] text-[#5A7A9A] font-medium leading-none mt-0.5">Perbarui data laporan Anda lalu kirim ulang untuk verifikasi Operator Desa</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <a href="{{ route('warga.laporan-saya') }}" class="px-3 py-1.5 rounded-xl border border-[#5A7A9A]/30 text-xs font-bold text-[#151C4B] hover:bg-[#EFF0F0] transition-all">
+                &larr; Kembali
+            </a>
+            @include('components.profile-badge')
+        </div>
+    </header>
+
+    @if($report->verifier_note)
+        <div class="p-4 rounded-2xl bg-orange-50 border border-orange-200 text-orange-900 text-xs space-y-1 shadow-xs">
+            <p class="font-extrabold uppercase tracking-wider text-[11px] text-orange-800">Catatan Perbaikan dari Petugas Verifikator:</p>
+            <p class="font-medium leading-relaxed">{{ $report->verifier_note }}</p>
+        </div>
+    @endif
+
+    <form method="POST" action="{{ route('warga.laporan.update', $report) }}" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        @csrf
+        @method('PATCH')
+
+        <div class="lg:col-span-7 bg-white border border-[#5A7A9A]/25 rounded-3xl p-5 md:p-6 shadow-sm space-y-4">
+            <div>
+                <label for="village-edit-select_search" class="block text-xs font-bold text-[#151C4B] mb-1.5 flex items-center justify-between">
+                    <span>Desa Lokasi Kejadian (Kab. Sambas)</span>
+                    <span class="text-[10px] text-red-600 font-bold">* Wajib</span>
+                </label>
+                @include('components.village-search', [
+                    'id' => 'village-edit-select',
+                    'name' => 'village_id',
+                    'districts' => $districts,
+                    'selected' => old('village_id', $report->village_id),
+                    'required' => true,
+                    'theme' => 'warga',
+                    'placeholder' => 'Cari nama desa di Kabupaten Sambas...',
+                ])
+            </div>
+
+            <div class="bg-[#EFF0F0]/70 border border-[#5A7A9A]/25 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-[#151C4B]">Koordinat Titik Kejadian (GPS)</span>
+                    <span class="text-[10px] text-[#5A7A9A] font-semibold">Presisi Desimal 6 Angka</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="lat-input" class="block text-[11px] font-bold text-[#5A7A9A] mb-1">Latitude GPS</label>
+                        <input id="lat-input" type="text" name="latitude" value="{{ old('latitude', number_format((float) $report->latitude, 6, '.', '')) }}" required
+                               class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs font-mono font-semibold bg-white text-[#151C4B] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 outline-none">
+                    </div>
+                    <div>
+                        <label for="lng-input" class="block text-[11px] font-bold text-[#5A7A9A] mb-1">Longitude GPS</label>
+                        <input id="lng-input" type="text" name="longitude" value="{{ old('longitude', number_format((float) $report->longitude, 6, '.', '')) }}" required
+                               class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs font-mono font-semibold bg-white text-[#151C4B] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 outline-none">
+                    </div>
+                </div>
+
+                <button type="button" onclick="ambilGps()" id="btn-gps"
+                        class="px-3.5 py-2 rounded-xl bg-[#151C4B] hover:bg-[#24306E] text-white text-xs font-bold transition-all shadow-xs inline-flex items-center gap-1.5 cursor-pointer">
+                    <span>Perbarui dari GPS Perangkat</span>
+                </button>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-[#151C4B] mb-1.5">Perkiraan Tinggi Air</label>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    @foreach($waterLevels as $key => $label)
+                        <label class="relative flex items-center gap-2 p-2.5 rounded-xl border border-[#5A7A9A]/30 bg-[#EFF0F0]/60 hover:bg-[#69BFEF]/10 cursor-pointer transition-all has-[:checked]:bg-[#69BFEF]/15 has-[:checked]:border-[#151C4B] has-[:checked]:ring-2 has-[:checked]:ring-[#69BFEF]/40">
+                            <input type="radio" name="water_level" value="{{ $key }}" @checked(old('water_level', $report->water_level) === $key) class="sr-only">
+                            <span class="text-[11px] font-extrabold text-[#151C4B] leading-tight">{{ $label }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-[#151C4B] mb-1.5">Foto Kondisi Lapangan (Opsional — Unggah baru untuk mengganti)</label>
+                @if($report->photo_path)
+                    <div class="mb-2 flex items-center gap-3 p-2.5 rounded-xl bg-[#EFF0F0] border border-[#5A7A9A]/25">
+                        <img src="{{ route('reports.photo', $report) }}" alt="Foto laporan saat ini" class="w-16 h-12 rounded-lg object-cover border border-[#5A7A9A]/20">
+                        <div class="text-[11px] text-[#5A7A9A]">
+                            <p class="font-bold text-[#151C4B]">Foto saat ini tersimpan</p>
+                            <p>Biarkan kosong jika tidak ingin mengganti foto.</p>
+                        </div>
+                    </div>
+                @endif
+                <input type="file" name="photo" accept="image/*"
+                       class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs text-[#151C4B] bg-[#EFF0F0]/50">
+            </div>
+
+            <div>
+                <label for="description-input" class="block text-xs font-bold text-[#151C4B] mb-1.5">Cerita Kondisi di Lapangan</label>
+                <textarea id="description-input" name="description" rows="4" required
+                          class="w-full rounded-xl border border-[#5A7A9A]/35 px-3.5 py-2.5 text-xs text-[#151C4B] bg-[#EFF0F0]/60 focus:bg-white focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 outline-none leading-relaxed">{{ old('description', $report->description) }}</textarea>
+            </div>
+
+            <button type="submit"
+                    class="w-full py-3.5 rounded-xl bg-[#151C4B] hover:bg-[#24306E] text-white font-extrabold text-sm shadow-md transition-all cursor-pointer">
+                Kirim Ulang Revisi Laporan
+            </button>
+        </div>
+
+        <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-4">
+            <div class="bg-white border border-[#5A7A9A]/25 rounded-3xl p-4 shadow-sm space-y-3">
+                <div>
+                    <h3 class="text-xs font-extrabold text-[#151C4B]">Pratinjau Titik Koordinat</h3>
+                    <p class="text-[10px] text-[#5A7A9A]">Geser pin merah atau klik peta untuk memperbaiki koordinat</p>
+                </div>
+                <div class="rounded-2xl overflow-hidden border border-[#5A7A9A]/25 shadow-inner relative h-[260px]">
+                    <div id="mini-map" class="w-full h-full"></div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+let miniMap = null;
+let reportMarker = null;
+
+function updateCoords(lat, lng, fly = false) {
+    const numLat = Number(lat);
+    const numLng = Number(lng);
+    const latInput = document.getElementById('lat-input');
+    const lngInput = document.getElementById('lng-input');
+    if (latInput) latInput.value = numLat.toFixed(6);
+    if (lngInput) lngInput.value = numLng.toFixed(6);
+    if (reportMarker) reportMarker.setLngLat([numLng, numLat]);
+    if (miniMap && fly) miniMap.flyTo({ center: [numLng, numLat], zoom: 14, speed: 1.2 });
+}
+
+function ambilGps() {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(pos => {
+        updateCoords(pos.coords.latitude, pos.coords.longitude, true);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const latInput = document.getElementById('lat-input');
+    const lngInput = document.getElementById('lng-input');
+    const initLat = parseFloat(latInput?.value) || 1.2195;
+    const initLng = parseFloat(lngInput?.value) || 109.1705;
+
+    if (typeof maplibregl !== 'undefined') {
+        miniMap = new maplibregl.Map({
+            container: 'mini-map',
+            style: {
+                version: 8,
+                sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256 } },
+                layers: [{ id: 'osm', type: 'raster', source: 'osm' }]
+            },
+            center: [initLng, initLat],
+            zoom: 13
+        });
+
+        reportMarker = new maplibregl.Marker({ color: '#DC2626', draggable: true })
+            .setLngLat([initLng, initLat])
+            .addTo(miniMap);
+
+        reportMarker.on('dragend', () => {
+            const p = reportMarker.getLngLat();
+            updateCoords(p.lat, p.lng, false);
+        });
+        miniMap.on('click', (e) => updateCoords(e.lngLat.lat, e.lngLat.lng, false));
+    }
+
+    const villageSelect = document.getElementById('village-edit-select');
+    if (villageSelect) {
+        villageSelect.addEventListener('change', function() {
+            const vLat = parseFloat(this.dataset.lat);
+            const vLng = parseFloat(this.dataset.lng);
+            if (!isNaN(vLat) && !isNaN(vLng)) updateCoords(vLat, vLng, true);
+        });
+    }
+});
+</script>
+@endpush

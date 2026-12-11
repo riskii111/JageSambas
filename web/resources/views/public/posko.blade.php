@@ -88,40 +88,34 @@
                            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#AEC3B0]/60 bg-[#F8FAF9] text-xs font-semibold text-[#0F2A1D] placeholder:text-slate-400 hover:border-[#6B9071] focus:bg-white focus:ring-2 focus:ring-[#6B9071]/30 transition-all outline-none">
                 </div>
 
-                <!-- Tombol Filter Cepat Kecamatan -->
+                <!-- Tombol Filter Cepat Kecamatan (Dinamis dari Posko DB) -->
+                @php
+                    $poskoDistricts = collect($poskoList)->pluck('district_name')->filter()->unique()->sort()->values();
+                @endphp
                 <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-bold select-none">
-                    <button type="button" onclick="setKecamatanFilter('all')" id="kec-all" 
+                    <button type="button" onclick="setKecamatanFilter('all')" id="kec-all"
                             class="kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#0F2A1D] text-[#E3EED4] shadow-xs cursor-pointer">
-                        Semua Kecamatan
+                        Semua Kecamatan ({{ count($poskoList) }})
                     </button>
-                    <button type="button" onclick="setKecamatanFilter('Sambas')" id="kec-sambas" 
-                            class="kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#375534] hover:bg-[#E3EED4]/50 cursor-pointer">
-                        Sambas
-                    </button>
-                    <button type="button" onclick="setKecamatanFilter('Tebas')" id="kec-tebas" 
-                            class="kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#375534] hover:bg-[#E3EED4]/50 cursor-pointer">
-                        Tebas
-                    </button>
-                    <button type="button" onclick="setKecamatanFilter('Pemangkat')" id="kec-pemangkat" 
-                            class="kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#375534] hover:bg-[#E3EED4]/50 cursor-pointer">
-                        Pemangkat
-                    </button>
-                    <button type="button" onclick="setKecamatanFilter('Teluk Keramat')" id="kec-teluk-keramat" 
-                            class="kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#375534] hover:bg-[#E3EED4]/50 cursor-pointer">
-                        Teluk Keramat
-                    </button>
+                    @foreach($poskoDistricts as $distName)
+                        <button type="button" onclick='setKecamatanFilter(@json($distName))' id="kec-{{ \Illuminate\Support\Str::slug($distName) }}"
+                                class="kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#375534] hover:bg-[#E3EED4]/50 cursor-pointer">
+                            {{ $distName }}
+                        </button>
+                    @endforeach
                 </div>
             </div>
 
             <!-- Daftar Kartu Posko Evakuasi -->
             <div id="posko-container" class="space-y-3.5">
-                @foreach($poskoList as $posko)
+                @forelse($poskoList as $posko)
                     @php
                         $percentage = $posko['capacity'] > 0 ? round(($posko['occupancy'] / $posko['capacity']) * 100) : 0;
-                        $isBuka = strtolower($posko['status']) === 'buka' || strtolower($posko['status']) === 'aktif';
-                        $statusBadgeClass = $isBuka 
-                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200' 
-                            : 'bg-sky-100 text-sky-800 border-sky-200';
+                        $statusLower = strtolower($posko['status']);
+                        $isBuka = in_array($statusLower, ['buka', 'aktif'], true);
+                        $statusBadgeClass = $isBuka
+                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                            : ($statusLower === 'penuh' ? 'bg-red-100 text-red-800 border-red-200' : 'bg-sky-100 text-sky-800 border-sky-200');
                         $barColor = $percentage > 80 ? 'bg-red-500' : ($percentage > 50 ? 'bg-amber-500' : 'bg-emerald-500');
                     @endphp
 
@@ -204,7 +198,12 @@
                             </a>
                         </div>
                     </div>
-                @endforeach
+                @empty
+                    <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-8 text-center space-y-2">
+                        <h3 class="text-xs font-extrabold text-[#0F2A1D]">Belum Ada Posko Evakuasi Aktif</h3>
+                        <p class="text-[11px] text-[#6B9071]">Saat ini belum ada posko evakuasi aktif yang terdaftar di basis data.</p>
+                    </div>
+                @endforelse
 
                 <!-- State Kosong Jika Pencarian Tidak Ada -->
                 <div id="posko-empty" class="hidden bg-white border border-[#AEC3B0]/40 rounded-3xl p-8 text-center space-y-2">

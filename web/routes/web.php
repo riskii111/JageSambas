@@ -3,43 +3,76 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BpbdAdminController;
 use App\Http\Controllers\CitizenReportController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicMapController;
 use App\Http\Controllers\VillageOperatorController;
 use Illuminate\Support\Facades\Route;
 
 // 1. Role Publik (Tanpa Login)
 Route::get('/', [PublicMapController::class, 'index'])->name('public.map');
-Route::get('/api/public/map-data', [PublicMapController::class, 'mapData'])->name('public.map-data');
-Route::get('/api/spatial/detect-village', [PublicMapController::class, 'detectVillage'])->name('spatial.detect-village');
+Route::get('/api/public/map-data', [PublicMapController::class, 'mapData'])
+    ->middleware('throttle:public-api')
+    ->name('public.map-data');
+Route::get('/api/spatial/detect-village', [PublicMapController::class, 'detectVillage'])
+    ->middleware('throttle:spatial-detect')
+    ->name('spatial.detect-village');
 Route::get('/foto-laporan/{floodReport}', [CitizenReportController::class, 'showPhoto'])->name('reports.photo');
 Route::get('/posko-evakuasi', [PublicMapController::class, 'poskoIndex'])->name('posko.index');
 Route::get('/panduan-siaga', [PublicMapController::class, 'panduanIndex'])->name('panduan.index');
 
-// Autentikasi (Masuk, Daftar Warga, & Verifikasi OTP Email)
+// Autentikasi (Masuk, Daftar Warga, Verifikasi OTP Email, & Lupa Kata Sandi)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth-login');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:auth-register');
     Route::get('/verify-otp', [AuthController::class, 'showVerifyOtp'])->name('otp.show');
-    Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])->name('otp.verify');
-    Route::post('/verify-otp/resend', [AuthController::class, 'resendOtp'])->name('otp.resend');
-});
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+    Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])
+        ->middleware('throttle:auth-otp')
+        ->name('otp.verify');
+    Route::post('/verify-otp/resend', [AuthController::class, 'resendOtp'])
+        ->middleware('throttle:auth-otp')
+        ->name('otp.resend');
 
-Route::get('/dashboard', function () {
-    $user = auth()->user();
-    if (! $user) {
-        return redirect()->route('login');
-    }
-    return redirect()->route($user->homeRouteName());
-})->middleware('auth')->name('dashboard');
+    Route::get('/forgot-password', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])
+        ->middleware('throttle:auth-otp')
+        ->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])
+        ->middleware('throttle:auth-login')
+        ->name('password.update');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/dashboard', function () {
+        $user = auth()->user();
+
+        return redirect()->route($user->homeRouteName());
+    })->name('dashboard');
+
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::patch('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+
+    Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifikasi/{id}/baca', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+});
 
 // 2. Role Warga Pelapor
 Route::middleware(['auth', 'role:warga'])->group(function () {
     Route::get('/lapor', [CitizenReportController::class, 'create'])->name('warga.lapor');
-    Route::post('/lapor', [CitizenReportController::class, 'store'])->name('warga.lapor.store');
+    Route::post('/lapor', [CitizenReportController::class, 'store'])
+        ->middleware('throttle:report-submit')
+        ->name('warga.lapor.store');
     Route::get('/laporan-saya', [CitizenReportController::class, 'myReports'])->name('warga.laporan-saya');
+    Route::get('/laporan-saya/{floodReport}/edit', [CitizenReportController::class, 'edit'])->name('warga.laporan.edit');
+    Route::patch('/laporan-saya/{floodReport}', [CitizenReportController::class, 'update'])->name('warga.laporan.update');
 });
 
 // 3. Role Operator Desa (Terkunci 1 Desa)
@@ -49,7 +82,10 @@ Route::prefix('desa')->name('desa.')->middleware(['auth', 'role:operator_desa'])
     Route::patch('/verifikasi/{floodReport}', [VillageOperatorController::class, 'verifikasiUpdate'])->name('verifikasi.update');
     Route::get('/posko', [VillageOperatorController::class, 'poskoIndex'])->name('posko');
     Route::post('/posko', [VillageOperatorController::class, 'poskoStore'])->name('posko.store');
+    Route::patch('/posko/{evacuationPost}', [VillageOperatorController::class, 'poskoUpdate'])->name('posko.update');
+    Route::delete('/posko/{evacuationPost}', [VillageOperatorController::class, 'poskoDestroy'])->name('posko.destroy');
     Route::get('/riwayat-rekap', [VillageOperatorController::class, 'rekapIndex'])->name('rekap');
+    Route::get('/rekap/csv', [VillageOperatorController::class, 'exportCsv'])->name('rekap.csv');
 });
 
 // 4. Role Admin BPBD (Kabupaten Sambas)
@@ -57,13 +93,20 @@ Route::prefix('bpbd')->name('bpbd.')->middleware(['auth', 'role:admin_bpbd'])->g
     Route::get('/dashboard', [BpbdAdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/peta', [BpbdAdminController::class, 'peta'])->name('peta');
     Route::get('/laporan', [BpbdAdminController::class, 'laporan'])->name('laporan');
+    Route::patch('/laporan/{floodReport}/verifikasi', [BpbdAdminController::class, 'verifyOverride'])->name('laporan.verify');
     Route::get('/posko', [BpbdAdminController::class, 'poskoIndex'])->name('posko');
     Route::post('/posko', [BpbdAdminController::class, 'poskoStore'])->name('posko.store');
+    Route::patch('/posko/{evacuationPost}', [BpbdAdminController::class, 'poskoUpdate'])->name('posko.update');
+    Route::delete('/posko/{evacuationPost}', [BpbdAdminController::class, 'poskoDestroy'])->name('posko.destroy');
     Route::patch('/status-siaga/{village}', [BpbdAdminController::class, 'updateAlertStatus'])->name('status-siaga.update');
     Route::get('/model-ai', [BpbdAdminController::class, 'modelAi'])->name('model-ai');
+    Route::post('/model-ai', [BpbdAdminController::class, 'storeModel'])->name('model-ai.store');
     Route::post('/model-ai/{model}/publish', [BpbdAdminController::class, 'publishModel'])->name('model-ai.publish');
     Route::get('/operator', [BpbdAdminController::class, 'operators'])->name('operator');
     Route::post('/operator', [BpbdAdminController::class, 'storeOperator'])->name('operator.store');
+    Route::patch('/operator/{user}', [BpbdAdminController::class, 'updateOperator'])->name('operator.update');
+    Route::patch('/operator/{user}/toggle-active', [BpbdAdminController::class, 'toggleOperatorActive'])->name('operator.toggle');
+    Route::patch('/operator/{user}/reset-password', [BpbdAdminController::class, 'resetOperatorPassword'])->name('operator.reset-password');
     Route::get('/audit-log', [BpbdAdminController::class, 'auditLog'])->name('audit-log');
     Route::get('/rekap/csv', [BpbdAdminController::class, 'exportCsv'])->name('rekap.csv');
 });

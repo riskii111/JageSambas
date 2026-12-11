@@ -22,6 +22,55 @@
         @include('components.profile-badge')
     </header>
 
+    <!-- FORM UNGGAH / TAMBAH DRAF MODEL AI BARU -->
+    <div class="bg-white border border-[#C2CCDF] rounded-3xl p-5 shadow-xs space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-[#EEF2F8]">
+            <div>
+                <h2 class="text-sm font-extrabold text-[#1F2C5D]">Unggah / Tambah Draf Model Kerawanan Baru</h2>
+                <p class="text-[11px] text-[#829FB6]">Simpan metadata evaluasi &amp; layer GeoJSON sebagai draf sebelum dipublikasikan ke Peta Publik</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ route('bpbd.model-ai.store') }}" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+            @csrf
+            <div>
+                <label class="block font-bold text-[#1F2C5D] mb-1">Versi Model</label>
+                <input type="text" name="version" value="{{ old('version') }}" required placeholder="Contoh: RF-v2.1"
+                       class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D]">
+            </div>
+            <div>
+                <label class="block font-bold text-[#1F2C5D] mb-1">Algoritma</label>
+                <input type="text" name="algorithm" value="{{ old('algorithm', 'Random Forest') }}" required
+                       class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D]">
+            </div>
+            <div>
+                <label class="block font-bold text-[#1F2C5D] mb-1">AUC-ROC (0–1)</label>
+                <input type="number" step="0.001" min="0" max="1" name="auc_roc" value="{{ old('auc_roc') }}" placeholder="0.825"
+                       class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D]">
+            </div>
+            <div>
+                <label class="block font-bold text-[#1F2C5D] mb-1">F1-Score (0–1)</label>
+                <input type="number" step="0.001" min="0" max="1" name="f1_score" value="{{ old('f1_score') }}" placeholder="0.790"
+                       class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D]">
+            </div>
+            <div class="md:col-span-2">
+                <label class="block font-bold text-[#1F2C5D] mb-1">Info Dataset &amp; Catatan Evaluasi</label>
+                <input type="text" name="dataset_info" value="{{ old('dataset_info') }}" placeholder="Misal: Groundsource + FABDEM 30m + Curah Hujan BMKG"
+                       class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D]">
+            </div>
+            <div>
+                <label class="block font-bold text-[#1F2C5D] mb-1">Berkas Layer (.geojson/.json)</label>
+                <input type="file" name="layer_file" accept=".geojson,.json,application/json"
+                       class="w-full rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs text-[#1F2C5D] bg-[#F7F9FC]">
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="w-full py-2 px-4 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-extrabold cursor-pointer transition-all">
+                    Simpan Draf Model
+                </button>
+            </div>
+        </form>
+    </div>
+
     <div class="space-y-4">
         @foreach($models as $model)
             <div class="bg-white border border-[#C2CCDF] rounded-3xl p-5 space-y-4 shadow-xs">
@@ -49,11 +98,11 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="p-4 rounded-2xl bg-[#F7F9FC] border border-[#C2CCDF]/80 space-y-1.5 text-xs">
                         <p class="font-bold text-[#1F2C5D]">Ringkasan Metrik Evaluasi:</p>
-                        @foreach($model->metrics_json as $k => $v)
+                        @foreach(($model->metrics_json ?? []) as $k => $v)
                             @if($k !== 'note')
                                 <div class="flex justify-between">
                                     <span class="uppercase text-[#829FB6] font-semibold">{{ $k }}</span>
-                                    <span class="font-extrabold text-[#1F2C5D]">{{ $v }}</span>
+                                    <span class="font-extrabold text-[#1F2C5D]">{{ is_scalar($v) ? $v : json_encode($v) }}</span>
                                 </div>
                             @endif
                         @endforeach
@@ -61,7 +110,7 @@
 
                     <div class="p-4 rounded-2xl bg-[#F7F9FC] border border-[#C2CCDF]/80 space-y-2 text-xs">
                         <p class="font-bold text-[#1F2C5D]">Faktor Penyebab Kerawanan (Feature Importance):</p>
-                        @foreach($model->feature_importance_json as $feature => $weight)
+                        @forelse(($model->feature_importance_json ?? []) as $feature => $weight)
                             <div>
                                 <div class="flex justify-between mb-0.5">
                                     <span class="font-semibold text-[#1F2C5D]">{{ $feature }}</span>
@@ -71,7 +120,9 @@
                                     <div class="h-full bg-[#3A539F] rounded-full" style="width: {{ min(100, (int)$weight) }}%"></div>
                                 </div>
                             </div>
-                        @endforeach
+                        @empty
+                            <p class="text-[11px] text-[#829FB6]">Belum ada rincian feature importance pada draf ini.</p>
+                        @endforelse
                     </div>
                 </div>
             </div>

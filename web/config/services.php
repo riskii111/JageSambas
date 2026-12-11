@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'bmkg' => [
+        'base_url' => env('BMKG_API_BASE_URL', 'https://api.bmkg.go.id/publik/prakiraan-cuaca'),
+    ],
+
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY', ''),
+        'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
+    ],
+
 ];

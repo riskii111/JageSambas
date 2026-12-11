@@ -26,32 +26,23 @@
                 </span>
             </div>
 
-            @if($user->officer_id)
-                <div class="bg-[#E1F2FA]/65 border border-[#98D5EE] rounded-xl p-3.5 text-xs text-[#04202E]">
-                    <span class="font-bold uppercase tracking-wider text-[10px] text-[#0F5E83] block">ID Petugas Resmi Anda ({{ $user->roleLabel() }})</span>
-                    <span class="font-mono-num text-sm font-extrabold text-[#04202E] mt-1 block">{{ $user->officer_id }}</span>
-                    <span class="text-[11px] text-[#0A3C55] mt-0.5 block">Catat ID Petugas ini untuk digunakan saat masuk melalui Tab Petugas Desa / BPBD.</span>
-                </div>
-            @endif
-
-            @if($isDevMailer)
+            @if(app()->isLocal() && session('dev_otp_preview'))
                 <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-bold uppercase tracking-wider text-[10px] text-amber-700">Mode Simulasi / Lokal ({{ strtoupper($mailer) }})</span>
-                        <button type="button" onclick="fillOtpCode('{{ $user->otp_code }}')" class="text-[11px] font-bold text-[#0F5E83] hover:text-[#04202E] hover:underline cursor-pointer">
+                        <span class="font-bold uppercase tracking-wider text-[10px] text-amber-700">Pratinjau OTP Lokal ({{ strtoupper((string) config('mail.default')) }})</span>
+                        <button type="button" onclick="fillOtpCode('{{ session('dev_otp_preview') }}')" class="text-[11px] font-bold text-[#0F5E83] hover:text-[#04202E] hover:underline cursor-pointer">
                             Isi Otomatis
                         </button>
                     </div>
                     <p class="text-[11px] text-amber-800 mt-1.5 leading-relaxed">
-                        Karena <code>MAIL_MAILER={{ $mailer }}</code> belum diarahkan ke SMTP Gmail, kode OTP untuk pengujian saat ini adalah:
-                        <strong class="font-mono-num text-sm tracking-widest text-slate-900 bg-white px-2 py-0.5 rounded border border-amber-300 ml-1">{{ $user->otp_code }}</strong>
+                        Mode pengembangan lokal aktif. Kode OTP saat ini:
+                        <strong class="font-mono-num text-sm tracking-widest text-slate-900 bg-white px-2 py-0.5 rounded border border-amber-300 ml-1">{{ session('dev_otp_preview') }}</strong>
                     </p>
                 </div>
             @endif
 
             <form action="{{ route('otp.verify') }}" method="POST" id="otp-form" class="space-y-4">
                 @csrf
-                <input type="hidden" name="email" value="{{ $user->email }}">
                 <input type="hidden" name="otp_code" id="otp-hidden-input" value="{{ old('otp_code') }}">
 
                 <div>
@@ -77,7 +68,6 @@
             <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
                 <form action="{{ route('otp.resend') }}" method="POST">
                     @csrf
-                    <input type="hidden" name="email" value="{{ $user->email }}">
                     <button type="submit" class="font-semibold text-[#0F5E83] hover:text-[#04202E] hover:underline transition cursor-pointer">
                         Kirim Ulang Kode OTP
                     </button>

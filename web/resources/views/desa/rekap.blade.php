@@ -146,8 +146,15 @@
                 </div>
             </div>
 
-            <!-- Tombol Utama Cetak Rekap Laporan (#35ACBE) -->
-            <div>
+            <!-- Tombol Utama Ekspor CSV & Cetak Rekap Laporan -->
+            <div class="flex items-center gap-2">
+                <a href="{{ route('desa.rekap.csv', request()->query()) }}"
+                   class="px-4 py-2.5 rounded-xl bg-[#1A1D2E] hover:bg-[#35ACBE] text-white text-xs font-bold shadow-xs transition-all flex items-center gap-2">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span>Ekspor CSV</span>
+                </a>
                 <button type="button" 
                         onclick="window.print()" 
                         class="px-5 py-2.5 rounded-xl bg-[#35ACBE] hover:bg-[#1A1D2E] text-white text-xs font-black shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer">
@@ -189,7 +196,7 @@
                 <p class="text-xs text-slate-500">Menampilkan seluruh arsip data laporan warga Desa {{ $village->name }}</p>
             </div>
             <span class="px-3 py-1 rounded-full bg-[#7DE2DF]/20 text-[#35ACBE] border border-[#7DE2DF]/40 text-xs font-bold">
-                {{ $reports->count() }} Data Ditemukan
+                {{ $reports->total() }} Data Ditemukan
             </span>
         </div>
 
@@ -211,7 +218,7 @@
                     @forelse($reports as $index => $rep)
                         <tr class="hover:bg-[#F9FAFB] transition-colors">
                             <td class="py-3 px-3 text-center font-bold text-slate-500">
-                                {{ $index + 1 }}
+                                {{ ($reports->firstItem() ?? 1) + $index }}
                             </td>
                             <td class="py-3 px-3 font-mono font-black text-[#1A1D2E] whitespace-nowrap">
                                 {{ $rep->report_code }}
@@ -233,9 +240,17 @@
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">
                                         Terverifikasi
                                     </span>
+                                @elseif($rep->status === 'selesai')
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-200 text-slate-700 border border-slate-300">
+                                        Selesai
+                                    </span>
                                 @elseif($rep->status === 'sedang_ditinjau')
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-sky-100 text-sky-800 border border-sky-300">
                                         Ditinjau
+                                    </span>
+                                @elseif($rep->status === 'memerlukan_perbaikan')
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-orange-100 text-orange-800 border border-orange-300">
+                                        Perbaikan
                                     </span>
                                 @elseif($rep->status === 'ditolak')
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-100 text-red-800 border border-red-300">
@@ -260,6 +275,10 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        <div class="no-print pt-2">
+            {{ $reports->links() }}
         </div>
     </div>
 

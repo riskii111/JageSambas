@@ -1,0 +1,385 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Jobs\ExtractCitizenReportJob;
+use App\Models\District;
+use App\Models\FloodReport;
+use App\Models\User;
+use App\Models\Village;
+use App\Models\WeatherObservation;
+use App\Notifications\FloodReportStatusChangedNotification;
+use App\Notifications\FloodReportSubmittedNotification;
+use App\Services\CitizenReportExtractorService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
+use Tests\TestCase;
+
+class FloodReportLifecycleTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Village $tebasKuala;
+    private Village $pemangkatKota;
+    private User $warga;
+    private User $otherWarga;
+    private User $operatorTebas;
+    private User $adminBpbd;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $kecTebas = District::create(['code' => '61.01.02', 'name' => 'Tebas']);
+        $kecPemangkat = District::create(['code' => '61.01.05', 'name' => 'Pemangkat']);
+
+        $tebasPoly = json_encode([
+            'type' => 'Polygon',
+            'coordinates' => [[[109.15, 1.20], [109.19, 1.20], [109.19, 1.24], [109.15, 1.24], [109.15, 1.20]]],
+        ]);
+
+        $this->tebasKuala = Village::create([
+            'district_id' => $kecTebas->id,
+            'code_adm4' => '61.01.02.2001',
+            'name' => 'Tebas Kuala',
+            'susceptibility_level' => 'tinggi',
+            'latitude' => 1.22,
+            'longitude' => 109.17,
+            'boundary_geojson' => $tebasPoly,
+        ]);
+
+        $this->pemangkatKota = Village::create([
+            'district_id' => $kecPemangkat->id,
+            'code_adm4' => '61.01.05.2001',
+            'name' => 'Pemangkat Kota',
+            'susceptibility_level' => 'sedang',
+            'latitude' => 1.17,
+            'longitude' => 108.97,
+        ]);
+
+        WeatherObservation::create([
+            'village_id' => $this->tebasKuala->id,
+            'forecast_time' => now(),
+            'weather_condition' => 'Berawan',
+            'rainfall_mm' => 0.0,
+            'source' => 'BMKG',
+            'fetched_at' => now(),
+        ]);
+
+        $this->warga = User::create([
+            'name' => 'Warga Pelapor',
+            'email' => 'warga.pelapor@test.local',
+            'phone' => '081211112222',
+            'role' => User::ROLE_WARGA,
+            'village_id' => $this->tebasKuala->id,
+            'password' => 'password123',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+
+        $this->otherWarga = User::create([
+            'name' => 'Warga Lain',
+            'email' => 'warga.lain@test.local',
+            'phone' => '081233334444',
+            'role' => User::ROLE_WARGA,
+            'village_id' => $this->tebasKuala->id,
+            'password' => 'password123',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+
+        $this->operatorTebas = User::create([
+            'name' => 'Operator Tebas',
+            'email' => 'op.tebas@test.local',
+            'role' => User::ROLE_OPERATOR_DESA,
+            'officer_id' => 'OPD-61.01.02.2001',
+            'village_id' => $this->tebasKuala->id,
+            'password' => 'password123',
+            'is_active' => true,
+        ]);
+
+        $this->adminBpbd = User::create([
+            'name' => 'Admin BPBD',
+            'email' => 'bpbd@test.local',
+            'role' => User::ROLE_ADMIN_BPBD,
+            'officer_id' => 'PUSDALOPS-6101-001',
+            'password' => 'password123',
+            'is_active' => true,
+        ]);
+    }
+
+    public function test_sedada_plus_triggers_awas_and_public_map_html_matches_json(): void
+    {
+        FloodReport::create([
+            'report_code' => 'JS-LOW-001',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.221,
+            'longitude' => 109.171,
+            'water_level' => 'mata_kaki',
+            'description' => 'Air semata kaki di jalan masuk.',
+            'status' => FloodReport::STATUS_TERVERIFIKASI,
+            'verified_by' => $this->operatorTebas->id,
+            'verified_at' => now(),
+        ]);
+
+        FloodReport::create([
+            'report_code' => 'JS-HIGH-002',
+            'user_id' => $this->otherWarga->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.222,
+            'longitude' => 109.172,
+            'water_level' => 'sedada_plus',
+            'description' => 'Air sudah sedada orang dewasa di pemukiman.',
+            'status' => FloodReport::STATUS_TERVERIFIKASI,
+            'verified_by' => $this->operatorTebas->id,
+            'verified_at' => now(),
+        ]);
+
+        $directAwas = Village::evaluateAlertMatrix(
+            $this->tebasKuala,
+            null,
+            2,
+            null,
+            FloodReport::maxWaterLevel(['mata_kaki', 'sedada_plus'])
+        );
+        $this->assertSame('awas', $directAwas['ampd_level']);
+
+        $directSiaga = Village::evaluateAlertMatrix($this->tebasKuala, null, 1, null, 'selutut');
+        $this->assertSame('siaga', $directSiaga['ampd_level']);
+
+        $htmlResponse = $this->get('/?village_id=' . $this->tebasKuala->id)->assertOk();
+        $htmlResponse->assertViewHas('verifiedReportsCount', 2);
+        $htmlSystemAlert = $htmlResponse->viewData('systemAlert');
+        $this->assertSame('awas', $htmlSystemAlert['ampd_level']);
+
+        $jsonResponse = $this->getJson('/api/public/map-data?village_id=' . $this->tebasKuala->id)->assertOk();
+        $jsonAlert = $jsonResponse->json('villages.0.system_alert');
+
+        $this->assertSame($htmlSystemAlert['code'], $jsonAlert['code']);
+        $this->assertSame($htmlSystemAlert['ampd_level'], $jsonAlert['ampd_level']);
+        $this->assertSame('awas', $jsonAlert['ampd_level']);
+    }
+
+    public function test_warga_can_revise_report_only_when_memerlukan_perbaikan(): void
+    {
+        Notification::fake();
+        Queue::fake();
+
+        $report = FloodReport::create([
+            'report_code' => 'JS-REV-001',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.221,
+            'longitude' => 109.171,
+            'water_level' => 'selutut',
+            'description' => 'Air di jalan raya.',
+            'status' => FloodReport::STATUS_MENUNGGU,
+        ]);
+
+        // Cannot revise while menunggu_verifikasi
+        $this->actingAs($this->warga)
+            ->get("/laporan-saya/{$report->id}/edit")
+            ->assertForbidden();
+
+        // Operator requests revision with note
+        $this->actingAs($this->operatorTebas)
+            ->patch("/desa/verifikasi/{$report->id}", [
+                'status' => FloodReport::STATUS_PERBAIKAN,
+                'verifier_note' => 'Mohon sebutkan nama dusun dan RT/RW.',
+            ])
+            ->assertRedirect();
+
+        Notification::assertSentTo($this->warga, FloodReportStatusChangedNotification::class);
+
+        // Other warga cannot revise someone else's report
+        $this->actingAs($this->otherWarga)
+            ->get("/laporan-saya/{$report->id}/edit")
+            ->assertForbidden();
+        $this->actingAs($this->otherWarga)
+            ->patch("/laporan-saya/{$report->id}", [
+                'village_id' => $this->tebasKuala->id,
+                'latitude' => 1.221,
+                'longitude' => 109.171,
+                'water_level' => 'sepinggang',
+                'description' => 'Coba ubah laporan orang lain.',
+            ])
+            ->assertForbidden();
+
+        // Owner can open edit form and submit revision
+        $this->actingAs($this->warga)
+            ->get("/laporan-saya/{$report->id}/edit")
+            ->assertOk();
+
+        $this->actingAs($this->warga)
+            ->patch("/laporan-saya/{$report->id}", [
+                'village_id' => $this->tebasKuala->id,
+                'latitude' => 1.222,
+                'longitude' => 109.172,
+                'water_level' => 'sepinggang',
+                'description' => 'Air setinggi pinggang di Dusun Mawar RT 02/RW 01.',
+            ])
+            ->assertRedirect('/laporan-saya');
+
+        $report->refresh();
+        $this->assertSame(FloodReport::STATUS_MENUNGGU, $report->status);
+        $this->assertNull($report->verifier_note);
+        $this->assertSame('Mohon sebutkan nama dusun dan RT/RW.', $report->ai_extracted_json['previous_verifier_note'] ?? null);
+        $this->assertSame('Dusun Mawar', $report->ai_extracted_json['dusun'] ?? null);
+
+        Queue::assertPushed(ExtractCitizenReportJob::class, fn ($job) => $job->floodReportId === $report->id);
+        Notification::assertSentTo($this->operatorTebas, FloodReportSubmittedNotification::class);
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $this->warga->id,
+            'action' => 'revise_report',
+        ]);
+    }
+
+    public function test_selesai_status_and_72h_auto_resolve_command_archive_stale_reports(): void
+    {
+        Notification::fake();
+
+        $freshReport = FloodReport::create([
+            'report_code' => 'JS-ACT-001',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.221,
+            'longitude' => 109.171,
+            'water_level' => 'selutut',
+            'description' => 'Banjir baru terverifikasi.',
+            'status' => FloodReport::STATUS_TERVERIFIKASI,
+            'verified_by' => $this->operatorTebas->id,
+            'verified_at' => now()->subHours(5),
+        ]);
+
+        $staleReport = FloodReport::create([
+            'report_code' => 'JS-OLD-002',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.223,
+            'longitude' => 109.173,
+            'water_level' => 'sedada_plus',
+            'description' => 'Banjir lama lebih dari 72 jam.',
+            'status' => FloodReport::STATUS_TERVERIFIKASI,
+            'verified_by' => $this->operatorTebas->id,
+            'verified_at' => now()->subHours(80),
+        ]);
+        // Force updated_at > 72 hours ago via query builder
+        FloodReport::where('id', $staleReport->id)->update(['updated_at' => now()->subHours(75)]);
+
+        // ActiveOnMap excludes >72h report immediately
+        $activeCodes = FloodReport::activeOnMap()->pluck('report_code')->all();
+        $this->assertContains('JS-ACT-001', $activeCodes);
+        $this->assertNotContains('JS-OLD-002', $activeCodes);
+
+        // Run auto-resolve command
+        $this->artisan('jagesambas:auto-resolve-reports')->assertSuccessful();
+
+        $staleReport->refresh();
+        $this->assertSame(FloodReport::STATUS_SELESAI, $staleReport->status);
+        $this->assertNotNull($staleReport->resolved_at);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'auto_resolve_report',
+        ]);
+
+        // Fresh report remains active until operator marks it selesai
+        $this->assertSame(FloodReport::STATUS_TERVERIFIKASI, $freshReport->fresh()->status);
+
+        $this->actingAs($this->operatorTebas)
+            ->patch("/desa/verifikasi/{$freshReport->id}", [
+                'status' => FloodReport::STATUS_SELESAI,
+                'verifier_note' => 'Air sudah surut sepenuhnya.',
+            ])
+            ->assertRedirect();
+
+        $freshReport->refresh();
+        $this->assertSame(FloodReport::STATUS_SELESAI, $freshReport->status);
+        $this->assertNotNull($freshReport->resolved_at);
+        $this->assertSame($this->operatorTebas->id, $freshReport->resolved_by);
+        $this->assertSame(0, FloodReport::activeOnMap()->count());
+
+        $this->getJson('/api/public/map-data?village_id=' . $this->tebasKuala->id)
+            ->assertOk()
+            ->assertJsonCount(0, 'verified_reports');
+    }
+
+    public function test_bpbd_verify_override_updates_status_records_audit_log_and_notifies_reporter(): void
+    {
+        Notification::fake();
+
+        $report = FloodReport::create([
+            'report_code' => 'JS-OVR-001',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.221,
+            'longitude' => 109.171,
+            'water_level' => 'sepinggang',
+            'description' => 'Laporan menunggu eskalasi BPBD.',
+            'status' => FloodReport::STATUS_MENUNGGU,
+        ]);
+
+        $this->actingAs($this->adminBpbd)
+            ->patch("/bpbd/laporan/{$report->id}/verifikasi", [
+                'status' => FloodReport::STATUS_TERVERIFIKASI,
+                'water_level' => 'sedada_plus',
+                'verifier_note' => 'Dikonfirmasi tim Pusdalops lapangan.',
+            ])
+            ->assertRedirect();
+
+        $report->refresh();
+        $this->assertSame(FloodReport::STATUS_TERVERIFIKASI, $report->status);
+        $this->assertSame('sedada_plus', $report->water_level);
+        $this->assertSame($this->adminBpbd->id, $report->verified_by);
+        $this->assertNotNull($report->verified_at);
+
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $this->adminBpbd->id,
+            'action' => 'bpbd_verify_override',
+        ]);
+
+        Notification::assertSentTo($this->warga, FloodReportStatusChangedNotification::class);
+    }
+
+    public function test_async_extract_citizen_report_job_dispatches_and_preserves_manual_edits(): void
+    {
+        Queue::fake();
+        Notification::fake();
+
+        $this->actingAs($this->warga)->post('/lapor', [
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.221,
+            'longitude' => 109.171,
+            'water_level' => 'selutut',
+            'description' => 'Air menggenangi halaman di Dusun Melati RT 04/RW 02.',
+        ])->assertRedirect('/laporan-saya');
+
+        $report = FloodReport::latest('id')->firstOrFail();
+        Queue::assertPushed(ExtractCitizenReportJob::class, fn ($job) => $job->floodReportId === $report->id);
+
+        // Execute job directly when unreviewed -> updates ai_extracted_json
+        $extractor = app(CitizenReportExtractorService::class);
+        (new ExtractCitizenReportJob($report->id))->handle($extractor);
+        $this->assertSame('Dusun Melati', $report->fresh()->ai_extracted_json['dusun']);
+
+        // Simulate manual operator review changing dusun/rt_rw
+        $report->update([
+            'status' => FloodReport::STATUS_TERVERIFIKASI,
+            'verified_by' => $this->operatorTebas->id,
+            'verified_at' => now(),
+            'ai_extracted_json' => [
+                'dusun' => 'Dusun Koreksi Operator',
+                'rt_rw' => 'RT 09 / RW 03',
+                'tinggi_genangan' => 'Selutut (~45 cm)',
+                'dampak_utama' => 'Permukiman/rumah warga',
+            ],
+        ]);
+
+        // Re-running job must NOT overwrite operator-corrected dusun/rt_rw
+        (new ExtractCitizenReportJob($report->id))->handle($extractor);
+
+        $freshJson = $report->fresh()->ai_extracted_json;
+        $this->assertSame('Dusun Koreksi Operator', $freshJson['dusun']);
+        $this->assertSame('RT 09 / RW 03', $freshJson['rt_rw']);
+    }
+}
