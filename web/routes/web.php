@@ -18,6 +18,9 @@ Route::get('/api/public/map-data', [PublicMapController::class, 'mapData'])
 Route::get('/api/spatial/detect-village', [PublicMapController::class, 'detectVillage'])
     ->middleware('throttle:spatial-detect')
     ->name('spatial.detect-village');
+Route::get('/api/public/village-weather/{village}', [PublicMapController::class, 'villageWeather'])
+    ->middleware('throttle:public-api')
+    ->name('public.village-weather');
 Route::get('/foto-laporan/{floodReport}', [CitizenReportController::class, 'showPhoto'])->name('reports.photo');
 Route::get('/posko-evakuasi', [PublicMapController::class, 'poskoIndex'])->name('posko.index');
 Route::get('/panduan-siaga', [PublicMapController::class, 'panduanIndex'])->name('panduan.index');

@@ -252,4 +252,164 @@
             }
         });
     };
+
+    /**
+     * Posisi cerdas otomatis untuk semua MapLibre Popup (desktop & mobile):
+     * memilih sisi paling luang (atas / bawah / kiri / kanan) dan pan halus bila masih mepet tepi
+     * sehingga pop-up tidak pernah terpotong tepi peta.
+     */
+    function jageSmartPositionPopup(popup, map) {
+        if (!popup || !map || typeof popup.getElement !== 'function' || typeof popup.getLngLat !== 'function') return;
+        var opts = popup.options || {};
+        // Jangan geser peta untuk popup hover ringan (tanpa tombol tutup)
+        if (opts.closeButton === false) return;
+
+        var el = popup.getElement();
+        var lngLat = popup.getLngLat();
+        var container = typeof map.getContainer === 'function' ? map.getContainer() : null;
+        if (!el || !lngLat || !container) return;
+
+        var cRect = container.getBoundingClientRect();
+        var mapW = cRect.width;
+        var mapH = cRect.height;
+        if (!mapW || !mapH) return;
+
+        var pRect = el.getBoundingClientRect();
+        var popW = pRect.width || 240;
+        var popH = pRect.height || 180;
+        var pt = map.project(lngLat);
+        var gap = 22;
+        var pad = 12;
+
+        // Evaluasi 4 sisi utama: bottom (tampil di atas pin), top (di bawah pin), left (di kanan pin), right (di kiri pin)
+        var candidates = [
+            {
+                anchor: 'bottom',
+                left: pt.x - popW / 2 - pad,
+                right: mapW - (pt.x + popW / 2) - pad,
+                top: pt.y - gap - popH - pad,
+                bottom: mapH - (pt.y - gap) - pad
+            },
+            {
+                anchor: 'top',
+                left: pt.x - popW / 2 - pad,
+                right: mapW - (pt.x + popW / 2) - pad,
+                top: pt.y + gap - pad,
+                bottom: mapH - (pt.y + gap + popH) - pad
+            },
+            {
+                anchor: 'left',
+                left: pt.x + gap - pad,
+                right: mapW - (pt.x + gap + popW) - pad,
+                top: pt.y - popH / 2 - pad,
+                bottom: mapH - (pt.y + popH / 2) - pad
+            },
+            {
+                anchor: 'right',
+                left: pt.x - gap - popW - pad,
+                right: mapW - (pt.x - gap) - pad,
+                top: pt.y - popH / 2 - pad,
+                bottom: mapH - (pt.y + popH / 2) - pad
+            }
+        ];
+
+        var best = candidates[0];
+        var bestOverflow = Infinity;
+        var bestMinClear = -Infinity;
+
+        candidates.forEach(function (c) {
+            var overflow = Math.max(0, -c.left) + Math.max(0, -c.right) + Math.max(0, -c.top) + Math.max(0, -c.bottom);
+            var minClear = Math.min(c.left, c.right, c.top, c.bottom);
+            if (overflow < bestOverflow - 1 || (Math.abs(overflow - bestOverflow) <= 1 && minClear > bestMinClear)) {
+                bestOverflow = overflow;
+                bestMinClear = minClear;
+                best = c;
+            }
+        });
+
+        if (!popup.__jageOrigAnchorSaved) {
+            popup.__jageOrigAnchorSaved = true;
+            popup.__jageOrigAnchor = opts.anchor;
+            popup.on('close', function () {
+                if (popup.options) {
+                    popup.options.anchor = popup.__jageOrigAnchor;
+                }
+            });
+        }
+
+        popup.options.anchor = best.anchor;
+        if (typeof popup._update === 'function') {
+            popup._update();
+        }
+
+        // Bila di layar sempit/pojok peta masih sedikit keluar batas, geser peta halus agar 100% terlihat
+        requestAnimationFrame(function () {
+            if (!popup.isOpen || !popup.isOpen()) return;
+            var curEl = popup.getElement();
+            if (!curEl) return;
+            var curRect = curEl.getBoundingClientRect();
+            var curMapRect = container.getBoundingClientRect();
+            var panX = 0;
+            var panY = 0;
+
+            if (curRect.left < curMapRect.left + pad) {
+                panX = curRect.left - (curMapRect.left + pad);
+            } else if (curRect.right > curMapRect.right - pad) {
+                panX = curRect.right - (curMapRect.right - pad);
+            }
+
+            if (curRect.top < curMapRect.top + pad) {
+                panY = curRect.top - (curMapRect.top + pad);
+            } else if (curRect.bottom > curMapRect.bottom - pad) {
+                panY = curRect.bottom - (curMapRect.bottom - pad);
+            }
+
+            if ((Math.abs(panX) > 2 || Math.abs(panY) > 2) && typeof map.panBy === 'function') {
+                map.panBy([panX, panY], { duration: 220 });
+            }
+        });
+    }
+
+    function installSmartPopups() {
+        if (typeof global.maplibregl === 'undefined' || !global.maplibregl.Popup) return;
+        var proto = global.maplibregl.Popup.prototype;
+        if (proto.__jageSmartFitPatched) return;
+        proto.__jageSmartFitPatched = true;
+
+        var origAddTo = proto.addTo;
+        proto.addTo = function (map) {
+            var self = this;
+            var isClickPopup = !self.options || self.options.closeButton !== false;
+            if (isClickPopup && map) {
+                if (map.__jageActiveClickPopup && map.__jageActiveClickPopup !== self) {
+                    try {
+                        map.__jageActiveClickPopup.remove();
+                    } catch (_) {}
+                }
+                map.__jageActiveClickPopup = self;
+                if (!self.__jageSingleGuardBound) {
+                    self.__jageSingleGuardBound = true;
+                    self.on('close', function () {
+                        if (map.__jageActiveClickPopup === self) {
+                            map.__jageActiveClickPopup = null;
+                        }
+                    });
+                }
+            }
+            var res = origAddTo.call(this, map);
+            if (isClickPopup) {
+                requestAnimationFrame(function () {
+                    jageSmartPositionPopup(self, map);
+                });
+            }
+            return res;
+        };
+    }
+
+    global.jageInstallSmartPopups = installSmartPopups;
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', installSmartPopups);
+    } else {
+        installSmartPopups();
+    }
 })(window);

@@ -118,7 +118,7 @@
     </div>
 
     <!-- 3. FILTER TAB FULL-WIDTH -->
-    <div class="bg-white border border-[#5A7A9A]/25 rounded-2xl p-2 shadow-2xs flex flex-wrap items-center gap-1.5 text-xs font-bold">
+    <div class="bg-white border border-[#5A7A9A]/25 rounded-2xl p-2 shadow-2xs flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible text-xs font-bold [&>*]:shrink-0">
         <button type="button" onclick="filterStatus('all')" id="tab-all"
                 class="tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#151C4B] text-white shadow-xs cursor-pointer">
             Semua ({{ $totalReports }})

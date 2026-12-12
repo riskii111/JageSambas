@@ -112,7 +112,7 @@
     </header>
 
     <!-- FILTER STATUS FULL-WIDTH -->
-    <div class="bg-white border border-slate-200/90 rounded-2xl p-2 shadow-2xs flex flex-wrap items-center gap-1.5 text-xs font-bold">
+    <div class="bg-white border border-slate-200/90 rounded-2xl p-2 shadow-2xs flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible text-xs font-bold [&>*]:shrink-0">
         @foreach($filterTabs as $tab)
             @php
                 $isActive = $tab['key'] === null ? !$activeStatus : $activeStatus === $tab['key'];

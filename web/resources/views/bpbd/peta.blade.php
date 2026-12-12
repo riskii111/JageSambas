@@ -8,8 +8,8 @@
 <script src="{{ asset('js/sambas-map-guard.js') }}"></script>
 <style>
     .maplibregl-popup-content {
-        border-radius: 14px !important;
-        padding: 10px 14px !important;
+        border-radius: 18px !important;
+        padding: 14px 16px !important;
         font-family: 'Plus Jakarta Sans', sans-serif !important;
     }
 </style>
@@ -68,7 +68,7 @@
                     <span class="w-2.5 h-2.5 rounded-full bg-[#3A539F] animate-ping"></span>
                     <h2 class="text-sm font-extrabold text-[#1F2C5D]">Peta Spasial Kabupaten Sambas</h2>
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <div class="w-full sm:w-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 sm:flex-wrap sm:overflow-visible [&>*]:shrink-0 text-[11px]">
                     <div class="inline-flex rounded-xl border border-[#C2CCDF] bg-[#F7F9FC] p-0.5 font-bold">
                         <button type="button" data-bpbd-basemap="osm" onclick="setBpbdBasemap('osm')"
                                 class="bpbd-basemap-btn px-2 py-0.5 rounded-lg bg-[#1F2C5D] text-white cursor-pointer transition-colors">
@@ -130,19 +130,25 @@
                 </div>
             </div>
 
-            <!-- Kontainer Peta MapLibre -->
-            <div class="relative w-full h-[520px] rounded-2xl overflow-hidden border border-[#C2CCDF] shadow-inner bg-[#F7F9FC]">
+            <!-- Kontainer Peta MapLibre (Bersih Tanpa Overlay Teks) -->
+            <div class="relative w-full h-[360px] sm:h-[420px] md:h-[460px] rounded-2xl overflow-hidden border border-[#C2CCDF] shadow-inner bg-[#F7F9FC]">
                 <div id="bpbd-map" class="w-full h-full"></div>
-                <div class="absolute top-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-xs border border-[#C2CCDF] shadow-sm text-xs font-bold text-[#1F2C5D] flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-[#3A539F]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
-                    </svg>
-                    <span>Kabupaten Sambas (01.30° N, 109.30° E)</span>
-                </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between text-xs text-[#829FB6] pt-1 gap-2">
-                <div class="flex flex-wrap items-center gap-3.5 text-[#1F2C5D] font-semibold">
+            <!-- Keterangan & Legenda Peta (Di Bawah Peta) -->
+            <div class="bg-[#F7F9FC] border border-[#C2CCDF]/80 rounded-2xl px-3.5 py-2.5 space-y-2 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#C2CCDF]/50">
+                    <span class="inline-flex items-center gap-1.5 font-bold text-[#1F2C5D]">
+                        <svg class="w-3.5 h-3.5 text-[#3A539F] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                        </svg>
+                        <span>Kabupaten Sambas (01.30° N, 109.30° E)</span>
+                    </span>
+                    <a href="{{ route('public.map') }}" target="_blank" class="text-[#3A539F] hover:text-[#1F2C5D] font-bold hover:underline">
+                        Buka Versi Publik &rarr;
+                    </a>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[#1F2C5D] font-semibold">
                     <span class="flex items-center gap-1.5" title="Penanda desa terdampak banjir BPBD 2017–2025">
                         Pin Desa Banjir (<span id="bpbd-legend-flood-villages">124</span>):
                         <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
@@ -173,13 +179,10 @@
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500/80"></span> Rendah</span>
                     </span>
                 </div>
-                <a href="{{ route('public.map') }}" target="_blank" class="text-[#3A539F] hover:text-[#1F2C5D] font-bold hover:underline">
-                    Buka Versi Publik &rarr;
-                </a>
+                <p id="bpbd-legend-note" class="text-[10px] text-[#829FB6]">
+                    Klik titik atau poligon desa untuk memeriksa skor ML, kelas KRB, dan riwayat banjir BPBD 2017–2025.
+                </p>
             </div>
-            <p id="bpbd-legend-note" class="text-[10px] text-[#829FB6]">
-                Klik titik atau poligon desa untuk memeriksa skor ML, kelas KRB, dan riwayat banjir BPBD 2017–2025.
-            </p>
         </div>
 
         <!-- KOLOM KANAN (lg:col-span-4): DAFTAR KECAMATAN & JENDELA PENGENDALIAN -->
@@ -531,6 +534,7 @@
                     const vId = bpbdVillageIdByAdm4[p.code_adm4 || ''] || null;
                     const clickLat = Number(e.lngLat.lat);
                     const clickLng = Number(e.lngLat.lng);
+                    if (typeof SambasMapGuard !== 'undefined' && !SambasMapGuard.isPointInSambas(clickLng, clickLat)) return;
                     const svUrl = window.jageStreetViewUrl(clickLat, clickLng);
                     const gmapsUrl = window.jageGoogleMapsDirUrl(clickLat, clickLng);
                     let yearsArr = [];
@@ -543,24 +547,35 @@
                     const histLine = histCount > 0 ? `${histCount} thn (${yearsArr.join(', ')})` : '0 thn tercatat';
                     const mlScore = p.susceptibility_score !== undefined && p.susceptibility_score !== null ? Number(p.susceptibility_score).toFixed(3) : '-';
                     const detailLink = vId
-                        ? `<a href="/?village_id=${vId}" target="_blank" style="padding:3px 8px;border-radius:8px;background:#1F2C5D;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">Buka di Peta Publik ↗</a>`
+                        ? `<a href="/?village_id=${vId}" target="_blank" class="jage-pop-btn jage-pop-btn--primary">Buka di Peta Publik ↗</a>`
                         : '';
-                    new maplibregl.Popup({ offset: 12 })
+                    new maplibregl.Popup({ offset: 14 })
                         .setLngLat(e.lngLat)
                         .setHTML(`
-                            <div style="font-size:11.5px;line-height:1.45;max-width:255px;color:#1F2C5D;">
-                                <strong style="font-size:13px;">Desa ${escMapHtml(p.desa)}</strong><br>
-                                <span style="color:#64748B;">Kec. ${escMapHtml(p.kecamatan)} · Elev ${p.elevasi_m ?? '-'} m</span>
-                                <hr style="margin:5px 0;border-color:#EEF2F8;">
-                                <div><strong>ML Relatif:</strong> ${escMapHtml(String(p.susceptibility_level || '-').toUpperCase())} (${mlScore})</div>
-                                <div><strong>KRB 2024–28:</strong> Bahaya ${escMapHtml(String(p.krb_bahaya_kelas || '-').toUpperCase())}</div>
-                                <div><strong>Riwayat BPBD:</strong> ${escMapHtml(histLine)}</div>
-                                <div style="font-size:10.5px;color:#0284C7;font-weight:700;margin-top:4px;">📍 Titik klik: ${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</div>
-                                <div style="font-size:9.5px;color:#64748B;margin-top:3px;">Batas desa resmi BIG Skala 1:10.000 (TASWIL 2023 · SRGI 2013).</div>
-                                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
-                                    <a href="${svUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#0284C7;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">👁️ Street View 360° ↗</a>
-                                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">🗺️ Rute Maps ↗</a>
+                            <div class="jage-pop">
+                                <div class="jage-pop-head">
+                                    <p class="jage-pop-title">Desa ${escMapHtml(p.desa)}</p>
+                                    <p class="jage-pop-sub">Kec. ${escMapHtml(p.kecamatan)} · Elevasi ${p.elevasi_m ?? '-'} m</p>
+                                </div>
+                                <div class="jage-pop-stat" style="display:flex;flex-direction:column;gap:4px;">
+                                    <div class="jage-pop-stat-row">
+                                        <span style="color:#64748B;font-weight:600;">Kerawanan ML</span>
+                                        <span style="color:#0F172A;font-weight:800;">${escMapHtml(String(p.susceptibility_level || '-').toUpperCase())} (${mlScore})</span>
+                                    </div>
+                                    <div class="jage-pop-stat-row">
+                                        <span style="color:#64748B;font-weight:600;">KRB 2024–28</span>
+                                        <span style="color:#0F172A;font-weight:700;">Bahaya ${escMapHtml(String(p.krb_bahaya_kelas || '-').toUpperCase())}</span>
+                                    </div>
+                                    <div class="jage-pop-stat-row">
+                                        <span style="color:#64748B;font-weight:600;">Riwayat BPBD</span>
+                                        <span style="color:#0F172A;font-weight:700;">${escMapHtml(histLine)}</span>
+                                    </div>
+                                </div>
+                                <p style="font-size:9.5px;color:#64748B;margin-top:5px;">Titik ${clickLat.toFixed(5)}, ${clickLng.toFixed(5)} · BIG Skala 1:10.000</p>
+                                <div class="jage-pop-actions">
                                     ${detailLink}
+                                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">Rute Maps ↗</a>
+                                    <a href="${svUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">Street View ↗</a>
                                 </div>
                             </div>
                         `)
@@ -580,17 +595,20 @@
 
                     const clickLat = Number(e.lngLat.lat);
                     const clickLng = Number(e.lngLat.lng);
+                    if (typeof SambasMapGuard !== 'undefined' && !SambasMapGuard.isPointInSambas(clickLng, clickLat)) return;
                     const svUrl = window.jageStreetViewUrl(clickLat, clickLng);
                     const gmapsUrl = window.jageGoogleMapsDirUrl(clickLat, clickLng);
-                    new maplibregl.Popup({ offset: 12 })
+                    new maplibregl.Popup({ offset: 14 })
                         .setLngLat(e.lngLat)
                         .setHTML(`
-                            <div style="font-size:11.5px;line-height:1.45;max-width:240px;color:#1F2C5D;">
-                                <strong style="font-size:12.5px;">Titik Pilihan di Peta</strong><br>
-                                <span style="color:#0284C7;font-weight:700;font-size:10.5px;">📍 ${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</span>
-                                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
-                                    <a href="${svUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#0284C7;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">👁️ Street View 360° ↗</a>
-                                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">🗺️ Rute Maps ↗</a>
+                            <div class="jage-pop">
+                                <div class="jage-pop-head">
+                                    <p class="jage-pop-title">Titik Pilihan di Peta</p>
+                                    <p class="jage-pop-sub" style="font-family:monospace;">${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</p>
+                                </div>
+                                <div class="jage-pop-actions">
+                                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">Rute Maps ↗</a>
+                                    <a href="${svUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">Street View ↗</a>
                                 </div>
                             </div>
                         `)
@@ -632,6 +650,9 @@
                         bpbdVillageHoverPopup.remove();
                     });
                     map.on('click', 'bpbd-village-points-circle', (e) => {
+                        if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest('.maplibregl-marker, .maplibregl-popup')) {
+                            return;
+                        }
                         const f = e.features && e.features[0];
                         if (!f) return;
                         const p = f.properties;
@@ -641,17 +662,28 @@
                         new maplibregl.Popup({ offset: 16 })
                             .setLngLat(coords)
                             .setHTML(`
-                                <div style="font-size:11.5px;line-height:1.45;color:#1F2C5D;">
-                                    <strong style="font-size:13px;">Desa ${escMapHtml(p.name)}</strong><br>
-                                    <span style="color:#64748B;">Kec. ${escMapHtml(p.district)}, Sambas</span>
-                                    <hr style="margin:5px 0;border-color:#EEF2F8;">
-                                    <div><strong>Kategori Banjir:</strong> ${window.jageFloodCategoryLabel(p.hist_count)}</div>
-                                    <div><strong>Kerawanan ML:</strong> ${escMapHtml(String(p.ml).toUpperCase())} (${escMapHtml(p.score)})</div>
-                                    <div><strong>Status Resmi:</strong> ${escMapHtml(p.official_status)}</div>
-                                    <div style="font-size:10px;color:#64748B;margin-top:3px;">Penanda desa terdampak banjir (Rekap BPBD 2017–2025).</div>
-                                    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
-                                        <a href="/?village_id=${p.id}" target="_blank" style="padding:3px 8px;border-radius:8px;background:#1F2C5D;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">Peta Publik ↗</a>
-                                        <a href="${svUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#0284C7;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">👁️ Street View ↗</a>
+                                <div class="jage-pop">
+                                    <div class="jage-pop-head">
+                                        <p class="jage-pop-title">Desa ${escMapHtml(p.name)}</p>
+                                        <p class="jage-pop-sub">Kec. ${escMapHtml(p.district)}, Sambas</p>
+                                    </div>
+                                    <div class="jage-pop-stat" style="display:flex;flex-direction:column;gap:4px;">
+                                        <div class="jage-pop-stat-row">
+                                            <span style="color:#64748B;font-weight:600;">Riwayat</span>
+                                            <span style="color:#0F172A;font-weight:700;text-align:right;">${window.jageFloodCategoryLabel(p.hist_count)}</span>
+                                        </div>
+                                        <div class="jage-pop-stat-row">
+                                            <span style="color:#64748B;font-weight:600;">Kerawanan ML</span>
+                                            <span style="color:#0F172A;font-weight:800;">${escMapHtml(String(p.ml).toUpperCase())} (${escMapHtml(p.score)})</span>
+                                        </div>
+                                        <div class="jage-pop-stat-row">
+                                            <span style="color:#64748B;font-weight:600;">Status Resmi</span>
+                                            <span style="color:#0F172A;font-weight:700;">${escMapHtml(p.official_status)}</span>
+                                        </div>
+                                    </div>
+                                    <div class="jage-pop-actions">
+                                        <a href="/?village_id=${p.id}" target="_blank" class="jage-pop-btn jage-pop-btn--gmaps">Peta Publik ↗</a>
+                                        <a href="${svUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">Street View ↗</a>
                                     </div>
                                 </div>
                             `)
@@ -801,20 +833,30 @@
             if (!p.lat || !p.lng) return;
             const gmapsHref = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving`;
             const badgeOfficial = p.is_official
-                ? `<span style="display:inline-block;margin-bottom:3px;padding:1px 6px;border-radius:6px;background:#1F2C5D;color:#fff;font-size:10px;font-weight:700;">Resmi Renkon BPBD</span><br>`
+                ? `<span class="jage-pop-badge jage-pop-badge--official">Resmi Renkon BPBD</span>`
                 : '';
+            const occ = Number(p.occupancy || 0);
+            const cap = Math.max(1, Number(p.capacity || 0));
+            const pct = Math.min(100, Math.round((occ / cap) * 100));
             const m = new maplibregl.Marker({ color: '#0284C7' })
                 .setLngLat([p.lng, p.lat])
                 .setPopup(new maplibregl.Popup({ offset: 16 }).setHTML(`
-                    <div style="font-size:11.5px;line-height:1.45;">
-                        ${badgeOfficial}
-                        <strong style="color:#1F2C5D;">${escMapHtml(p.name)}</strong><br>
-                        <span style="color:#0284C7;font-weight:700;">${escMapHtml(p.category)} · ${escMapHtml(p.status)}</span><br>
-                        <span style="color:#475569;">Desa ${escMapHtml(p.village)}, Kec. ${escMapHtml(p.district)}</span><br>
-                        <span style="color:#1F2C5D;font-weight:700;">Kapasitas: ${p.occupancy}/${p.capacity} Jiwa</span><br>
-                        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">
-                            <a href="${gmapsHref}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">Google Maps ↗</a>
-                            <a href="${window.jageStreetViewUrl(p.lat, p.lng)}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#1F2C5D;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">👁️ Street View ↗</a>
+                    <div class="jage-pop">
+                        <div class="jage-pop-head">
+                            ${badgeOfficial}
+                            <p class="jage-pop-title">${escMapHtml(p.name)}</p>
+                            <p class="jage-pop-sub">Desa ${escMapHtml(p.village)}, Kec. ${escMapHtml(p.district)} · ${escMapHtml(p.status)}</p>
+                        </div>
+                        <div class="jage-pop-stat">
+                            <div class="jage-pop-stat-row">
+                                <span style="color:#64748B;font-weight:600;">Kapasitas</span>
+                                <span style="color:#0284C7;font-weight:800;">${occ}/${p.capacity} Jiwa</span>
+                            </div>
+                            <div class="jage-pop-bar"><span style="width:${pct}%;"></span></div>
+                        </div>
+                        <div class="jage-pop-actions">
+                            <a href="${gmapsHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">Google Maps ↗</a>
+                            <a href="${window.jageStreetViewUrl(p.lat, p.lng)}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">Street View ↗</a>
                         </div>
                     </div>
                 `))

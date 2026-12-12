@@ -54,10 +54,32 @@ class PublicMapController extends Controller
         $districtWeatherMap = $this->bmkg->resolveCurrentDistrictWeatherMap();
         $villageWeatherMap = $this->mapCache->getLatestWeatherByVillage();
         $weatherMeta = $selectedVillage ? ($districtWeatherMap[$selectedVillage->district_id] ?? ($villageWeatherMap[$selectedVillage->id] ?? null)) : null;
+        $realtimeForecast = $selectedVillage ? $this->bmkg->getRealtimeVillageForecast($selectedVillage) : null;
 
         if ($selectedVillage) {
-            $wArr = $villageWeatherMap[$selectedVillage->id] ?? ($districtWeatherMap[$selectedVillage->district_id] ?? null);
-            $selectedVillage->setRelation('latestWeather', $wArr ? new WeatherObservation($wArr) : null);
+            if (! empty($realtimeForecast['is_live']) && ! empty($realtimeForecast['current'])) {
+                $cur = $realtimeForecast['current'];
+                $selectedVillage->setRelation('latestWeather', new WeatherObservation([
+                    'weather_condition' => $cur['weather_condition'],
+                    'rainfall_mm' => $cur['rainfall_mm'],
+                    'temperature_c' => $cur['temperature_c'],
+                    'humidity_pct' => $cur['humidity_pct'],
+                    'source' => $realtimeForecast['source'],
+                ]));
+                $weatherMeta = [
+                    'weather_condition' => $cur['weather_condition'],
+                    'rainfall_mm' => $cur['rainfall_mm'],
+                    'temperature_c' => $cur['temperature_c'],
+                    'humidity_pct' => $cur['humidity_pct'],
+                    'forecast_time_wib' => $cur['forecast_time_wib'],
+                    'fetched_at_wib' => $realtimeForecast['fetched_at_wib'],
+                    'source' => $realtimeForecast['source'],
+                    'is_stale' => false,
+                ];
+            } else {
+                $wArr = $villageWeatherMap[$selectedVillage->id] ?? ($districtWeatherMap[$selectedVillage->district_id] ?? null);
+                $selectedVillage->setRelation('latestWeather', $wArr ? new WeatherObservation($wArr) : null);
+            }
         }
 
         $upstreamHeavySummary = $this->mapCache->resolveUpstreamHeavySummary($districts, $districtWeatherMap);
@@ -114,6 +136,7 @@ class PublicMapController extends Controller
             'evacuationGuidance' => $evacuationGuidance,
             'upstreamHeavySummary' => $upstreamHeavySummary,
             'weatherMeta' => $weatherMeta,
+            'realtimeForecast' => $realtimeForecast,
             'kalbarNowcast' => $kalbarNowcast,
             'coastalTide' => $coastalTide,
             'bwskHydrology' => $bwskHydrology,
@@ -310,6 +333,23 @@ class PublicMapController extends Controller
             'village_name' => $village->name,
             'district_id' => $village->district_id,
             'district_name' => $village->district?->name,
+        ]);
+    }
+
+    /**
+     * Prakiraan cuaca real-time hari ini untuk 1 desa (BMKG per ADM4, cached 30 menit).
+     */
+    public function villageWeather(Village $village): JsonResponse
+    {
+        $forecast = $this->bmkg->getRealtimeVillageForecast($village);
+
+        return response()->json([
+            'village_id' => $village->id,
+            'village_name' => $village->name,
+            'is_live' => (bool) ($forecast['is_live'] ?? false),
+            'fetched_at_wib' => $forecast['fetched_at_wib'] ?? null,
+            'current' => $forecast['current'] ?? null,
+            'today_slots' => $forecast['today_slots'] ?? [],
         ]);
     }
 

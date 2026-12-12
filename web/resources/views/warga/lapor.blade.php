@@ -8,8 +8,8 @@
 <script src="{{ asset('js/sambas-map-guard.js') }}"></script>
 <style>
     .maplibregl-popup-content {
-        border-radius: 14px !important;
-        padding: 10px 14px !important;
+        border-radius: 18px !important;
+        padding: 14px 16px !important;
         font-family: 'Plus Jakarta Sans', sans-serif !important;
     }
     .lapor-hover-popup,
@@ -304,15 +304,15 @@
                     </button>
                 </div>
 
-                <!-- Kotak Peta Mini (Tinggi 260px, rounded-2xl) -->
+                <!-- Kotak Peta Mini (Bersih Tanpa Overlay Teks di Dalam Peta) -->
                 <div class="rounded-2xl overflow-hidden border border-[#5A7A9A]/25 shadow-inner relative h-[260px]">
                     <div id="mini-map" class="w-full h-full"></div>
-                    
-                    <!-- Floating Coordinates Overlay -->
-                    <div class="absolute bottom-2 left-2 right-2 bg-white/95 backdrop-blur-xs border border-[#5A7A9A]/30 rounded-xl px-2.5 py-1.5 shadow-sm flex items-center justify-between text-[10px] font-mono font-bold text-[#151C4B] z-10 pointer-events-none">
-                        <span>Lat: <span id="preview-lat" class="text-[#5A7A9A]">{{ old('latitude', $defaultLatStr) }}</span></span>
-                        <span>Lng: <span id="preview-lng" class="text-[#5A7A9A]">{{ old('longitude', $defaultLngStr) }}</span></span>
-                    </div>
+                </div>
+
+                <!-- Bar Koordinat Aktif (Di Bawah Peta agar Tidak Menutupi Peta di Mobile) -->
+                <div class="bg-[#EFF0F0]/75 border border-[#5A7A9A]/25 rounded-xl px-3 py-1.5 flex items-center justify-between text-[10px] font-mono font-bold text-[#151C4B]">
+                    <span>Lat: <span id="preview-lat" class="text-[#5A7A9A]">{{ old('latitude', $defaultLatStr) }}</span></span>
+                    <span>Lng: <span id="preview-lng" class="text-[#5A7A9A]">{{ old('longitude', $defaultLngStr) }}</span></span>
                 </div>
 
                 <!-- Aksi Cek Lokasi Terpilih (Street View 360° & Rute Google Maps) -->
@@ -1027,15 +1027,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (poskoCntEl) poskoCntEl.textContent = String(posts.length);
                 posts.forEach(p => {
                     const gmapsHref = `https://www.google.com/maps/dir/?api=1&destination=${p.latitude},${p.longitude}&travelmode=driving`;
+                    const occ = Number(p.occupancy || 0);
+                    const cap = Math.max(1, Number(p.capacity || 0));
+                    const pct = Math.min(100, Math.round((occ / cap) * 100));
                     const m = new maplibregl.Marker({ color: '#0284C7' })
                         .setLngLat([p.longitude, p.latitude])
                         .setPopup(new maplibregl.Popup({ offset: 18 }).setHTML(`
-                            <div style="font-size:11.5px;line-height:1.45;">
-                                <strong style="color:#151C4B;">Posko: ${escLaporHtml(p.name)}</strong><br>
-                                <span style="color:#0284C7;font-weight:700;">Kapasitas: ${p.occupancy}/${p.capacity} Jiwa</span><br>
-                                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">
-                                    <a href="${gmapsHref}" target="_blank" rel="noopener noreferrer" style="padding:3px 7px;border-radius:7px;background:#059669;color:#fff;font-weight:700;font-size:10px;text-decoration:none;">Google Maps ↗</a>
-                                    <a href="${window.jageStreetViewUrl(p.latitude, p.longitude)}" target="_blank" rel="noopener noreferrer" style="padding:3px 7px;border-radius:7px;background:#151C4B;color:#fff;font-weight:700;font-size:10px;text-decoration:none;">👁️ Street View ↗</a>
+                            <div class="jage-pop">
+                                <div class="jage-pop-head">
+                                    <p class="jage-pop-title">${escLaporHtml(p.name)}</p>
+                                </div>
+                                <div class="jage-pop-stat">
+                                    <div class="jage-pop-stat-row">
+                                        <span style="color:#64748B;font-weight:600;">Kapasitas</span>
+                                        <span style="color:#0284C7;font-weight:800;">${occ}/${p.capacity} Jiwa</span>
+                                    </div>
+                                    <div class="jage-pop-bar"><span style="width:${pct}%;"></span></div>
+                                </div>
+                                <div class="jage-pop-actions">
+                                    <a href="${gmapsHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">Google Maps ↗</a>
+                                    <a href="${window.jageStreetViewUrl(p.latitude, p.longitude)}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">Street View ↗</a>
                                 </div>
                             </div>
                         `))
