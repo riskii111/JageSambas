@@ -19,7 +19,7 @@
     <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <link rel="stylesheet" href="{{ asset('css/native-polish.css') }}?v={{ @filemtime(public_path('css/native-polish.css')) ?: 1 }}">
-    <script src="{{ asset('js/jagesambas-map-helpers.js') }}"></script>
+    <script src="{{ asset('js/jagesambas-map-helpers.js') }}?v={{ @filemtime(public_path('js/jagesambas-map-helpers.js')) ?: 1 }}"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -53,6 +53,14 @@
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
         /* Transisi halus sidebar & Dimensi Presisi Sesuai Permintaan Kak Dea */
         #main-sidebar {
@@ -155,6 +163,112 @@
                 transform: translateY(-50%) translateX(0) scale(1);
             }
         }
+
+        /* ======================================================== */
+        /* DESAIN POPUP MAPLIBRE MODERN (BERLAKU DI SEMUA PETA)     */
+        /* ======================================================== */
+        .maplibregl-popup {
+            z-index: 25 !important;
+        }
+        .maplibregl-popup-content {
+            border-radius: 18px !important;
+            padding: 14px 16px !important;
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+            background: rgba(255, 255, 255, 0.98) !important;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(148, 163, 184, 0.32) !important;
+            box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.24), 0 4px 12px -2px rgba(15, 23, 42, 0.08) !important;
+            min-width: 224px;
+            max-width: min(296px, 84vw);
+            color: #0F172A;
+            animation: jagePopupIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .maplibregl-popup.lapor-hover-popup .maplibregl-popup-content {
+            min-width: 0;
+            padding: 8px 11px !important;
+            border-radius: 12px !important;
+            box-shadow: 0 10px 22px -8px rgba(15, 23, 42, 0.22) !important;
+        }
+        .maplibregl-popup-close-button {
+            top: 10px !important;
+            right: 10px !important;
+            width: 26px !important;
+            height: 26px !important;
+            border-radius: 9999px !important;
+            background: #F1F5F9 !important;
+            color: #475569 !important;
+            font-size: 17px !important;
+            font-weight: 600 !important;
+            line-height: 1 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 0 1px 0 !important;
+            border: 1px solid rgba(148, 163, 184, 0.3) !important;
+            transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease !important;
+            outline: none !important;
+            cursor: pointer !important;
+        }
+        .maplibregl-popup-close-button:hover {
+            background: #E2E8F0 !important;
+            color: #0F172A !important;
+            transform: scale(1.06);
+        }
+        .maplibregl-popup-close-button:active {
+            transform: scale(0.95);
+        }
+        .maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+            border-top-color: #FFFFFF !important;
+        }
+        .maplibregl-popup-anchor-top .maplibregl-popup-tip {
+            border-bottom-color: #FFFFFF !important;
+        }
+        .maplibregl-popup-anchor-left .maplibregl-popup-tip {
+            border-right-color: #FFFFFF !important;
+        }
+        .maplibregl-popup-anchor-right .maplibregl-popup-tip {
+            border-left-color: #FFFFFF !important;
+        }
+        @keyframes jagePopupIn {
+            from { opacity: 0; transform: translateY(4px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .jage-pop { font-size: 11.5px; line-height: 1.4; color: #0F172A; }
+        .jage-pop-head { padding-right: 28px; }
+        .jage-pop-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 8px; border-radius: 9999px;
+            font-size: 9.5px; font-weight: 800; letter-spacing: 0.02em;
+            margin-bottom: 4px;
+        }
+        .jage-pop-badge--official { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+        .jage-pop-badge--flood { background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE; }
+        .jage-pop-badge--district { background: #EEF2FF; color: #1F2C5D; border: 1px solid #C7D2FE; }
+        .jage-pop-badge--pda { background: #F0FDFA; color: #0F766E; border: 1px solid #99F6E4; }
+        .jage-pop-title { font-size: 13px; font-weight: 800; color: #0F172A; line-height: 1.28; margin: 0; }
+        .jage-pop-sub { font-size: 10.5px; color: #64748B; margin-top: 2px; font-weight: 500; }
+        .jage-pop-stat {
+            margin-top: 7px; padding: 7px 9px; border-radius: 11px;
+            background: #F8FAFC; border: 1px solid #E2E8F0;
+        }
+        .jage-pop-stat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10.5px; }
+        .jage-pop-bar { margin-top: 5px; height: 4px; width: 100%; border-radius: 9999px; background: #E2E8F0; overflow: hidden; }
+        .jage-pop-bar > span { display: block; height: 100%; border-radius: 9999px; background: linear-gradient(90deg, #0284C7, #38BDF8); }
+        .jage-pop-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+        .jage-pop-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+            padding: 6px 9px; border-radius: 9px; font-size: 10.5px; font-weight: 700;
+            text-decoration: none; border: 1px solid transparent; cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+            white-space: nowrap;
+        }
+        .jage-pop-btn:active { transform: scale(0.97); }
+        .jage-pop-btn--primary { grid-column: 1 / -1; background: #0F5E83; color: #FFFFFF; }
+        .jage-pop-btn--primary:hover { background: #0A3C55; }
+        .jage-pop-btn--gmaps { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+        .jage-pop-btn--gmaps:hover { background: #D1FAE5; }
+        .jage-pop-btn--sv { background: #F1F5F9; color: #1E293B; border-color: #CBD5E1; }
+        .jage-pop-btn--sv:hover { background: #E2E8F0; }
 
         /* ======================================================== */
         /* PALET WARNA KHUSUS PENGGUNA GUEST (SKY BLUE / НЕБО: #04202E, #0A3C55, #0F5E83, #1786B4, #4FB3DA, #98D5EE, #E1F2FA) */
@@ -403,7 +517,7 @@
             </nav>
 
             <!-- Sisi Kanan: Tombol CTA "Lapor Banjir" & "Masuk" / "Daftar" -->
-            <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 whitespace-nowrap">
                 <!-- CTA "Lapor Banjir" -->
                 <button type="button" 
                         onclick="bukaModalGuest()" 
@@ -416,13 +530,13 @@
 
                 <!-- Tombol Masuk -->
                 <a href="{{ route('login') }}" 
-                   class="inline-flex items-center justify-center px-3 py-2 rounded-xl border text-xs font-extrabold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#98D5EE]/60 whitespace-nowrap {{ request()->routeIs('login') ? 'bg-[#E1F2FA] text-[#04202E] border-[#E1F2FA] shadow-sm' : 'bg-[#0A3C55]/90 text-[#E1F2FA] border-[#98D5EE]/45 hover:bg-[#1786B4] hover:text-white hover:border-[#98D5EE] hover:shadow-sm' }}">
+                   class="inline-flex items-center justify-center px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-[11px] sm:text-xs font-extrabold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#98D5EE]/60 whitespace-nowrap {{ request()->routeIs('login') ? 'bg-[#E1F2FA] text-[#04202E] border-[#E1F2FA] shadow-sm' : 'bg-[#0A3C55]/90 text-[#E1F2FA] border-[#98D5EE]/45 hover:bg-[#1786B4] hover:text-white hover:border-[#98D5EE] hover:shadow-sm' }}">
                     Masuk
                 </a>
 
                 <!-- Tombol Daftar -->
                 <a href="{{ route('register') }}" 
-                   class="hidden sm:inline-flex items-center justify-center px-3 py-2 rounded-xl border text-xs transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#98D5EE]/60 whitespace-nowrap {{ request()->routeIs('register') ? 'bg-[#E1F2FA] text-[#04202E] border-[#E1F2FA] font-extrabold shadow-sm' : 'bg-white/15 text-[#E1F2FA] border-[#98D5EE]/40 font-bold hover:bg-[#E1F2FA] hover:text-[#04202E] hover:border-[#E1F2FA] hover:shadow-sm' }}">
+                   class="inline-flex items-center justify-center px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-[11px] sm:text-xs transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#98D5EE]/60 whitespace-nowrap {{ request()->routeIs('register') ? 'bg-[#E1F2FA] text-[#04202E] border-[#E1F2FA] font-extrabold shadow-sm' : 'bg-white/15 text-[#E1F2FA] border-[#98D5EE]/40 font-bold hover:bg-[#E1F2FA] hover:text-[#04202E] hover:border-[#E1F2FA] hover:shadow-sm' }}">
                     Daftar
                 </a>
             </div>
@@ -876,19 +990,13 @@
                     <span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
                 @endif
             </a>
-            <a href="{{ route('profile.edit') }}"
-               class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors {{ request()->routeIs('profile.*') ? 'ring-1 ring-white/70 bg-white/20' : '' }}"
-               title="Profil & Sandi">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                </svg>
-            </a>
+            @include('components.profile-badge')
         </div>
     </header>
     @endauth
 
     <!-- AREA KONTEN UTAMA: MELEBAR PENUH DI DESKTOP PADA MODE GUEST (TANPA SIDEBAR) -->
-    <main class="{{ auth()->check() ? 'flex-1 flex flex-col min-w-0 space-y-4 pb-20 md:pb-0' : 'flex-1 flex flex-col min-w-0 px-3 md:px-5 py-4 space-y-4 pb-20 lg:pb-6 w-full' }}">
+    <main class="{{ auth()->check() ? 'flex-1 flex flex-col min-w-0 space-y-4 pb-28 md:pb-6' : 'flex-1 flex flex-col min-w-0 px-3 md:px-5 py-4 space-y-4 pb-28 lg:pb-6 w-full' }}">
         
         @if(session('success'))
             <div class="rounded-2xl bg-[#E3EED4] border border-[#AEC3B0] text-[#0F2A1D] px-4 py-3 text-sm font-semibold shadow-sm flex items-center justify-between">
@@ -921,7 +1029,7 @@
     @auth
         @if(auth()->user()->isWarga())
         <!-- MODE WARGA: PALET NOGUCHI BLUE (#151C4B, #5A7A9A, #69BFEF, #EFF0F0) -->
-        <nav class="native-bottom-nav md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#69BFEF]/25 shadow-2xl z-50 flex items-center justify-around px-2 select-none"
+        <nav class="native-bottom-nav md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#69BFEF]/25 shadow-2xl z-50 flex items-center justify-around px-1.5 select-none"
              style="background: linear-gradient(180deg, #151C4B 0%, #0E1438 100%);">
             <!-- 1. Peta -->
             <a href="{{ route('public.map') }}" 
@@ -932,24 +1040,24 @@
                 <span class="text-[10px] mt-0.5">Peta</span>
             </a>
 
-            <!-- 2. + Lapor (Tombol Tengah Menonjol & Terapung) -->
-            <a href="{{ route('warga.lapor') }}" 
-               class="-mt-5 flex flex-col items-center group relative z-10 px-2">
-                <div class="w-12 h-12 rounded-full bg-[#5A7A9A] border-2 border-[#69BFEF] text-white shadow-xl flex items-center justify-center transition-all duration-200 group-hover:scale-105 group-hover:bg-[#69BFEF] group-hover:text-[#151C4B] active:scale-95">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
-                    </svg>
-                </div>
-                <span class="text-[10px] font-extrabold text-[#EFF0F0] mt-0.5 tracking-tight">+ Lapor</span>
-            </a>
-
-            <!-- 3. Riwayat -->
+            <!-- 2. Riwayat -->
             <a href="{{ route('warga.laporan-saya') }}" 
                class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('warga.laporan-saya') ? 'text-[#69BFEF] font-bold' : 'text-[#EFF0F0]/75 hover:text-white' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
                 </svg>
                 <span class="text-[10px] mt-0.5">Riwayat</span>
+            </a>
+
+            <!-- 3. + Lapor (Tombol Tengah Menonjol & Terapung) -->
+            <a href="{{ route('warga.lapor') }}" 
+               class="-mt-5 flex flex-col items-center group relative z-10 px-1.5 shrink-0">
+                <div class="w-12 h-12 rounded-full bg-[#5A7A9A] border-2 border-[#69BFEF] text-white shadow-xl flex items-center justify-center transition-all duration-200 group-hover:scale-105 group-hover:bg-[#69BFEF] group-hover:text-[#151C4B] active:scale-95">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                    </svg>
+                </div>
+                <span class="text-[10px] font-extrabold text-[#EFF0F0] mt-0.5 tracking-tight">+ Lapor</span>
             </a>
 
             <!-- 4. Posko -->
@@ -959,6 +1067,15 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
                 <span class="text-[10px] mt-0.5">Posko</span>
+            </a>
+
+            <!-- 5. Panduan -->
+            <a href="{{ route('panduan.index') }}" 
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('panduan.index') ? 'text-[#69BFEF] font-bold' : 'text-[#EFF0F0]/75 hover:text-white' }}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                </svg>
+                <span class="text-[10px] mt-0.5">Panduan</span>
             </a>
         </nav>
         @elseif(auth()->user()->isOperatorDesa())
@@ -1321,7 +1438,9 @@
     </div>
     @endauth
 
-    @include('components.bpbd-assistant-widget')
+    @unless(request()->routeIs('login', 'register', 'otp.show', 'password.request', 'password.reset'))
+        @include('components.bpbd-assistant-widget')
+    @endunless
 
     <!-- SCRIPT EXPANDABLE SIDEBAR, PROFIL & GUEST MODAL -->
     <script>
