@@ -8,9 +8,26 @@
 <script src="{{ asset('js/sambas-map-guard.js') }}"></script>
 <style>
     .maplibregl-popup-content {
-        border-radius: 14px !important;
-        padding: 10px 14px !important;
+        border-radius: 18px !important;
+        padding: 14px 16px !important;
         font-family: 'Plus Jakarta Sans', sans-serif !important;
+    }
+    .lapor-hover-popup,
+    .lapor-hover-popup * {
+        pointer-events: none !important;
+    }
+    #mini-map .maplibregl-canvas {
+        cursor: crosshair;
+    }
+    #mini-map.is-dragging .maplibregl-canvas {
+        cursor: grabbing;
+    }
+    @keyframes coordFlash {
+        0% { box-shadow: 0 0 0 3px rgba(105, 191, 239, 0.55); border-color: #151C4B; background-color: #F0F9FF; }
+        100% { box-shadow: 0 0 0 0 rgba(105, 191, 239, 0); }
+    }
+    .coord-updated-flash {
+        animation: coordFlash 0.65s ease-out;
     }
 </style>
 @endpush
@@ -59,6 +76,7 @@
                     'selected' => old('village_id'),
                     'required' => true,
                     'theme' => 'warga',
+                    'onSelect' => 'onLaporVillageSelected',
                     'placeholder' => 'Cari nama desa di Kabupaten Sambas...',
                 ])
             </div>
@@ -83,15 +101,19 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="lat-input" class="block text-[11px] font-bold text-[#5A7A9A] mb-1">Latitude GPS</label>
-                        <input id="lat-input" type="text" inputmode="decimal" name="latitude" value="{{ old('latitude', $defaultLatStr) }}" required 
+                        <input id="lat-input" type="text" inputmode="decimal" name="latitude" value="{{ old('latitude', $defaultLatStr) }}" required placeholder="Contoh: 1.419448"
                                class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs font-mono font-semibold bg-white text-[#151C4B] hover:border-[#69BFEF] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 transition-all outline-none">
                     </div>
                     <div>
                         <label for="lng-input" class="block text-[11px] font-bold text-[#5A7A9A] mb-1">Longitude GPS</label>
-                        <input id="lng-input" type="text" inputmode="decimal" name="longitude" value="{{ old('longitude', $defaultLngStr) }}" required 
+                        <input id="lng-input" type="text" inputmode="decimal" name="longitude" value="{{ old('longitude', $defaultLngStr) }}" required placeholder="Contoh: 109.306989"
                                class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs font-mono font-semibold bg-white text-[#151C4B] hover:border-[#69BFEF] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 transition-all outline-none">
                     </div>
                 </div>
+
+                <p class="text-[10px] text-[#5A7A9A] leading-relaxed">
+                    Klik titik pada peta, geser pin merah, gunakan GPS otomatis, atau ketik/tempel koordinat manual (mis. dari Google Maps).
+                </p>
 
                 <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
                     <button type="button" 
@@ -274,7 +296,7 @@
                     </button>
                 </div>
 
-                <!-- Kotak Peta Mini (Tinggi 260px, rounded-2xl) -->
+                <!-- Kotak Peta Mini (Bersih Tanpa Overlay Teks di Dalam Peta) -->
                 <div class="rounded-2xl overflow-hidden border border-[#5A7A9A]/25 shadow-inner relative h-[260px]">
                     <div id="mini-map" class="w-full h-full"></div>
                 </div>
@@ -423,6 +445,11 @@ let miniMap = null;
 let reportMarker = null;
 let lastValidLat = 1.2195;
 let lastValidLng = 109.1705;
+let laporDetectSeq = 0;
+let lastMapPickAt = 0;
+let lastVillageSelectionKey = '';
+let laporDesaGeoJson = null;
+let laporSelectedAdm4 = '';
 const laporFloodMarkers = [];
 const laporPoskoMarkers = [];
 const laporRasterBounds = @json($rasterBounds);
@@ -527,24 +554,72 @@ function syncUserAvatar() {
     }
 }
 
+function parseCoordValue(raw) {
+    if (raw === null || raw === undefined) return NaN;
+    const cleaned = String(raw).trim().replace(',', '.');
+    if (cleaned === '' || !/^-?\d+(\.\d+)?$/.test(cleaned)) return NaN;
+    const num = Number(cleaned);
+    return Number.isFinite(num) ? num : NaN;
+}
+
+function flashCoordInputs() {
+    ['lat-input', 'lng-input'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('coord-updated-flash');
+        void el.offsetWidth;
+        el.classList.add('coord-updated-flash');
+    });
+}
+
+function highlightSelectedVillageOnMap(adm4Code, villageName) {
+    laporSelectedAdm4 = String(adm4Code || '').trim();
+    if (!miniMap || !miniMap.getLayer('lapor-selected-desa-outline')) return;
+
+    if (laporSelectedAdm4) {
+        miniMap.setFilter('lapor-selected-desa-outline', ['==', ['get', 'code_adm4'], laporSelectedAdm4]);
+        if (miniMap.getLayer('lapor-selected-desa-fill')) {
+            miniMap.setFilter('lapor-selected-desa-fill', ['==', ['get', 'code_adm4'], laporSelectedAdm4]);
+        }
+    } else if (villageName) {
+        miniMap.setFilter('lapor-selected-desa-outline', ['==', ['get', 'desa'], String(villageName)]);
+        if (miniMap.getLayer('lapor-selected-desa-fill')) {
+            miniMap.setFilter('lapor-selected-desa-fill', ['==', ['get', 'desa'], String(villageName)]);
+        }
+    } else {
+        miniMap.setFilter('lapor-selected-desa-outline', ['==', ['get', 'code_adm4'], '__none__']);
+        if (miniMap.getLayer('lapor-selected-desa-fill')) {
+            miniMap.setFilter('lapor-selected-desa-fill', ['==', ['get', 'code_adm4'], '__none__']);
+        }
+    }
+}
+
 // Update Nilai Koordinat di Input & Tampilan Preview
-function updateCoords(lat, lng, fly = false) {
+function updateCoords(lat, lng, fly = false, opts = {}) {
     const numLat = Number(lat);
     const numLng = Number(lng);
+    const preserveInput = Boolean(opts.preserveInput);
+    const silentOutside = Boolean(opts.silentOutside);
+    const shouldFlash = Boolean(opts.flash);
     const latInput = document.getElementById('lat-input');
     const lngInput = document.getElementById('lng-input');
     const pLat = document.getElementById('preview-lat');
     const pLng = document.getElementById('preview-lng');
 
-    if (!SambasMapGuard.isPointInSambas(numLng, numLat)) {
-        const fallbackLat = Number(lastValidLat).toFixed(6);
-        const fallbackLng = Number(lastValidLng).toFixed(6);
-        if (latInput) latInput.value = fallbackLat;
-        if (lngInput) lngInput.value = fallbackLng;
-        if (pLat) pLat.textContent = fallbackLat;
-        if (pLng) pLng.textContent = fallbackLng;
-        if (reportMarker) reportMarker.setLngLat([lastValidLng, lastValidLat]);
-        SambasMapGuard.notifyOutsideSambas('Titik lokasi harus berada di dalam wilayah Kabupaten Sambas.');
+    if (!Number.isFinite(numLat) || !Number.isFinite(numLng) || !SambasMapGuard.isPointInSambas(numLng, numLat)) {
+        if (!preserveInput) {
+            const fallbackLat = Number(lastValidLat).toFixed(6);
+            const fallbackLng = Number(lastValidLng).toFixed(6);
+            if (latInput) latInput.value = fallbackLat;
+            if (lngInput) lngInput.value = fallbackLng;
+            if (pLat) pLat.textContent = fallbackLat;
+            if (pLng) pLng.textContent = fallbackLng;
+            if (reportMarker) reportMarker.setLngLat([lastValidLng, lastValidLat]);
+        }
+        if (!silentOutside) {
+            SambasMapGuard.notifyOutsideSambas('Titik lokasi harus berada di dalam wilayah Kabupaten Sambas.');
+            setGpsDetectStatus('Titik koordinat berada di luar wilayah Kabupaten Sambas. Pilih titik di dalam peta atau masukkan koordinat wilayah Kab. Sambas.', false);
+        }
         return false;
     }
 
@@ -553,8 +628,10 @@ function updateCoords(lat, lng, fly = false) {
     const latFormatted = numLat.toFixed(6);
     const lngFormatted = numLng.toFixed(6);
 
-    if (latInput) latInput.value = latFormatted;
-    if (lngInput) lngInput.value = lngFormatted;
+    if (!preserveInput) {
+        if (latInput) latInput.value = latFormatted;
+        if (lngInput) lngInput.value = lngFormatted;
+    }
     if (pLat) pLat.textContent = latFormatted;
     if (pLng) pLng.textContent = lngFormatted;
 
@@ -571,7 +648,10 @@ function updateCoords(lat, lng, fly = false) {
         reportMarker.setLngLat([numLng, numLat]);
     }
     if (miniMap && fly) {
-        miniMap.flyTo({ center: [numLng, numLat], zoom: 14, speed: 1.2 });
+        miniMap.flyTo({ center: [numLng, numLat], zoom: Math.max(miniMap.getZoom(), 14), speed: 1.25 });
+    }
+    if (shouldFlash) {
+        flashCoordInputs();
     }
     return true;
 }
@@ -588,23 +668,51 @@ function setGpsDetectStatus(msg, isOk) {
     statusEl.classList.remove('hidden');
 }
 
-async function detectAndSyncVillage(lat, lng) {
+async function detectAndSyncVillage(lat, lng, sourceLabel = 'titik koordinat') {
+    const seq = ++laporDetectSeq;
     try {
         const res = await fetch(`/api/spatial/detect-village?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`);
         const data = await res.json();
+        if (seq !== laporDetectSeq) return;
         if (res.ok && data.found && data.village_id) {
             const vsRoot = document.querySelector('.jage-village-search[data-vs-id="village-select"]');
             if (vsRoot && typeof vsRoot._setVillageById === 'function') {
                 vsRoot._setVillageById(data.village_id);
             }
-            setGpsDetectStatus(`✓ Terdeteksi otomatis: Desa ${data.village_name}, Kec. ${data.district_name}`, true);
+            const hiddenEl = document.getElementById('village-select');
+            highlightSelectedVillageOnMap(hiddenEl?.dataset?.adm4 || '', data.village_name);
+            setGpsDetectStatus(`✓ Koordinat diperbarui (${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}) · Desa ${data.village_name}, Kec. ${data.district_name}`, true);
         } else {
-            setGpsDetectStatus(data.message || 'Koordinat berada di luar poligon desa Kabupaten Sambas.', false);
+            highlightSelectedVillageOnMap('', '');
+            setGpsDetectStatus(data.message || `Koordinat ${sourceLabel} berada di luar poligon desa Kabupaten Sambas.`, false);
         }
     } catch (_) {
         // Biarkan pilihan desa manual jika jaringan pemeriksaan sedang offline
     }
 }
+
+window.onLaporVillageSelected = function(v, hiddenEl) {
+    if (!v) {
+        highlightSelectedVillageOnMap('', '');
+        return;
+    }
+    // Lindungi titik yang baru saja diklik warga di peta dari blur auto-resolve pencarian desa
+    if (Date.now() - lastMapPickAt < 450) {
+        return;
+    }
+    const selKey = `${v.id}:${v.lat}:${v.lng}:${Math.floor(Date.now() / 150)}`;
+    if (selKey === lastVillageSelectionKey) return;
+    lastVillageSelectionKey = selKey;
+
+    ++laporDetectSeq;
+    const vLat = parseCoordValue(v.lat ?? hiddenEl?.dataset?.lat);
+    const vLng = parseCoordValue(v.lng ?? hiddenEl?.dataset?.lng);
+    if (!isNaN(vLat) && !isNaN(vLng)) {
+        updateCoords(vLat, vLng, true, { flash: true });
+        highlightSelectedVillageOnMap(v.code_adm4 || hiddenEl?.dataset?.adm4 || '', v.name);
+        setGpsDetectStatus(`✓ Titik awal dipusatkan ke Desa ${v.name}${v.district ? ', Kec. ' + v.district : ''}. Klik peta, geser pin merah, atau ubah angka koordinat secara manual bila perlu.`, true);
+    }
+};
 
 // Ambil Lokasi GPS Otomatis
 function ambilGps() {
@@ -628,8 +736,9 @@ function ambilGps() {
                 SambasMapGuard.notifyOutsideSambas('Lokasi GPS Anda berada di luar wilayah Kabupaten Sambas. Silakan pilih titik di dalam peta Kabupaten Sambas.');
                 return;
             }
-            updateCoords(pos.coords.latitude, pos.coords.longitude, true);
-            await detectAndSyncVillage(pos.coords.latitude, pos.coords.longitude);
+            if (updateCoords(pos.coords.latitude, pos.coords.longitude, true, { flash: true })) {
+                await detectAndSyncVillage(pos.coords.latitude, pos.coords.longitude, 'GPS perangkat');
+            }
         },
         err => {
             if (btn) btn.classList.remove('animate-pulse');
@@ -750,22 +859,40 @@ document.addEventListener('DOMContentLoaded', () => {
             .setLngLat([initLng, initLat])
             .addTo(miniMap);
 
+        const miniMapEl = document.getElementById('mini-map');
+        miniMap.on('dragstart', () => miniMapEl?.classList.add('is-dragging'));
+        miniMap.on('dragend', () => miniMapEl?.classList.remove('is-dragging'));
+
         reportMarker.on('dragend', () => {
+            lastMapPickAt = Date.now();
             const lngLat = reportMarker.getLngLat();
-            updateCoords(lngLat.lat, lngLat.lng, false);
-            detectAndSyncVillage(lngLat.lat, lngLat.lng);
+            if (updateCoords(lngLat.lat, lngLat.lng, false, { flash: true })) {
+                detectAndSyncVillage(lngLat.lat, lngLat.lng, 'pin peta');
+            }
         });
 
         miniMap.on('click', (e) => {
-            // Jangan pindahkan pin laporan bila pengguna mengklik marker/popup untuk melihat detailnya
-            if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest('.maplibregl-marker, .maplibregl-popup')) {
+            // Jangan pindahkan pin laporan bila pengguna mengklik marker info (Posko/Banjir/Kecamatan) atau popup kliknya
+            const target = e.originalEvent && e.originalEvent.target;
+            if (target && target.closest('.lapor-info-marker, .maplibregl-popup:not(.lapor-hover-popup)')) {
                 return;
             }
-            updateCoords(e.lngLat.lat, e.lngLat.lng, false);
-            detectAndSyncVillage(e.lngLat.lat, e.lngLat.lng);
+            lastMapPickAt = Date.now();
+            const searchInput = document.getElementById('village-select_search');
+            if (searchInput && document.activeElement === searchInput) {
+                searchInput.blur();
+            }
+            if (updateCoords(e.lngLat.lat, e.lngLat.lng, false, { flash: true })) {
+                detectAndSyncVillage(e.lngLat.lat, e.lngLat.lng, 'klik peta');
+            }
         });
 
-        const laporHoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
+        const laporHoverPopup = new maplibregl.Popup({
+            closeButton: false,
+            closeOnClick: false,
+            offset: 10,
+            className: 'lapor-hover-popup'
+        });
 
         miniMap.on('load', async () => {
             miniMap.resize();
@@ -789,12 +916,27 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const polyRes = await fetch('/data/batas_desa_kerawanan_sambas.geojson');
                 const desaGj = await polyRes.json();
+                laporDesaGeoJson = desaGj;
                 miniMap.addSource('lapor-batas-desa', { type: 'geojson', data: desaGj });
                 miniMap.addLayer({
                     id: 'lapor-batas-desa-outline',
                     type: 'line',
                     source: 'lapor-batas-desa',
                     paint: { 'line-color': '#151C4B', 'line-width': 0.7, 'line-opacity': 0.24 }
+                });
+                miniMap.addLayer({
+                    id: 'lapor-selected-desa-fill',
+                    type: 'fill',
+                    source: 'lapor-batas-desa',
+                    filter: ['==', ['get', 'code_adm4'], laporSelectedAdm4 || '__none__'],
+                    paint: { 'fill-color': '#0EA5E9', 'fill-opacity': 0.14 }
+                });
+                miniMap.addLayer({
+                    id: 'lapor-selected-desa-outline',
+                    type: 'line',
+                    source: 'lapor-batas-desa',
+                    filter: ['==', ['get', 'code_adm4'], laporSelectedAdm4 || '__none__'],
+                    paint: { 'line-color': '#151C4B', 'line-width': 2.2, 'line-opacity': 0.88 }
                 });
             } catch (err) {
                 console.warn('Gagal memuat batas desa di peta lapor:', err);
@@ -861,6 +1003,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             </div>
                         `))
                         .addTo(miniMap);
+                    m.getElement()?.classList.add('lapor-info-marker');
                     laporFloodMarkers.push(m);
                 });
 
@@ -868,19 +1011,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 const poskoCntEl = document.getElementById('lapor-legend-posko-count');
                 if (poskoCntEl) poskoCntEl.textContent = String(posts.length);
                 posts.forEach(p => {
+                    const gmDirHref = window.jageGoogleMapsDirUrl(p.latitude, p.longitude);
                     const gmPlaceHref = window.jageGoogleMapsPlaceUrl(p.latitude, p.longitude);
+                    const occ = Number(p.occupancy || 0);
+                    const cap = Math.max(1, Number(p.capacity || 0));
+                    const pct = Math.min(100, Math.round((occ / cap) * 100));
                     const m = new maplibregl.Marker({ color: '#0284C7' })
                         .setLngLat([p.longitude, p.latitude])
                         .setPopup(new maplibregl.Popup({ offset: 18 }).setHTML(`
-                            <div style="font-size:11.5px;line-height:1.45;">
-                                <strong style="color:#151C4B;">Posko: ${escLaporHtml(p.name)}</strong><br>
-                                <span style="color:#0284C7;font-weight:700;">Kapasitas: ${p.occupancy}/${p.capacity} Jiwa</span><br>
-                                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">
-                                    <a href="${gmPlaceHref}" target="_blank" rel="noopener noreferrer" style="padding:3px 7px;border-radius:7px;background:#0F766E;color:#fff;font-weight:700;font-size:10px;text-decoration:none;">📍 Google Maps &amp; 360° ↗</a>
+                            <div class="jage-pop">
+                                <div class="jage-pop-head">
+                                    <p class="jage-pop-title">${escLaporHtml(p.name)}</p>
+                                </div>
+                                <div class="jage-pop-stat">
+                                    <div class="jage-pop-stat-row">
+                                        <span style="color:#64748B;font-weight:600;">Kapasitas</span>
+                                        <span style="color:#0284C7;font-weight:800;">${occ}/${p.capacity} Jiwa</span>
+                                    </div>
+                                    <div class="jage-pop-bar"><span style="width:${pct}%;"></span></div>
+                                </div>
+                                <div class="jage-pop-actions">
+                                    <a href="${gmDirHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">🗺️ Rute Maps ↗</a>
+                                    <a href="${gmPlaceHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">📍 Google Maps &amp; 360° ↗</a>
                                 </div>
                             </div>
                         `))
                         .addTo(miniMap);
+                    m.getElement()?.classList.add('lapor-info-marker');
                     laporPoskoMarkers.push(m);
                 });
             } catch (err) {
@@ -889,27 +1046,80 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Input manual koordinat
-    const handleManualInput = () => {
-        const lat = parseFloat(latInput.value);
-        const lng = parseFloat(lngInput.value);
-        if (!isNaN(lat) && !isNaN(lng)) {
-            if (updateCoords(lat, lng, false) && miniMap) {
-                miniMap.panTo([lng, lat]);
+    // Input manual koordinat (mendukung ketik langsung, koma desimal, & tempel "lat, lng" dari Google Maps)
+    let manualDebounce = null;
+    const applyManualCoords = async (commitFormat) => {
+        const lat = parseCoordValue(latInput?.value);
+        const lng = parseCoordValue(lngInput?.value);
+        if (isNaN(lat) || isNaN(lng)) {
+            if (commitFormat) {
+                setGpsDetectStatus('Format koordinat belum valid. Contoh: Latitude 1.419448 dan Longitude 109.306989.', false);
             }
+            return;
+        }
+        await SambasMapGuard.loadBoundary();
+        const ok = updateCoords(lat, lng, false, {
+            preserveInput: !commitFormat,
+            silentOutside: !commitFormat,
+            flash: false,
+        });
+        if (ok) {
+            if (miniMap) {
+                miniMap.flyTo({ center: [lng, lat], zoom: Math.max(miniMap.getZoom(), 14), speed: 1.25 });
+            }
+            await detectAndSyncVillage(lat, lng, 'input manual');
         }
     };
-    if (latInput) latInput.addEventListener('change', handleManualInput);
-    if (lngInput) lngInput.addEventListener('change', handleManualInput);
+
+    const handleManualPaste = (e) => {
+        const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+        const match = text.trim().match(/^(-?\d+(?:[.,]\d+)?)\s*[,;\s]+\s*(-?\d+(?:[.,]\d+)?)$/);
+        if (match && latInput && lngInput) {
+            e.preventDefault();
+            latInput.value = match[1].replace(',', '.');
+            lngInput.value = match[2].replace(',', '.');
+            applyManualCoords(true);
+        }
+    };
+
+    const handleManualTyping = () => {
+        clearTimeout(manualDebounce);
+        manualDebounce = setTimeout(() => applyManualCoords(false), 420);
+    };
+
+    [latInput, lngInput].forEach(el => {
+        if (!el) return;
+        el.addEventListener('paste', handleManualPaste);
+        el.addEventListener('input', handleManualTyping);
+        el.addEventListener('change', () => {
+            clearTimeout(manualDebounce);
+            applyManualCoords(true);
+        });
+        el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                clearTimeout(manualDebounce);
+                applyManualCoords(true);
+            }
+        });
+    });
 
     // Saat ganti desa lewat pencarian desa Kab. Sambas, pusatkan peta ke koordinat desa terpilih
     const villageSelect = document.getElementById('village-select');
     if (villageSelect) {
         villageSelect.addEventListener('change', function() {
-            const vLat = parseFloat(this.dataset.lat);
-            const vLng = parseFloat(this.dataset.lng);
+            if (Date.now() - lastMapPickAt < 450) return;
+            const vLat = parseCoordValue(this.dataset.lat);
+            const vLng = parseCoordValue(this.dataset.lng);
             if (!isNaN(vLat) && !isNaN(vLng)) {
-                updateCoords(vLat, vLng, true);
+                window.onLaporVillageSelected({
+                    id: this.value,
+                    name: this.dataset.name || '',
+                    district: this.dataset.district || '',
+                    code_adm4: this.dataset.adm4 || '',
+                    lat: vLat,
+                    lng: vLng,
+                }, this);
             }
         });
     }

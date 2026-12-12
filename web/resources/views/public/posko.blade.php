@@ -8,8 +8,8 @@
 <script src="{{ asset('js/sambas-map-guard.js') }}"></script>
 <style>
     .maplibregl-popup-content {
-        border-radius: 14px !important;
-        padding: 10px 14px !important;
+        border-radius: 18px !important;
+        padding: 14px 16px !important;
         font-family: 'Plus Jakarta Sans', sans-serif !important;
     }
     @media (min-width: 1024px) {
@@ -586,16 +586,27 @@ function initPoskoMap() {
     mapPoskoData.forEach(p => {
         const gmDirUrl = window.jageGoogleMapsDirUrl(p.lat, p.lng);
         const gmPlaceUrl = window.jageGoogleMapsPlaceUrl(p.lat, p.lng);
+        const occ = Number(p.occupancy || 0);
+        const cap = Math.max(1, Number(p.capacity || 0));
+        const pct = Math.min(100, Math.round((occ / cap) * 100));
         const marker = new maplibregl.Marker({ color: '#0284C7' })
             .setLngLat([p.lng, p.lat])
             .setPopup(new maplibregl.Popup({ offset: 22 }).setHTML(
-                `<div style="font-size:12px;font-family:'Plus Jakarta Sans',sans-serif;">
-                    <strong style="color:#151C4B;">${escPoskoHtml(p.name)}</strong><br>
-                    <span style="color:#5A7A9A;font-size:11px;">${escPoskoHtml(p.address)}</span><br>
-                    <span style="color:#0284C7;font-weight:700;">Tampung: ${p.occupancy}/${p.capacity} Jiwa</span><br>
-                    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
-                        <a href="${gmDirUrl}" target="_blank" rel="noopener noreferrer" style="padding:4px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:11px;text-decoration:none;">🗺️ Rute Google Maps ↗</a>
-                        <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" style="padding:4px 8px;border-radius:8px;background:#0F766E;color:#fff;font-weight:700;font-size:11px;text-decoration:none;">📍 Google Maps &amp; 360° ↗</a>
+                `<div class="jage-pop">
+                    <div class="jage-pop-head">
+                        <p class="jage-pop-title">${escPoskoHtml(p.name)}</p>
+                        <p class="jage-pop-sub">${escPoskoHtml(p.address)}</p>
+                    </div>
+                    <div class="jage-pop-stat">
+                        <div class="jage-pop-stat-row">
+                            <span style="color:#64748B;font-weight:600;">Daya Tampung</span>
+                            <span style="color:#0284C7;font-weight:800;">${occ}/${p.capacity} Jiwa</span>
+                        </div>
+                        <div class="jage-pop-bar"><span style="width:${pct}%;"></span></div>
+                    </div>
+                    <div class="jage-pop-actions">
+                        <a href="${gmDirUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">🗺️ Rute Maps ↗</a>
+                        <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">📍 Google Maps &amp; 360° ↗</a>
                     </div>
                 </div>`
             ))
@@ -618,6 +629,13 @@ function initPoskoMap() {
 
         const clickLat = Number(e.lngLat.lat);
         const clickLng = Number(e.lngLat.lng);
+        if (typeof SambasMapGuard !== 'undefined' && !SambasMapGuard.isPointInSambas(clickLng, clickLat)) {
+            if (poskoClickMarker) {
+                poskoClickMarker.remove();
+                poskoClickMarker = null;
+            }
+            return;
+        }
         if (poskoClickMarker) {
             poskoClickMarker.setLngLat([clickLng, clickLat]);
         } else {
@@ -625,19 +643,29 @@ function initPoskoMap() {
                 .setLngLat([clickLng, clickLat])
                 .addTo(poskoMap);
         }
+        const gmDirUrl = window.jageGoogleMapsDirUrl(clickLat, clickLng);
         const gmPlaceUrl = window.jageGoogleMapsPlaceUrl(clickLat, clickLng);
-        new maplibregl.Popup({ offset: 12 })
+        const poskoClickPop = new maplibregl.Popup({ offset: 14 })
             .setLngLat(e.lngLat)
             .setHTML(`
-                <div style="font-size:11.5px;line-height:1.45;max-width:240px;color:#0F2A1D;">
-                    <strong style="font-size:12.5px;">Titik Pilihan di Peta</strong><br>
-                    <span style="color:#0284C7;font-weight:700;font-size:10.5px;">📍 ${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</span>
-                    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
-                        <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" style="padding:4px 8px;border-radius:8px;background:#0F766E;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">📍 Google Maps &amp; 360° ↗</a>
+                <div class="jage-pop">
+                    <div class="jage-pop-head">
+                        <p class="jage-pop-title">Titik Pilihan di Peta</p>
+                        <p class="jage-pop-sub" style="font-family:monospace;">${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</p>
+                    </div>
+                    <div class="jage-pop-actions">
+                        <a href="${gmDirUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">🗺️ Rute Maps ↗</a>
+                        <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">📍 Google Maps &amp; 360° ↗</a>
                     </div>
                 </div>
             `)
             .addTo(poskoMap);
+        poskoClickPop.on('close', () => {
+            if (poskoClickMarker) {
+                poskoClickMarker.remove();
+                poskoClickMarker = null;
+            }
+        });
     });
 
     poskoMap.on('load', async () => {
@@ -740,6 +768,9 @@ function initPoskoMap() {
                     hoverPopup.remove();
                 });
                 poskoMap.on('click', 'posko-village-points-circle', (e) => {
+                    if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest('.maplibregl-marker, .maplibregl-popup')) {
+                        return;
+                    }
                     const f = e.features && e.features[0];
                     if (!f) return;
                     const p = f.properties;
@@ -749,15 +780,24 @@ function initPoskoMap() {
                     new maplibregl.Popup({ offset: 16 })
                         .setLngLat(coords)
                         .setHTML(`
-                            <div style="font-size:11.5px;line-height:1.45;color:#0F2A1D;">
-                                <strong style="font-size:12.5px;">Desa ${escPoskoHtml(p.name)}</strong><br>
-                                <span style="color:#6B9071;">Kec. ${escPoskoHtml(p.district)}, Sambas</span>
-                                <hr style="margin:4px 0;border-color:#E3EED4;">
-                                <div><strong>Kategori Banjir:</strong> ${window.jageFloodCategoryLabel(p.hist_count)}</div>
-                                <div><strong>Kerawanan ML:</strong> ${escPoskoHtml(String(p.ml).toUpperCase())} (${escPoskoHtml(p.score)})</div>
-                                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">
-                                    <a href="/?village_id=${p.id}" style="padding:3px 8px;border-radius:8px;background:#0F2A1D;color:#E3EED4;font-weight:700;font-size:10.5px;text-decoration:none;">Peta Utama ↗</a>
-                                    <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#0F766E;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">📍 Google Maps &amp; 360° ↗</a>
+                            <div class="jage-pop">
+                                <div class="jage-pop-head">
+                                    <p class="jage-pop-title">Desa ${escPoskoHtml(p.name)}</p>
+                                    <p class="jage-pop-sub">Kec. ${escPoskoHtml(p.district)}, Sambas</p>
+                                </div>
+                                <div class="jage-pop-stat" style="display:flex;flex-direction:column;gap:4px;">
+                                    <div class="jage-pop-stat-row">
+                                        <span style="color:#64748B;font-weight:600;">Riwayat</span>
+                                        <span style="color:#0F172A;font-weight:700;text-align:right;">${window.jageFloodCategoryLabel(p.hist_count)}</span>
+                                    </div>
+                                    <div class="jage-pop-stat-row">
+                                        <span style="color:#64748B;font-weight:600;">Kerawanan ML</span>
+                                        <span style="color:#0F172A;font-weight:800;">${escPoskoHtml(String(p.ml).toUpperCase())} (${escPoskoHtml(p.score)})</span>
+                                    </div>
+                                </div>
+                                <div class="jage-pop-actions">
+                                    <a href="/?village_id=${p.id}" class="jage-pop-btn jage-pop-btn--gmaps">Peta Utama ↗</a>
+                                    <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">📍 Google Maps &amp; 360° ↗</a>
                                 </div>
                             </div>
                         `)
