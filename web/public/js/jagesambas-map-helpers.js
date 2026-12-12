@@ -1,6 +1,8 @@
 (function (global) {
     'use strict';
 
+    global.jageLastKnownGps = global.jageLastKnownGps || null;
+
     global.jageStreetViewUrl = function (lat, lng) {
         var nLat = Number(lat);
         var nLng = Number(lng);
@@ -10,13 +12,95 @@
         return 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + nLat.toFixed(6) + ',' + nLng.toFixed(6);
     };
 
+    global.jageGoogleMapsPlaceUrl = function (lat, lng) {
+        var nLat = Number(lat);
+        var nLng = Number(lng);
+        if (!isFinite(nLat) || !isFinite(nLng)) {
+            return 'https://www.google.com/maps/search/?api=1&query=1.362000,109.304000';
+        }
+        return 'https://www.google.com/maps/search/?api=1&query=' + nLat.toFixed(6) + ',' + nLng.toFixed(6);
+    };
+
+    global.jageOpenSmartStreetView = function (event, lat, lng) {
+        if (event && (event.ctrlKey || event.metaKey || event.shiftKey || event.button === 1)) {
+            return true;
+        }
+        if (event && typeof event.preventDefault === 'function') {
+            event.preventDefault();
+        }
+        var nLat = Number(lat);
+        var nLng = Number(lng);
+        if (!isFinite(nLat) || !isFinite(nLng)) {
+            nLat = 1.362000;
+            nLng = 109.304000;
+        }
+        var fallbackUrl = global.jageStreetViewUrl(nLat, nLng);
+        var svWin = null;
+        try {
+            svWin = global.open('', '_blank');
+        } catch (_) {}
+
+        if (!svWin) {
+            try {
+                global.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+            } catch (_) {}
+            return false;
+        }
+
+        try {
+            svWin.opener = null;
+            svWin.document.open();
+            svWin.document.write(
+                '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Membuka Street View 360°...</title>' +
+                '<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0F172A;color:#F8FAFC;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px;}' +
+                '.card{max-width:360px;padding:20px 24px;border-radius:16px;background:rgba(30,41,59,0.92);border:1px solid rgba(148,163,184,0.25);}' +
+                '.title{font-size:15px;font-weight:700;margin-bottom:6px;}.sub{font-size:12px;color:#94A3B8;}</style></head>' +
+                '<body><div class="card"><div class="title">Mencari titik jalan Street View 360° terdekat…</div>' +
+                '<div class="sub">Menyambungkan koordinat ke ruas jalan agar panorama lebih akurat.</div></div></body></html>'
+            );
+            svWin.document.close();
+        } catch (_) {}
+
+        var targetUrl = fallbackUrl;
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 1800) : null;
+
+        fetch(
+            'https://router.project-osrm.org/nearest/v1/driving/' + nLng.toFixed(6) + ',' + nLat.toFixed(6) + '?number=1',
+            controller ? { signal: controller.signal } : {}
+        )
+            .then(function (res) {
+                if (!res || !res.ok) return null;
+                return res.json();
+            })
+            .then(function (json) {
+                if (json && json.code === 'Ok' && Array.isArray(json.waypoints) && json.waypoints.length > 0) {
+                    var wp = json.waypoints[0];
+                    if (wp && Array.isArray(wp.location) && wp.location.length >= 2 && Number(wp.distance) <= 1500) {
+                        targetUrl = global.jageStreetViewUrl(wp.location[1], wp.location[0]);
+                    }
+                }
+            })
+            .catch(function () {})
+            .finally(function () {
+                if (timer) clearTimeout(timer);
+                try {
+                    svWin.location.replace(targetUrl);
+                } catch (_) {
+                    try { svWin.location.href = targetUrl; } catch (__) {}
+                }
+            });
+
+        return false;
+    };
+
     global.jageGoogleMapsDirUrl = function (destLat, destLng, originLat, originLng) {
         var dLat = Number(destLat);
         var dLng = Number(destLng);
         var destStr = (isFinite(dLat) && isFinite(dLng))
             ? dLat.toFixed(6) + ',' + dLng.toFixed(6)
             : '1.362000,109.304000';
-        var url = 'https://www.google.com/maps/dir/?api=1&destination=' + destStr + '&travelmode=driving';
+        var url = 'https://www.google.com/maps/dir/?api=1&destination=' + destStr + '&travelmode=driving&dir_action=navigate';
         if (originLat !== null && originLat !== undefined && originLng !== null && originLng !== undefined) {
             var oLat = Number(originLat);
             var oLng = Number(originLng);
@@ -25,6 +109,122 @@
             }
         }
         return url;
+    };
+
+    global.jageOpenGoogleMapsDirections = function (event, destLat, destLng, explicitOriginLat, explicitOriginLng) {
+        if (event && (event.ctrlKey || event.metaKey || event.shiftKey || event.button === 1)) {
+            return true;
+        }
+        if (event && typeof event.preventDefault === 'function') {
+            event.preventDefault();
+        }
+        var dLat = Number(destLat);
+        var dLng = Number(destLng);
+        if (!isFinite(dLat) || !isFinite(dLng)) {
+            dLat = 1.362000;
+            dLng = 109.304000;
+        }
+
+        if (
+            explicitOriginLat !== null && explicitOriginLat !== undefined &&
+            explicitOriginLng !== null && explicitOriginLng !== undefined &&
+            isFinite(Number(explicitOriginLat)) && isFinite(Number(explicitOriginLng))
+        ) {
+            try {
+                global.open(
+                    global.jageGoogleMapsDirUrl(dLat, dLng, Number(explicitOriginLat), Number(explicitOriginLng)),
+                    '_blank',
+                    'noopener,noreferrer'
+                );
+            } catch (_) {}
+            return false;
+        }
+
+        var cached = global.jageLastKnownGps;
+        if (
+            cached &&
+            isFinite(Number(cached.lat)) &&
+            isFinite(Number(cached.lng)) &&
+            (Date.now() - Number(cached.ts || 0)) < 300000
+        ) {
+            try {
+                global.open(
+                    global.jageGoogleMapsDirUrl(dLat, dLng, Number(cached.lat), Number(cached.lng)),
+                    '_blank',
+                    'noopener,noreferrer'
+                );
+            } catch (_) {}
+            return false;
+        }
+
+        var fallbackUrl = global.jageGoogleMapsDirUrl(dLat, dLng);
+        var gmWin = null;
+        try {
+            gmWin = global.open('', '_blank');
+        } catch (_) {}
+
+        if (!gmWin) {
+            try {
+                global.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+            } catch (_) {}
+            return false;
+        }
+
+        try {
+            gmWin.opener = null;
+            gmWin.document.open();
+            gmWin.document.write(
+                '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Membuka Navigasi Google Maps...</title>' +
+                '<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0F172A;color:#F8FAFC;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px;}' +
+                '.card{max-width:360px;padding:20px 24px;border-radius:16px;background:rgba(30,41,59,0.92);border:1px solid rgba(148,163,184,0.25);}' +
+                '.title{font-size:15px;font-weight:700;margin-bottom:6px;}.sub{font-size:12px;color:#94A3B8;}</style></head>' +
+                '<body><div class="card"><div class="title">Mengambil titik GPS Anda untuk navigasi Google Maps…</div>' +
+                '<div class="sub">Menghubungkan lokasi Anda sekarang ke rute posko evakuasi.</div></div></body></html>'
+            );
+            gmWin.document.close();
+        } catch (_) {}
+
+        var navigated = false;
+        function go(url) {
+            if (navigated) return;
+            navigated = true;
+            try {
+                gmWin.location.replace(url);
+            } catch (_) {
+                try { gmWin.location.href = url; } catch (__) {}
+            }
+        }
+
+        var isLocal = typeof location !== 'undefined' && ['localhost', '127.0.0.1'].indexOf(location.hostname) !== -1;
+        var canGeo = (typeof window !== 'undefined' && (window.isSecureContext || isLocal)) &&
+            typeof navigator !== 'undefined' &&
+            !!navigator.geolocation;
+
+        if (!canGeo) {
+            go(fallbackUrl);
+            return false;
+        }
+
+        var safetyTimer = setTimeout(function () {
+            go(fallbackUrl);
+        }, 3000);
+
+        navigator.geolocation.getCurrentPosition(
+            function (pos) {
+                clearTimeout(safetyTimer);
+                var lat = pos.coords.latitude;
+                var lng = pos.coords.longitude;
+                global.jageLastKnownGps = { lat: lat, lng: lng, ts: Date.now() };
+                go(global.jageGoogleMapsDirUrl(dLat, dLng, lat, lng));
+            },
+            function () {
+                clearTimeout(safetyTimer);
+                go(fallbackUrl);
+            },
+            { enableHighAccuracy: true, timeout: 2500, maximumAge: 60000 }
+        );
+
+        return false;
     };
 
     global.jageSatelliteSourceConfig = function () {
@@ -251,6 +451,332 @@
                 map.setLayoutProperty(id, 'visibility', vis);
             }
         });
+    };
+
+    function closeAllDropdownMenus(exceptId) {
+        if (typeof document === 'undefined') return;
+        document.querySelectorAll('[data-jage-dropdown-menu]').forEach(function (menu) {
+            if (!exceptId || menu.id !== exceptId) {
+                menu.classList.add('hidden');
+            }
+        });
+        document.querySelectorAll('[data-jage-dropdown-trigger]').forEach(function (btn) {
+            btn.setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    global.jageToggleDropdown = function (menuId, btnEl) {
+        if (typeof document === 'undefined') return;
+        var target = document.getElementById(menuId);
+        if (!target) return;
+        var willOpen = target.classList.contains('hidden');
+        closeAllDropdownMenus(menuId);
+        target.classList.toggle('hidden', !willOpen);
+        if (btnEl && btnEl.setAttribute) {
+            btnEl.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        }
+    };
+
+    if (typeof document !== 'undefined' && !global.__jageDelegatedHandlersAttached) {
+        global.__jageDelegatedHandlersAttached = true;
+        document.addEventListener('click', function (ev) {
+            var dirAnchor = ev.target && ev.target.closest ? ev.target.closest('a[href*="google.com/maps/dir"]') : null;
+            if (dirAnchor) {
+                var dirHref = dirAnchor.getAttribute('href') || '';
+                var dm = dirHref.match(/[?&]destination=([-0-9.]+),([-0-9.]+)/);
+                if (dm) {
+                    var om = dirHref.match(/[?&]origin=([-0-9.]+),([-0-9.]+)/);
+                    global.jageOpenGoogleMapsDirections(
+                        ev,
+                        parseFloat(dm[1]),
+                        parseFloat(dm[2]),
+                        om ? parseFloat(om[1]) : null,
+                        om ? parseFloat(om[2]) : null
+                    );
+                }
+                return;
+            }
+            var svAnchor = ev.target && ev.target.closest ? ev.target.closest('a[href*="map_action=pano"]') : null;
+            if (svAnchor) {
+                var href = svAnchor.getAttribute('href') || '';
+                var m = href.match(/viewpoint=([-0-9.]+),([-0-9.]+)/);
+                if (m) {
+                    global.jageOpenSmartStreetView(ev, parseFloat(m[1]), parseFloat(m[2]));
+                }
+                return;
+            }
+            var trigger = ev.target && ev.target.closest ? ev.target.closest('[data-jage-dropdown-trigger]') : null;
+            if (trigger) return;
+            var insideMenu = ev.target && ev.target.closest ? ev.target.closest('[data-jage-dropdown-menu]') : null;
+            if (!insideMenu) {
+                closeAllDropdownMenus(null);
+            }
+        });
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape') {
+                closeAllDropdownMenus(null);
+            }
+        });
+    }
+
+    function haversineMeters(lat1, lng1, lat2, lng2) {
+        var toRad = Math.PI / 180;
+        var dLat = (lat2 - lat1) * toRad;
+        var dLng = (lng2 - lng1) * toRad;
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) *
+            Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    global.jageCreateGpsMarkerElement = function (opts) {
+        opts = opts || {};
+        var coreColor = String(opts.color || '#2563EB');
+        var ringColor = String(opts.ringColor || '#38BDF8');
+        var label = opts.label !== undefined ? String(opts.label) : 'Lokasi Anda';
+        var showLabel = opts.showLabel !== false && label !== '';
+
+        var el = document.createElement('div');
+        el.className = 'jage-gps-marker-root';
+        el.style.width = '28px';
+        el.style.height = '28px';
+        el.style.cursor = 'pointer';
+        el.style.zIndex = '20';
+
+        var labelHtml = showLabel
+            ? '<span style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:2px 8px;border-radius:9999px;background:rgba(15,23,42,0.88);color:#FFFFFF;font-size:10.5px;font-weight:700;letter-spacing:0.01em;border:1px solid rgba(255,255,255,0.65);box-shadow:0 2px 8px rgba(0,0,0,0.35);pointer-events:none;">📍 ' + escapeRiverHtml(label) + '</span>'
+            : '';
+
+        el.innerHTML =
+            '<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;">' +
+                '<span class="animate-ping" style="position:absolute;inset:0;border-radius:9999px;background:' + escapeRiverHtml(ringColor) + ';opacity:0.55;"></span>' +
+                '<span style="position:absolute;inset:2px;border-radius:9999px;background:' + escapeRiverHtml(ringColor) + ';opacity:0.25;"></span>' +
+                '<span style="position:relative;width:16px;height:16px;border-radius:9999px;background:' + escapeRiverHtml(coreColor) + ';border:3px solid #FFFFFF;box-shadow:0 2px 8px rgba(15,23,42,0.55);"></span>' +
+                labelHtml +
+            '</div>';
+
+        return el;
+    };
+
+    global.jageCreateLiveGpsController = function (opts) {
+        opts = opts || {};
+        var map = opts.map;
+        var btnLocateId = opts.btnLocateId;
+        var btnWatchId = opts.btnWatchId;
+        var bannerId = opts.bannerId;
+        var bannerTextId = opts.bannerTextId;
+        var accentColor = opts.accentColor || '#0284C7';
+        var gpsMarker = null;
+        var watchId = null;
+        var lastDetectedLat = null;
+        var lastDetectedLng = null;
+        var lastDetectedLabel = '';
+
+        function showBanner(msg) {
+            if (typeof document === 'undefined') return;
+            var banner = bannerId ? document.getElementById(bannerId) : null;
+            var textEl = bannerTextId ? document.getElementById(bannerTextId) : null;
+            if (textEl) textEl.textContent = msg;
+            if (banner) banner.classList.remove('hidden');
+        }
+
+        function setWatchVisual(isActive) {
+            if (typeof document === 'undefined' || !btnWatchId) return;
+            var btn = document.getElementById(btnWatchId);
+            if (!btn) return;
+            btn.textContent = isActive ? '📡 Live Aktif (Stop)' : '📡 Lacak Live';
+            btn.classList.toggle('bg-emerald-600', isActive);
+            btn.classList.toggle('text-white', isActive);
+            btn.classList.toggle('bg-sky-100', !isActive);
+            btn.classList.toggle('text-sky-800', !isActive);
+        }
+
+        function checkEnvironment() {
+            var isLocal = typeof location !== 'undefined' && ['localhost', '127.0.0.1'].indexOf(location.hostname) !== -1;
+            if (typeof window !== 'undefined' && !window.isSecureContext && !isLocal) {
+                showBanner('GPS browser HP membutuhkan HTTPS atau localhost untuk membaca lokasi real-time.');
+                return false;
+            }
+            if (typeof navigator === 'undefined' || !navigator.geolocation) {
+                showBanner('Browser Anda tidak mendukung layanan geolokasi GPS.');
+                return false;
+            }
+            return true;
+        }
+
+        function upsertMarker(lng, lat, popupHtml) {
+            if (!map || typeof maplibregl === 'undefined') return;
+            if (!gpsMarker) {
+                var el = global.jageCreateGpsMarkerElement({
+                    color: accentColor || '#2563EB',
+                    ringColor: '#38BDF8',
+                    label: opts.markerLabel || 'Lokasi Anda'
+                });
+                gpsMarker = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map);
+            } else {
+                gpsMarker.setLngLat([lng, lat]);
+            }
+            if (popupHtml) {
+                var existingPopup = gpsMarker.getPopup();
+                if (existingPopup) {
+                    existingPopup.setHTML(popupHtml);
+                } else {
+                    gpsMarker.setPopup(new maplibregl.Popup({ offset: 15 }).setHTML(popupHtml));
+                }
+            }
+        }
+
+        function buildPopupHtml(lat, lng, label) {
+            var gmUrl = global.jageGoogleMapsPlaceUrl(lat, lng);
+            var sub = label
+                ? '<span>' + escapeRiverHtml(label) + '</span><br>'
+                : '';
+            return '<div style="font-size:11.5px;line-height:1.45;color:#0F172A;max-width:235px;">' +
+                '<strong>📍 Lokasi GPS Live</strong><br>' +
+                sub +
+                '<span style="font-family:monospace;font-size:10.5px;color:#0284C7;">' + lat.toFixed(5) + ', ' + lng.toFixed(5) + '</span>' +
+                '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">' +
+                '<a href="' + gmUrl + '" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#0F766E;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">📍 Google Maps &amp; 360° ↗</a>' +
+                '</div></div>';
+        }
+
+        async function handleCoordinates(lat, lng, isWatchUpdate, isSilent) {
+            var inside = true;
+            if (typeof SambasMapGuard !== 'undefined' && typeof SambasMapGuard.isPointInSambasAsync === 'function') {
+                try {
+                    inside = await SambasMapGuard.isPointInSambasAsync(lng, lat);
+                } catch (_) {
+                    inside = true;
+                }
+            }
+            if (!inside) {
+                if (isSilent) {
+                    return;
+                }
+                if (!isWatchUpdate && typeof SambasMapGuard !== 'undefined' && typeof SambasMapGuard.notifyOutsideSambas === 'function') {
+                    SambasMapGuard.notifyOutsideSambas('Lokasi GPS Anda terdeteksi di luar wilayah Kabupaten Sambas. Peta tetap berfokus di Kab. Sambas.');
+                }
+                showBanner('📍 Lokasi GPS Anda di luar Kab. Sambas (' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ') — peta tetap berfokus di Kab. Sambas.');
+                return;
+            }
+
+            global.jageLastKnownGps = { lat: lat, lng: lng, ts: Date.now() };
+
+            var movedEnough = lastDetectedLat === null || lastDetectedLng === null ||
+                haversineMeters(lastDetectedLat, lastDetectedLng, lat, lng) > 50;
+
+            if (!isWatchUpdate || movedEnough) {
+                lastDetectedLat = lat;
+                lastDetectedLng = lng;
+                try {
+                    var res = await fetch('/api/spatial/detect-village?lat=' + encodeURIComponent(lat) + '&lng=' + encodeURIComponent(lng));
+                    var info = await res.json();
+                    if (res.ok && info && info.found) {
+                        lastDetectedLabel = 'Desa ' + info.village_name + ', Kec. ' + info.district_name;
+                    } else {
+                        lastDetectedLabel = '';
+                    }
+                } catch (_) {
+                    // Pertahankan label terakhir jika pemeriksaan jaringan gagal
+                }
+            }
+
+            var bannerMsg = lastDetectedLabel
+                ? '📍 Lokasi Live: ' + lastDetectedLabel + ' (' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ')'
+                : '📍 Lokasi Live: ' + lat.toFixed(5) + ', ' + lng.toFixed(5);
+            showBanner(bannerMsg);
+            upsertMarker(lng, lat, buildPopupHtml(lat, lng, lastDetectedLabel));
+
+            if (map && !isSilent) {
+                if (isWatchUpdate) {
+                    map.panTo([lng, lat]);
+                } else {
+                    map.flyTo({ center: [lng, lat], zoom: 14, speed: 1.2 });
+                    if (gpsMarker && !gpsMarker.getPopup()?.isOpen()) {
+                        gpsMarker.togglePopup();
+                    }
+                }
+            }
+        }
+
+        function formatGeoError(err) {
+            if (!err) return 'Tidak dapat mendeteksi lokasi GPS.';
+            if (err.code === err.PERMISSION_DENIED) return 'Izin akses lokasi ditolak browser. Aktifkan izin lokasi di pengaturan browser Anda.';
+            if (err.code === err.POSITION_UNAVAILABLE) return 'Sinyal lokasi GPS tidak tersedia saat ini.';
+            if (err.code === err.TIMEOUT) return 'Waktu deteksi lokasi GPS habis.';
+            return 'Tidak dapat mendeteksi lokasi GPS.';
+        }
+
+        function locateOnce() {
+            if (!checkEnvironment()) return;
+            var btn = btnLocateId && typeof document !== 'undefined' ? document.getElementById(btnLocateId) : null;
+            if (btn) btn.classList.add('animate-pulse');
+            navigator.geolocation.getCurrentPosition(
+                function (pos) {
+                    if (btn) btn.classList.remove('animate-pulse');
+                    handleCoordinates(pos.coords.latitude, pos.coords.longitude, false);
+                },
+                function (err) {
+                    if (btn) btn.classList.remove('animate-pulse');
+                    showBanner(formatGeoError(err));
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        }
+
+        function stopWatch(hideBanner) {
+            if (watchId !== null && typeof navigator !== 'undefined' && navigator.geolocation) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+            }
+            setWatchVisual(false);
+            if (hideBanner && typeof document !== 'undefined' && bannerId) {
+                var banner = document.getElementById(bannerId);
+                if (banner) banner.classList.add('hidden');
+            }
+        }
+
+        function toggleWatch() {
+            if (watchId !== null) {
+                stopWatch(false);
+                return;
+            }
+            if (!checkEnvironment()) return;
+            setWatchVisual(true);
+            showBanner('📡 Mengaktifkan pelacakan GPS real-time...');
+            watchId = navigator.geolocation.watchPosition(
+                function (pos) {
+                    handleCoordinates(pos.coords.latitude, pos.coords.longitude, true);
+                },
+                function (err) {
+                    stopWatch(false);
+                    showBanner(formatGeoError(err));
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 3000 }
+            );
+        }
+
+        function autoLocateSilent() {
+            var isLocal = typeof location !== 'undefined' && ['localhost', '127.0.0.1'].indexOf(location.hostname) !== -1;
+            var canGeo = (typeof window !== 'undefined' && (window.isSecureContext || isLocal)) &&
+                typeof navigator !== 'undefined' &&
+                !!navigator.geolocation;
+            if (!canGeo) return;
+            navigator.geolocation.getCurrentPosition(
+                function (pos) {
+                    handleCoordinates(pos.coords.latitude, pos.coords.longitude, false, true);
+                },
+                function () {},
+                { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+            );
+        }
+
+        return {
+            locateOnce: locateOnce,
+            toggleWatch: toggleWatch,
+            stopWatch: stopWatch,
+            autoLocateSilent: autoLocateSilent
+        };
     };
 
     /**

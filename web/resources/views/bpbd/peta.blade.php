@@ -12,6 +12,10 @@
         padding: 14px 16px !important;
         font-family: 'Plus Jakarta Sans', sans-serif !important;
     }
+    .maplibregl-ctrl-top-right {
+        top: 60px !important;
+        right: 12px !important;
+    }
 </style>
 @endpush
 
@@ -78,24 +82,6 @@
                                 class="bpbd-basemap-btn px-2 py-0.5 rounded-lg text-[#1F2C5D] hover:bg-[#EEF2F8] cursor-pointer transition-colors">
                             Satelit
                         </button>
-                        <button type="button" data-bpbd-basemap="medan" onclick="setBpbdBasemap('medan')"
-                                class="bpbd-basemap-btn px-2 py-0.5 rounded-lg text-[#1F2C5D] hover:bg-[#EEF2F8] cursor-pointer transition-colors">
-                            Medan
-                        </button>
-                    </div>
-                    <div class="inline-flex rounded-xl border border-[#C2CCDF] bg-[#F7F9FC] p-0.5 font-bold">
-                        <button type="button" data-bpbd-thematic="raster" onclick="setBpbdThematicLayer('raster')"
-                                class="bpbd-thematic-btn px-2 py-0.5 rounded-lg bg-[#3A539F] text-white cursor-pointer transition-colors">
-                            Raster ML
-                        </button>
-                        <button type="button" data-bpbd-thematic="krb" onclick="setBpbdThematicLayer('krb')"
-                                class="bpbd-thematic-btn px-2 py-0.5 rounded-lg text-[#1F2C5D] hover:bg-[#EEF2F8] cursor-pointer transition-colors">
-                            KRB BPBD
-                        </button>
-                        <button type="button" data-bpbd-thematic="history" onclick="setBpbdThematicLayer('history')"
-                                class="bpbd-thematic-btn px-2 py-0.5 rounded-lg text-[#1F2C5D] hover:bg-[#EEF2F8] cursor-pointer transition-colors">
-                            Riwayat 2017–25
-                        </button>
                     </div>
                     <button type="button" id="btn-bpbd-villages" onclick="toggleBpbdVillages()"
                             class="px-2.5 py-1 rounded-xl font-bold border border-[#1F2C5D]/30 bg-[#1F2C5D] text-white hover:bg-[#3A539F] transition-colors cursor-pointer">
@@ -109,30 +95,85 @@
                             class="px-2.5 py-1 rounded-xl font-bold border border-sky-700/30 bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer">
                         Posko
                     </button>
-                    <button type="button" id="btn-bpbd-districts" onclick="toggleBpbdDistricts()"
-                            class="px-2.5 py-1 rounded-xl font-bold border border-[#1F2C5D]/30 bg-[#1F2C5D] text-white hover:bg-[#3A539F] transition-colors cursor-pointer">
-                        Kecamatan
-                    </button>
-                    <button type="button" id="btn-bpbd-river" onclick="toggleBpbdRiver()"
-                            class="px-2.5 py-1 rounded-xl font-bold border border-[#C2CCDF] bg-[#F7F9FC] text-[#1F2C5D] hover:bg-[#EEF2F8] transition-colors cursor-pointer">
-                        Sungai
-                    </button>
-                    <button type="button" id="btn-bpbd-das" onclick="toggleBpbdDas()"
-                            class="px-2.5 py-1 rounded-xl font-bold border border-[#C2CCDF] bg-[#F7F9FC] text-[#1F2C5D] hover:bg-[#EEF2F8] transition-colors cursor-pointer">
-                        Layer DAS
-                    </button>
-                    @if(!empty($bwskHydrology['enabled']) && !empty($bwskHydrology['stations']))
-                        <button type="button" id="btn-bpbd-pda" onclick="toggleBpbdPda()"
-                                class="px-2.5 py-1 rounded-xl font-bold border border-teal-700/30 bg-teal-600 text-white hover:bg-teal-700 transition-colors cursor-pointer">
-                            Pos Duga Air ({{ count($bwskHydrology['stations']) }})
+                    <div class="relative inline-block">
+                        <button type="button"
+                                id="btn-bpbd-analysis-menu"
+                                data-jage-dropdown-trigger
+                                aria-expanded="false"
+                                onclick="jageToggleDropdown('bpbd-analysis-menu', this)"
+                                class="px-2.5 py-1 rounded-xl font-bold border border-[#C2CCDF] bg-[#F7F9FC] text-[#1F2C5D] hover:bg-[#EEF2F8] transition-colors cursor-pointer inline-flex items-center gap-1">
+                            <span id="bpbd-analysis-label">Layer Analisis</span>
+                            <span>▾</span>
                         </button>
-                    @endif
+                        <div id="bpbd-analysis-menu"
+                             data-jage-dropdown-menu
+                             class="hidden absolute right-0 mt-1.5 w-60 rounded-2xl bg-white border border-[#C2CCDF] shadow-xl p-2.5 z-30 space-y-2">
+                            <div class="space-y-1">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-[#829FB6] px-1">Overlay Tematik</p>
+                                <div class="grid grid-cols-1 gap-1">
+                                    <button type="button" data-bpbd-thematic="raster" onclick="setBpbdThematicLayer('raster')"
+                                            class="bpbd-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#1F2C5D] hover:bg-[#EEF2F8] cursor-pointer transition-colors">
+                                        Raster ML
+                                    </button>
+                                    <button type="button" data-bpbd-thematic="krb" onclick="setBpbdThematicLayer('krb')"
+                                            class="bpbd-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#1F2C5D] hover:bg-[#EEF2F8] cursor-pointer transition-colors">
+                                        KRB BPBD
+                                    </button>
+                                    <button type="button" data-bpbd-thematic="history" onclick="setBpbdThematicLayer('history')"
+                                            title="Riwayat Banjir 2017–Sekarang (Arsip BPBD 2017–2025 + Kejadian Terverifikasi JageSambas)"
+                                            class="bpbd-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#1F2C5D] hover:bg-[#EEF2F8] cursor-pointer transition-colors">
+                                        Riwayat Banjir
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="border-t border-[#EEF2F8] pt-2 space-y-1">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-[#829FB6] px-1">Layer Pendukung</p>
+                                <div class="flex flex-wrap gap-1.5 pt-0.5">
+                                    <button type="button" id="btn-bpbd-river" onclick="toggleBpbdRiver()"
+                                            class="px-2.5 py-1 rounded-xl font-bold border border-[#C2CCDF] bg-[#F7F9FC] text-[#1F2C5D] hover:bg-[#EEF2F8] transition-colors cursor-pointer">
+                                        Sungai
+                                    </button>
+                                    <button type="button" id="btn-bpbd-das" onclick="toggleBpbdDas()"
+                                            class="px-2.5 py-1 rounded-xl font-bold border border-[#C2CCDF] bg-[#F7F9FC] text-[#1F2C5D] hover:bg-[#EEF2F8] transition-colors cursor-pointer">
+                                        Layer DAS
+                                    </button>
+                                    @if(!empty($bwskHydrology['enabled']) && !empty($bwskHydrology['stations']))
+                                        <button type="button" id="btn-bpbd-pda" onclick="toggleBpbdPda()"
+                                                class="px-2.5 py-1 rounded-xl font-bold border border-teal-700/30 bg-teal-600 text-white hover:bg-teal-700 transition-colors cursor-pointer">
+                                            Pos Duga Air ({{ count($bwskHydrology['stations']) }})
+                                        </button>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- Kontainer Peta MapLibre (Bersih Tanpa Overlay Teks) -->
             <div class="relative w-full h-[52dvh] min-h-[340px] md:h-[480px] rounded-2xl overflow-hidden border border-[#C2CCDF] shadow-inner bg-[#F7F9FC]">
                 <div id="bpbd-map" class="w-full h-full"></div>
+                <!-- Tombol GPS Lokasi Saya (Real-Time) -->
+                <div class="absolute top-3 right-3 z-10 flex flex-col items-end pointer-events-auto">
+                    <button type="button"
+                            id="btn-bpbd-gps-locate"
+                            onclick="bpbdGpsLocate()"
+                            class="w-10 h-10 bg-white hover:bg-[#EEF2F8] text-[#1F2C5D] border border-[#C2CCDF] rounded-xl shadow-md flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer group outline-none"
+                            title="Deteksi Lokasi Saya (GPS Real-Time)">
+                        <svg class="w-5 h-5 text-[#3A539F] group-hover:text-[#1F2C5D] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>
+                        </svg>
+                    </button>
+                </div>
+                <!-- Banner Status GPS Real-Time BPBD -->
+                <div id="bpbd-gps-banner" class="hidden absolute top-3 left-3 max-w-sm bg-white/95 backdrop-blur-md border border-[#3A539F]/40 rounded-2xl px-3 py-2 shadow-md z-10 text-[11px] text-[#1F2C5D] flex items-center gap-2">
+                    <span id="bpbd-gps-banner-text" class="flex-1 leading-snug font-semibold"></span>
+                    <button type="button" id="btn-bpbd-gps-watch" onclick="bpbdGpsToggleWatch()"
+                            class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800 text-[10px] font-bold shrink-0 cursor-pointer transition-colors">
+                        📡 Lacak Live
+                    </button>
+                    <button type="button" onclick="bpbdGpsStopAndHide()" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button>
+                </div>
             </div>
 
             <!-- Keterangan & Legenda Peta (Di Bawah Peta) -->
@@ -142,7 +183,7 @@
                         <svg class="w-3.5 h-3.5 text-[#3A539F] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                         </svg>
-                        <span>Kabupaten Sambas (01.30° N, 109.30° E)</span>
+                        <span>Legenda &amp; Cakupan Wilayah Kabupaten Sambas</span>
                     </span>
                     <a href="{{ route('public.map') }}" target="_blank" class="text-[#3A539F] hover:text-[#1F2C5D] font-bold hover:underline">
                         Buka Versi Publik &rarr;
@@ -163,10 +204,6 @@
                         <span class="w-3 h-3 rounded-full bg-sky-600 inline-block"></span>
                         Posko ({{ $posts->count() }})
                     </span>
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-full bg-[#1F2C5D] inline-block"></span>
-                        Ibukota Kec. ({{ $districts->count() }})
-                    </span>
                     @if(!empty($bwskHydrology['enabled']) && !empty($bwskHydrology['stations']))
                         <span class="flex items-center gap-1.5">
                             <span class="w-3 h-3 rounded-full bg-teal-600 inline-block"></span>
@@ -174,13 +211,19 @@
                         </span>
                     @endif
                     <span id="bpbd-legend-scale" class="flex items-center gap-2 text-[11px] text-[#829FB6]">
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500/80"></span> Rendah</span>
+                        <span>Layer kerawanan nonaktif</span>
                     </span>
                 </div>
                 <p id="bpbd-legend-note" class="text-[10px] text-[#829FB6]">
-                    Klik titik atau poligon desa untuk memeriksa skor ML, kelas KRB, dan riwayat banjir BPBD 2017–2025.
+                    Aktifkan Raster ML, KRB BPBD, atau Riwayat Banjir lewat menu Layer Analisis ▾. Klik titik atau poligon desa untuk memeriksa detail.
+                </p>
+                <p class="text-[10px] font-medium text-[#829FB6] border-t border-[#C2CCDF]/50 pt-1">
+                    @if(!empty($publishedModel))
+                        Model ML Aktif: {{ $publishedModel->version }} (AUC {{ $publishedModel->metrics_json['auc_roc'] ?? '0.814' }})
+                    @else
+                        Model ML Aktif: RF-v2.0-FABDEM120m
+                    @endif
+                    &middot; Batas Desa: BIG Skala 1:10.000 (Edisi 2026)
                 </p>
             </div>
         </div>
@@ -272,19 +315,11 @@
                         maxzoom: 19,
                         attribution: '&copy; OpenStreetMap contributors'
                     },
-                    satelit: window.jageSatelliteSourceConfig(),
-                    medan: {
-                        type: 'raster',
-                        tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
-                        tileSize: 256,
-                        maxzoom: 17,
-                        attribution: '&copy; OpenTopoMap'
-                    }
+                    satelit: window.jageSatelliteSourceConfig()
                 },
                 layers: [
                     { id: 'osm', type: 'raster', source: 'osm' },
-                    { id: 'satelit', type: 'raster', source: 'satelit', layout: { visibility: 'none' } },
-                    { id: 'medan', type: 'raster', source: 'medan', layout: { visibility: 'none' } }
+                    { id: 'satelit', type: 'raster', source: 'satelit', layout: { visibility: 'none' } }
                 ]
             },
             center: [109.30, 1.36],
@@ -296,20 +331,39 @@
         bpbdMapInstance = map;
         map.addControl(new maplibregl.NavigationControl(), 'top-right');
 
+        const bpbdGps = window.jageCreateLiveGpsController({
+            map,
+            btnLocateId: 'btn-bpbd-gps-locate',
+            btnWatchId: 'btn-bpbd-gps-watch',
+            bannerId: 'bpbd-gps-banner',
+            bannerTextId: 'bpbd-gps-banner-text',
+            accentColor: '#3A539F'
+        });
+        window.bpbdGpsLocate = () => bpbdGps.locateOnce();
+        window.bpbdGpsToggleWatch = () => bpbdGps.toggleWatch();
+        window.bpbdGpsStopAndHide = () => bpbdGps.stopWatch(true);
+
         @php
-            $bpbdVillagePointsData = $districts->flatMap(function ($d) {
-                return $d->villages->filter(fn ($v) => $v->latitude !== null && $v->longitude !== null)->map(fn ($v) => [
-                    'id' => $v->id,
-                    'code_adm4' => $v->code_adm4 ?? '',
-                    'name' => $v->name,
-                    'district' => $d->name,
-                    'ml' => strtolower((string) ($v->susceptibility_level ?? 'belum')),
-                    'score' => $v->susceptibility_score !== null ? number_format((float) $v->susceptibility_score, 3) : '-',
-                    'hist_count' => (int) ($v->bpbd_flood_years_count ?? 0),
-                    'official_status' => strtoupper((string) ($v->official_alert_status ?? 'normal')),
-                    'lat' => (float) $v->latitude,
-                    'lng' => (float) $v->longitude,
-                ]);
+            $bpbdLiveYearsMap = $liveYearsByVillage ?? [];
+            $bpbdVillagePointsData = $districts->flatMap(function ($d) use ($bpbdLiveYearsMap) {
+                return $d->villages->filter(fn ($v) => $v->latitude !== null && $v->longitude !== null)->map(function ($v) use ($d, $bpbdLiveYearsMap) {
+                    $vh = $v->combinedFloodHistory($bpbdLiveYearsMap[$v->id] ?? []);
+
+                    return [
+                        'id' => $v->id,
+                        'code_adm4' => $v->code_adm4 ?? '',
+                        'name' => $v->name,
+                        'district' => $d->name,
+                        'ml' => strtolower((string) ($v->susceptibility_level ?? 'belum')),
+                        'score' => $v->susceptibility_score !== null ? number_format((float) $v->susceptibility_score, 3) : '-',
+                        'hist_count' => (int) ($vh['count'] ?? 0),
+                        'hist_years' => $vh['years'] ?? [],
+                        'hist_source' => $vh['source_label'] ?? 'Arsip BPBD 2017–2025',
+                        'official_status' => strtoupper((string) ($v->official_alert_status ?? 'normal')),
+                        'lat' => (float) $v->latitude,
+                        'lng' => (float) $v->longitude,
+                    ];
+                });
             })->values()->all();
 
             $bpbdVillageIdByAdm4 = $districts->flatMap(fn ($d) => $d->villages)->pluck('id', 'code_adm4')->all();
@@ -317,19 +371,37 @@
         const bpbdRasterBounds = @json($rasterBounds);
         const bpbdVillagePointsData = @json($bpbdVillagePointsData);
         const bpbdVillageIdByAdm4 = @json($bpbdVillageIdByAdm4);
-        let bpbdActiveThematic = 'raster';
+        let bpbdActiveThematic = 'none';
         let bpbdVillagesVisible = true;
         let bpbdFloodsVisible = true;
         let bpbdPoskoVisible = true;
-        let bpbdDistrictsVisible = true;
         let bpbdRiverVisible = false;
         let bpbdDasVisible = false;
         let bpbdPdaVisible = true;
         const bpbdFloodMarkers = [];
         const bpbdPoskoMarkers = [];
-        const bpbdDistrictMarkers = [];
         const bpbdPdaMarkers = [];
         const bpbdVillageHoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
+
+        function updateBpbdAnalysisMenuLabel() {
+            const btn = document.getElementById('btn-bpbd-analysis-menu');
+            const lbl = document.getElementById('bpbd-analysis-label');
+            if (!btn || !lbl) return;
+            const thematicLabels = { raster: 'Raster ML', krb: 'KRB BPBD', history: 'Riwayat' };
+            const activeTheme = thematicLabels[bpbdActiveThematic] || null;
+            const supportCount = (bpbdRiverVisible ? 1 : 0) + (bpbdDasVisible ? 1 : 0);
+            const parts = [];
+            if (activeTheme) parts.push(activeTheme);
+            if (supportCount > 0) parts.push(`+${supportCount}`);
+            const hasAny = parts.length > 0;
+            lbl.textContent = hasAny ? `Layer Analisis · ${parts.join(' ')}` : 'Layer Analisis';
+            btn.classList.toggle('bg-[#3A539F]', hasAny);
+            btn.classList.toggle('text-white', hasAny);
+            btn.classList.toggle('border-[#3A539F]', hasAny);
+            btn.classList.toggle('bg-[#F7F9FC]', !hasAny);
+            btn.classList.toggle('text-[#1F2C5D]', !hasAny);
+            btn.classList.toggle('border-[#C2CCDF]', !hasAny);
+        }
 
         const escMapHtml = (s) => String(s ?? '')
             .replace(/&/g, '&amp;')
@@ -358,7 +430,7 @@
 
         window.setBpbdBasemap = function (mode) {
             if (!bpbdMapInstance) return;
-            ['osm', 'satelit', 'medan'].forEach(id => {
+            ['osm', 'satelit'].forEach(id => {
                 if (bpbdMapInstance.getLayer(id)) {
                     bpbdMapInstance.setLayoutProperty(id, 'visibility', id === mode ? 'visible' : 'none');
                 }
@@ -393,16 +465,18 @@
                 btn.classList.toggle('text-[#1F2C5D]', !active);
             });
 
+            updateBpbdAnalysisMenuLabel();
+
             const scaleEl = document.getElementById('bpbd-legend-scale');
             const noteEl = document.getElementById('bpbd-legend-note');
             if (scaleEl && noteEl) {
                 if (nextMode === 'history') {
                     scaleEl.innerHTML = `
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-800/80"></span> &ge;5 Thn</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-orange-600/80"></span> 3–4 Thn</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-sky-600/80"></span> 1–2 Thn</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-800/80"></span> Langganan (&ge;5 Thn)</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-orange-600/80"></span> Sering (3–4 Thn)</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-sky-600/80"></span> Pernah (1–2 Thn)</span>
                     `;
-                    noteEl.textContent = 'Riwayat resmi kejadian banjir BPBD 2017–2025 per poligon desa.';
+                    noteEl.textContent = 'Riwayat Banjir 2017–Sekarang (Arsip BPBD 2017–2025 + Kejadian Terverifikasi JageSambas) per poligon desa.';
                 } else if (nextMode === 'krb') {
                     scaleEl.innerHTML = `
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-600/80"></span> Bahaya Tinggi</span>
@@ -411,15 +485,15 @@
                     `;
                     noteEl.textContent = 'Kelas Indeks Bahaya KRB Kab. Sambas 2024–2028 per poligon desa.';
                 } else if (nextMode === 'none') {
-                    scaleEl.innerHTML = '<span>Overlay tematik disembunyikan</span>';
-                    noteEl.textContent = 'Pilih Raster ML, KRB BPBD, atau Riwayat 2017–25 untuk mengaktifkan lapisan analisis.';
+                    scaleEl.innerHTML = '<span>Layer kerawanan nonaktif</span>';
+                    noteEl.textContent = 'Aktifkan Raster ML, KRB BPBD, atau Riwayat Banjir lewat menu Layer Analisis ▾.';
                 } else {
                     scaleEl.innerHTML = `
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500/80"></span> Rendah</span>
                     `;
-                    noteEl.textContent = 'Klik titik atau poligon desa untuk memeriksa skor ML, kelas KRB, dan riwayat banjir BPBD 2017–2025.';
+                    noteEl.textContent = 'Klik titik atau poligon desa untuk memeriksa skor ML, kelas KRB, dan riwayat banjir 2017–Sekarang.';
                 }
             }
         };
@@ -431,7 +505,7 @@
         window.highlightBpbdVillage = function (codeAdm4) {
             if (!bpbdMapInstance) return;
             const filterExpr = ['==', ['get', 'code_adm4'], String(codeAdm4 || '')];
-            ['bpbd-batas-desa-selected-fill', 'bpbd-batas-desa-selected-line'].forEach(layerId => {
+            ['bpbd-batas-desa-selected-casing', 'bpbd-batas-desa-selected-line'].forEach(layerId => {
                 if (bpbdMapInstance.getLayer(layerId)) {
                     bpbdMapInstance.setFilter(layerId, filterExpr);
                 }
@@ -454,6 +528,7 @@
                     id: 'bpbd-kerawanan-raster-layer',
                     type: 'raster',
                     source: 'bpbd-kerawanan-raster',
+                    layout: { visibility: 'none' },
                     paint: {
                         'raster-opacity': 0.45,
                         'raster-resampling': 'nearest'
@@ -464,6 +539,19 @@
             try {
                 const res = await fetch('/data/batas_desa_kerawanan_sambas.geojson');
                 const desaGj = await res.json();
+                const bpbdByAdm4 = {};
+                (bpbdVillagePointsData || []).forEach(v => {
+                    if (v.code_adm4) bpbdByAdm4[v.code_adm4] = v;
+                });
+                (desaGj.features || []).forEach(feat => {
+                    const p = feat.properties || {};
+                    const liveV = bpbdByAdm4[p.code_adm4 || ''];
+                    if (liveV) {
+                        p.bpbd_flood_years_count = Number(liveV.hist_count || 0);
+                        p.bpbd_flood_years = Array.isArray(liveV.hist_years) ? liveV.hist_years : (p.bpbd_flood_years || []);
+                        p.flood_history_source = liveV.hist_source || 'Arsip BPBD 2017–2025';
+                    }
+                });
                 map.addSource('bpbd-batas-desa', { type: 'geojson', data: desaGj });
 
                 map.addLayer({
@@ -499,15 +587,17 @@
                     id: 'bpbd-batas-desa-outline',
                     type: 'line',
                     source: 'bpbd-batas-desa',
+                    layout: { visibility: 'none' },
                     paint: { 'line-color': '#1F2C5D', 'line-width': 0.8, 'line-opacity': 0.28 }
                 });
 
                 map.addLayer({
-                    id: 'bpbd-batas-desa-selected-fill',
-                    type: 'fill',
+                    id: 'bpbd-batas-desa-selected-casing',
+                    type: 'line',
                     source: 'bpbd-batas-desa',
                     filter: ['==', ['get', 'code_adm4'], ''],
-                    paint: { 'fill-color': '#3A539F', 'fill-opacity': 0.16 }
+                    layout: { 'line-join': 'round', 'line-cap': 'round' },
+                    paint: { 'line-color': '#FFFFFF', 'line-width': 5.5, 'line-opacity': 0.9 }
                 });
 
                 map.addLayer({
@@ -515,7 +605,8 @@
                     type: 'line',
                     source: 'bpbd-batas-desa',
                     filter: ['==', ['get', 'code_adm4'], ''],
-                    paint: { 'line-color': '#3A539F', 'line-width': 3.2, 'line-opacity': 0.95 }
+                    layout: { 'line-join': 'round', 'line-cap': 'round' },
+                    paint: { 'line-color': '#3A539F', 'line-width': 3.0, 'line-opacity': 1 }
                 });
 
                 map.on('mouseenter', 'bpbd-batas-desa-hit', () => { map.getCanvas().style.cursor = 'pointer'; });
@@ -535,7 +626,7 @@
                     const clickLat = Number(e.lngLat.lat);
                     const clickLng = Number(e.lngLat.lng);
                     if (typeof SambasMapGuard !== 'undefined' && !SambasMapGuard.isPointInSambas(clickLng, clickLat)) return;
-                    const svUrl = window.jageStreetViewUrl(clickLat, clickLng);
+                    const gmPlaceUrl = window.jageGoogleMapsPlaceUrl(clickLat, clickLng);
                     const gmapsUrl = window.jageGoogleMapsDirUrl(clickLat, clickLng);
                     let yearsArr = [];
                     if (Array.isArray(p.bpbd_flood_years)) {
@@ -544,7 +635,8 @@
                         try { yearsArr = JSON.parse(p.bpbd_flood_years); } catch (_) {}
                     }
                     const histCount = Number(p.bpbd_flood_years_count || 0);
-                    const histLine = histCount > 0 ? `${histCount} thn (${yearsArr.join(', ')})` : '0 thn tercatat';
+                    const histLine = histCount > 0 ? `${histCount} thn (${yearsArr.join(', ')})` : 'Belum tercatat';
+                    const histSrc = histCount > 0 && p.flood_history_source ? `<div style="font-size:9.5px;color:#64748B;">${escMapHtml(p.flood_history_source)}</div>` : '';
                     const mlScore = p.susceptibility_score !== undefined && p.susceptibility_score !== null ? Number(p.susceptibility_score).toFixed(3) : '-';
                     const detailLink = vId
                         ? `<a href="/?village_id=${vId}" target="_blank" class="jage-pop-btn jage-pop-btn--primary">Buka di Peta Publik ↗</a>`
@@ -574,8 +666,8 @@
                                 <p style="font-size:9.5px;color:#64748B;margin-top:5px;">Titik ${clickLat.toFixed(5)}, ${clickLng.toFixed(5)} · BIG Skala 1:10.000</p>
                                 <div class="jage-pop-actions">
                                     ${detailLink}
-                                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">Rute Maps ↗</a>
-                                    <a href="${svUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">Street View ↗</a>
+                                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">🗺️ Rute Maps ↗</a>
+                                    <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">📍 Google Maps &amp; 360° ↗</a>
                                 </div>
                             </div>
                         `)
@@ -596,7 +688,7 @@
                     const clickLat = Number(e.lngLat.lat);
                     const clickLng = Number(e.lngLat.lng);
                     if (typeof SambasMapGuard !== 'undefined' && !SambasMapGuard.isPointInSambas(clickLng, clickLat)) return;
-                    const svUrl = window.jageStreetViewUrl(clickLat, clickLng);
+                    const gmPlaceUrl = window.jageGoogleMapsPlaceUrl(clickLat, clickLng);
                     const gmapsUrl = window.jageGoogleMapsDirUrl(clickLat, clickLng);
                     new maplibregl.Popup({ offset: 14 })
                         .setLngLat(e.lngLat)
@@ -607,8 +699,8 @@
                                     <p class="jage-pop-sub" style="font-family:monospace;">${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</p>
                                 </div>
                                 <div class="jage-pop-actions">
-                                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">Rute Maps ↗</a>
-                                    <a href="${svUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">Street View ↗</a>
+                                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">🗺️ Rute Maps ↗</a>
+                                    <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">📍 Google Maps &amp; 360° ↗</a>
                                 </div>
                             </div>
                         `)
@@ -657,7 +749,8 @@
                         if (!f) return;
                         const p = f.properties;
                         const coords = f.geometry.coordinates;
-                        const svUrl = window.jageStreetViewUrl(coords[1], coords[0]);
+                        const gmPlaceUrl = window.jageGoogleMapsPlaceUrl(coords[1], coords[0]);
+                        const gmDirUrl = window.jageGoogleMapsDirUrl(coords[1], coords[0]);
                         window.highlightBpbdVillage(p.code_adm4 || '');
                         new maplibregl.Popup({ offset: 16 })
                             .setLngLat(coords)
@@ -682,8 +775,9 @@
                                         </div>
                                     </div>
                                     <div class="jage-pop-actions">
-                                        <a href="/?village_id=${p.id}" target="_blank" class="jage-pop-btn jage-pop-btn--gmaps">Peta Publik ↗</a>
-                                        <a href="${svUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">Street View ↗</a>
+                                        <a href="/?village_id=${p.id}" target="_blank" class="jage-pop-btn jage-pop-btn--primary">Peta Publik ↗</a>
+                                        <a href="${gmDirUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">🗺️ Rute Maps ↗</a>
+                                        <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">📍 Google Maps &amp; 360° ↗</a>
                                     </div>
                                 </div>
                             `)
@@ -716,12 +810,6 @@
             setBpbdBtnVisual('btn-bpbd-posko', bpbdPoskoVisible, 'bg-sky-600', 'border-sky-700/30');
         };
 
-        window.toggleBpbdDistricts = function () {
-            bpbdDistrictsVisible = !bpbdDistrictsVisible;
-            syncBpbdMarkers(bpbdDistrictMarkers, bpbdDistrictsVisible);
-            setBpbdBtnVisual('btn-bpbd-districts', bpbdDistrictsVisible, 'bg-[#1F2C5D]', 'border-[#1F2C5D]/30');
-        };
-
         @if(!empty($bwskHydrology['enabled']) && !empty($bwskHydrology['stations']))
         window.toggleBpbdPda = function () {
             bpbdPdaVisible = !bpbdPdaVisible;
@@ -748,6 +836,7 @@
                 window.jageSetRiverLayersVisibility(bpbdMapInstance, 'bpbd-sungai', bpbdRiverVisible);
             }
             setBpbdBtnVisual('btn-bpbd-river', bpbdRiverVisible, 'bg-sky-600', 'border-sky-700/30');
+            updateBpbdAnalysisMenuLabel();
         };
 
         window.toggleBpbdDas = async function () {
@@ -772,34 +861,8 @@
                 bpbdMapInstance.setLayoutProperty('bpbd-das-line', 'visibility', vis);
             }
             setBpbdBtnVisual('btn-bpbd-das', bpbdDasVisible, 'bg-[#0284C7]', 'border-[#0284C7]');
+            updateBpbdAnalysisMenuLabel();
         };
-
-        // Marker Kecamatan Sambas (Kantor Camat / Ibu Kota Kecamatan)
-        @foreach($districts as $d)
-            @php
-                $firstVillage = $d->villages->first();
-                $dLat = $d->latitude ?? $firstVillage?->latitude;
-                $dLng = $d->longitude ?? $firstVillage?->longitude;
-            @endphp
-            @if($dLat && $dLng)
-                const marker{{ $d->id }} = document.createElement('div');
-                marker{{ $d->id }}.className = 'w-5 h-5 rounded-full bg-[#1F2C5D] border-2 border-white shadow-md flex items-center justify-center text-white text-[10px] font-bold cursor-pointer';
-                marker{{ $d->id }}.title = 'Kec. {{ addslashes($d->name) }}';
-                marker{{ $d->id }}.innerHTML = '<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>';
-
-                const dMarker{{ $d->id }} = new maplibregl.Marker({ element: marker{{ $d->id }} })
-                    .setLngLat([{{ (float)$dLng }}, {{ (float)$dLat }}])
-                    .setPopup(new maplibregl.Popup({ offset: 12 }).setHTML(`
-                        <p class="font-extrabold text-xs text-[#1F2C5D]">Kec. {{ addslashes($d->name) }}</p>
-                        @if($d->capital_name)
-                            <p class="text-[10px] text-[#3A539F] font-semibold">Ibu Kota: {{ addslashes($d->capital_name) }}</p>
-                        @endif
-                        <p class="text-[10px] text-[#829FB6]">{{ $d->villages->count() }} Desa Terdaftar</p>
-                    `))
-                    .addTo(map);
-                bpbdDistrictMarkers.push(dMarker{{ $d->id }});
-            @endif
-        @endforeach
 
         @php
             $bpbdPostsData = $posts->map(fn ($p) => [
@@ -831,7 +894,8 @@
 
         bpbdPosts.forEach(p => {
             if (!p.lat || !p.lng) return;
-            const gmapsHref = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving`;
+            const gmDirHref = window.jageGoogleMapsDirUrl(p.lat, p.lng);
+            const gmPlaceHref = window.jageGoogleMapsPlaceUrl(p.lat, p.lng);
             const badgeOfficial = p.is_official
                 ? `<span class="jage-pop-badge jage-pop-badge--official">Resmi Renkon BPBD</span>`
                 : '';
@@ -855,8 +919,8 @@
                             <div class="jage-pop-bar"><span style="width:${pct}%;"></span></div>
                         </div>
                         <div class="jage-pop-actions">
-                            <a href="${gmapsHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">Google Maps ↗</a>
-                            <a href="${window.jageStreetViewUrl(p.lat, p.lng)}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">Street View ↗</a>
+                            <a href="${gmDirHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">🗺️ Rute Maps ↗</a>
+                            <a href="${gmPlaceHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">📍 Google Maps &amp; 360° ↗</a>
                         </div>
                     </div>
                 `))
@@ -911,6 +975,8 @@
                 bpbdPdaMarkers.push(pdaM);
             });
         @endif
+
+        bpbdGps.autoLocateSilent();
     });
 </script>
 @endpush

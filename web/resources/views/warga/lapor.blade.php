@@ -274,17 +274,13 @@
                                 class="lapor-basemap-btn px-2 py-0.5 rounded-lg text-[#151C4B] hover:bg-white cursor-pointer transition-colors">
                             Satelit
                         </button>
-                        <button type="button" data-lapor-basemap="medan" onclick="setLaporBasemap('medan')"
-                                class="lapor-basemap-btn px-2 py-0.5 rounded-lg text-[#151C4B] hover:bg-white cursor-pointer transition-colors">
-                            Medan
-                        </button>
                     </div>
                 </div>
 
                 <!-- Kontrol Toggle Overlay Mini Map -->
                 <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
                     <button type="button" id="btn-lapor-kerawanan" onclick="toggleLaporKerawanan()"
-                            class="px-2 py-1 rounded-lg border border-[#375534]/30 bg-[#375534] text-white transition-colors cursor-pointer">
+                            class="px-2 py-1 rounded-lg border border-[#5A7A9A]/30 bg-[#EFF0F0] text-[#151C4B] transition-colors cursor-pointer">
                         Kerawanan ML
                     </button>
                     <button type="button" id="btn-lapor-villages" onclick="toggleLaporVillages()"
@@ -299,10 +295,6 @@
                             class="px-2 py-1 rounded-lg border border-sky-700/30 bg-sky-600 text-white transition-colors cursor-pointer">
                         Posko
                     </button>
-                    <button type="button" id="btn-lapor-districts" onclick="toggleLaporDistricts()"
-                            class="px-2 py-1 rounded-lg border border-[#5A7A9A]/30 bg-[#EFF0F0] text-[#151C4B] transition-colors cursor-pointer">
-                        Kecamatan
-                    </button>
                 </div>
 
                 <!-- Kotak Peta Mini (Bersih Tanpa Overlay Teks di Dalam Peta) -->
@@ -310,20 +302,20 @@
                     <div id="mini-map" class="w-full h-full"></div>
                 </div>
 
-                <!-- Bar Koordinat Aktif (Di Bawah Peta agar Tidak Menutupi Peta di Mobile) -->
-                <div class="bg-[#EFF0F0]/75 border border-[#5A7A9A]/25 rounded-xl px-3 py-1.5 flex items-center justify-between text-[10px] font-mono font-bold text-[#151C4B]">
+                <!-- Bar Koordinat Presisi di Bawah Peta (Bebas Halangan Peta) -->
+                <div class="bg-[#EFF0F0]/80 border border-[#5A7A9A]/25 rounded-xl px-2.5 py-1.5 flex items-center justify-between text-[10px] font-mono font-bold text-[#151C4B]">
                     <span>Lat: <span id="preview-lat" class="text-[#5A7A9A]">{{ old('latitude', $defaultLatStr) }}</span></span>
                     <span>Lng: <span id="preview-lng" class="text-[#5A7A9A]">{{ old('longitude', $defaultLngStr) }}</span></span>
                 </div>
 
-                <!-- Aksi Cek Lokasi Terpilih (Street View 360° & Rute Google Maps) -->
+                <!-- Aksi Cek Lokasi Terpilih (Google Maps & 360° + Rute Google Maps) -->
                 <div class="flex flex-wrap items-center gap-1.5">
-                    <a id="lapor-streetview-link"
-                       href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={{ old('latitude', $defaultLatStr) }},{{ old('longitude', $defaultLngStr) }}"
+                    <a id="lapor-place-link"
+                       href="https://www.google.com/maps/search/?api=1&query={{ old('latitude', $defaultLatStr) }},{{ old('longitude', $defaultLngStr) }}"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="flex-1 text-center px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition-colors">
-                        👁️ Cek Street View 360° Titik Ini ↗
+                       class="flex-1 text-center px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold transition-colors">
+                        📍 Cek Lokasi &amp; 360° ↗
                     </a>
                     <a id="lapor-gmaps-link"
                        href="https://www.google.com/maps/dir/?api=1&destination={{ old('latitude', $defaultLatStr) }},{{ old('longitude', $defaultLngStr) }}&travelmode=driving"
@@ -363,6 +355,14 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <span>Geser pin merah atau klik pada peta untuk mengatur koordinat lokasi secara presisi.</span>
+                </p>
+                <p class="text-[10px] font-medium text-[#5A7A9A] border-t border-[#5A7A9A]/15 pt-1.5">
+                    @if(!empty($publishedModel))
+                        Model ML Aktif: {{ $publishedModel->version }} (AUC {{ $publishedModel->metrics_json['auc_roc'] ?? '0.814' }})
+                    @else
+                        Model ML Aktif: RF-v2.0-FABDEM120m
+                    @endif
+                    &middot; Batas Desa: BIG Skala 1:10.000 (Edisi 2026)
                 </p>
             </div>
 
@@ -453,13 +453,11 @@ let laporDesaGeoJson = null;
 let laporSelectedAdm4 = '';
 const laporFloodMarkers = [];
 const laporPoskoMarkers = [];
-const laporDistrictMarkers = [];
 const laporRasterBounds = @json($rasterBounds);
-let laporKerawananVisible = true;
+let laporKerawananVisible = false;
 let laporVillagesVisible = true;
 let laporFloodsVisible = true;
 let laporPoskoVisible = true;
-let laporDistrictsVisible = false;
 
 const escLaporHtml = (s) => String(s ?? '')
     .replace(/&/g, '&amp;')
@@ -488,7 +486,7 @@ function setLaporToggleVisual(id, isActive, activeBg, activeBorder) {
 
 function setLaporBasemap(mode) {
     if (!miniMap) return;
-    ['osm', 'satelit', 'medan'].forEach(id => {
+    ['osm', 'satelit'].forEach(id => {
         if (miniMap.getLayer(id)) {
             miniMap.setLayoutProperty(id, 'visibility', id === mode ? 'visible' : 'none');
         }
@@ -525,12 +523,6 @@ function toggleLaporPosko() {
     laporPoskoVisible = !laporPoskoVisible;
     syncLaporMarkerGroup(laporPoskoMarkers, laporPoskoVisible);
     setLaporToggleVisual('btn-lapor-posko', laporPoskoVisible, 'bg-sky-600', 'border-sky-700/30');
-}
-
-function toggleLaporDistricts() {
-    laporDistrictsVisible = !laporDistrictsVisible;
-    syncLaporMarkerGroup(laporDistrictMarkers, laporDistrictsVisible);
-    setLaporToggleVisual('btn-lapor-districts', laporDistrictsVisible, 'bg-[#1F2C5D]', 'border-[#1F2C5D]/30');
 }
 
 // Sinkronisasi Avatar Pengguna
@@ -639,9 +631,9 @@ function updateCoords(lat, lng, fly = false, opts = {}) {
     if (pLat) pLat.textContent = latFormatted;
     if (pLng) pLng.textContent = lngFormatted;
 
-    const svLink = document.getElementById('lapor-streetview-link');
-    if (svLink && window.jageStreetViewUrl) {
-        svLink.href = window.jageStreetViewUrl(numLat, numLng);
+    const placeLink = document.getElementById('lapor-place-link');
+    if (placeLink && window.jageGoogleMapsPlaceUrl) {
+        placeLink.href = window.jageGoogleMapsPlaceUrl(numLat, numLng);
     }
     const gmapsLink = document.getElementById('lapor-gmaps-link');
     if (gmapsLink && window.jageGoogleMapsDirUrl) {
@@ -874,9 +866,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let initLng = parseFloat(lngInput?.value) || {{ (float) ($defaultLng ?? 109.1705) }};
     lastValidLat = initLat;
     lastValidLng = initLng;
-    const initSvLink = document.getElementById('lapor-streetview-link');
-    if (initSvLink && window.jageStreetViewUrl) {
-        initSvLink.href = window.jageStreetViewUrl(initLat, initLng);
+    const initPlaceLink = document.getElementById('lapor-place-link');
+    if (initPlaceLink && window.jageGoogleMapsPlaceUrl) {
+        initPlaceLink.href = window.jageGoogleMapsPlaceUrl(initLat, initLng);
     }
     const initGmapsLink = document.getElementById('lapor-gmaps-link');
     if (initGmapsLink && window.jageGoogleMapsDirUrl) {
@@ -897,19 +889,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         maxzoom: 19,
                         attribution: '&copy; OpenStreetMap contributors'
                     },
-                    satelit: window.jageSatelliteSourceConfig(),
-                    medan: {
-                        type: 'raster',
-                        tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
-                        tileSize: 256,
-                        maxzoom: 17,
-                        attribution: '&copy; OpenTopoMap'
-                    }
+                    satelit: window.jageSatelliteSourceConfig()
                 },
                 layers: [
                     { id: 'osm', type: 'raster', source: 'osm' },
-                    { id: 'satelit', type: 'raster', source: 'satelit', layout: { visibility: 'none' } },
-                    { id: 'medan', type: 'raster', source: 'medan', layout: { visibility: 'none' } }
+                    { id: 'satelit', type: 'raster', source: 'satelit', layout: { visibility: 'none' } }
                 ]
             },
             center: [initLng, initLat],
@@ -974,6 +958,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     id: 'lapor-kerawanan-raster-layer',
                     type: 'raster',
                     source: 'lapor-kerawanan-raster',
+                    layout: { visibility: 'none' },
                     paint: { 'raster-opacity': 0.38, 'raster-resampling': 'nearest' }
                 });
             }
@@ -1076,7 +1061,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const poskoCntEl = document.getElementById('lapor-legend-posko-count');
                 if (poskoCntEl) poskoCntEl.textContent = String(posts.length);
                 posts.forEach(p => {
-                    const gmapsHref = `https://www.google.com/maps/dir/?api=1&destination=${p.latitude},${p.longitude}&travelmode=driving`;
+                    const gmDirHref = window.jageGoogleMapsDirUrl(p.latitude, p.longitude);
+                    const gmPlaceHref = window.jageGoogleMapsPlaceUrl(p.latitude, p.longitude);
                     const occ = Number(p.occupancy || 0);
                     const cap = Math.max(1, Number(p.capacity || 0));
                     const pct = Math.min(100, Math.round((occ / cap) * 100));
@@ -1095,34 +1081,14 @@ document.addEventListener('DOMContentLoaded', () => {
                                     <div class="jage-pop-bar"><span style="width:${pct}%;"></span></div>
                                 </div>
                                 <div class="jage-pop-actions">
-                                    <a href="${gmapsHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">Google Maps ↗</a>
-                                    <a href="${window.jageStreetViewUrl(p.latitude, p.longitude)}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">Street View ↗</a>
+                                    <a href="${gmDirHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">🗺️ Rute Maps ↗</a>
+                                    <a href="${gmPlaceHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">📍 Google Maps &amp; 360° ↗</a>
                                 </div>
                             </div>
                         `))
                         .addTo(miniMap);
                     m.getElement()?.classList.add('lapor-info-marker');
                     laporPoskoMarkers.push(m);
-                });
-
-                (data.districts || []).forEach(d => {
-                    const distEl = document.createElement('div');
-                    distEl.className = 'lapor-info-marker w-5 h-5 rounded-full bg-[#1F2C5D] border-2 border-white shadow-md flex items-center justify-center text-white cursor-pointer';
-                    distEl.style.display = laporDistrictsVisible ? '' : 'none';
-                    distEl.title = `Kec. ${d.name}`;
-                    distEl.innerHTML = '<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>';
-                    const capHtml = d.capital_name ? `<div style="color:#151C4B;font-size:10.5px;font-weight:700;">Ibu Kota: ${escLaporHtml(d.capital_name)}</div>` : '';
-                    const m = new maplibregl.Marker({ element: distEl })
-                        .setLngLat([d.longitude, d.latitude])
-                        .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(`
-                            <div style="font-size:11.5px;">
-                                <strong style="color:#1F2C5D;">Kec. ${escLaporHtml(d.name)}</strong>
-                                ${capHtml}
-                                <span style="color:#5A7A9A;font-size:10.5px;">${Number(d.villages_count || 0)} Desa Terdaftar</span>
-                            </div>
-                        `))
-                        .addTo(miniMap);
-                    laporDistrictMarkers.push(m);
                 });
             } catch (err) {
                 console.warn('Gagal memuat overlay konteks pada peta lapor:', err);

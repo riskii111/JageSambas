@@ -161,9 +161,9 @@
         <!-- Indikator Mengetik (Typing Indicator Halus) -->
         <div id="bpbd-assistant-loading" class="hidden px-4 py-2 bg-slate-50 border-t border-slate-200/70 items-center gap-2 text-[11px] font-semibold text-slate-600 shrink-0">
             <span class="inline-flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce" style="animation-delay:0ms;"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce" style="animation-delay:120ms;"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce" style="animation-delay:240ms;"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse" style="animation-delay:0ms;"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse" style="animation-delay:120ms;"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse" style="animation-delay:240ms;"></span>
             </span>
             <span>Asisten BPBD sedang menyiapkan jawaban...</span>
         </div>

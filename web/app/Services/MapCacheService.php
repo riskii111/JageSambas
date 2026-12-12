@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\District;
+use App\Models\FloodReport;
 use App\Models\SusceptibilityModel;
 use App\Models\Village;
 use Carbon\Carbon;
@@ -195,6 +196,42 @@ class MapCacheService
         }
 
         return empty($heavyUpstream) ? null : implode(', ', $heavyUpstream);
+    }
+
+    public function getVerifiedFloodYearsByVillage(): array
+    {
+        $ver = $this->cacheVersion();
+
+        return Cache::remember("public_map_verified_flood_years_v{$ver}", 120, static function (): array {
+            $reports = FloodReport::whereIn('status', [
+                FloodReport::STATUS_TERVERIFIKASI,
+                FloodReport::STATUS_SELESAI,
+            ])->get(['village_id', 'verified_at', 'created_at']);
+
+            $yearsByVillage = [];
+            foreach ($reports as $report) {
+                if (! $report->village_id) {
+                    continue;
+                }
+                $dt = $report->verified_at ?? $report->created_at;
+                if (! $dt) {
+                    continue;
+                }
+                $year = (int) $dt->year;
+                if ($year < 2000) {
+                    continue;
+                }
+                $vid = (int) $report->village_id;
+                $yearsByVillage[$vid][$year] = $year;
+            }
+
+            foreach ($yearsByVillage as $vid => $map) {
+                ksort($map);
+                $yearsByVillage[$vid] = array_values($map);
+            }
+
+            return $yearsByVillage;
+        });
     }
 
     private function formatWeatherRow(object $row): array

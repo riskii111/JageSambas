@@ -474,4 +474,23 @@ class AuthHardeningTest extends TestCase
 
         Notification::assertSentTo($unverifiedWarga, OtpVerificationNotification::class);
     }
+
+    public function test_login_page_hides_demo_credentials_in_production_mode(): void
+    {
+        $nonProdHtml = $this->get('/login')->assertOk()->getContent();
+        $this->assertStringContainsString('Akun Pengujian Cepat', $nonProdHtml);
+        $this->assertStringContainsString('bpbd@jagesambas.test', $nonProdHtml);
+
+        $originalEnv = app()->environment();
+        app()->detectEnvironment(static fn (): string => 'production');
+        try {
+            $prodHtml = $this->get('/login')->assertOk()->getContent();
+            $this->assertStringNotContainsString('Akun Pengujian Cepat', $prodHtml);
+            $this->assertStringNotContainsString('bpbd@jagesambas.test', $prodHtml);
+            $this->assertStringNotContainsString('operator.tebas@jagesambas.test', $prodHtml);
+            $this->assertStringNotContainsString('fillDemo(', $prodHtml);
+        } finally {
+            app()->detectEnvironment(static fn (): string => $originalEnv);
+        }
+    }
 }
