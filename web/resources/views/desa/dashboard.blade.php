@@ -13,6 +13,10 @@
         padding: 10px 14px !important;
         font-family: 'Plus Jakarta Sans', sans-serif !important;
     }
+    .maplibregl-ctrl-top-right {
+        top: 60px !important;
+        right: 12px !important;
+    }
 </style>
 @endpush
 
@@ -105,24 +109,6 @@
                             class="desa-basemap-btn px-2 py-0.5 rounded-lg text-[#1A1D2E] hover:bg-slate-200/70 cursor-pointer transition-colors">
                         Satelit
                     </button>
-                    <button type="button" data-desa-basemap="medan" onclick="setDesaBasemap('medan')"
-                            class="desa-basemap-btn px-2 py-0.5 rounded-lg text-[#1A1D2E] hover:bg-slate-200/70 cursor-pointer transition-colors">
-                        Medan
-                    </button>
-                </div>
-                <div class="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F9FAFB] p-0.5 font-bold">
-                    <button type="button" data-desa-thematic="raster" onclick="setDesaThematicLayer('raster')"
-                            class="desa-thematic-btn px-2 py-0.5 rounded-lg bg-[#35ACBE] text-white cursor-pointer transition-colors">
-                        Raster ML
-                    </button>
-                    <button type="button" data-desa-thematic="krb" onclick="setDesaThematicLayer('krb')"
-                            class="desa-thematic-btn px-2 py-0.5 rounded-lg text-[#1A1D2E] hover:bg-slate-200/70 cursor-pointer transition-colors">
-                        KRB BPBD
-                    </button>
-                    <button type="button" data-desa-thematic="history" onclick="setDesaThematicLayer('history')"
-                            class="desa-thematic-btn px-2 py-0.5 rounded-lg text-[#1A1D2E] hover:bg-slate-200/70 cursor-pointer transition-colors">
-                        Riwayat 2017–25
-                    </button>
                 </div>
                 <button type="button" id="btn-desa-villages" onclick="toggleDesaVillages()"
                         class="px-2.5 py-1 rounded-xl border border-[#1A1D2E]/30 bg-[#1A1D2E] hover:bg-[#35ACBE] text-white font-bold transition-colors cursor-pointer">
@@ -136,21 +122,52 @@
                         class="px-2.5 py-1 rounded-xl border border-sky-700/30 bg-sky-600 hover:bg-sky-700 text-white font-bold transition-colors cursor-pointer">
                     Posko
                 </button>
-                <button type="button" id="btn-desa-districts" onclick="toggleDesaDistricts()"
-                        class="px-2.5 py-1 rounded-xl border border-[#1F2C5D]/30 bg-[#1F2C5D] hover:bg-[#3A539F] text-white font-bold transition-colors cursor-pointer">
-                    Kecamatan
-                </button>
-                <button type="button" id="btn-desa-river" onclick="toggleDesaRiver()"
-                        class="px-2.5 py-1 rounded-xl border border-[#E2E8F0] bg-[#F9FAFB] hover:bg-slate-200/70 text-[#1A1D2E] font-bold transition-colors cursor-pointer">
-                    Sungai
-                </button>
-                <button type="button" id="btn-desa-das" onclick="toggleDesaDas()"
-                        class="px-2.5 py-1 rounded-xl border border-[#E2E8F0] bg-[#F9FAFB] hover:bg-slate-200/70 text-[#1A1D2E] font-bold transition-colors cursor-pointer">
-                    Layer DAS
-                </button>
-                <span class="px-2.5 py-1 rounded-xl bg-[#7DE2DF]/15 text-[#1A1D2E] font-extrabold flex items-center gap-1 border border-[#7DE2DF]/40">
-                    <span>📍 {{ number_format((float)$village->latitude, 4) }}, {{ number_format((float)$village->longitude, 4) }}</span>
-                </span>
+                <div class="relative inline-block">
+                    <button type="button"
+                            id="btn-desa-analysis-menu"
+                            data-jage-dropdown-trigger
+                            aria-expanded="false"
+                            onclick="jageToggleDropdown('desa-analysis-menu', this)"
+                            class="px-2.5 py-1 rounded-xl border border-[#E2E8F0] bg-[#F9FAFB] hover:bg-slate-200/70 text-[#1A1D2E] font-bold transition-colors cursor-pointer inline-flex items-center gap-1">
+                        <span id="desa-analysis-label">Layer Analisis</span>
+                        <span>▾</span>
+                    </button>
+                    <div id="desa-analysis-menu"
+                         data-jage-dropdown-menu
+                         class="hidden absolute right-0 mt-1.5 w-60 rounded-2xl bg-white border border-[#E2E8F0] shadow-xl p-2.5 z-30 space-y-2">
+                        <div class="space-y-1">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Overlay Tematik</p>
+                            <div class="grid grid-cols-1 gap-1">
+                                <button type="button" data-desa-thematic="raster" onclick="setDesaThematicLayer('raster')"
+                                        class="desa-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#1A1D2E] hover:bg-slate-200/70 cursor-pointer transition-colors">
+                                    Raster ML
+                                </button>
+                                <button type="button" data-desa-thematic="krb" onclick="setDesaThematicLayer('krb')"
+                                        class="desa-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#1A1D2E] hover:bg-slate-200/70 cursor-pointer transition-colors">
+                                    KRB BPBD
+                                </button>
+                                <button type="button" data-desa-thematic="history" onclick="setDesaThematicLayer('history')"
+                                        title="Riwayat Banjir 2017–Sekarang (Arsip BPBD 2017–2025 + Kejadian Terverifikasi JageSambas)"
+                                        class="desa-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#1A1D2E] hover:bg-slate-200/70 cursor-pointer transition-colors">
+                                    Riwayat Banjir
+                                </button>
+                            </div>
+                        </div>
+                        <div class="border-t border-[#E2E8F0] pt-2 space-y-1">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Layer Pendukung</p>
+                            <div class="flex flex-wrap gap-1.5 pt-0.5">
+                                <button type="button" id="btn-desa-river" onclick="toggleDesaRiver()"
+                                        class="px-2.5 py-1 rounded-xl border border-[#E2E8F0] bg-[#F9FAFB] hover:bg-slate-200/70 text-[#1A1D2E] font-bold transition-colors cursor-pointer">
+                                    Sungai
+                                </button>
+                                <button type="button" id="btn-desa-das" onclick="toggleDesaDas()"
+                                        class="px-2.5 py-1 rounded-xl border border-[#E2E8F0] bg-[#F9FAFB] hover:bg-slate-200/70 text-[#1A1D2E] font-bold transition-colors cursor-pointer">
+                                    Layer DAS
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <a href="{{ route('public.map') }}" target="_blank" class="px-2.5 py-1 rounded-xl bg-[#35ACBE]/10 hover:bg-[#35ACBE]/20 text-[#35ACBE] font-bold transition-colors flex items-center gap-1">
                     <span>Peta Publik</span>
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -163,10 +180,26 @@
         <!-- Kontainer Peta Tinggi 430px -->
         <div class="relative w-full h-[430px] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-inner bg-[#F9FAFB]">
             <div id="desa-map" class="w-full h-full"></div>
-            <!-- Badge Fokus Wilayah -->
-            <div class="absolute bottom-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-xs border border-[#E2E8F0] shadow-md flex items-center gap-2 text-xs font-bold text-[#1A1D2E]">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#35ACBE]"></span>
-                <span>Fokus Terkunci: Desa {{ $village->name }} (Kec. {{ $village->district?->name ?? 'Sambas' }})</span>
+            <!-- Tombol GPS Lokasi Saya (Real-Time) -->
+            <div class="absolute top-3 right-3 z-10 flex flex-col items-end pointer-events-auto">
+                <button type="button"
+                        id="btn-desa-gps-locate"
+                        onclick="desaGpsLocate()"
+                        class="w-10 h-10 bg-white hover:bg-[#7DE2DF]/20 text-[#1A1D2E] border border-[#E2E8F0] rounded-xl shadow-md flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer group outline-none"
+                        title="Deteksi Lokasi Saya (GPS Real-Time)">
+                    <svg class="w-5 h-5 text-[#35ACBE] group-hover:text-[#1A1D2E] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>
+                    </svg>
+                </button>
+            </div>
+            <!-- Banner Status GPS Real-Time Operator -->
+            <div id="desa-gps-banner" class="hidden absolute top-3 left-3 max-w-sm bg-white/95 backdrop-blur-md border border-[#35ACBE]/50 rounded-2xl px-3 py-2 shadow-md z-10 text-[11px] text-[#1A1D2E] flex items-center gap-2">
+                <span id="desa-gps-banner-text" class="flex-1 leading-snug font-semibold"></span>
+                <button type="button" id="btn-desa-gps-watch" onclick="desaGpsToggleWatch()"
+                        class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800 text-[10px] font-bold shrink-0 cursor-pointer transition-colors">
+                    📡 Lacak Live
+                </button>
+                <button type="button" onclick="desaGpsStopAndHide()" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button>
             </div>
         </div>
 
@@ -191,18 +224,26 @@
                     <span class="w-3 h-3 rounded-full bg-sky-600"></span>
                     Posko (<span id="desa-legend-posko-count">0</span>)
                 </span>
-                <span class="flex items-center gap-1.5">
-                    <span class="w-3 h-3 rounded-full bg-[#1F2C5D]"></span>
-                    Ibukota Kec.
-                </span>
                 <span id="desa-legend-scale" class="flex items-center gap-2 text-slate-500">
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500/80"></span> Rendah</span>
+                    <span>Layer kerawanan nonaktif</span>
                 </span>
             </div>
             <span id="desa-legend-note" class="text-[10px] font-normal text-slate-500">
-                Geser/zoom keluar untuk melihat pantauan banjir &amp; posko di kecamatan sekitar.
+                Aktifkan Raster ML, KRB BPBD, atau Riwayat Banjir lewat menu Layer Analisis ▾.
+            </span>
+        </div>
+        <div class="border-t border-[#E2E8F0] pt-1.5 mt-1 flex flex-wrap items-center justify-between gap-2 text-[10px] font-medium text-slate-500">
+            <span class="inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#35ACBE] shrink-0"></span>
+                <span>Fokus Terkunci: Desa {{ $village->name }} (Kec. {{ $village->district?->name ?? 'Sambas' }})</span>
+            </span>
+            <span>
+                @if(!empty($publishedModel))
+                    Model ML Aktif: {{ $publishedModel->version }} (AUC {{ $publishedModel->metrics_json['auc_roc'] ?? '0.814' }})
+                @else
+                    Model ML Aktif: RF-v2.0-FABDEM120m
+                @endif
+                &middot; Batas Desa: BIG Skala 1:10.000 (Edisi 2026)
             </span>
         </div>
     </div>
@@ -385,19 +426,11 @@
                         maxzoom: 19,
                         attribution: '&copy; OpenStreetMap contributors'
                     },
-                    satelit: window.jageSatelliteSourceConfig(),
-                    medan: {
-                        type: 'raster',
-                        tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
-                        tileSize: 256,
-                        maxzoom: 17,
-                        attribution: '&copy; OpenTopoMap'
-                    }
+                    satelit: window.jageSatelliteSourceConfig()
                 },
                 layers: [
                     { id: 'osm', type: 'raster', source: 'osm' },
-                    { id: 'satelit', type: 'raster', source: 'satelit', layout: { visibility: 'none' } },
-                    { id: 'medan', type: 'raster', source: 'medan', layout: { visibility: 'none' } }
+                    { id: 'satelit', type: 'raster', source: 'satelit', layout: { visibility: 'none' } }
                 ]
             },
             center: [villageLng, villageLat],
@@ -423,6 +456,18 @@
 
         const escDesaPopup = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+        const desaGps = window.jageCreateLiveGpsController({
+            map,
+            btnLocateId: 'btn-desa-gps-locate',
+            btnWatchId: 'btn-desa-gps-watch',
+            bannerId: 'desa-gps-banner',
+            bannerTextId: 'desa-gps-banner-text',
+            accentColor: '#35ACBE'
+        });
+        window.desaGpsLocate = () => desaGps.locateOnce();
+        window.desaGpsToggleWatch = () => desaGps.toggleWatch();
+        window.desaGpsStopAndHide = () => desaGps.stopWatch(true);
+
         // Pin laporan desa yang masih dalam antrean/tinjauan (terverifikasi sudah dirender seragam dengan pin ungu se-Sambas)
         @foreach($recentReports as $rep)
             @if($rep->status !== \App\Models\FloodReport::STATUS_TERVERIFIKASI && $rep->latitude && $rep->longitude)
@@ -441,18 +486,36 @@
             @endif
         @endforeach
 
-        let desaActiveThematic = 'raster';
+        let desaActiveThematic = 'none';
         let desaVillagesVisible = true;
         let desaFloodsVisible = true;
         let desaPoskoVisible = true;
-        let desaDistrictsVisible = true;
         let desaRiverVisible = false;
         let desaDasVisible = false;
         const desaFloodMarkers = [];
         const desaPoskoMarkers = [];
-        const desaDistrictMarkers = [];
         const desaVillageIdLookup = {};
         const desaVillageHoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
+
+        function updateDesaAnalysisMenuLabel() {
+            const btn = document.getElementById('btn-desa-analysis-menu');
+            const lbl = document.getElementById('desa-analysis-label');
+            if (!btn || !lbl) return;
+            const thematicLabels = { raster: 'Raster ML', krb: 'KRB BPBD', history: 'Riwayat' };
+            const activeTheme = thematicLabels[desaActiveThematic] || null;
+            const supportCount = (desaRiverVisible ? 1 : 0) + (desaDasVisible ? 1 : 0);
+            const parts = [];
+            if (activeTheme) parts.push(activeTheme);
+            if (supportCount > 0) parts.push(`+${supportCount}`);
+            const hasAny = parts.length > 0;
+            lbl.textContent = hasAny ? `Layer Analisis · ${parts.join(' ')}` : 'Layer Analisis';
+            btn.classList.toggle('bg-[#35ACBE]', hasAny);
+            btn.classList.toggle('text-white', hasAny);
+            btn.classList.toggle('border-[#35ACBE]', hasAny);
+            btn.classList.toggle('bg-[#F9FAFB]', !hasAny);
+            btn.classList.toggle('text-[#1A1D2E]', !hasAny);
+            btn.classList.toggle('border-[#E2E8F0]', !hasAny);
+        }
 
         function syncDesaMarkers(markers, isVisible) {
             markers.forEach(m => {
@@ -474,7 +537,7 @@
         }
 
         window.setDesaBasemap = function (mode) {
-            ['osm', 'satelit', 'medan'].forEach(id => {
+            ['osm', 'satelit'].forEach(id => {
                 if (map.getLayer(id)) {
                     map.setLayoutProperty(id, 'visibility', id === mode ? 'visible' : 'none');
                 }
@@ -508,16 +571,18 @@
                 btn.classList.toggle('text-[#1A1D2E]', !active);
             });
 
+            updateDesaAnalysisMenuLabel();
+
             const scaleEl = document.getElementById('desa-legend-scale');
             const noteEl = document.getElementById('desa-legend-note');
             if (scaleEl && noteEl) {
                 if (nextMode === 'history') {
                     scaleEl.innerHTML = `
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-800/80"></span> &ge;5 Thn</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-orange-600/80"></span> 3–4 Thn</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-sky-600/80"></span> 1–2 Thn</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-800/80"></span> Langganan (&ge;5 Thn)</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-orange-600/80"></span> Sering (3–4 Thn)</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-sky-600/80"></span> Pernah (1–2 Thn)</span>
                     `;
-                    noteEl.textContent = 'Riwayat resmi kejadian banjir BPBD 2017–2025 per poligon desa.';
+                    noteEl.textContent = 'Riwayat Banjir (2017–Sekarang · Arsip BPBD 2017–2025 + Kejadian Terverifikasi JageSambas) per poligon desa.';
                 } else if (nextMode === 'krb') {
                     scaleEl.innerHTML = `
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-600/80"></span> Bahaya Tinggi</span>
@@ -526,8 +591,8 @@
                     `;
                     noteEl.textContent = 'Kelas Indeks Bahaya KRB Kab. Sambas 2024–2028 per poligon desa.';
                 } else if (nextMode === 'none') {
-                    scaleEl.innerHTML = '<span>Overlay tematik disembunyikan</span>';
-                    noteEl.textContent = 'Klik Raster ML / KRB BPBD / Riwayat 2017–25 untuk mengaktifkan lapisan analisis.';
+                    scaleEl.innerHTML = '<span>Layer kerawanan nonaktif</span>';
+                    noteEl.textContent = 'Aktifkan Raster ML, KRB BPBD, atau Riwayat Banjir lewat menu Layer Analisis ▾.';
                 } else {
                     scaleEl.innerHTML = `
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
@@ -558,12 +623,6 @@
             setDesaBtnVisual('btn-desa-posko', desaPoskoVisible, 'bg-sky-600', 'border-sky-700/30');
         };
 
-        window.toggleDesaDistricts = function () {
-            desaDistrictsVisible = !desaDistrictsVisible;
-            syncDesaMarkers(desaDistrictMarkers, desaDistrictsVisible);
-            setDesaBtnVisual('btn-desa-districts', desaDistrictsVisible, 'bg-[#1F2C5D]', 'border-[#1F2C5D]/30');
-        };
-
         window.toggleDesaRiver = async function () {
             if (!map.getSource('desa-sungai')) {
                 try {
@@ -581,6 +640,7 @@
                 window.jageSetRiverLayersVisibility(map, 'desa-sungai', desaRiverVisible);
             }
             setDesaBtnVisual('btn-desa-river', desaRiverVisible, 'bg-sky-600', 'border-sky-700/30');
+            updateDesaAnalysisMenuLabel();
         };
 
         window.toggleDesaDas = async function () {
@@ -604,11 +664,12 @@
                 map.setLayoutProperty('desa-das-line', 'visibility', vis);
             }
             setDesaBtnVisual('btn-desa-das', desaDasVisible, 'bg-[#0284C7]', 'border-[#0284C7]');
+            updateDesaAnalysisMenuLabel();
         };
 
         window.highlightDesaVillage = function (codeAdm4) {
             const filterExpr = ['==', ['get', 'code_adm4'], String(codeAdm4 || '')];
-            ['desa-batas-desa-selected-fill', 'desa-batas-desa-selected-line'].forEach(layerId => {
+            ['desa-batas-desa-selected-casing', 'desa-batas-desa-selected-line'].forEach(layerId => {
                 if (map.getLayer(layerId)) {
                     map.setFilter(layerId, filterExpr);
                 }
@@ -617,6 +678,8 @@
                 map.moveLayer('desa-village-points-circle');
             }
         };
+
+        let desaGeoJsonData = null;
 
         // Pastikan map.resize() dipanggil & muat seluruh layer se-Sambas secara seragam
         map.on('load', async function () {
@@ -632,6 +695,7 @@
                     id: 'desa-kerawanan-raster-layer',
                     type: 'raster',
                     source: 'desa-kerawanan-raster',
+                    layout: { visibility: 'none' },
                     paint: { 'raster-opacity': 0.45, 'raster-resampling': 'nearest' }
                 });
             }
@@ -639,6 +703,7 @@
             try {
                 const polyRes = await fetch('/data/batas_desa_kerawanan_sambas.geojson');
                 const desaGj = await polyRes.json();
+                desaGeoJsonData = desaGj;
                 map.addSource('desa-batas-desa', { type: 'geojson', data: desaGj });
 
                 map.addLayer({
@@ -671,21 +736,24 @@
                     id: 'desa-batas-desa-outline',
                     type: 'line',
                     source: 'desa-batas-desa',
+                    layout: { visibility: 'none' },
                     paint: { 'line-color': '#1A1D2E', 'line-width': 0.8, 'line-opacity': 0.28 }
                 });
                 map.addLayer({
-                    id: 'desa-batas-desa-selected-fill',
-                    type: 'fill',
+                    id: 'desa-batas-desa-selected-casing',
+                    type: 'line',
                     source: 'desa-batas-desa',
                     filter: ['==', ['get', 'code_adm4'], ''],
-                    paint: { 'fill-color': '#35ACBE', 'fill-opacity': 0.16 }
+                    layout: { 'line-join': 'round', 'line-cap': 'round' },
+                    paint: { 'line-color': '#FFFFFF', 'line-width': 5.5, 'line-opacity': 0.9 }
                 });
                 map.addLayer({
                     id: 'desa-batas-desa-selected-line',
                     type: 'line',
                     source: 'desa-batas-desa',
                     filter: ['==', ['get', 'code_adm4'], ''],
-                    paint: { 'line-color': '#0EA5E9', 'line-width': 3.2, 'line-opacity': 0.95 }
+                    layout: { 'line-join': 'round', 'line-cap': 'round' },
+                    paint: { 'line-color': '#0EA5E9', 'line-width': 3.0, 'line-opacity': 1 }
                 });
 
                 const operatorVillageAdm4 = @json($village->code_adm4 ?? '');
@@ -710,8 +778,7 @@
                     const vId = desaVillageIdLookup[key] || null;
                     const clickLat = Number(e.lngLat.lat);
                     const clickLng = Number(e.lngLat.lng);
-                    const svUrl = window.jageStreetViewUrl(clickLat, clickLng);
-                    const gmapsUrl = window.jageGoogleMapsDirUrl(clickLat, clickLng);
+                    const gmPlaceUrl = window.jageGoogleMapsPlaceUrl(clickLat, clickLng);
                     let yearsArr = [];
                     if (Array.isArray(p.bpbd_flood_years)) {
                         yearsArr = p.bpbd_flood_years;
@@ -719,7 +786,8 @@
                         try { yearsArr = JSON.parse(p.bpbd_flood_years); } catch (_) {}
                     }
                     const histCount = Number(p.bpbd_flood_years_count || 0);
-                    const histLine = histCount > 0 ? `${histCount} thn (${yearsArr.join(', ')})` : '0 thn tercatat';
+                    const histLine = histCount > 0 ? `${histCount} thn (${yearsArr.join(', ')})` : 'Belum tercatat';
+                    const histSrc = histCount > 0 && p.flood_history_source ? `<div style="font-size:9.5px;color:#64748B;">${escDesaPopup(p.flood_history_source)}</div>` : '';
                     const mlScore = p.susceptibility_score !== undefined && p.susceptibility_score !== null ? Number(p.susceptibility_score).toFixed(3) : '-';
                     const detailLink = vId
                         ? `<a href="/?village_id=${vId}" target="_blank" style="padding:3px 8px;border-radius:8px;background:#35ACBE;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">Buka di Peta Publik ↗</a>`
@@ -733,12 +801,12 @@
                                 <hr style="margin:5px 0;border-color:#E2E8F0;">
                                 <div><strong>ML Relatif:</strong> ${escDesaPopup(String(p.susceptibility_level || '-').toUpperCase())} (${mlScore})</div>
                                 <div><strong>KRB 2024–28:</strong> Bahaya ${escDesaPopup(String(p.krb_bahaya_kelas || '-').toUpperCase())}</div>
-                                <div><strong>Riwayat BPBD:</strong> ${escDesaPopup(histLine)}</div>
+                                <div><strong>Riwayat Banjir:</strong> ${escDesaPopup(histLine)}</div>
+                                ${histSrc}
                                 <div style="font-size:10.5px;color:#0284C7;font-weight:700;margin-top:4px;">📍 Titik klik: ${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</div>
                                 <div style="font-size:9.5px;color:#64748B;margin-top:3px;">Batas desa resmi BIG Skala 1:10.000 (TASWIL 2023 · SRGI 2013).</div>
                                 <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
-                                    <a href="${svUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#1A1D2E;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">👁️ Street View 360° ↗</a>
-                                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">🗺️ Rute Maps ↗</a>
+                                    <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#0F766E;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">📍 Google Maps &amp; 360° ↗</a>
                                     ${detailLink}
                                 </div>
                             </div>
@@ -759,8 +827,7 @@
 
                     const clickLat = Number(e.lngLat.lat);
                     const clickLng = Number(e.lngLat.lng);
-                    const svUrl = window.jageStreetViewUrl(clickLat, clickLng);
-                    const gmapsUrl = window.jageGoogleMapsDirUrl(clickLat, clickLng);
+                    const gmPlaceUrl = window.jageGoogleMapsPlaceUrl(clickLat, clickLng);
                     new maplibregl.Popup({ offset: 12 })
                         .setLngLat(e.lngLat)
                         .setHTML(`
@@ -768,8 +835,7 @@
                                 <strong style="font-size:12.5px;">Titik Pilihan di Peta</strong><br>
                                 <span style="color:#0284C7;font-weight:700;font-size:10.5px;">📍 ${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</span>
                                 <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
-                                    <a href="${svUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#1A1D2E;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">👁️ Street View 360° ↗</a>
-                                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">🗺️ Rute Maps ↗</a>
+                                    <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#0F766E;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">📍 Google Maps &amp; 360° ↗</a>
                                 </div>
                             </div>
                         `)
@@ -782,6 +848,23 @@
             try {
                 const res = await fetch("{{ route('public.map-data') }}");
                 const data = await res.json();
+
+                if (desaGeoJsonData && map.getSource('desa-batas-desa')) {
+                    const byAdm4 = {};
+                    (data.villages || []).forEach(v => {
+                        if (v.code_adm4) byAdm4[v.code_adm4] = v;
+                    });
+                    (desaGeoJsonData.features || []).forEach(feat => {
+                        const p = feat.properties || {};
+                        const liveV = byAdm4[p.code_adm4 || ''];
+                        if (liveV) {
+                            p.bpbd_flood_years_count = Number(liveV.bpbd_flood_years_count || 0);
+                            p.bpbd_flood_years = Array.isArray(liveV.bpbd_flood_years) ? liveV.bpbd_flood_years : (p.bpbd_flood_years || []);
+                            p.flood_history_source = liveV.flood_history_source || 'Arsip BPBD 2017–2025';
+                        }
+                    });
+                    map.getSource('desa-batas-desa').setData(desaGeoJsonData);
+                }
 
                 (data.villages || []).forEach(v => {
                     const key = `${String(v.name || '').toLowerCase()}|${String(v.district || '').toLowerCase()}`;
@@ -834,7 +917,7 @@
                         if (!f) return;
                         const p = f.properties;
                         const coords = f.geometry.coordinates;
-                        const svUrl = window.jageStreetViewUrl(coords[1], coords[0]);
+                        const gmPlaceUrl = window.jageGoogleMapsPlaceUrl(coords[1], coords[0]);
                         window.highlightDesaVillage(p.code_adm4 || '');
                         new maplibregl.Popup({ offset: 16 })
                             .setLngLat(coords)
@@ -848,7 +931,7 @@
                                     <div style="font-size:10px;color:#64748B;margin-top:3px;">Penanda desa terdampak banjir (Rekap BPBD 2017–2025).</div>
                                     <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">
                                         <a href="/?village_id=${p.id}" target="_blank" style="padding:3px 8px;border-radius:8px;background:#35ACBE;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">Peta Publik ↗</a>
-                                        <a href="${svUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#1A1D2E;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">👁️ Street View ↗</a>
+                                        <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#0F766E;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">📍 Google Maps &amp; 360° ↗</a>
                                     </div>
                                 </div>
                             `)
@@ -883,7 +966,7 @@
                 const poskoCntEl = document.getElementById('desa-legend-posko-count');
                 if (poskoCntEl) poskoCntEl.textContent = String(posts.length);
                 posts.forEach(p => {
-                    const gmapsHref = `https://www.google.com/maps/dir/?api=1&destination=${p.latitude},${p.longitude}&travelmode=driving`;
+                    const gmPlaceHref = window.jageGoogleMapsPlaceUrl(p.latitude, p.longitude);
                     const badgeOfficial = p.is_official
                         ? `<span style="display:inline-block;margin-bottom:3px;padding:1px 6px;border-radius:6px;background:#1A1D2E;color:#fff;font-size:10px;font-weight:700;">Resmi Renkon BPBD</span><br>`
                         : '';
@@ -896,37 +979,18 @@
                                 <span style="color:#0284C7;font-weight:700;">Kapasitas: ${p.occupancy}/${p.capacity} Jiwa</span><br>
                                 <small style="color:#64748B;">${escDesaPopup(p.post_category || 'Posko')} · ${escDesaPopup(p.status)}</small><br>
                                 <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">
-                                    <a href="${gmapsHref}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">Google Maps ↗</a>
-                                    <a href="${window.jageStreetViewUrl(p.latitude, p.longitude)}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#1A1D2E;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">👁️ Street View ↗</a>
+                                    <a href="${gmPlaceHref}" target="_blank" rel="noopener noreferrer" style="padding:3px 8px;border-radius:8px;background:#0F766E;color:#fff;font-weight:700;font-size:10.5px;text-decoration:none;">📍 Google Maps &amp; 360° ↗</a>
                                 </div>
                             </div>
                         `))
                         .addTo(map);
                     desaPoskoMarkers.push(m);
                 });
-
-                // Marker Ibukota 19 Kecamatan (#1F2C5D)
-                (data.districts || []).forEach(d => {
-                    const distEl = document.createElement('div');
-                    distEl.className = 'w-5 h-5 rounded-full bg-[#1F2C5D] border-2 border-white shadow-md flex items-center justify-center text-white cursor-pointer';
-                    distEl.title = `Kec. ${d.name}`;
-                    distEl.innerHTML = '<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>';
-                    const capHtml = d.capital_name ? `<div style="color:#35ACBE;font-size:10.5px;font-weight:700;">Ibu Kota: ${escDesaPopup(d.capital_name)}</div>` : '';
-                    const m = new maplibregl.Marker({ element: distEl })
-                        .setLngLat([d.longitude, d.latitude])
-                        .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(`
-                            <div style="font-size:11.5px;">
-                                <strong style="color:#1F2C5D;">Kec. ${escDesaPopup(d.name)}</strong>
-                                ${capHtml}
-                                <span style="color:#64748B;font-size:10.5px;">${Number(d.villages_count || 0)} Desa Terdaftar</span>
-                            </div>
-                        `))
-                        .addTo(map);
-                    desaDistrictMarkers.push(m);
-                });
             } catch (err) {
                 console.warn('Gagal memuat data multi-layer Sambas:', err);
             }
+
+            desaGps.autoLocateSilent();
         });
 
         setTimeout(function () {

@@ -41,6 +41,35 @@
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
+        .maplibregl-popup {
+            z-index: 35 !important;
+        }
+        .maplibregl-ctrl-top-right,
+        .maplibregl-ctrl-bottom-right {
+            z-index: 15;
+        }
+        .maplibregl-ctrl-top-right {
+            top: 12px;
+            right: 12px;
+        }
+        .maplibregl-ctrl-top-right .maplibregl-ctrl {
+            margin: 0 !important;
+        }
+        .maplibregl-ctrl-top-right .maplibregl-ctrl-group {
+            box-sizing: border-box;
+            width: 40px !important;
+            border-radius: 12px !important;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+        }
+        .maplibregl-ctrl-top-right .maplibregl-ctrl-group button {
+            width: 100% !important;
+            height: 36px !important;
+            outline: none !important;
+        }
+        .maplibregl-ctrl-top-right .maplibregl-ctrl-group button:focus-visible {
+            box-shadow: inset 0 0 0 2px #0284C7 !important;
+        }
         /* Transisi halus sidebar & Dimensi Presisi Sesuai Permintaan Kak Dea */
         #main-sidebar {
             transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
