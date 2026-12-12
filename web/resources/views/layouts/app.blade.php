@@ -2,10 +2,23 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @php
+        $nativeThemeColor = auth()->check()
+            ? (auth()->user()->isOperatorDesa() ? '#1A1D2E' : (auth()->user()->isAdminBpbd() ? '#1F2C5D' : '#151C4B'))
+            : '#04202E';
+    @endphp
+    <meta name="theme-color" content="{{ $nativeThemeColor }}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="JageSambas">
     <title>@yield('title', 'JageSambas — Kewaspadaan Banjir Kab. Sambas')</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="stylesheet" href="{{ asset('css/native-polish.css') }}?v={{ @filemtime(public_path('css/native-polish.css')) ?: 1 }}">
     <script src="{{ asset('js/jagesambas-map-helpers.js') }}"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -123,13 +136,15 @@
             gap: 0.75rem !important;
         }
 
-        /* Animasi Glow */
+        /* Animasi Glow (hanya di perangkat pointer halus agar tidak sticky di layar sentuh) */
         .glow-hover {
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        .glow-hover:hover {
-            box-shadow: 0 0 16px rgba(227, 238, 212, 0.35);
-            transform: scale(1.02);
+        @media (hover: hover) and (pointer: fine) {
+            .glow-hover:hover {
+                box-shadow: 0 0 16px rgba(227, 238, 212, 0.35);
+                transform: scale(1.02);
+            }
         }
         .active-glow {
             box-shadow: 0 0 14px rgba(107, 144, 113, 0.4);
@@ -372,8 +387,8 @@
     <!-- ======================================================== -->
     <!-- TOP NAVIGATION BAR PENUH KHUSUS MODE GUEST (НЕБО PALETTE) -->
     <!-- ======================================================== -->
-    <header class="w-full sticky top-0 z-50 shadow-md border-b border-[#98D5EE]/25" style="background: linear-gradient(135deg, #04202E 0%, #0A3C55 58%, #0F5E83 100%);">
-        <div class="w-full px-4 md:px-6 h-16 flex items-center justify-between gap-4">
+    <header class="native-safe-top w-full sticky top-0 z-50 shadow-md border-b border-[#98D5EE]/25" style="background: linear-gradient(135deg, #04202E 0%, #0A3C55 58%, #0F5E83 100%);">
+        <div class="w-full px-3 sm:px-4 lg:px-6 h-16 flex items-center justify-between gap-2 lg:gap-4 min-w-0">
             
             <!-- Sisi Kiri: Logo JageSambas + Subjudul -->
             <a href="{{ route('public.map') }}" class="flex items-center gap-3 shrink-0 group outline-none">
@@ -387,7 +402,7 @@
             </a>
 
             <!-- Sisi Tengah (Desktop - Menu Publik Terbatas) -->
-            <nav class="hidden md:flex items-center gap-1.5 font-bold text-xs">
+            <nav class="hidden lg:flex items-center gap-1.5 font-bold text-xs whitespace-nowrap">
                 <!-- 1. Peta Kerawanan (Aktif) -->
                 <a href="{{ route('public.map') }}" 
                    class="px-3.5 py-2 rounded-xl transition-all flex items-center gap-2 {{ request()->routeIs('public.map') ? 'bg-[#0F5E83] text-white shadow-xs font-black ring-1 ring-[#98D5EE]/45' : 'text-[#E1F2FA]/90 hover:bg-white/10 hover:text-white' }}">
@@ -416,27 +431,27 @@
                 </a>
             </nav>
 
-            <!-- Sisi Kanan: Tombol CTA "+ Lapor Banjir" & "Masuk" / "Daftar" -->
-            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                <!-- CTA "+ Lapor Banjir" -->
+            <!-- Sisi Kanan: Tombol CTA "Lapor Banjir" & "Masuk" / "Daftar" -->
+            <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
+                <!-- CTA "Lapor Banjir" -->
                 <button type="button" 
                         onclick="bukaModalGuest()" 
-                        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F5E83] hover:bg-[#1786B4] text-[#E1F2FA] hover:text-white font-black text-xs shadow-sm transition-all duration-200 cursor-pointer border border-[#98D5EE]/35 hover:border-[#98D5EE]/75">
-                    <svg class="w-4 h-4 text-[#E1F2FA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0F5E83] hover:bg-[#1786B4] text-[#E1F2FA] hover:text-white font-black text-xs shadow-sm transition-all duration-200 cursor-pointer border border-[#98D5EE]/35 hover:border-[#98D5EE]/75 whitespace-nowrap">
+                    <svg class="w-4 h-4 text-[#E1F2FA] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                     </svg>
-                    <span>+ Lapor Banjir</span>
+                    <span>Lapor Banjir</span>
                 </button>
 
                 <!-- Tombol Masuk -->
                 <a href="{{ route('login') }}" 
-                   class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl border text-xs font-extrabold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#98D5EE]/60 {{ request()->routeIs('login') ? 'bg-[#E1F2FA] text-[#04202E] border-[#E1F2FA] shadow-sm' : 'bg-[#0A3C55]/90 text-[#E1F2FA] border-[#98D5EE]/45 hover:bg-[#1786B4] hover:text-white hover:border-[#98D5EE] hover:shadow-sm' }}">
+                   class="inline-flex items-center justify-center px-3 py-2 rounded-xl border text-xs font-extrabold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#98D5EE]/60 whitespace-nowrap {{ request()->routeIs('login') ? 'bg-[#E1F2FA] text-[#04202E] border-[#E1F2FA] shadow-sm' : 'bg-[#0A3C55]/90 text-[#E1F2FA] border-[#98D5EE]/45 hover:bg-[#1786B4] hover:text-white hover:border-[#98D5EE] hover:shadow-sm' }}">
                     Masuk
                 </a>
 
                 <!-- Tombol Daftar -->
                 <a href="{{ route('register') }}" 
-                   class="hidden sm:inline-flex items-center justify-center px-3.5 py-2 rounded-xl border text-xs transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#98D5EE]/60 {{ request()->routeIs('register') ? 'bg-[#E1F2FA] text-[#04202E] border-[#E1F2FA] font-extrabold shadow-sm' : 'bg-white/15 text-[#E1F2FA] border-[#98D5EE]/40 font-bold hover:bg-[#E1F2FA] hover:text-[#04202E] hover:border-[#E1F2FA] hover:shadow-sm' }}">
+                   class="hidden sm:inline-flex items-center justify-center px-3 py-2 rounded-xl border text-xs transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#98D5EE]/60 whitespace-nowrap {{ request()->routeIs('register') ? 'bg-[#E1F2FA] text-[#04202E] border-[#E1F2FA] font-extrabold shadow-sm' : 'bg-white/15 text-[#E1F2FA] border-[#98D5EE]/40 font-bold hover:bg-[#E1F2FA] hover:text-[#04202E] hover:border-[#E1F2FA] hover:shadow-sm' }}">
                     Daftar
                 </a>
             </div>
@@ -862,7 +877,7 @@
     </aside>
 
     <!-- HEADER MOBILE KHUSUS PENGGUNA LOGIN (NOTIFIKASI & PROFIL) -->
-    <header class="md:hidden w-full rounded-2xl px-3.5 py-2.5 text-white shadow-md flex items-center justify-between gap-3 no-print"
+    <header class="native-safe-top md:hidden w-full rounded-2xl px-3.5 py-2.5 text-white shadow-md flex items-center justify-between gap-3 no-print"
             @if(auth()->user()->isOperatorDesa())
                 style="background: linear-gradient(135deg, #1A1D2E 0%, #111320 100%); border: 1px solid rgba(125, 226, 223, 0.25);"
             @elseif(auth()->user()->isAdminBpbd())
@@ -902,7 +917,7 @@
     @endauth
 
     <!-- AREA KONTEN UTAMA: MELEBAR PENUH DI DESKTOP PADA MODE GUEST (TANPA SIDEBAR) -->
-    <main class="{{ auth()->check() ? 'flex-1 flex flex-col min-w-0 space-y-4 pb-20 md:pb-0' : 'flex-1 flex flex-col min-w-0 px-3 md:px-5 py-4 space-y-4 pb-20 md:pb-6 w-full' }}">
+    <main class="{{ auth()->check() ? 'flex-1 flex flex-col min-w-0 space-y-4 pb-20 md:pb-0' : 'flex-1 flex flex-col min-w-0 px-3 md:px-5 py-4 space-y-4 pb-20 lg:pb-6 w-full' }}">
         
         @if(session('success'))
             <div class="rounded-2xl bg-[#E3EED4] border border-[#AEC3B0] text-[#0F2A1D] px-4 py-3 text-sm font-semibold shadow-sm flex items-center justify-between">
@@ -935,7 +950,7 @@
     @auth
         @if(auth()->user()->isWarga())
         <!-- MODE WARGA: PALET NOGUCHI BLUE (#151C4B, #5A7A9A, #69BFEF, #EFF0F0) -->
-        <nav class="md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#69BFEF]/25 shadow-2xl z-50 flex items-center justify-around px-2 select-none"
+        <nav class="native-bottom-nav md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#69BFEF]/25 shadow-2xl z-50 flex items-center justify-around px-2 select-none"
              style="background: linear-gradient(180deg, #151C4B 0%, #0E1438 100%);">
             <!-- 1. Peta -->
             <a href="{{ route('public.map') }}" 
@@ -977,7 +992,7 @@
         </nav>
         @elseif(auth()->user()->isOperatorDesa())
         <!-- MODE OPERATOR DESA -->
-        <nav class="md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#7DE2DF]/30 shadow-2xl z-50 flex items-center justify-around px-2 select-none no-print"
+        <nav class="native-bottom-nav md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#7DE2DF]/30 shadow-2xl z-50 flex items-center justify-around px-2 select-none no-print"
              style="background: linear-gradient(180deg, #1A1D2E 0%, #111320 100%);">
             <!-- 1. Pantauan Desa -->
             <a href="{{ route('desa.dashboard') }}" 
@@ -1019,7 +1034,7 @@
         </nav>
         @elseif(auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin')
         <!-- MODE ADMIN BPBD (EXECUTIVE COBALT & NAVY) -->
-        <nav class="md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#C2CCDF]/25 shadow-2xl z-50 flex items-center justify-around px-2 select-none"
+        <nav class="native-bottom-nav md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#C2CCDF]/25 shadow-2xl z-50 flex items-center justify-around px-2 select-none"
              style="background: linear-gradient(180deg, #1F2C5D 0%, #162047 100%);">
             <!-- 1. Komando -->
             <a href="{{ route('bpbd.dashboard') }}" 
@@ -1068,8 +1083,8 @@
         </nav>
         @endif
     @else
-    <!-- MODE GUEST: PALET НЕБО (PETA, POSKO, PANDUAN, + LAPOR) -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#98D5EE]/25 shadow-2xl z-50 flex items-center justify-around px-2 select-none"
+    <!-- MODE GUEST: PALET НЕБО (PETA, POSKO, PANDUAN, LAPOR) -->
+    <nav class="native-bottom-nav lg:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#98D5EE]/25 shadow-2xl z-50 flex items-center justify-around px-2 select-none"
          style="background: linear-gradient(135deg, #04202E 0%, #0A3C55 60%, #0F5E83 100%);">
         <!-- 1. Peta -->
         <a href="{{ route('public.map') }}" 
@@ -1113,8 +1128,9 @@
     @endauth
 
     <!-- MODAL PERINGATAN FITUR TAMU (НЕБО PALETTE) -->
-    <div id="modal-guest-warning" style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs transition-opacity duration-300">
-        <div class="bg-white border-2 border-[#98D5EE] rounded-3xl p-6 shadow-2xl max-w-md w-full space-y-4 animate-in fade-in zoom-in-95">
+    <div id="modal-guest-warning" style="display: none;" class="native-sheet-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs transition-opacity duration-300" onclick="if (event.target === this) tutupModalGuest()">
+        <div class="native-sheet-card bg-white border-2 border-[#98D5EE] rounded-3xl p-6 shadow-2xl max-w-md w-full space-y-4 animate-in fade-in zoom-in-95">
+            <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-2 mb-1"></div>
             <!-- Header Modal -->
             <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center gap-3">
@@ -1165,8 +1181,9 @@
     </div>
 
     <!-- MODAL PANDUAN SIAGA BANJIR KABUPATEN SAMBAS -->
-    <div id="modal-panduan-banjir" style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs transition-opacity duration-300">
-        <div class="bg-white border border-[#AEC3B0]/60 rounded-3xl p-6 shadow-2xl max-w-lg w-full space-y-4 max-h-[90vh] overflow-y-auto">
+    <div id="modal-panduan-banjir" style="display: none;" class="native-sheet-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs transition-opacity duration-300" onclick="if (event.target === this) tutupPanduanBanjir()">
+        <div class="native-sheet-card bg-white border border-[#AEC3B0]/60 rounded-3xl p-6 shadow-2xl max-w-lg w-full space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-2 mb-1"></div>
             <div class="flex items-center justify-between pb-3 border-b border-[#AEC3B0]/30">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-[#E3EED4] text-[#0F2A1D] flex items-center justify-center font-extrabold text-lg">
@@ -1222,8 +1239,9 @@
 
     <!-- MODAL PENGATURAN PROFIL & BEBAS GANTI PP (FOTO PROFIL / WARNA) -->
     @auth
-    <div id="profile-modal" style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs transition-opacity duration-300">
-        <div class="bg-white border border-[#AEC3B0]/60 rounded-3xl p-6 shadow-2xl max-w-md w-full space-y-5 animate-in fade-in zoom-in-95">
+    <div id="profile-modal" style="display: none;" class="native-sheet-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs transition-opacity duration-300" onclick="if (event.target === this) closeProfileModal()">
+        <div class="native-sheet-card bg-white border border-[#AEC3B0]/60 rounded-3xl p-6 shadow-2xl max-w-md w-full space-y-5 animate-in fade-in zoom-in-95">
+            <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-2 mb-1"></div>
             <!-- Header Modal -->
             <div class="flex items-center justify-between pb-3 border-b border-[#AEC3B0]/30">
                 <div class="flex items-center gap-2.5">
@@ -1557,6 +1575,29 @@
                     }
                 });
             });
+
+            // Registrasi Service Worker PWA (Network-First + Offline Darurat)
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('{{ asset('sw.js') }}').catch(() => {});
+                });
+            }
+        });
+
+        // Tutup semua modal, dropdown, & laci asisten dengan tombol Escape (Windows Fluent UX)
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            tutupModalGuest();
+            tutupPanduanBanjir();
+            if (typeof closeProfileModal === 'function') closeProfileModal();
+
+            document.querySelectorAll('.profile-menu-dropdown').forEach(m => m.classList.add('hidden'));
+            document.querySelectorAll('.profile-chevron-icon').forEach(c => c.style.transform = 'rotate(0deg)');
+
+            const assistantPanel = document.getElementById('bpbd-assistant-panel');
+            if (assistantPanel && !assistantPanel.classList.contains('hidden') && typeof toggleBpbdAssistant === 'function') {
+                toggleBpbdAssistant();
+            }
         });
     </script>
     @stack('scripts')

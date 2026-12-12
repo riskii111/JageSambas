@@ -151,7 +151,7 @@
             </div>
 
             <!-- Kontainer Peta MapLibre -->
-            <div class="relative w-full h-[520px] rounded-2xl overflow-hidden border border-[#C2CCDF] shadow-inner bg-[#F7F9FC]">
+            <div class="relative w-full h-[52dvh] min-h-[340px] md:h-[520px] rounded-2xl overflow-hidden border border-[#C2CCDF] shadow-inner bg-[#F7F9FC]">
                 <div id="bpbd-map" class="w-full h-full"></div>
                 <!-- Tombol GPS Lokasi Saya (Real-Time) -->
                 <div class="absolute top-3 right-3 z-10 flex flex-col items-end pointer-events-auto">

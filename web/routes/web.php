@@ -22,7 +22,7 @@ Route::get('/foto-laporan/{floodReport}', [CitizenReportController::class, 'show
 Route::get('/posko-evakuasi', [PublicMapController::class, 'poskoIndex'])->name('posko.index');
 Route::get('/panduan-siaga', [PublicMapController::class, 'panduanIndex'])->name('panduan.index');
 Route::post('/api/assistant/ask', [PublicMapController::class, 'askAssistant'])
-    ->middleware('throttle:25,1')
+    ->middleware('throttle:assistant-ask')
     ->name('public.assistant.ask');
 
 // Autentikasi (Masuk, Daftar Warga, Verifikasi OTP Email, & Lupa Kata Sandi)
@@ -51,7 +51,9 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
 
+Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/dashboard', function () {
         $user = auth()->user();
 
@@ -108,6 +110,7 @@ Route::prefix('bpbd')->name('bpbd.')->middleware(['auth', 'role:admin_bpbd'])->g
     Route::post('/model-ai/{model}/publish', [BpbdAdminController::class, 'publishModel'])->name('model-ai.publish');
     Route::get('/operator', [BpbdAdminController::class, 'operators'])->name('operator');
     Route::post('/operator', [BpbdAdminController::class, 'storeOperator'])->name('operator.store');
+    Route::patch('/operator/registration-codes', [BpbdAdminController::class, 'updateRegistrationCode'])->name('operator.registration-code');
     Route::patch('/operator/{user}', [BpbdAdminController::class, 'updateOperator'])->name('operator.update');
     Route::patch('/operator/{user}/toggle-active', [BpbdAdminController::class, 'toggleOperatorActive'])->name('operator.toggle');
     Route::patch('/operator/{user}/reset-password', [BpbdAdminController::class, 'resetOperatorPassword'])->name('operator.reset-password');

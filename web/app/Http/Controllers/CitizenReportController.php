@@ -258,14 +258,14 @@ class CitizenReportController extends Controller
      */
     public function showPhoto(Request $request, FloodReport $floodReport): Response
     {
+        if (! Gate::forUser($request->user())->allows('viewPhoto', $floodReport)) {
+            abort(403, 'Foto laporan belum dapat diakses publik sebelum terverifikasi.');
+        }
+
         $disk = config('filesystems.reports_disk', 'local');
 
         if (! $floodReport->photo_path || ! Storage::disk($disk)->exists($floodReport->photo_path)) {
             abort(404);
-        }
-
-        if (! Gate::forUser($request->user())->allows('viewPhoto', $floodReport)) {
-            abort(403, 'Foto laporan belum dapat diakses publik sebelum terverifikasi.');
         }
 
         $response = Storage::disk($disk)->response($floodReport->photo_path);

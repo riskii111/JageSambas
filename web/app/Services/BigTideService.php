@@ -3,26 +3,48 @@
 namespace App\Services;
 
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 class BigTideService
 {
     private const DEFAULT_DATA_FILE = 'data/big_inatide_pemangkat.json';
+    private const STORAGE_DATA_FILE = 'app/private/data/big_inatide_pemangkat.json';
     private const J2000_UNIX = 946728000;
+
+    public function resolveReadPath(?string $customPath = null): ?string
+    {
+        if ($customPath !== null) {
+            return is_file($customPath) ? $customPath : null;
+        }
+
+        $storagePath = storage_path(self::STORAGE_DATA_FILE);
+        if (is_file($storagePath)) {
+            return $storagePath;
+        }
+
+        $publicPath = public_path(self::DEFAULT_DATA_FILE);
+
+        return is_file($publicPath) ? $publicPath : null;
+    }
 
     public function loadHarmonicData(?string $customPath = null): ?array
     {
-        $path = $customPath ?? public_path(self::DEFAULT_DATA_FILE);
-        if (! is_file($path)) {
+        $path = $this->resolveReadPath($customPath);
+        if ($path === null) {
             return null;
         }
 
-        $decoded = json_decode((string) file_get_contents($path), true);
-        if (! is_array($decoded) || empty($decoded['constituents']) || empty($decoded['datum'])) {
-            return null;
-        }
+        $mtime = (int) (@filemtime($path) ?: 0);
 
-        return $decoded;
+        return Cache::remember('big_inatide_harmonic:' . md5($path . ':' . $mtime), 900, static function () use ($path): ?array {
+            $decoded = json_decode((string) file_get_contents($path), true);
+            if (! is_array($decoded) || empty($decoded['constituents']) || empty($decoded['datum'])) {
+                return null;
+            }
+
+            return $decoded;
+        });
     }
 
     /**
@@ -72,6 +94,24 @@ class BigTideService
     }
 
     public function getCurrentSummary(?Carbon $referenceTime = null, ?string $customPath = null): ?array
+    {
+        if ($referenceTime === null && $customPath === null) {
+            $resolvedPath = $this->resolveReadPath();
+            if ($resolvedPath === null) {
+                return null;
+            }
+
+            $mtime = (int) (@filemtime($resolvedPath) ?: 0);
+            $bucket = (int) floor(now()->timestamp / 300);
+            $cacheKey = 'big_inatide_summary:' . md5($resolvedPath . ':' . $mtime . ':' . $bucket);
+
+            return Cache::remember($cacheKey, 300, fn () => $this->computeSummary(now('Asia/Jakarta'), $resolvedPath));
+        }
+
+        return $this->computeSummary($referenceTime, $customPath);
+    }
+
+    private function computeSummary(?Carbon $referenceTime = null, ?string $customPath = null): ?array
     {
         $data = $this->loadHarmonicData($customPath);
         if (! $data) {
@@ -309,7 +349,7 @@ class BigTideService
             'constituents' => $constituents,
         ];
 
-        $dest = $targetPath ?? public_path(self::DEFAULT_DATA_FILE);
+        $dest = $targetPath ?? storage_path(self::STORAGE_DATA_FILE);
         $dir = dirname($dest);
         if (! is_dir($dir)) {
             mkdir($dir, 0755, true);

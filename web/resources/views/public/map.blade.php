@@ -58,15 +58,11 @@
                         <span class="w-2 h-2 rounded-full bg-[#1786B4] animate-pulse"></span>
                         <span>Mode Publik (Tamu)</span>
                     </span>
-                    <a href="{{ route('login') }}" 
-                       class="px-3 py-1 rounded-xl bg-[#0A3C55] hover:bg-[#04202E] border border-[#98D5EE]/35 text-xs font-bold shadow-xs transition-all text-[#E1F2FA]">
-                        Masuk Warga
-                    </a>
                 </div>
             @endauth
         </div>
 
-        <!-- BARIS BAWAH: PENCARIAN DESA KAB. SAMBAS & TOMBOL LAPOR BANJIR -->
+        <!-- BARIS BAWAH: PENCARIAN DESA KAB. SAMBAS -->
         <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 pt-2 border-t border-[#AEC3B0]/20">
             <!-- Pencarian Tunggal Desa Kab. Sambas (Lebar Penuh & Nyaman) -->
             <form method="GET" action="{{ route('public.map') }}" class="flex-1 min-w-[240px]">
@@ -83,28 +79,6 @@
                     'placeholder' => 'Cari desa atau kecamatan di Kabupaten Sambas (misal: Sepantai, Tebas, Pemangkat)...',
                 ])
             </form>
-
-            <!-- Tombol Lapor Banjir CTA Utama Desktop -->
-            @auth
-                @if(auth()->user()->isWarga())
-                    <a href="{{ route('warga.lapor') }}"
-                       class="px-4 py-2.5 rounded-2xl bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold shadow-xs hover:bg-[#375534] hover:shadow-[0_0_12px_rgba(227,238,212,0.6)] transition-all duration-300 transform hover:scale-[1.02] hidden md:flex items-center gap-1.5 shrink-0">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
-                        </svg>
-                        <span>+ Lapor Banjir</span>
-                    </a>
-                @endif
-            @else
-                <button type="button" 
-                        onclick="bukaModalGuest()" 
-                        class="px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xs transition-all duration-300 transform hover:scale-[1.02] hidden md:flex items-center gap-1.5 shrink-0 cursor-pointer text-[#E1F2FA] bg-[#0F5E83] hover:bg-[#04202E] border border-[#98D5EE]/35">
-                    <svg class="w-3.5 h-3.5 text-[#E1F2FA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
-                    </svg>
-                    <span>+ Lapor Banjir</span>
-                </button>
-            @endauth
         </div>
     </header>
 
@@ -204,8 +178,8 @@
             </div>
 
             <!-- Kontainer Peta Responsif & Lapang -->
-            <div class="rounded-2xl overflow-hidden border border-[#AEC3B0]/30 relative shadow-inner flex-1 min-h-[420px] md:min-h-[560px]">
-                <div id="public-map" class="w-full h-[420px] md:h-full min-h-[420px] md:min-h-[560px]"></div>
+            <div class="rounded-2xl overflow-hidden border border-[#AEC3B0]/30 relative shadow-inner flex-1 min-h-[340px] md:min-h-[560px]">
+                <div id="public-map" class="w-full h-[52dvh] min-h-[340px] md:h-full md:min-h-[560px]"></div>
 
                 <!-- Tombol Deteksi Lokasi Saya (GPS) 40px x 40px Tepat di Atas Kontrol Zoom (+ / -) -->
                 <div class="absolute top-3 right-3 z-10 flex flex-col items-end pointer-events-auto">
