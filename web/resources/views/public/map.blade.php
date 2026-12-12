@@ -168,8 +168,8 @@
             </div>
 
             <!-- Kontainer Peta Responsif & Lapang -->
-            <div class="rounded-2xl overflow-hidden border border-[#AEC3B0]/30 relative shadow-inner flex-1 min-h-[420px] md:min-h-[560px]">
-                <div id="public-map" class="w-full h-[420px] md:h-full min-h-[420px] md:min-h-[560px]"></div>
+            <div class="rounded-2xl overflow-hidden border border-[#AEC3B0]/30 relative shadow-inner flex-1 min-h-[340px] md:min-h-[560px]">
+                <div id="public-map" class="w-full h-[52dvh] min-h-[340px] md:h-full md:min-h-[560px]"></div>
 
                 <!-- Tombol Deteksi Lokasi Saya (GPS) 40px x 40px Tepat di Atas Kontrol Zoom (+ / -) -->
                 <div class="absolute top-3 right-3 z-10 flex flex-col items-end pointer-events-auto">

@@ -131,7 +131,7 @@
             </div>
 
             <!-- Kontainer Peta MapLibre -->
-            <div class="relative w-full h-[520px] rounded-2xl overflow-hidden border border-[#C2CCDF] shadow-inner bg-[#F7F9FC]">
+            <div class="relative w-full h-[52dvh] min-h-[340px] md:h-[520px] rounded-2xl overflow-hidden border border-[#C2CCDF] shadow-inner bg-[#F7F9FC]">
                 <div id="bpbd-map" class="w-full h-full"></div>
                 <div class="absolute top-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-xs border border-[#C2CCDF] shadow-sm text-xs font-bold text-[#1F2C5D] flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5 text-[#3A539F]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
