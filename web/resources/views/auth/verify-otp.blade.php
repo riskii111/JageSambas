@@ -20,7 +20,9 @@
 
         <div class="p-6 lg:p-7 space-y-5">
             <div class="text-xs text-[#0A3C55] leading-relaxed">
-                Kami telah mengirimkan 6 digit kode verifikasi (OTP) ke alamat email terdaftar:
+                Kami telah mengirimkan 6 digit kode verifikasi (OTP) untuk aktivasi akun
+                <strong class="text-[#04202E]">{{ $user->roleLabel() }}</strong>
+                ke alamat email terdaftar:
                 <span class="block mt-1.5 font-mono-num font-bold text-[#04202E] bg-[#E1F2FA]/65 border border-[#98D5EE] px-3 py-2 rounded-xl">
                     {{ $user->email }}
                 </span>
@@ -72,7 +74,7 @@
                         Kirim Ulang Kode OTP
                     </button>
                 </form>
-                <a href="{{ route('register') }}" class="hover:text-[#04202E] font-medium underline transition">
+                <a href="{{ route('register', ['role' => $user->role]) }}" class="hover:text-[#04202E] font-medium underline transition">
                     Ganti Email Pendaftaran
                 </a>
             </div>

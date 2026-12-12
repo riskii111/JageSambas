@@ -13,7 +13,7 @@ class FloodReportPolicy
             return true;
         }
 
-        if (! $user) {
+        if (! $user || ! $user->is_active) {
             return false;
         }
 
@@ -24,7 +24,8 @@ class FloodReportPolicy
 
     public function revise(User $user, FloodReport $floodReport): bool
     {
-        return (int) $user->id === (int) $floodReport->user_id
+        return $user->is_active
+            && (int) $user->id === (int) $floodReport->user_id
             && $floodReport->status === FloodReport::STATUS_PERBAIKAN;
     }
 

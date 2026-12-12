@@ -114,4 +114,20 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Kode Undangan Registrasi Mandiri Petugas
+    |--------------------------------------------------------------------------
+    |
+    | Kode terpisah untuk pendaftaran mandiri Operator Desa dan Admin BPBD.
+    | Jika dikosongkan di environment produksi, pendaftaran mandiri peran
+    | tersebut otomatis dinonaktifkan.
+    |
+    */
+
+    'registration_codes' => [
+        User::ROLE_OPERATOR_DESA => env('OPERATOR_REGISTRATION_CODE'),
+        User::ROLE_ADMIN_BPBD => env('ADMIN_BPBD_REGISTRATION_CODE'),
+    ],
+
 ];

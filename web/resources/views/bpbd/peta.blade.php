@@ -131,7 +131,7 @@
             </div>
 
             <!-- Kontainer Peta MapLibre (Bersih Tanpa Overlay Teks) -->
-            <div class="relative w-full h-[360px] sm:h-[420px] md:h-[460px] rounded-2xl overflow-hidden border border-[#C2CCDF] shadow-inner bg-[#F7F9FC]">
+            <div class="relative w-full h-[52dvh] min-h-[340px] md:h-[480px] rounded-2xl overflow-hidden border border-[#C2CCDF] shadow-inner bg-[#F7F9FC]">
                 <div id="bpbd-map" class="w-full h-full"></div>
             </div>
 

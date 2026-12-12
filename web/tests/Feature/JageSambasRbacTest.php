@@ -6,6 +6,7 @@ use App\Models\District;
 use App\Models\EvacuationPost;
 use App\Models\FloodReport;
 use App\Models\SusceptibilityModel;
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\Village;
 use App\Models\WeatherObservation;
@@ -373,41 +374,288 @@ class JageSambasRbacTest extends TestCase
         $this->assertAuthenticatedAs($this->adminBpbd);
     }
 
-    public function test_public_registration_is_warga_only_and_ignores_officer_fields(): void
+    public function test_officer_registration_requires_valid_role_invitation_code_and_config(): void
     {
         Notification::fake();
+        config()->set('auth.registration_codes.operator_desa', 'OPD-SAMBAS-2026');
+        config()->set('auth.registration_codes.admin_bpbd', 'BPBD-SAMBAS-2026');
 
-        // Tanpa village_id -> ditolak walaupun mencoba mengirim parameter petugas
+        // Login & register pages render role-specific links and tabs
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('Daftar Operator Desa')
+            ->assertSee('Daftar Admin BPBD');
+
+        $this->get('/register?role=admin_bpbd')
+            ->assertOk()
+            ->assertSee('Daftar Akun Admin BPBD');
+
+        // Daftar admin_bpbd tanpa kode undangan -> ditolak
         $this->post('/register', [
-            'register_mode' => 'petugas',
-            'role' => 'admin_bpbd',
-            'agency_code' => 'BPBD-SAMBAS-2026',
+            'role' => User::ROLE_ADMIN_BPBD,
             'name' => 'Penipu Ngaku BPBD',
             'email' => 'penipu@test.local',
             'phone' => '081200001111',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertSessionHasErrors('village_id');
+        ])->assertSessionHasErrors('registration_code');
+
+        // Kode Operator tidak berlaku untuk Admin BPBD
+        $this->post('/register', [
+            'role' => User::ROLE_ADMIN_BPBD,
+            'registration_code' => 'OPD-SAMBAS-2026',
+            'name' => 'Salah Kode BPBD',
+            'email' => 'salah.bpbd@test.local',
+            'phone' => '081200001112',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('registration_code');
+
+        // Kode Admin BPBD tidak berlaku untuk Operator Desa
+        $this->post('/register', [
+            'role' => User::ROLE_OPERATOR_DESA,
+            'registration_code' => 'BPBD-SAMBAS-2026',
+            'village_id' => $this->tebasKuala->id,
+            'name' => 'Salah Kode Operator',
+            'email' => 'salah.op@test.local',
+            'phone' => '081200001113',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('registration_code');
+
+        // Config kosong -> pendaftaran mandiri petugas otomatis ditolak
+        config()->set('auth.registration_codes.admin_bpbd', '');
+        $this->post('/register', [
+            'role' => User::ROLE_ADMIN_BPBD,
+            'registration_code' => 'BPBD-SAMBAS-2026',
+            'name' => 'Nonaktif Config BPBD',
+            'email' => 'nonaktif.bpbd@test.local',
+            'phone' => '081200001114',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('registration_code');
 
         $this->assertDatabaseMissing('users', ['email' => 'penipu@test.local']);
+        $this->assertDatabaseMissing('users', ['email' => 'salah.bpbd@test.local']);
+        $this->assertDatabaseMissing('users', ['email' => 'salah.op@test.local']);
+        $this->assertDatabaseMissing('users', ['email' => 'nonaktif.bpbd@test.local']);
+    }
 
-        // Meskipun menyertakan role=operator_desa & agency_code, /register tetap hanya membuat akun Warga
+    public function test_operator_desa_registration_with_valid_code_and_otp_issues_officer_id(): void
+    {
+        Notification::fake();
+        config()->set('auth.registration_codes.operator_desa', 'OPD-SAMBAS-2026');
+
+        // Operator Desa wajib memilih desa tugas
         $this->post('/register', [
-            'register_mode' => 'petugas',
-            'role' => 'operator_desa',
-            'agency_code' => 'BPBD-SAMBAS-2026',
+            'role' => User::ROLE_OPERATOR_DESA,
+            'registration_code' => 'OPD-SAMBAS-2026',
+            'name' => 'Operator Tanpa Desa',
+            'email' => 'op.nodesa@test.local',
+            'phone' => '081200003331',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('village_id');
+
+        $this->post('/register', [
+            'role' => User::ROLE_OPERATOR_DESA,
+            'registration_code' => 'OPD-SAMBAS-2026',
             'village_id' => $this->tebasKuala->id,
-            'name' => 'Pendaftar Coba Role',
-            'email' => 'coba.role@test.local',
-            'phone' => '081200002222',
+            'name' => 'Rina Operator Baru',
+            'email' => 'rina.op@test.local',
+            'phone' => '081200003332',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ])->assertRedirect('/verify-otp');
 
-        $created = User::where('email', 'coba.role@test.local')->firstOrFail();
-        $this->assertSame(User::ROLE_WARGA, $created->role);
-        $this->assertNull($created->officer_id);
-        $this->assertFalse($created->is_active);
+        $this->assertGuest();
+
+        $user = User::where('email', 'rina.op@test.local')->firstOrFail();
+        $this->assertSame(User::ROLE_OPERATOR_DESA, $user->role);
+        $this->assertSame($this->tebasKuala->id, $user->village_id);
+        $this->assertNull($user->officer_id);
+        $this->assertFalse($user->is_active);
+
+        $capturedOtp = null;
+        Notification::assertSentTo($user, OtpVerificationNotification::class, function (OtpVerificationNotification $notification) use (&$capturedOtp): bool {
+            $capturedOtp = $notification->otp;
+
+            return strlen($notification->otp) === 6;
+        });
+
+        $response = $this->post('/verify-otp', ['otp_code' => $capturedOtp])
+            ->assertRedirect('/desa/dashboard');
+
+        $fresh = $user->fresh();
+        $this->assertAuthenticatedAs($fresh);
+        $this->assertTrue($fresh->is_active);
+        $this->assertNotNull($fresh->email_verified_at);
+        $this->assertNotNull($fresh->officer_id);
+        $this->assertStringStartsWith('OPD-', $fresh->officer_id);
+        $response->assertSessionHas('success', function (string $msg) use ($fresh): bool {
+            return str_contains($msg, $fresh->officer_id);
+        });
+    }
+
+    public function test_admin_bpbd_registration_with_valid_code_and_otp_without_village_issues_officer_id(): void
+    {
+        Notification::fake();
+        config()->set('auth.registration_codes.admin_bpbd', 'BPBD-SAMBAS-2026');
+
+        $this->post('/register', [
+            'role' => User::ROLE_ADMIN_BPBD,
+            'registration_code' => 'BPBD-SAMBAS-2026',
+            'name' => 'Dedi Pusdalops Baru',
+            'email' => 'dedi.bpbd@test.local',
+            'phone' => '081200004441',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect('/verify-otp');
+
+        $this->assertGuest();
+
+        $user = User::where('email', 'dedi.bpbd@test.local')->firstOrFail();
+        $this->assertSame(User::ROLE_ADMIN_BPBD, $user->role);
+        $this->assertNull($user->village_id);
+        $this->assertNull($user->officer_id);
+        $this->assertFalse($user->is_active);
+
+        $capturedOtp = null;
+        Notification::assertSentTo($user, OtpVerificationNotification::class, function (OtpVerificationNotification $notification) use (&$capturedOtp): bool {
+            $capturedOtp = $notification->otp;
+
+            return strlen($notification->otp) === 6;
+        });
+
+        $response = $this->post('/verify-otp', ['otp_code' => $capturedOtp])
+            ->assertRedirect('/bpbd/dashboard');
+
+        $fresh = $user->fresh();
+        $this->assertAuthenticatedAs($fresh);
+        $this->assertTrue($fresh->is_active);
+        $this->assertNotNull($fresh->email_verified_at);
+        $this->assertNull($fresh->village_id);
+        $this->assertNotNull($fresh->officer_id);
+        $this->assertStringStartsWith('PUSDALOPS-6101-', $fresh->officer_id);
+        $response->assertSessionHas('success', function (string $msg) use ($fresh): bool {
+            return str_contains($msg, $fresh->officer_id);
+        });
+    }
+
+    public function test_admin_bpbd_can_save_rotate_and_disable_officer_registration_codes(): void
+    {
+        Notification::fake();
+        config()->set('auth.registration_codes.operator_desa', 'OPD-ENV-2026');
+        config()->set('auth.registration_codes.admin_bpbd', 'BPBD-ENV-2026');
+
+        // Non-admin ditolak (403)
+        $this->actingAs($this->warga)
+            ->patch('/bpbd/operator/registration-codes', [
+                'role' => User::ROLE_OPERATOR_DESA,
+                'action' => 'rotate',
+            ])->assertForbidden();
+
+        $this->actingAs($this->operatorTebas)
+            ->patch('/bpbd/operator/registration-codes', [
+                'role' => User::ROLE_ADMIN_BPBD,
+                'action' => 'rotate',
+            ])->assertForbidden();
+
+        // Halaman /bpbd/operator merender kartu kontrol kode undangan
+        $this->actingAs($this->adminBpbd)
+            ->get('/bpbd/operator')
+            ->assertOk()
+            ->assertSee('Kode Undangan Registrasi Mandiri');
+
+        // Admin BPBD menyimpan kode kustom untuk Operator Desa
+        $this->actingAs($this->adminBpbd)
+            ->patch('/bpbd/operator/registration-codes', [
+                'role' => User::ROLE_OPERATOR_DESA,
+                'action' => 'save',
+                'code' => 'OPD-BARU-999',
+            ])->assertRedirect('/bpbd/operator')
+            ->assertSessionHas('success');
+
+        $this->post('/logout');
+
+        // Kode .env lama ditolak setelah diganti
+        $this->post('/register', [
+            'role' => User::ROLE_OPERATOR_DESA,
+            'registration_code' => 'OPD-ENV-2026',
+            'village_id' => $this->tebasKuala->id,
+            'name' => 'Op Pakai Kode Lama',
+            'email' => 'op.lama@test.local',
+            'phone' => '081200005551',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('registration_code');
+
+        // Kode kustom baru diterima
+        $this->post('/register', [
+            'role' => User::ROLE_OPERATOR_DESA,
+            'registration_code' => 'OPD-BARU-999',
+            'village_id' => $this->tebasKuala->id,
+            'name' => 'Op Pakai Kode Baru',
+            'email' => 'op.baru@test.local',
+            'phone' => '081200005552',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect('/verify-otp');
+
+        // Admin BPBD acak ulang kode Admin BPBD
+        $this->actingAs($this->adminBpbd)
+            ->patch('/bpbd/operator/registration-codes', [
+                'role' => User::ROLE_ADMIN_BPBD,
+                'action' => 'rotate',
+            ])->assertRedirect('/bpbd/operator')
+            ->assertSessionHas('success');
+
+        $rotatedBpbdCode = SystemSetting::registrationCodeForRole(User::ROLE_ADMIN_BPBD);
+        $this->assertStringStartsWith('BPBD-', $rotatedBpbdCode);
+        $this->assertNotSame('BPBD-ENV-2026', $rotatedBpbdCode);
+
+        // Admin BPBD menonaktifkan sementara pendaftaran Operator Desa -> menimpa fallback .env
+        $this->actingAs($this->adminBpbd)
+            ->patch('/bpbd/operator/registration-codes', [
+                'role' => User::ROLE_OPERATOR_DESA,
+                'action' => 'disable',
+            ])->assertRedirect('/bpbd/operator')
+            ->assertSessionHas('success');
+
+        $this->post('/logout');
+
+        // Kode acak baru untuk Admin BPBD diterima, kode .env lama ditolak
+        $this->post('/register', [
+            'role' => User::ROLE_ADMIN_BPBD,
+            'registration_code' => 'BPBD-ENV-2026',
+            'name' => 'Admin Kode Lama',
+            'email' => 'bpbd.lama@test.local',
+            'phone' => '081200005553',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('registration_code');
+
+        $this->post('/register', [
+            'role' => User::ROLE_ADMIN_BPBD,
+            'registration_code' => $rotatedBpbdCode,
+            'name' => 'Admin Kode Acak',
+            'email' => 'bpbd.acak@test.local',
+            'phone' => '081200005554',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect('/verify-otp');
+
+        // Operator Desa tetap ditolak saat dinonaktifkan walaupun mengirim kode .env lama atau kode lama
+        $this->post('/register', [
+            'role' => User::ROLE_OPERATOR_DESA,
+            'registration_code' => 'OPD-ENV-2026',
+            'village_id' => $this->tebasKuala->id,
+            'name' => 'Op Saat Nonaktif',
+            'email' => 'op.nonaktif@test.local',
+            'phone' => '081200005555',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('registration_code');
     }
 
     public function test_renkon_thresholds_and_upstream_downstream_das_banjir_kiriman(): void
@@ -575,12 +823,15 @@ class JageSambasRbacTest extends TestCase
             $body = json_encode($request->data());
 
             return str_contains($request->url(), 'generativelanguage.googleapis.com')
+                && ! str_contains($request->url(), '?key=')
+                && $request->hasHeader('x-goog-api-key', 'fake-test-gemini-key')
                 && ! str_contains((string) $body, 'Warga Rahasia')
                 && ! str_contains((string) $body, '081234567890')
                 && ! str_contains((string) $body, '1.171234');
         });
 
         // 3. Uji fallback deterministik saat API Gemini mengembalikan 500
+        Cache::flush();
         $resFallback = $this->postJson('/api/assistant/ask', [
             'question' => 'Bagaimana kondisi Pemangkat Kota dan ambang hujan Renkon?',
             'village_id' => $this->pemangkatKota->id,

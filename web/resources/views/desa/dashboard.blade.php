@@ -17,7 +17,7 @@
 @endpush
 
 @section('content')
-<div class="flex flex-col gap-6 w-full max-w-full">
+<div class="flex flex-col gap-6 w-full min-w-0 max-w-full">
 
     <!-- TOP HEADER BAR OPERATOR DESA (PALET DR. WHITE, COLD BLUE, LAGUNA & DARK KNIGHT) -->
     <header class="bg-white border border-[#E2E8F0] rounded-3xl p-3 md:py-3 md:px-5 shadow-xs flex items-center justify-between gap-3">
@@ -161,7 +161,7 @@
         </div>
 
         <!-- Kontainer Peta Responsif Bersih Tanpa Overlay Teks -->
-        <div class="relative w-full h-[340px] sm:h-[380px] md:h-[420px] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-inner bg-[#F9FAFB]">
+        <div class="relative w-full h-[48dvh] min-h-[320px] md:h-[420px] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-inner bg-[#F9FAFB]">
             <div id="desa-map" class="w-full h-full"></div>
         </div>
 
@@ -277,7 +277,7 @@
     </div>
 
     <!-- BARIS 4: LAPORAN WARGA TERBARU DI PALING BAWAH (w-full) -->
-    <div class="bg-white border border-[#E2E8F0] rounded-3xl p-5 md:p-6 shadow-xs space-y-4 w-full">
+    <div class="bg-white border border-[#E2E8F0] rounded-3xl p-5 md:p-6 shadow-xs space-y-4 w-full min-w-0 overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
             <div>
                 <h2 class="text-sm md:text-base font-black text-[#1A1D2E]">Laporan Warga Terbaru — Desa {{ $village->name }}</h2>

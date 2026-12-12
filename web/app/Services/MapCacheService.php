@@ -29,6 +29,9 @@ class MapCacheService
             'district_latest_weather_map_v3',
             'published_susceptibility_model_v1',
             'bpbd_weather_rows_v3',
+            'assistant_ref_districts_v1',
+            'assistant_ref_villages_v2',
+            'public_map_district_centroids_v2',
         ] as $legacyKey) {
             Cache::forget($legacyKey);
         }

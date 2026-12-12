@@ -1,0 +1,246 @@
+/* ==========================================================================
+   JageSambas Native Windows (Fluent) & Native Mobile (Android/iOS) Layer
+   ========================================================================== */
+
+:root {
+    --native-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --native-focus-ring: #1786B4;
+}
+
+body.warga-mode {
+    --native-focus-ring: #69BFEF;
+}
+
+body.operator-mode {
+    --native-focus-ring: #35ACBE;
+}
+
+body.admin-mode {
+    --native-focus-ring: #3A539F;
+}
+
+/* 1. Platform Foundation */
+html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: none;
+    scrollbar-gutter: stable;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* Sidebar dvh height agar pas di laptop Windows scaling 125%-150% dan tablet */
+#main-sidebar {
+    height: calc(100dvh - 24px) !important;
+}
+
+/* 2. Touch Latency, Long-press Callout & Active Press Feedback */
+button,
+a,
+[role="button"],
+summary,
+label[for],
+.tappable {
+    touch-action: manipulation;
+}
+
+button,
+[role="button"],
+.sidebar-nav-item,
+nav a,
+nav button,
+.basemap-btn,
+.kec-btn {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+button:not(:disabled):not(.maplibregl-ctrl-icon):active,
+[role="button"]:active,
+header a:active,
+nav a:active,
+.basemap-btn:active,
+.kec-btn:active {
+    transform: scale(0.97);
+    transition: transform 100ms var(--native-ease-out);
+}
+
+/* 3. Capability-gated Hover (hindari sticky hover di layar sentuh) */
+@media (hover: none), (pointer: coarse) {
+    .glow-hover:hover {
+        transform: none !important;
+        box-shadow: none !important;
+    }
+
+    /* Perbaiki scroll stutter iOS pada body background gradient fixed */
+    body.operator-mode,
+    body.admin-mode {
+        background-attachment: scroll !important;
+    }
+
+    /* Cegah auto-zoom iOS Safari saat input fokus (<16px) tanpa mematikan pinch-zoom */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]),
+    textarea,
+    select {
+        font-size: 16px !important;
+    }
+
+    /* Target sentuh minimal 44px untuk kontrol utama di header & nav */
+    header a,
+    header button,
+    .kec-btn,
+    .basemap-btn {
+        min-height: 40px;
+    }
+}
+
+/* 4. Smooth Inner Scrolling + Overscroll Containment */
+.overflow-x-auto,
+.overflow-y-auto,
+.overflow-auto,
+.posko-scroll-pane,
+#bpbd-assistant-messages {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* 5. Safe Area Insets (Notch / Dynamic Island / Home Indicator) */
+.native-safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+}
+
+.native-bottom-nav {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    height: calc(4rem + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+@media (max-width: 767px) {
+    body:not(.guest-mode) > main {
+        padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+}
+
+@media (max-width: 1023px) {
+    body.guest-mode > main {
+        padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+}
+
+/* 6. Native Bottom-Sheet Modal on Mobile (<640px) */
+@media (max-width: 639px) {
+    .native-sheet-backdrop {
+        align-items: flex-end !important;
+        padding: 0 !important;
+    }
+
+    .native-sheet-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 1.5rem 1.5rem 0 0 !important;
+        border-bottom-width: 0 !important;
+        max-height: 88dvh !important;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+        padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+}
+
+/* 7. Floating Asisten BPBD: bebas tabrakan dengan Bottom Nav di HP & Tablet */
+@media (max-width: 1023px) {
+    body.guest-mode #bpbd-assistant-toggle {
+        bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)) !important;
+        right: 0.875rem !important;
+    }
+
+    body.guest-mode #bpbd-assistant-panel {
+        bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+}
+
+@media (max-width: 767px) {
+    body:not(.guest-mode) #bpbd-assistant-toggle {
+        bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)) !important;
+        right: 0.875rem !important;
+    }
+
+    body:not(.guest-mode) #bpbd-assistant-panel {
+        bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+}
+
+@media (max-width: 639px) {
+    #bpbd-assistant-toggle {
+        padding: 0.75rem !important;
+        border-radius: 9999px !important;
+        min-width: 48px;
+        min-height: 48px;
+        justify-content: center;
+    }
+
+    body.guest-mode #bpbd-assistant-panel,
+    body:not(.guest-mode) #bpbd-assistant-panel {
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 100% !important;
+        max-height: 85dvh !important;
+        border-radius: 1.5rem 1.5rem 0 0 !important;
+        border-bottom-width: 0 !important;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+}
+
+/* 8. Windows 11 Fluent Desktop Polish */
+@media (pointer: fine) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(15, 94, 131, 0.35) transparent;
+    }
+
+    ::-webkit-scrollbar {
+        width: 7px;
+        height: 7px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background-color: rgba(15, 94, 131, 0.3);
+        border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(15, 94, 131, 0.55);
+    }
+}
+
+/* Tabular Numbers untuk angka KPI, kode laporan, koordinat & tabel */
+.font-mono,
+.font-mono-num,
+table td,
+table th {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Keyboard Focus Ring Konsisten ala Windows Fluent */
+:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--native-focus-ring) !important;
+    outline-offset: 2px;
+}
+
+/* Standalone PWA tweaks */
+@media (display-mode: standalone) {
+    header.sticky {
+        box-shadow: 0 2px 10px -2px rgba(4, 32, 46, 0.12);
+    }
+}

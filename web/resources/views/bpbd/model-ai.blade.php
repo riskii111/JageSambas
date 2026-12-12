@@ -209,7 +209,7 @@
                            oninput="filterKrbTable(this.value)"
                            class="w-full px-3.5 py-2 rounded-xl border border-[#C2CCDF] text-xs text-[#1F2C5D] bg-[#F7F9FC] focus:outline-none focus:ring-2 focus:ring-[#3A539F]/30">
 
-                    <div class="max-h-96 overflow-y-auto rounded-2xl border border-[#C2CCDF]/80">
+                    <div class="max-h-96 overflow-auto overscroll-contain rounded-2xl border border-[#C2CCDF]/80">
                         <table class="w-full text-left text-xs" id="krb-table">
                             <thead class="bg-[#1F2C5D] text-white sticky top-0">
                                 <tr>

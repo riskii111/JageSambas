@@ -1,6 +1,16 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    $allowedRoles = ['warga', 'operator_desa', 'admin_bpbd'];
+    $activeRole = old('role', $initialRole ?? 'warga');
+    if (! in_array($activeRole, $allowedRoles, true)) {
+        $activeRole = 'warga';
+    }
+    $isOfficerRole = in_array($activeRole, ['operator_desa', 'admin_bpbd'], true);
+    $isAdminRole = $activeRole === 'admin_bpbd';
+@endphp
+
 <style>
     @keyframes jageFloatSlow {
         0%, 100% { transform: translateY(0px); }
@@ -87,21 +97,33 @@
 
             {{-- Compact Registration Flow Steps (matching login bottom card strip) --}}
             <div class="relative z-10 pt-2.5 border-t border-[#98D5EE]/70 text-[11px]">
-                <p class="font-bold text-[#0A3C55] mb-1.5 uppercase tracking-wider text-[10px]">
-                    Alur Pendaftaran Akun Warga
+                <p id="reg-steps-heading" class="font-bold text-[#0A3C55] mb-1.5 uppercase tracking-wider text-[10px]">
+                    {{ $activeRole === 'admin_bpbd' ? 'Alur Pendaftaran Admin BPBD' : ($activeRole === 'operator_desa' ? 'Alur Pendaftaran Operator Desa' : 'Alur Pendaftaran Akun Warga') }}
                 </p>
                 <div class="grid grid-cols-1 gap-1.5">
                     <div class="px-3 py-1.5 rounded-xl bg-white/85 border border-[#98D5EE]/75 flex items-center justify-between gap-2 shadow-2xs">
-                        <span class="text-[#04202E] font-semibold">1. Isi Data &amp; Domisili Desa</span>
-                        <span class="text-[10px] font-bold text-[#0F5E83] bg-[#E1F2FA] px-2 py-0.5 rounded-md">19 Kec · 193 Desa</span>
+                        <span id="reg-step-1-title" class="text-[#04202E] font-semibold">
+                            {{ $activeRole === 'admin_bpbd' ? '1. Isi Data & Kode BPBD' : ($activeRole === 'operator_desa' ? '1. Isi Data, Desa Tugas & Kode' : '1. Isi Data & Domisili Desa') }}
+                        </span>
+                        <span id="reg-step-1-badge" class="text-[10px] font-bold text-[#0F5E83] bg-[#E1F2FA] px-2 py-0.5 rounded-md">
+                            {{ $activeRole === 'admin_bpbd' ? 'Kode Pusdalops' : ($activeRole === 'operator_desa' ? 'Kode Undangan' : '19 Kec · 193 Desa') }}
+                        </span>
                     </div>
                     <div class="px-3 py-1.5 rounded-xl bg-white/85 border border-[#98D5EE]/75 flex items-center justify-between gap-2 shadow-2xs">
-                        <span class="text-[#04202E] font-semibold">2. Verifikasi OTP 6 Digit</span>
-                        <span class="text-[10px] font-bold text-[#0F5E83] bg-[#E1F2FA] px-2 py-0.5 rounded-md">Via Email Resmi</span>
+                        <span id="reg-step-2-title" class="text-[#04202E] font-semibold">
+                            {{ $isOfficerRole ? '2. Verifikasi OTP & Terbit ID' : '2. Verifikasi OTP 6 Digit' }}
+                        </span>
+                        <span id="reg-step-2-badge" class="text-[10px] font-bold text-[#0F5E83] bg-[#E1F2FA] px-2 py-0.5 rounded-md">
+                            {{ $isOfficerRole ? 'ID Petugas Otomatis' : 'Via Email Resmi' }}
+                        </span>
                     </div>
                     <div class="px-3 py-1.5 rounded-xl bg-white/85 border border-[#98D5EE]/75 flex items-center justify-between gap-2 shadow-2xs">
-                        <span class="text-[#04202E] font-semibold">3. Akses Lapor &amp; Pantau Banjir</span>
-                        <span class="text-[10px] font-bold text-[#0F5E83] bg-[#E1F2FA] px-2 py-0.5 rounded-md">Real-Time</span>
+                        <span id="reg-step-3-title" class="text-[#04202E] font-semibold">
+                            {{ $activeRole === 'admin_bpbd' ? '3. Kelola Operasi & KRB Sambas' : ($activeRole === 'operator_desa' ? '3. Verifikasi Laporan Warga Desa' : '3. Akses Lapor & Pantau Banjir') }}
+                        </span>
+                        <span id="reg-step-3-badge" class="text-[10px] font-bold text-[#0F5E83] bg-[#E1F2FA] px-2 py-0.5 rounded-md">
+                            {{ $activeRole === 'admin_bpbd' ? 'Panel Pusdalops' : ($activeRole === 'operator_desa' ? 'Panel Operator' : 'Real-Time') }}
+                        </span>
                     </div>
                 </div>
             </div>
@@ -130,9 +152,9 @@
                         </div>
                         <span class="text-sm font-extrabold text-[#04202E] tracking-tight">JageSambas</span>
                     </div>
-                    <span class="sr-only">Registrasi Warga Pelapor</span>
-                    <h2 class="text-xl font-extrabold text-[#04202E] tracking-tight">
-                        Daftar Akun Warga JageSambas
+                    <span class="sr-only">Registrasi Akun JageSambas</span>
+                    <h2 id="reg-heading" class="text-xl font-extrabold text-[#04202E] tracking-tight">
+                        {{ $activeRole === 'admin_bpbd' ? 'Daftar Akun Admin BPBD' : ($activeRole === 'operator_desa' ? 'Daftar Akun Operator Desa' : 'Daftar Akun Warga JageSambas') }}
                     </h2>
                     <p class="text-xs text-slate-500 mt-0.5">
                         Sudah punya akun?
@@ -140,33 +162,79 @@
                     </p>
                 </div>
 
+                {{-- 3-Tab Role Switcher --}}
+                <div class="grid grid-cols-3 gap-1 p-1 bg-[#E1F2FA]/75 border border-[#98D5EE]/60 rounded-xl mb-3.5 text-[11px] sm:text-xs font-semibold">
+                    <button type="button" id="reg-tab-warga" onclick="setRegisterRole('warga')" class="py-1.5 px-2 rounded-lg transition flex items-center justify-center gap-1 cursor-pointer {{ $activeRole === 'warga' ? 'bg-[#0F5E83] text-white shadow-sm' : 'text-[#0A3C55] hover:text-[#04202E]' }}">
+                        <span>Warga</span>
+                    </button>
+                    <button type="button" id="reg-tab-operator_desa" onclick="setRegisterRole('operator_desa')" class="py-1.5 px-2 rounded-lg transition flex items-center justify-center gap-1 cursor-pointer {{ $activeRole === 'operator_desa' ? 'bg-[#0F5E83] text-white shadow-sm' : 'text-[#0A3C55] hover:text-[#04202E]' }}">
+                        <span>Operator Desa</span>
+                    </button>
+                    <button type="button" id="reg-tab-admin_bpbd" onclick="setRegisterRole('admin_bpbd')" class="py-1.5 px-2 rounded-lg transition flex items-center justify-center gap-1 cursor-pointer {{ $activeRole === 'admin_bpbd' ? 'bg-[#0A3C55] text-white shadow-sm' : 'text-[#0A3C55] hover:text-[#04202E]' }}">
+                        <span>Admin BPBD</span>
+                    </button>
+                </div>
+
                 <form action="{{ route('register') }}" method="POST" class="space-y-3.5">
                     @csrf
+                    <input type="hidden" name="role" id="reg-role-input" value="{{ $activeRole }}">
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label for="reg-name" class="block text-xs font-semibold text-[#0A3C55] mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
-                            <input id="reg-name" type="text" name="name" value="{{ old('name') }}" required placeholder="Contoh: Hendra Wijaya" class="w-full rounded-xl border-slate-300 text-sm px-3.5 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
+                    {{-- Invitation Code Field (Only visible on Operator Desa / Admin BPBD tabs) --}}
+                    <div id="reg-code-wrap" class="{{ $isOfficerRole ? '' : 'hidden' }} bg-[#E1F2FA]/60 border border-[#98D5EE] rounded-xl p-3">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <label for="reg-code" class="block text-xs font-bold text-[#04202E]">
+                                Kode Undangan Resmi <span class="text-rose-500">*</span>
+                            </label>
+                            <span id="reg-code-badge" class="text-[10px] font-bold uppercase tracking-wider text-[#0F5E83] bg-white px-2 py-0.5 rounded border border-[#98D5EE]/70">
+                                {{ $isAdminRole ? 'Khusus Admin BPBD' : 'Khusus Operator Desa' }}
+                            </span>
                         </div>
-                        <div>
-                            <label for="reg-phone" class="block text-xs font-semibold text-[#0A3C55] mb-1">Nomor HP / WhatsApp <span class="text-rose-500">*</span></label>
-                            <input id="reg-phone" type="text" name="phone" value="{{ old('phone') }}" required placeholder="0812xxxxxxxx" class="w-full rounded-xl border-slate-300 text-sm px-3.5 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
+                        <div class="relative">
+                            <input
+                                type="password"
+                                id="reg-code"
+                                name="registration_code"
+                                {{ $isOfficerRole ? 'required' : '' }}
+                                autocomplete="off"
+                                placeholder="Masukkan kode undangan resmi"
+                                class="w-full rounded-lg border-slate-300 text-xs font-mono-num pl-3 pr-10 py-2 border bg-white text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition"
+                            >
+                            <button type="button" onclick="togglePassword('reg-code', this)" aria-label="Lihat Kode Undangan" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-[#0F5E83] transition cursor-pointer">
+                                <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                            </button>
                         </div>
+                        <p id="reg-code-help" class="text-[10px] text-[#0A3C55]/85 mt-1 leading-snug">
+                            {{ $isAdminRole ? 'Diperlukan kode undangan khusus Admin BPBD Kab. Sambas.' : 'Diperlukan kode undangan khusus Operator Desa dari Admin BPBD.' }}
+                        </p>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label for="reg-email" class="block text-xs font-semibold text-[#0A3C55] mb-1">Alamat Email (Untuk Kode OTP) <span class="text-rose-500">*</span></label>
-                            <input id="reg-email" type="email" name="email" value="{{ old('email') }}" required placeholder="nama@gmail.com" class="w-full rounded-xl border-slate-300 text-sm px-3.5 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
+                            <label for="reg-name" class="block text-xs font-semibold text-[#0A3C55] mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
+                            <input id="reg-name" type="text" name="name" value="{{ old('name') }}" required autocomplete="name" enterkeyhint="next" placeholder="Contoh: Hendra Wijaya" class="w-full rounded-xl border-slate-300 text-sm px-3.5 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
                         </div>
-                        <div id="reg-village-wrap">
-                            <label for="reg-village-select_search" class="block text-xs font-semibold text-[#0A3C55] mb-1">Desa Domisili di Kab. Sambas <span class="text-rose-500">*</span></label>
+                        <div>
+                            <label for="reg-phone" class="block text-xs font-semibold text-[#0A3C55] mb-1">Nomor HP / WhatsApp <span class="text-rose-500">*</span></label>
+                            <input id="reg-phone" type="tel" inputmode="tel" name="phone" value="{{ old('phone') }}" required autocomplete="tel" enterkeyhint="next" placeholder="0812xxxxxxxx" class="w-full rounded-xl border-slate-300 text-sm px-3.5 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div id="reg-email-wrap" class="{{ $isAdminRole ? 'sm:col-span-2' : '' }}">
+                            <label for="reg-email" class="block text-xs font-semibold text-[#0A3C55] mb-1">Alamat Email (Untuk Kode OTP) <span class="text-rose-500">*</span></label>
+                            <input id="reg-email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" autocapitalize="none" autocorrect="off" enterkeyhint="next" placeholder="nama@gmail.com" class="w-full rounded-xl border-slate-300 text-sm px-3.5 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
+                        </div>
+                        <div id="reg-village-wrap" class="{{ $isAdminRole ? 'hidden' : '' }}">
+                            <label id="reg-village-label" for="reg-village-select_search" class="block text-xs font-semibold text-[#0A3C55] mb-1">
+                                {{ $activeRole === 'operator_desa' ? 'Desa Tugas di Kab. Sambas' : 'Desa Domisili di Kab. Sambas' }} <span class="text-rose-500">*</span>
+                            </label>
                             @include('components.village-search', [
                                 'id' => 'reg-village-select',
                                 'name' => 'village_id',
                                 'districts' => $districts,
                                 'selected' => old('village_id'),
-                                'required' => true,
+                                'required' => ! $isAdminRole,
                                 'showCode' => true,
                                 'theme' => 'guest',
                                 'placeholder' => 'Cari desa di Kab. Sambas...',
@@ -178,7 +246,7 @@
                         <div>
                             <label for="reg-password" class="block text-xs font-semibold text-[#0A3C55] mb-1">Kata Sandi <span class="text-rose-500">*</span></label>
                             <div class="relative">
-                                <input type="password" id="reg-password" name="password" required minlength="8" placeholder="Minimal 8 karakter" class="w-full rounded-xl border-slate-300 text-sm pl-3.5 pr-10 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
+                                <input type="password" id="reg-password" name="password" required minlength="8" autocomplete="new-password" enterkeyhint="next" placeholder="Minimal 8 karakter" class="w-full rounded-xl border-slate-300 text-sm pl-3.5 pr-10 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
                                 <button type="button" onclick="togglePassword('reg-password', this)" aria-label="Lihat Kata Sandi" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-[#0F5E83] transition cursor-pointer">
                                     <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                     <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
@@ -188,7 +256,7 @@
                         <div>
                             <label for="reg-password-confirm" class="block text-xs font-semibold text-[#0A3C55] mb-1">Konfirmasi Kata Sandi <span class="text-rose-500">*</span></label>
                             <div class="relative">
-                                <input type="password" id="reg-password-confirm" name="password_confirmation" required minlength="8" placeholder="Ulangi kata sandi" class="w-full rounded-xl border-slate-300 text-sm pl-3.5 pr-10 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
+                                <input type="password" id="reg-password-confirm" name="password_confirmation" required minlength="8" autocomplete="new-password" enterkeyhint="done" placeholder="Ulangi kata sandi" class="w-full rounded-xl border-slate-300 text-sm pl-3.5 pr-10 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
                                 <button type="button" onclick="togglePassword('reg-password-confirm', this)" aria-label="Lihat Konfirmasi Kata Sandi" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-[#0F5E83] transition cursor-pointer">
                                     <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                     <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
@@ -199,17 +267,22 @@
 
                     <div class="flex items-start gap-2 bg-[#E1F2FA]/45 border border-[#98D5EE]/60 rounded-xl p-2.5 text-[11px] text-[#0A3C55] leading-relaxed">
                         <svg class="w-4 h-4 text-[#0F5E83] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                        <span>Sistem akan mengirimkan <strong class="text-[#04202E]">6 digit kode OTP</strong> ke alamat email yang Anda masukkan untuk mengaktifkan akun Warga. Akun Petugas Desa / BPBD didaftarkan secara resmi oleh Admin BPBD.</span>
+                        <span id="reg-info-text">
+                            @if($activeRole === 'admin_bpbd')
+                                Sistem akan mengirimkan <strong class="text-[#04202E]">6 digit kode OTP</strong> ke email Anda. Setelah verifikasi berhasil, akun <strong class="text-[#04202E]">Admin BPBD</strong> aktif dan <strong class="text-[#04202E]">ID Petugas Resmi (PUSDALOPS-...)</strong> diterbitkan otomatis.
+                            @elseif($activeRole === 'operator_desa')
+                                Sistem akan mengirimkan <strong class="text-[#04202E]">6 digit kode OTP</strong> ke email Anda. Setelah verifikasi berhasil, akun <strong class="text-[#04202E]">Operator Desa</strong> aktif dan <strong class="text-[#04202E]">ID Petugas Resmi (OPD-...)</strong> diterbitkan otomatis.
+                            @else
+                                Sistem akan mengirimkan <strong class="text-[#04202E]">6 digit kode OTP</strong> ke alamat email yang Anda masukkan untuk mengaktifkan akun Warga.
+                            @endif
+                        </span>
                     </div>
 
-                    <button type="submit" id="reg-submit-btn" class="w-full py-2.5 px-4 rounded-xl bg-[#0F5E83] hover:bg-[#0A3C55] text-white font-bold text-sm shadow-sm transition cursor-pointer">
-                        Kirim Kode OTP &amp; Daftar
+                    <button type="submit" id="reg-submit-btn" class="w-full py-2.5 px-4 rounded-xl {{ $isAdminRole ? 'bg-[#0A3C55] hover:bg-[#04202E]' : 'bg-[#0F5E83] hover:bg-[#0A3C55]' }} text-white font-bold text-sm shadow-sm transition cursor-pointer">
+                        {{ $activeRole === 'admin_bpbd' ? 'Kirim Kode OTP & Daftar Admin BPBD' : ($activeRole === 'operator_desa' ? 'Kirim Kode OTP & Daftar Operator Desa' : 'Kirim Kode OTP & Daftar') }}
                     </button>
 
-                    <div class="flex items-center justify-between text-xs text-slate-600 pt-0.5">
-                        <a href="{{ route('login') }}" class="text-[#0F5E83] hover:text-[#04202E] font-semibold hover:underline transition">
-                            Sudah punya akun? Masuk
-                        </a>
+                    <div class="flex items-center justify-end text-xs text-slate-600 pt-0.5">
                         <a href="{{ route('public.map') }}" class="text-[#0F5E83] hover:text-[#04202E] font-semibold hover:underline transition">
                             Kembali ke Peta
                         </a>
@@ -226,6 +299,133 @@
 </div>
 
 <script>
+    const REGISTER_ROLE_CONFIG = {
+        warga: {
+            heading: 'Daftar Akun Warga JageSambas',
+            stepsHeading: 'Alur Pendaftaran Akun Warga',
+            step1Title: '1. Isi Data & Domisili Desa',
+            step1Badge: '19 Kec · 193 Desa',
+            step2Title: '2. Verifikasi OTP 6 Digit',
+            step2Badge: 'Via Email Resmi',
+            step3Title: '3. Akses Lapor & Pantau Banjir',
+            step3Badge: 'Real-Time',
+            villageLabel: 'Desa Domisili di Kab. Sambas <span class="text-rose-500">*</span>',
+            infoHtml: 'Sistem akan mengirimkan <strong class="text-[#04202E]">6 digit kode OTP</strong> ke alamat email yang Anda masukkan untuk mengaktifkan akun Warga.',
+            submitText: 'Kirim Kode OTP & Daftar',
+            submitClass: 'w-full py-2.5 px-4 rounded-xl bg-[#0F5E83] hover:bg-[#0A3C55] text-white font-bold text-sm shadow-sm transition cursor-pointer',
+            tabClass: 'bg-[#0F5E83] text-white shadow-sm',
+        },
+        operator_desa: {
+            heading: 'Daftar Akun Operator Desa',
+            stepsHeading: 'Alur Pendaftaran Operator Desa',
+            step1Title: '1. Isi Data, Desa Tugas & Kode',
+            step1Badge: 'Kode Undangan',
+            step2Title: '2. Verifikasi OTP & Terbit ID',
+            step2Badge: 'ID Petugas Otomatis',
+            step3Title: '3. Verifikasi Laporan Warga Desa',
+            step3Badge: 'Panel Operator',
+            villageLabel: 'Desa Tugas di Kab. Sambas <span class="text-rose-500">*</span>',
+            codeBadge: 'Khusus Operator Desa',
+            codeHelp: 'Diperlukan kode undangan khusus Operator Desa dari Admin BPBD.',
+            infoHtml: 'Sistem akan mengirimkan <strong class="text-[#04202E]">6 digit kode OTP</strong> ke email Anda. Setelah verifikasi berhasil, akun <strong class="text-[#04202E]">Operator Desa</strong> aktif dan <strong class="text-[#04202E]">ID Petugas Resmi (OPD-...)</strong> diterbitkan otomatis.',
+            submitText: 'Kirim Kode OTP & Daftar Operator Desa',
+            submitClass: 'w-full py-2.5 px-4 rounded-xl bg-[#0F5E83] hover:bg-[#0A3C55] text-white font-bold text-sm shadow-sm transition cursor-pointer',
+            tabClass: 'bg-[#0F5E83] text-white shadow-sm',
+        },
+        admin_bpbd: {
+            heading: 'Daftar Akun Admin BPBD',
+            stepsHeading: 'Alur Pendaftaran Admin BPBD',
+            step1Title: '1. Isi Data & Kode BPBD',
+            step1Badge: 'Kode Pusdalops',
+            step2Title: '2. Verifikasi OTP & Terbit ID',
+            step2Badge: 'ID Petugas Otomatis',
+            step3Title: '3. Kelola Operasi & KRB Sambas',
+            step3Badge: 'Panel Pusdalops',
+            codeBadge: 'Khusus Admin BPBD',
+            codeHelp: 'Diperlukan kode undangan khusus Admin BPBD Kab. Sambas.',
+            infoHtml: 'Sistem akan mengirimkan <strong class="text-[#04202E]">6 digit kode OTP</strong> ke email Anda. Setelah verifikasi berhasil, akun <strong class="text-[#04202E]">Admin BPBD</strong> aktif dan <strong class="text-[#04202E]">ID Petugas Resmi (PUSDALOPS-...)</strong> diterbitkan otomatis.',
+            submitText: 'Kirim Kode OTP & Daftar Admin BPBD',
+            submitClass: 'w-full py-2.5 px-4 rounded-xl bg-[#0A3C55] hover:bg-[#04202E] text-white font-bold text-sm shadow-sm transition cursor-pointer',
+            tabClass: 'bg-[#0A3C55] text-white shadow-sm',
+        },
+    };
+
+    function setRegisterRole(role) {
+        const cfg = REGISTER_ROLE_CONFIG[role] || REGISTER_ROLE_CONFIG.warga;
+        const normalizedRole = REGISTER_ROLE_CONFIG[role] ? role : 'warga';
+        const isOfficer = normalizedRole === 'operator_desa' || normalizedRole === 'admin_bpbd';
+        const isAdmin = normalizedRole === 'admin_bpbd';
+
+        document.getElementById('reg-role-input').value = normalizedRole;
+
+        ['warga', 'operator_desa', 'admin_bpbd'].forEach((key) => {
+            const btn = document.getElementById('reg-tab-' + key);
+            if (!btn) return;
+            const activeCls = key === normalizedRole
+                ? REGISTER_ROLE_CONFIG[key].tabClass
+                : 'text-[#0A3C55] hover:text-[#04202E]';
+            btn.className = 'py-1.5 px-2 rounded-lg transition flex items-center justify-center gap-1 cursor-pointer ' + activeCls;
+        });
+
+        const codeWrap = document.getElementById('reg-code-wrap');
+        const codeInput = document.getElementById('reg-code');
+        const codeBadge = document.getElementById('reg-code-badge');
+        const codeHelp = document.getElementById('reg-code-help');
+        if (isOfficer) {
+            codeWrap.classList.remove('hidden');
+            codeInput.required = true;
+            codeInput.setAttribute('required', 'required');
+            if (codeBadge && cfg.codeBadge) codeBadge.textContent = cfg.codeBadge;
+            if (codeHelp && cfg.codeHelp) codeHelp.textContent = cfg.codeHelp;
+        } else {
+            codeWrap.classList.add('hidden');
+            codeInput.required = false;
+            codeInput.removeAttribute('required');
+            codeInput.value = '';
+        }
+
+        const emailWrap = document.getElementById('reg-email-wrap');
+        const villageWrap = document.getElementById('reg-village-wrap');
+        const villageLabel = document.getElementById('reg-village-label');
+        const villageSearch = document.getElementById('reg-village-select_search');
+        const villageHidden = document.getElementById('reg-village-select');
+
+        if (isAdmin) {
+            villageWrap.classList.add('hidden');
+            emailWrap.classList.add('sm:col-span-2');
+            if (villageSearch) {
+                villageSearch.required = false;
+                villageSearch.removeAttribute('required');
+                villageSearch.setCustomValidity('');
+                villageSearch.value = '';
+            }
+            if (villageHidden) villageHidden.value = '';
+        } else {
+            villageWrap.classList.remove('hidden');
+            emailWrap.classList.remove('sm:col-span-2');
+            if (villageLabel && cfg.villageLabel) villageLabel.innerHTML = cfg.villageLabel;
+            if (villageSearch) {
+                villageSearch.required = true;
+                villageSearch.setAttribute('required', 'required');
+                villageSearch.setCustomValidity('');
+            }
+        }
+
+        document.getElementById('reg-heading').textContent = cfg.heading;
+        document.getElementById('reg-steps-heading').textContent = cfg.stepsHeading;
+        document.getElementById('reg-step-1-title').textContent = cfg.step1Title;
+        document.getElementById('reg-step-1-badge').textContent = cfg.step1Badge;
+        document.getElementById('reg-step-2-title').textContent = cfg.step2Title;
+        document.getElementById('reg-step-2-badge').textContent = cfg.step2Badge;
+        document.getElementById('reg-step-3-title').textContent = cfg.step3Title;
+        document.getElementById('reg-step-3-badge').textContent = cfg.step3Badge;
+        document.getElementById('reg-info-text').innerHTML = cfg.infoHtml;
+
+        const submitBtn = document.getElementById('reg-submit-btn');
+        submitBtn.textContent = cfg.submitText;
+        submitBtn.className = cfg.submitClass;
+    }
+
     function togglePassword(inputId, btn) {
         const input = document.getElementById(inputId);
         const isHidden = input.type === 'password';
@@ -233,5 +433,9 @@
         btn.querySelector('.eye-open').classList.toggle('hidden', isHidden);
         btn.querySelector('.eye-closed').classList.toggle('hidden', !isHidden);
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        setRegisterRole('{{ $activeRole }}');
+    });
 </script>
 @endsection

@@ -51,6 +51,7 @@
             onclick="toggleBpbdAssistant()"
             aria-expanded="false"
             aria-controls="bpbd-assistant-panel"
+            aria-label="Buka Asisten Siaga BPBD"
             class="fixed bottom-20 right-3.5 md:bottom-5 md:right-5 z-50 inline-flex items-center gap-2 px-3.5 py-2.5 md:px-4 md:py-3 rounded-full bg-gradient-to-r {{ $assistantTheme['grad'] }} text-white shadow-[0_12px_28px_-6px_rgba(15,23,42,0.4)] border border-white/20 transition-all duration-200 hover:scale-[1.03] active:scale-95 cursor-pointer">
         <span class="relative flex h-2.5 w-2.5 shrink-0">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full {{ $assistantTheme['dot'] }} opacity-75"></span>
@@ -59,7 +60,7 @@
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
         </svg>
-        <span class="text-xs font-extrabold tracking-tight whitespace-nowrap">Asisten BPBD</span>
+        <span class="hidden sm:inline text-xs font-extrabold tracking-tight whitespace-nowrap">Asisten BPBD</span>
     </button>
 
     <!-- Panel Chat Asisten Siaga BPBD (Bottom Sheet di Mobile, Floating Card Rapi di Desktop) -->
@@ -175,6 +176,7 @@
                        maxlength="400"
                        required
                        autocomplete="off"
+                       enterkeyhint="send"
                        placeholder="Tanya soal banjir atau posko di Sambas..."
                        class="flex-1 min-w-0 bg-transparent text-base sm:text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none py-1">
                 <button type="submit"
