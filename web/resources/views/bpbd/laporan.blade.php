@@ -29,6 +29,12 @@
                 <p class="text-[11px] text-[#829FB6]">Ditemukan {{ $reports->total() }} laporan sesuai filter</p>
             </div>
             <form method="GET" class="flex flex-wrap items-center gap-2">
+                <select name="district_id" onchange="this.form.submit()" class="rounded-xl border border-[#C2CCDF] px-3 py-1.5 text-xs bg-white text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
+                    <option value="">Semua Kecamatan</option>
+                    @foreach($districts as $dist)
+                        <option value="{{ $dist->id }}" @selected((string) request('district_id') === (string) $dist->id)>Kec. {{ $dist->name }}</option>
+                    @endforeach
+                </select>
                 @include('components.village-search', [
                     'id' => 'bpbd-laporan-village',
                     'name' => 'village_id',
@@ -52,12 +58,35 @@
                 <a href="{{ route('bpbd.rekap.csv', request()->query()) }}" class="px-3 py-1.5 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-bold transition-all">
                     Ekspor CSV
                 </a>
-                @if(request('village_id') || request('status') || request('start_date') || request('end_date'))
+                @if(request('district_id') || request('village_id') || request('status') || request('start_date') || request('end_date'))
                     <a href="{{ route('bpbd.laporan') }}" class="px-3 py-1.5 rounded-xl border border-[#C2CCDF] text-xs font-bold text-[#1F2C5D] hover:bg-[#EEF2F8] transition-all">
                         Reset
                     </a>
                 @endif
             </form>
+        </div>
+
+        @php
+            $quickStatuses = [
+                '' => 'Semua',
+                \App\Models\FloodReport::STATUS_MENUNGGU => 'Menunggu',
+                \App\Models\FloodReport::STATUS_DITINJAU => 'Sedang Ditinjau',
+                \App\Models\FloodReport::STATUS_TERVERIFIKASI => 'Terverifikasi',
+                \App\Models\FloodReport::STATUS_SELESAI => 'Selesai',
+            ];
+            $baseQuery = request()->except('status', 'page');
+        @endphp
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+            @foreach($quickStatuses as $stKey => $stLabel)
+                @php
+                    $isActiveChip = (string) request('status', '') === (string) $stKey;
+                    $chipQuery = $stKey === '' ? $baseQuery : array_merge($baseQuery, ['status' => $stKey]);
+                @endphp
+                <a href="{{ route('bpbd.laporan', $chipQuery) }}"
+                   class="px-3 py-1 rounded-full border transition-colors {{ $isActiveChip ? 'bg-[#1F2C5D] text-white border-[#1F2C5D]' : 'bg-[#F7F9FC] text-[#1F2C5D] border-[#C2CCDF] hover:bg-[#EEF2F8]' }}">
+                    {{ $stLabel }}
+                </a>
+            @endforeach
         </div>
 
         <div class="overflow-x-auto">

@@ -28,12 +28,6 @@
                 <h2 class="text-sm font-extrabold text-[#1F2C5D]">Riwayat Jejak Audit BPBD</h2>
                 <p class="text-[11px] text-[#829FB6]">Total {{ $logs->total() }} catatan aktivitas di sistem</p>
             </div>
-            <a href="{{ route('bpbd.rekap.csv') }}" class="px-3.5 py-2 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                </svg>
-                <span>Ekspor Rekap CSV</span>
-            </a>
         </div>
 
         <div class="overflow-x-auto">
