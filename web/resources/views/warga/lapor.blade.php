@@ -539,14 +539,9 @@ function syncUserAvatar() {
         return;
     }
     const savedPhoto = localStorage.getItem('jagesambas_pp_{{ auth()->id() }}');
-    const savedColor = localStorage.getItem('jagesambas_avatar_color_{{ auth()->id() }}');
-    const avatarBadge = document.getElementById('header-avatar-badge');
     const avatarImg = document.getElementById('header-avatar-img');
     const avatarInitial = document.getElementById('header-avatar-initial');
 
-    if (savedColor && avatarBadge) {
-        avatarBadge.style.backgroundColor = savedColor;
-    }
     if (savedPhoto && savedPhoto.trim() !== '') {
         if (avatarImg) {
             avatarImg.src = savedPhoto;

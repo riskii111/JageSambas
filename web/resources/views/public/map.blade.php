@@ -137,6 +137,8 @@
                             📍 Lokasi Anda Saat Ini
                         @elseif($isManualVillageSelection ?? false)
                             Wilayah Terpilih
+                        @elseif($isUserDomisili ?? false)
+                            {{ auth()->user()?->isOperatorDesa() ? 'Wilayah Tugas Anda' : 'Desa Domisili Anda' }}
                         @else
                             Ringkasan Wilayah · Kab. Sambas
                         @endif
@@ -803,6 +805,7 @@
 @php
     $villageIdByAdm4Map = $villageIdByAdm4 ?? $villages->pluck('id', 'code_adm4')->all();
     $initManualSel = (bool) ($isManualVillageSelection ?? false);
+    $initUserDomisili = (bool) ($isUserDomisili ?? false);
     $initFromGps = (bool) ($isFromGps ?? false);
     $initReset = (bool) ($isReset ?? false);
     $initGpsLat = $gpsLat ?? null;
@@ -810,7 +813,7 @@
     if ($initFromGps && $initGpsLat !== null && $initGpsLng !== null) {
         $initCenter = [(float) $initGpsLng, (float) $initGpsLat];
         $initZoom = 14;
-    } elseif ($initManualSel && $selectedVillage) {
+    } elseif (($initManualSel || $initUserDomisili) && $selectedVillage) {
         $initCenter = [(float) ($selectedVillage->longitude ?? 109.30), (float) ($selectedVillage->latitude ?? 1.33)];
         $initZoom = 13;
     } else {
@@ -823,6 +826,7 @@
 let userGpsMarker = null;
 const villageIdByAdm4 = @json($villageIdByAdm4Map);
 const isManualSelection = @json($initManualSel);
+const isUserDomisili = @json($initUserDomisili);
 const isFromGps = @json($initFromGps);
 const isResetMode = @json($initReset);
 const initialGpsCoords = @json($initGpsLat !== null && $initGpsLng !== null ? [(float) $initGpsLng, (float) $initGpsLat] : null);
@@ -973,7 +977,7 @@ function geolocateMe() {
 }
 
 function autoLocateOnLoad() {
-    if (isManualSelection || isFromGps || isResetMode) return;
+    if (isManualSelection || isUserDomisili || isFromGps || isResetMode) return;
     if (!navigator.geolocation) return;
     if (!window.isSecureContext && !['localhost', '127.0.0.1'].includes(location.hostname)) {
         showGpsBanner('Tips HP: buka via HTTPS agar GPS otomatis mendeteksi desa Anda.');
@@ -1258,7 +1262,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             });
 
-            const initialHighlightAdm4 = @json(($isManualVillageSelection || $isFromGps) ? ($selectedVillage?->code_adm4 ?? '') : '');
+            const initialHighlightAdm4 = @json(($isManualVillageSelection || $isFromGps || ($isUserDomisili ?? false)) ? ($selectedVillage?->code_adm4 ?? '') : '');
             if (initialHighlightAdm4) {
                 window.highlightVillagePolygon(initialHighlightAdm4);
             }

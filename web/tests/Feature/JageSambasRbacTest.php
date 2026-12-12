@@ -1021,15 +1021,15 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('verified_reports', $desaDashHtml);
         $this->assertStringContainsString('evacuation_posts', $desaDashHtml);
 
-        // 5. Peta Posko Evakuasi (/posko-evakuasi): kerawanan ML, 193 titik desa, banjir terverifikasi & kecamatan
+        // 5. Peta Posko Evakuasi (/posko-evakuasi): fokus kerawanan banjir + posko & basemap Default/Satelit/Medan
         $poskoHtml = $this->get('/posko-evakuasi')->assertOk()->getContent();
         $this->assertStringContainsString('kerawanan_raster_sambas.png', $poskoHtml);
-        $this->assertStringContainsString('posko-village-points-circle', $poskoHtml);
         $this->assertStringContainsString('setPoskoBasemap', $poskoHtml);
-        $this->assertStringContainsString('verified_reports', $poskoHtml);
-        $this->assertStringContainsString('togglePoskoFloods', $poskoHtml);
-        $this->assertStringContainsString('togglePoskoVillages', $poskoHtml);
-        $this->assertStringContainsString('togglePoskoDistricts', $poskoHtml);
+        $this->assertStringContainsString('togglePoskoKerawanan', $poskoHtml);
+        $this->assertStringContainsString('togglePoskoMarkers', $poskoHtml);
+        $this->assertStringNotContainsString('btn-posko-villages', $poskoHtml);
+        $this->assertStringNotContainsString('btn-posko-floods', $poskoHtml);
+        $this->assertStringNotContainsString('btn-posko-districts', $poskoHtml);
 
         // 6. Peta Form Lapor Warga (/lapor): kerawanan ML, 193 titik desa, banjir terverifikasi, posko & kecamatan
         $laporHtml = $this->actingAs($this->warga)->get('/lapor')->assertOk()->getContent();
@@ -1084,11 +1084,11 @@ class JageSambasRbacTest extends TestCase
         $this->assertSame('Tebas', $tebasApiDist['capital_name'] ?? null);
         $this->assertEqualsWithDelta(1.222093, (float) ($tebasApiDist['latitude'] ?? 0), 0.0001);
 
-        // Keempat peta multi-desa menyertakan highlight poligon batas desa terpilih
+        // Peta multi-desa utama menyertakan highlight poligon batas desa terpilih, dan peta posko menyertakan outline batas desa
         $this->assertStringContainsString('batas-desa-selected-line', $this->get('/')->assertOk()->getContent());
         $this->assertStringContainsString('bpbd-batas-desa-selected-line', $this->actingAs($this->adminBpbd)->get('/bpbd/peta')->assertOk()->getContent());
         $this->assertStringContainsString('desa-batas-desa-selected-line', $this->actingAs($this->operatorTebas)->get('/desa/dashboard')->assertOk()->getContent());
-        $this->assertStringContainsString('posko-batas-desa-selected-line', $this->get('/posko-evakuasi')->assertOk()->getContent());
+        $this->assertStringContainsString('posko-batas-desa-outline', $this->get('/posko-evakuasi')->assertOk()->getContent());
     }
 
     public function test_big_inatide_pemangkat_service_computes_real_harmonic_tide_and_renders_for_coastal_villages(): void
@@ -1284,16 +1284,18 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('jageSetRiverLayersVisibility', $helperJs);
 
         $pages = [
-            $this->get('/')->assertOk()->getContent(),
-            $this->get('/posko-evakuasi')->assertOk()->getContent(),
-            $this->actingAs($this->warga)->get('/lapor')->assertOk()->getContent(),
-            $this->actingAs($this->operatorTebas)->get('/desa/dashboard')->assertOk()->getContent(),
-            $this->actingAs($this->adminBpbd)->get('/bpbd/peta')->assertOk()->getContent(),
+            'public' => $this->get('/')->assertOk()->getContent(),
+            'posko' => $this->get('/posko-evakuasi')->assertOk()->getContent(),
+            'lapor' => $this->actingAs($this->warga)->get('/lapor')->assertOk()->getContent(),
+            'desa' => $this->actingAs($this->operatorTebas)->get('/desa/dashboard')->assertOk()->getContent(),
+            'bpbd' => $this->actingAs($this->adminBpbd)->get('/bpbd/peta')->assertOk()->getContent(),
         ];
 
-        foreach ($pages as $html) {
+        foreach ($pages as $key => $html) {
             $this->assertStringContainsString('jagesambas-map-helpers.js', $html);
-            $this->assertStringContainsString('registerJageFloodPinIcons', $html);
+            if ($key !== 'posko') {
+                $this->assertStringContainsString('registerJageFloodPinIcons', $html);
+            }
             $this->assertStringContainsString('jageSatelliteSourceConfig', $html);
             $this->assertStringContainsString('maxZoom: 20', $html);
             $this->assertStringContainsString('jageStreetViewUrl', $html);
@@ -1302,7 +1304,7 @@ class JageSambasRbacTest extends TestCase
         }
 
         // Validasi logika perbaikan rute posko, klik titik sembarang 360°, & rute dari titik pilihan
-        $publicHtml = $pages[0];
+        $publicHtml = $pages['public'];
         $this->assertStringContainsString('sameVillagePosts', $publicHtml);
         $this->assertStringContainsString('<= 15.0', $publicHtml);
         $this->assertStringContainsString('straightKm * 3.0', $publicHtml);
@@ -1314,14 +1316,14 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('jageAddOsmRiverLayers', $publicHtml);
         $this->assertStringContainsString('BIG Skala 1:10.000', $publicHtml);
 
-        $poskoHtml = $pages[1];
+        $poskoHtml = $pages['posko'];
         $this->assertStringContainsString('poskoClickMarker', $poskoHtml);
 
-        $laporHtml = $pages[2];
+        $laporHtml = $pages['lapor'];
         $this->assertStringContainsString('lapor-streetview-link', $laporHtml);
         $this->assertStringContainsString('lapor-gmaps-link', $laporHtml);
 
-        $desaHtml = $pages[3];
+        $desaHtml = $pages['desa'];
         $this->assertStringContainsString('Titik Pilihan di Peta', $desaHtml);
         $this->assertStringContainsString('jageAddOsmRiverLayers', $desaHtml);
         $this->assertStringContainsString('BIG Skala 1:10.000', $desaHtml);
@@ -1339,7 +1341,7 @@ class JageSambasRbacTest extends TestCase
             $this->assertGreaterThan(0, (int) ($dRow['disability_total'] ?? 0));
         }
 
-        $bpbdHtml = $pages[4];
+        $bpbdHtml = $pages['bpbd'];
         $this->assertStringContainsString('Titik Pilihan di Peta', $bpbdHtml);
         $this->assertStringContainsString('jageAddOsmRiverLayers', $bpbdHtml);
         $this->assertStringContainsString('BIG Skala 1:10.000', $bpbdHtml);

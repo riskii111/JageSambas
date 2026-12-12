@@ -46,10 +46,19 @@ class PublicMapController extends Controller
         $gpsLat = $request->filled('gps_lat') ? (float) $request->input('gps_lat') : null;
         $gpsLng = $request->filled('gps_lng') ? (float) $request->input('gps_lng') : null;
 
+        $userDomisiliId = (! $request->filled('village_id') && ! $request->filled('district_id') && ! $isReset && $request->user()?->village_id)
+            ? (int) $request->user()->village_id
+            : null;
+        $userDomisiliVillage = $userDomisiliId
+            ? ($allVillages->firstWhere('id', $userDomisiliId)
+                ?? Village::select(Village::LIST_COLUMNS)->with('district')->find($userDomisiliId))
+            : null;
+        $isUserDomisili = $userDomisiliVillage !== null;
+
         $selectedVillage = $request->filled('village_id')
             ? ($allVillages->firstWhere('id', $request->integer('village_id'))
                 ?? Village::select(Village::LIST_COLUMNS)->with('district')->find($request->integer('village_id')))
-            : ($villages->firstWhere('name', 'Tebas Kuala') ?? $villages->first());
+            : ($userDomisiliVillage ?? $villages->firstWhere('name', 'Tebas Kuala') ?? $villages->first());
 
         $districtWeatherMap = $this->bmkg->resolveCurrentDistrictWeatherMap();
         $villageWeatherMap = $this->mapCache->getLatestWeatherByVillage();
@@ -127,6 +136,7 @@ class PublicMapController extends Controller
             'villageIdByAdm4' => $villageIdByAdm4,
             'selectedVillage' => $selectedVillage,
             'isManualVillageSelection' => $isManualVillageSelection,
+            'isUserDomisili' => $isUserDomisili,
             'isFromGps' => $isFromGps,
             'isReset' => $isReset,
             'gpsLat' => $gpsLat,
