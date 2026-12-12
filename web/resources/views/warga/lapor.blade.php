@@ -202,7 +202,7 @@
                         <img id="photo-preview-img" src="" alt="Preview Foto" class="w-14 h-14 rounded-lg object-cover border border-[#5A7A9A]/25 shrink-0">
                         <div class="text-left overflow-hidden flex-1">
                             <p id="photo-file-name" class="text-xs font-bold text-[#151C4B] truncate">nama_foto.jpg</p>
-                            <p class="text-[10px] text-emerald-700 font-semibold mt-0.5">✓ Foto siap diunggah</p>
+                            <p id="photo-file-status" class="text-[10px] text-emerald-700 font-semibold mt-0.5">✓ Foto siap diunggah</p>
                         </div>
                         <button type="button" 
                                 onclick="removeSelectedPhoto(event)"
@@ -223,6 +223,7 @@
                 <textarea id="description-input" 
                           name="description" 
                           rows="3" 
+                          minlength="8"
                           required 
                           placeholder="Contoh: Depan SDN 02 Dusun Mekar Jaya air sudah selutut sejak pukul 06.00, arus deras dan mulai masuk pekarangan rumah..." 
                           class="w-full rounded-xl border border-[#5A7A9A]/35 px-3.5 py-2.5 text-xs text-[#151C4B] bg-[#EFF0F0]/60 focus:bg-white hover:border-[#69BFEF] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 transition-all outline-none leading-relaxed">{{ old('description') }}</textarea>
@@ -531,14 +532,9 @@ function syncUserAvatar() {
         return;
     }
     const savedPhoto = localStorage.getItem('jagesambas_pp_{{ auth()->id() }}');
-    const savedColor = localStorage.getItem('jagesambas_avatar_color_{{ auth()->id() }}');
-    const avatarBadge = document.getElementById('header-avatar-badge');
     const avatarImg = document.getElementById('header-avatar-img');
     const avatarInitial = document.getElementById('header-avatar-initial');
 
-    if (savedColor && avatarBadge) {
-        avatarBadge.style.backgroundColor = savedColor;
-    }
     if (savedPhoto && savedPhoto.trim() !== '') {
         if (avatarImg) {
             avatarImg.src = savedPhoto;
@@ -773,24 +769,78 @@ function placeMapCard() {
     }
 }
 
-// Preview Upload Foto
+// Preview & Kompresi Otomatis Upload Foto (agar tidak gagal batas upload_max_filesize PHP 2MB)
 function handlePhotoPreview(e) {
-    const file = e.target.files[0];
+    const input = e.target;
+    const file = input.files && input.files[0];
     const previewContainer = document.getElementById('photo-preview-container');
     const previewImg = document.getElementById('photo-preview-img');
     const uploadPrompt = document.getElementById('photo-upload-prompt');
     const fileNameSpan = document.getElementById('photo-file-name');
+    const statusSpan = document.getElementById('photo-file-status');
 
-    if (file && file.type.startsWith('image/')) {
-        const reader = new FileReader();
-        reader.onload = function(event) {
-            if (previewImg) previewImg.src = event.target.result;
-            if (previewContainer) previewContainer.classList.remove('hidden');
-            if (uploadPrompt) uploadPrompt.classList.add('hidden');
-            if (fileNameSpan) fileNameSpan.textContent = file.name;
+    if (!file || !file.type.startsWith('image/')) return;
+
+    const formatKb = (bytes) => bytes >= 1024 * 1024
+        ? (bytes / (1024 * 1024)).toFixed(2) + ' MB'
+        : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+
+    const showPreview = (dataUrl, finalFile, compressed) => {
+        if (previewImg) previewImg.src = dataUrl;
+        if (previewContainer) previewContainer.classList.remove('hidden');
+        if (uploadPrompt) uploadPrompt.classList.add('hidden');
+        if (fileNameSpan) fileNameSpan.textContent = finalFile.name;
+        if (statusSpan) {
+            statusSpan.textContent = compressed
+                ? `✓ Foto dikompres otomatis & siap diunggah (${formatKb(finalFile.size)})`
+                : `✓ Foto siap diunggah (${formatKb(finalFile.size)})`;
+        }
+    };
+
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        const rawDataUrl = event.target.result;
+        if (file.size <= 1400 * 1024 || typeof DataTransfer === 'undefined') {
+            showPreview(rawDataUrl, file, false);
+            return;
+        }
+
+        const img = new Image();
+        img.onload = function() {
+            try {
+                const maxDim = 1600;
+                const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+                const w = Math.max(1, Math.round(img.width * scale));
+                const h = Math.max(1, Math.round(img.height * scale));
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                canvas.toBlob((blob) => {
+                    if (!blob || blob.size >= file.size) {
+                        showPreview(rawDataUrl, file, false);
+                        return;
+                    }
+                    const baseName = file.name.replace(/\.[^.]+$/, '') || 'foto-banjir';
+                    const compressedFile = new File([blob], baseName + '.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+                    const dt = new DataTransfer();
+                    dt.items.add(compressedFile);
+                    input.files = dt.files;
+                    showPreview(canvas.toDataURL('image/jpeg', 0.82), compressedFile, true);
+                }, 'image/jpeg', 0.82);
+            } catch (_) {
+                showPreview(rawDataUrl, file, false);
+            }
         };
-        reader.readAsDataURL(file);
-    }
+        img.onerror = function() {
+            showPreview(rawDataUrl, file, false);
+        };
+        img.src = rawDataUrl;
+    };
+    reader.readAsDataURL(file);
 }
 
 function removeSelectedPhoto(e) {

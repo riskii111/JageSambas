@@ -57,6 +57,13 @@ class CitizenReportController extends Controller
             'description' => ['required', 'string', 'min:8', 'max:1500'],
             'photo' => ['nullable', 'image', 'max:4096'],
         ], SpatialVillageService::coordinateRules()), [
+            'village_id.required' => 'Silakan pilih desa lokasi kejadian di Kabupaten Sambas.',
+            'village_id.exists' => 'Desa yang dipilih tidak ditemukan di daftar Kabupaten Sambas.',
+            'description.required' => 'Cerita kondisi lapangan wajib diisi.',
+            'description.min' => 'Cerita kondisi lapangan minimal 8 karakter.',
+            'photo.image' => 'File lampiran harus berupa gambar (JPG, PNG, atau WEBP).',
+            'photo.max' => 'Ukuran foto maksimal 4MB.',
+            'photo.uploaded' => 'Foto gagal diunggah (ukuran file melebihi batas server 2MB). Silakan pilih foto lagi agar dikompres otomatis.',
             'latitude.between' => 'Koordinat lintang harus berada di wilayah Kabupaten Sambas.',
             'longitude.between' => 'Koordinat bujur harus berada di wilayah Kabupaten Sambas.',
         ]);
@@ -178,6 +185,13 @@ class CitizenReportController extends Controller
             'description' => ['required', 'string', 'min:8', 'max:1500'],
             'photo' => ['nullable', 'image', 'max:4096'],
         ], SpatialVillageService::coordinateRules()), [
+            'village_id.required' => 'Silakan pilih desa lokasi kejadian di Kabupaten Sambas.',
+            'village_id.exists' => 'Desa yang dipilih tidak ditemukan di daftar Kabupaten Sambas.',
+            'description.required' => 'Cerita kondisi lapangan wajib diisi.',
+            'description.min' => 'Cerita kondisi lapangan minimal 8 karakter.',
+            'photo.image' => 'File lampiran harus berupa gambar (JPG, PNG, atau WEBP).',
+            'photo.max' => 'Ukuran foto maksimal 4MB.',
+            'photo.uploaded' => 'Foto gagal diunggah (ukuran file melebihi batas server 2MB). Silakan pilih foto lagi agar dikompres otomatis.',
             'latitude.between' => 'Koordinat lintang harus berada di wilayah Kabupaten Sambas.',
             'longitude.between' => 'Koordinat bujur harus berada di wilayah Kabupaten Sambas.',
         ]);
@@ -266,6 +280,18 @@ class CitizenReportController extends Controller
 
         if (! $floodReport->photo_path || ! Storage::disk($disk)->exists($floodReport->photo_path)) {
             abort(404);
+        }
+
+        if ($request->boolean('download')) {
+            $ext = strtolower(pathinfo($floodReport->photo_path, PATHINFO_EXTENSION) ?: 'jpg');
+            $safeCode = preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $floodReport->report_code) ?: ('laporan-' . $floodReport->id);
+            $downloadName = "foto-laporan-{$safeCode}.{$ext}";
+
+            $response = Storage::disk($disk)->download($floodReport->photo_path, $downloadName);
+            $response->headers->set('Cache-Control', 'private, max-age=3600');
+            $response->headers->set('X-Content-Type-Options', 'nosniff');
+
+            return $response;
         }
 
         $response = Storage::disk($disk)->response($floodReport->photo_path);

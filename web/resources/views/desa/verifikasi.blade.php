@@ -59,6 +59,7 @@
                 'water_badge_class' => $waterBadgeClass($r->water_level),
                 'description' => (string) $r->description,
                 'photo_url' => $r->photo_path ? route('reports.photo', $r) : null,
+                'photo_download_url' => $r->photo_path ? route('reports.photo', [$r, 'download' => 1]) : null,
                 'latitude' => (string) $r->latitude,
                 'longitude' => (string) $r->longitude,
                 'dusun' => (string) ($r->ai_extracted_json['dusun'] ?? 'Belum diketahui'),
@@ -103,7 +104,7 @@
                     Verifikasi Laporan Masuk · Desa {{ $village->name }}
                 </h1>
                 <p class="text-[11px] text-slate-500 font-medium leading-snug mt-0.5 truncate">
-                    Kec. {{ $village->district?->name ?? 'Sambas' }} · Klik salah satu laporan untuk melihat rincian &amp; melakukan verifikasi
+                    Kec. {{ $village->district?->name ?? 'Sambas' }} · Menampilkan khusus laporan wilayah Desa {{ $village->name }} (laporan desa lain ditangani operator desa terkait / Admin BPBD)
                 </p>
             </div>
         </div>
@@ -202,7 +203,7 @@
                     </div>
 
                     <!-- Status & Tombol Periksa -->
-                    <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-15 sm:pl-0">
+                    <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-16 sm:pl-0">
                         <span class="px-2.5 py-1 rounded-full text-[11px] font-bold {{ $statusBadgeClass($report->status) }}">
                             {{ $statusLabels[$report->status] ?? $report->status }}
                         </span>
@@ -294,13 +295,38 @@
                             </svg>
                             <span>Foto Bukti Lapangan</span>
                         </span>
-                        <a id="drawer-photo-link" href="#" target="_blank" rel="noopener noreferrer"
-                           class="hidden group relative w-full h-40 rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-100 shadow-2xs">
-                            <img id="drawer-photo-img" src="" alt="Foto bukti banjir" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
-                            <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[10px] font-semibold backdrop-blur-xs">
-                                Buka Foto
-                            </span>
-                        </a>
+                        <div id="drawer-photo-container" class="hidden flex flex-col gap-2">
+                            <button type="button"
+                                    id="drawer-photo-preview-btn"
+                                    onclick="openPhotoLightbox(this.dataset.photoUrl || '', this.dataset.downloadUrl || '', this.dataset.caption || 'Foto Bukti Lapangan')"
+                                    class="group relative w-full h-40 rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-100 shadow-2xs cursor-pointer text-left">
+                                <img id="drawer-photo-img" src="" alt="Foto bukti banjir" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
+                                <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[10px] font-semibold backdrop-blur-xs">
+                                    Klik Perbesar
+                                </span>
+                            </button>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button"
+                                        id="drawer-photo-view-btn"
+                                        onclick="openPhotoLightbox(this.dataset.photoUrl || '', this.dataset.downloadUrl || '', this.dataset.caption || 'Foto Bukti Lapangan')"
+                                        class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#1A1D2E] text-[11px] font-bold transition cursor-pointer">
+                                    <svg class="w-3.5 h-3.5 text-[#0F766E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                    <span>Lihat Foto</span>
+                                </button>
+                                <a id="drawer-photo-download-link"
+                                   href="#"
+                                   download
+                                   class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-[11px] font-bold transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
+                                    </svg>
+                                    <span>Unduh Foto</span>
+                                </a>
+                            </div>
+                        </div>
                         <div id="drawer-photo-empty"
                              class="w-full min-h-[132px] flex-1 rounded-2xl bg-slate-50/90 border border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400 px-3 py-4 text-center gap-1.5">
                             <div class="w-9 h-9 rounded-full bg-white shadow-2xs flex items-center justify-center text-slate-300">
@@ -518,18 +544,33 @@
         statusBadge.textContent = data.status_label;
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + data.status_badge_class;
 
-        const photoLink = document.getElementById('drawer-photo-link');
+        const photoContainer = document.getElementById('drawer-photo-container');
+        const photoPreviewBtn = document.getElementById('drawer-photo-preview-btn');
+        const photoViewBtn = document.getElementById('drawer-photo-view-btn');
+        const photoDownloadLink = document.getElementById('drawer-photo-download-link');
         const photoImg = document.getElementById('drawer-photo-img');
         const photoEmpty = document.getElementById('drawer-photo-empty');
         if (data.photo_url) {
-            photoLink.href = data.photo_url;
+            const caption = 'Foto Laporan ' + data.report_code + ' · ' + data.reporter_name;
+            const dlUrl = data.photo_download_url || (data.photo_url + '?download=1');
             photoImg.src = data.photo_url;
-            photoLink.classList.remove('hidden');
+            if (photoPreviewBtn) {
+                photoPreviewBtn.dataset.photoUrl = data.photo_url;
+                photoPreviewBtn.dataset.downloadUrl = dlUrl;
+                photoPreviewBtn.dataset.caption = caption;
+            }
+            if (photoViewBtn) {
+                photoViewBtn.dataset.photoUrl = data.photo_url;
+                photoViewBtn.dataset.downloadUrl = dlUrl;
+                photoViewBtn.dataset.caption = caption;
+            }
+            if (photoDownloadLink) photoDownloadLink.href = dlUrl;
+            photoContainer.classList.remove('hidden');
             photoEmpty.classList.add('hidden');
         } else {
-            photoLink.href = '#';
             photoImg.src = '';
-            photoLink.classList.add('hidden');
+            if (photoDownloadLink) photoDownloadLink.href = '#';
+            photoContainer.classList.add('hidden');
             photoEmpty.classList.remove('hidden');
         }
 

@@ -10,6 +10,7 @@ use App\Notifications\OtpVerificationNotification;
 use App\Notifications\PasswordResetNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -315,7 +316,10 @@ class AuthHardeningTest extends TestCase
         ]);
 
         $this->actingAs($warga);
-        $this->get('/profil')->assertOk();
+        $this->get('/profil')
+            ->assertOk()
+            ->assertSee('header-avatar-badge', false)
+            ->assertSee('header-avatar-img', false);
 
         $this->patch('/profil', [
             'name' => 'Warga Profil Baru',
@@ -327,6 +331,20 @@ class AuthHardeningTest extends TestCase
         $this->assertSame('Warga Profil Baru', $warga->name);
         $this->assertSame('081299990000', $warga->phone);
         $this->assertSame($this->pemangkatKota->id, $warga->village_id);
+
+        Http::fake(['*' => Http::response([], 503)]);
+        $this->actingAs($warga)
+            ->get('/')
+            ->assertOk()
+            ->assertViewHas('selectedVillage', fn ($v) => $v && $v->id === $this->pemangkatKota->id)
+            ->assertViewHas('isUserDomisili', true)
+            ->assertSee('Desa Domisili Anda')
+            ->assertSee('Desa Pemangkat Kota');
+
+        $this->actingAs($warga)
+            ->get('/?reset=1')
+            ->assertOk()
+            ->assertViewHas('isUserDomisili', false);
 
         // Wrong current_password rejected
         $this->patch('/profil/password', [
