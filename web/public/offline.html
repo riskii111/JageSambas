@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0A3C55">
+    <title>Koneksi Terputus — JageSambas</title>
+    <link rel="icon" type="image/png" href="/images/logo.png">
+    <style>
+        :root {
+            color-scheme: light;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100dvh;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(160deg, #F2F7FA 0%, #E1F2FA 100%);
+            color: #04202E;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+        }
+        .card {
+            width: 100%;
+            max-width: 460px;
+            background: #FFFFFF;
+            border: 1px solid #D7EAF4;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 18px 40px -16px rgba(4, 32, 46, 0.18);
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .brand img {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 1px solid #D7EAF4;
+            padding: 4px;
+            background: #FFFFFF;
+            object-fit: contain;
+        }
+        .badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #9A3412;
+            background: #FFEDD5;
+            border: 1px solid #FED7AA;
+            border-radius: 999px;
+            padding: 4px 10px;
+            margin-bottom: 8px;
+        }
+        h1 {
+            margin: 0 0 6px;
+            font-size: 19px;
+            line-height: 1.3;
+            font-weight: 800;
+            color: #04202E;
+        }
+        p.sub {
+            margin: 0 0 18px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #0A3C55;
+        }
+        .retry-btn {
+            width: 100%;
+            min-height: 44px;
+            border: 0;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #04202E 0%, #0A3C55 58%, #0F5E83 100%);
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            touch-action: manipulation;
+            user-select: none;
+            transition: transform 100ms ease-out, opacity 120ms ease;
+        }
+        .retry-btn:active {
+            transform: scale(0.98);
+        }
+        .contacts-title {
+            margin: 20px 0 10px;
+            padding-top: 16px;
+            border-top: 1px solid #E1F2FA;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #0F5E83;
+        }
+        .contact-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .contact-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: #F2F7FA;
+            border: 1px solid #D7EAF4;
+        }
+        .contact-name {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            color: #04202E;
+        }
+        .contact-num {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #0F5E83;
+            font-variant-numeric: tabular-nums;
+        }
+        .call-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 36px;
+            padding: 0 12px;
+            border-radius: 10px;
+            background: #0F5E83;
+            color: #FFFFFF;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 800;
+            flex-shrink: 0;
+            touch-action: manipulation;
+            user-select: none;
+        }
+        .call-link:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <div class="brand">
+            <img src="/images/logo.png" alt="Logo JageSambas">
+            <div>
+                <strong style="font-size:14px;display:block;">JageSambas</strong>
+                <span style="font-size:11px;color:#0F5E83;font-weight:600;">Portal Siaga Banjir Kab. Sambas</span>
+            </div>
+        </div>
+
+        <span class="badge">Mode Offline Darurat</span>
+        <h1>Koneksi Internet Terputus</h1>
+        <p class="sub">Peta dan laporan langsung membutuhkan jaringan internet. Jika berada dalam kondisi darurat banjir, Anda tetap bisa langsung menghubungi nomor resmi di bawah ini.</p>
+
+        <button type="button" class="retry-btn" onclick="window.location.reload()">Coba Muat Ulang</button>
+
+        <div class="contacts-title">Kontak Darurat Resmi Kab. Sambas</div>
+        <div class="contact-list">
+            <div class="contact-item">
+                <div>
+                    <span class="contact-name">Panggilan Darurat Nasional</span>
+                    <span class="contact-num">112 (Bebas Pulsa 24 Jam)</span>
+                </div>
+                <a class="call-link" href="tel:112">Panggil 112</a>
+            </div>
+            <div class="contact-item">
+                <div>
+                    <span class="contact-name">Pusdalops BPBD Kab. Sambas</span>
+                    <span class="contact-num">0821-4930-0028</span>
+                </div>
+                <a class="call-link" href="tel:082149300028">Panggil</a>
+            </div>
+            <div class="contact-item">
+                <div>
+                    <span class="contact-name">IGD RSUD Sambas</span>
+                    <span class="contact-num">(0562) 391020</span>
+                </div>
+                <a class="call-link" href="tel:0562391020">Panggil</a>
+            </div>
+            <div class="contact-item">
+                <div>
+                    <span class="contact-name">Pemadam Kebakaran (BPKS Sambas)</span>
+                    <span class="contact-num">(0562) 391113 · 113</span>
+                </div>
+                <a class="call-link" href="tel:0562391113">Panggil</a>
+            </div>
+            <div class="contact-item">
+                <div>
+                    <span class="contact-name">Basarnas Pos SAR Sintete</span>
+                    <span class="contact-num">(0562) 4245906 · SAR 115</span>
+                </div>
+                <a class="call-link" href="tel:05624245906">Panggil</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

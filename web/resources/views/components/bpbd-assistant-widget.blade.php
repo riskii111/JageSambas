@@ -5,6 +5,7 @@
             onclick="toggleBpbdAssistant()"
             aria-expanded="false"
             aria-controls="bpbd-assistant-panel"
+            aria-label="Buka Asisten Siaga BPBD"
             class="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#0F2A1D] hover:bg-[#375534] text-white shadow-xl border border-[#AEC3B0]/40 transition-all duration-200 hover:scale-[1.03] active:scale-95 cursor-pointer">
         <span class="relative flex h-2.5 w-2.5 shrink-0">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -13,17 +14,19 @@
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
         </svg>
-        <span class="text-xs font-extrabold tracking-tight whitespace-nowrap">Asisten BPBD</span>
+        <span class="hidden sm:inline text-xs font-extrabold tracking-tight whitespace-nowrap">Asisten BPBD</span>
     </button>
 
     <!-- Panel Laci Asisten Siaga BPBD -->
     <div id="bpbd-assistant-panel"
          role="dialog"
          aria-label="Asisten Siaga BPBD Kabupaten Sambas"
-         class="fixed bottom-20 right-4 sm:right-5 z-50 w-[calc(100vw-2rem)] sm:w-[400px] max-h-[75vh] hidden flex-col bg-white border border-[#AEC3B0]/40 rounded-3xl shadow-2xl overflow-hidden">
+         class="fixed bottom-20 right-4 sm:right-5 z-50 w-[calc(100vw-2rem)] sm:w-[400px] max-h-[75dvh] hidden flex-col bg-white border border-[#AEC3B0]/40 rounded-3xl shadow-2xl overflow-hidden">
 
         <!-- Header Panel -->
-        <div class="bg-gradient-to-r from-[#0F2A1D] to-[#375534] text-white px-4 py-3 flex items-center justify-between gap-3 shrink-0">
+        <div class="bg-gradient-to-r from-[#0F2A1D] to-[#375534] text-white px-4 py-3 flex flex-col gap-1.5 shrink-0">
+            <div class="sm:hidden w-10 h-1 rounded-full bg-white/35 mx-auto"></div>
+            <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -41,6 +44,7 @@
                     class="w-7 h-7 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-base font-bold transition-colors cursor-pointer shrink-0">
                 &times;
             </button>
+            </div>
         </div>
 
         <!-- Bar Konteks Wilayah Aktif -->
@@ -99,6 +103,7 @@
                        id="bpbd-assistant-input"
                        maxlength="400"
                        required
+                       enterkeyhint="send"
                        placeholder="Tulis pertanyaan siaga banjir Sambas..."
                        class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#AEC3B0]/60 bg-[#F8FAF9] text-xs font-medium text-[#0F2A1D] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                 <button type="submit"

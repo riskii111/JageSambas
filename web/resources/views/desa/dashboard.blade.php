@@ -160,8 +160,8 @@
             </div>
         </div>
 
-        <!-- Kontainer Peta Tinggi 430px -->
-        <div class="relative w-full h-[430px] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-inner bg-[#F9FAFB]">
+        <!-- Kontainer Peta Tinggi Proporsional -->
+        <div class="relative w-full h-[48dvh] min-h-[320px] md:h-[430px] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-inner bg-[#F9FAFB]">
             <div id="desa-map" class="w-full h-full"></div>
             <!-- Badge Fokus Wilayah -->
             <div class="absolute bottom-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-xs border border-[#E2E8F0] shadow-md flex items-center gap-2 text-xs font-bold text-[#1A1D2E]">

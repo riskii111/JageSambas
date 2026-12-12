@@ -177,6 +177,9 @@
                             id="login-officer-id"
                             name="officer_id"
                             value="{{ old('officer_id') }}"
+                            autocapitalize="characters"
+                            autocorrect="off"
+                            enterkeyhint="next"
                             placeholder="PUSDALOPS-6101-001 / OPD-61.01.02.2001"
                             class="w-full rounded-lg border-slate-300 text-xs font-mono-num uppercase px-3 py-2 border bg-white text-[#04202E] focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition"
                         >
@@ -189,7 +192,7 @@
                         <label id="login-email-label" class="block text-xs font-semibold text-[#0A3C55] mb-1">
                             {{ $initialMode === 'petugas' ? 'Email Dinas / Nomor HP Petugas' : 'Alamat Email atau Nomor HP Warga' }}
                         </label>
-                        <input type="text" id="login-email" name="email" value="{{ old('email') }}" required autofocus placeholder="Contoh: nama@email.com atau 0812xxxx" class="w-full rounded-xl border-slate-300 text-sm px-3.5 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
+                        <input type="text" id="login-email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" autocapitalize="none" autocorrect="off" enterkeyhint="next" placeholder="Contoh: nama@email.com atau 0812xxxx" class="w-full rounded-xl border-slate-300 text-sm px-3.5 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
                     </div>
 
                     <div>
@@ -200,7 +203,7 @@
                             </a>
                         </div>
                         <div class="relative">
-                            <input type="password" id="login-password" name="password" required placeholder="Masukkan kata sandi kamu" class="w-full rounded-xl border-slate-300 text-sm pl-3.5 pr-10 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
+                            <input type="password" id="login-password" name="password" required autocomplete="current-password" enterkeyhint="go" placeholder="Masukkan kata sandi kamu" class="w-full rounded-xl border-slate-300 text-sm pl-3.5 pr-10 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
                             <button type="button" onclick="togglePassword('login-password', this)" aria-label="Lihat Kata Sandi" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-[#0F5E83] transition cursor-pointer">
                                 <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                 <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>

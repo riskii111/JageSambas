@@ -212,18 +212,18 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label for="reg-name" class="block text-xs font-semibold text-[#0A3C55] mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
-                            <input id="reg-name" type="text" name="name" value="{{ old('name') }}" required placeholder="Contoh: Hendra Wijaya" class="w-full rounded-xl border-slate-300 text-sm px-3.5 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
+                            <input id="reg-name" type="text" name="name" value="{{ old('name') }}" required autocomplete="name" enterkeyhint="next" placeholder="Contoh: Hendra Wijaya" class="w-full rounded-xl border-slate-300 text-sm px-3.5 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
                         </div>
                         <div>
                             <label for="reg-phone" class="block text-xs font-semibold text-[#0A3C55] mb-1">Nomor HP / WhatsApp <span class="text-rose-500">*</span></label>
-                            <input id="reg-phone" type="text" name="phone" value="{{ old('phone') }}" required placeholder="0812xxxxxxxx" class="w-full rounded-xl border-slate-300 text-sm px-3.5 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
+                            <input id="reg-phone" type="tel" inputmode="tel" name="phone" value="{{ old('phone') }}" required autocomplete="tel" enterkeyhint="next" placeholder="0812xxxxxxxx" class="w-full rounded-xl border-slate-300 text-sm px-3.5 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div id="reg-email-wrap" class="{{ $isAdminRole ? 'sm:col-span-2' : '' }}">
                             <label for="reg-email" class="block text-xs font-semibold text-[#0A3C55] mb-1">Alamat Email (Untuk Kode OTP) <span class="text-rose-500">*</span></label>
-                            <input id="reg-email" type="email" name="email" value="{{ old('email') }}" required placeholder="nama@gmail.com" class="w-full rounded-xl border-slate-300 text-sm px-3.5 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
+                            <input id="reg-email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" autocapitalize="none" autocorrect="off" enterkeyhint="next" placeholder="nama@gmail.com" class="w-full rounded-xl border-slate-300 text-sm px-3.5 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
                         </div>
                         <div id="reg-village-wrap" class="{{ $isAdminRole ? 'hidden' : '' }}">
                             <label id="reg-village-label" for="reg-village-select_search" class="block text-xs font-semibold text-[#0A3C55] mb-1">
@@ -246,7 +246,7 @@
                         <div>
                             <label for="reg-password" class="block text-xs font-semibold text-[#0A3C55] mb-1">Kata Sandi <span class="text-rose-500">*</span></label>
                             <div class="relative">
-                                <input type="password" id="reg-password" name="password" required minlength="8" placeholder="Minimal 8 karakter" class="w-full rounded-xl border-slate-300 text-sm pl-3.5 pr-10 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
+                                <input type="password" id="reg-password" name="password" required minlength="8" autocomplete="new-password" enterkeyhint="next" placeholder="Minimal 8 karakter" class="w-full rounded-xl border-slate-300 text-sm pl-3.5 pr-10 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
                                 <button type="button" onclick="togglePassword('reg-password', this)" aria-label="Lihat Kata Sandi" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-[#0F5E83] transition cursor-pointer">
                                     <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                     <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
@@ -256,7 +256,7 @@
                         <div>
                             <label for="reg-password-confirm" class="block text-xs font-semibold text-[#0A3C55] mb-1">Konfirmasi Kata Sandi <span class="text-rose-500">*</span></label>
                             <div class="relative">
-                                <input type="password" id="reg-password-confirm" name="password_confirmation" required minlength="8" placeholder="Ulangi kata sandi" class="w-full rounded-xl border-slate-300 text-sm pl-3.5 pr-10 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
+                                <input type="password" id="reg-password-confirm" name="password_confirmation" required minlength="8" autocomplete="new-password" enterkeyhint="done" placeholder="Ulangi kata sandi" class="w-full rounded-xl border-slate-300 text-sm pl-3.5 pr-10 py-2 border text-[#04202E] placeholder:text-slate-400 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition">
                                 <button type="button" onclick="togglePassword('reg-password-confirm', this)" aria-label="Lihat Konfirmasi Kata Sandi" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-[#0F5E83] transition cursor-pointer">
                                     <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                     <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
