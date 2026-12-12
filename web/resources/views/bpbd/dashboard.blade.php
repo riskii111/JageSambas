@@ -2,6 +2,10 @@
 
 @section('title', 'Dashboard Kabupaten — Admin BPBD')
 
+@push('head')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+@endpush
+
 @section('content')
 <div class="space-y-5 w-full">
 
@@ -150,9 +154,11 @@
                         </div>
                     </div>
 
-                    <div id="bpbd-history-chart" class="h-48 pt-6 px-2 pb-1 flex items-end justify-between gap-2 border-b border-[#C2CCDF]/80"></div>
+                    <div id="bpbd-history-chart" class="relative h-56 w-full pt-2">
+                        <canvas id="bpbd-history-canvas"></canvas>
+                    </div>
                     <p id="bpbd-history-detail" class="text-[11px] text-[#475569] leading-relaxed">
-                        Sorot atau klik batang tahun untuk melihat detail penyebab &amp; cakupan desa. Tahun 2018 nihil banjir (seluruh 35 kejadian adalah Karhutla), 2023 puncak rumah terendam (26.163 unit), dan 2024–2025 frekuensi melonjak (18 &amp; 14 kejadian).
+                        Sorot atau klik titik tahun pada grafik untuk melihat detail penyebab &amp; cakupan desa. Tahun 2018 nihil banjir (seluruh 35 kejadian adalah Karhutla), 2023 puncak rumah terendam (26.163 unit), dan 2024–2025 frekuensi melonjak (18 &amp; 14 kejadian).
                     </p>
                 </div>
 
@@ -283,7 +289,9 @@
                             </div>
                         </div>
 
-                        <div id="bmkg-paloh-chart" class="h-36 pt-5 px-1 pb-1 flex items-end justify-between gap-1.5 border-b border-[#C2CCDF]/80"></div>
+                        <div id="bmkg-paloh-chart" class="relative h-44 w-full pt-1">
+                            <canvas id="bmkg-paloh-canvas"></canvas>
+                        </div>
                         <p id="bmkg-paloh-detail" class="text-[10px] text-[#475569] leading-relaxed">
                             {{ $palohData['role_note'] ?? '' }}
                         </p>
@@ -318,7 +326,9 @@
                             @endforeach
                         </div>
 
-                        <div id="bmkg-staklim-chart" class="h-36 pt-5 px-1 pb-1 flex items-end justify-between gap-1 border-b border-[#C2CCDF]/80"></div>
+                        <div id="bmkg-staklim-chart" class="relative h-44 w-full pt-1">
+                            <canvas id="bmkg-staklim-canvas"></canvas>
+                        </div>
 
                         <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#475569]">
                             <div class="flex items-center gap-2.5 font-semibold">
@@ -446,12 +456,25 @@
     const staklimStations = @json($staklimStations);
     const staklimProfiles = @json($staklimProfiles);
 
+    let bpbdHistoryChartInstance = null;
+    let palohChartInstance = null;
+    let staklimChartInstance = null;
+
+    const jageChartFont = "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif";
+
+    function createVerticalGradient(ctx, topColor, bottomColor, height) {
+        const g = ctx.createLinearGradient(0, 0, 0, height || 220);
+        g.addColorStop(0, topColor);
+        g.addColorStop(1, bottomColor);
+        return g;
+    }
+
     function renderPalohChart(mode) {
-        const container = document.getElementById('bmkg-paloh-chart');
+        const canvas = document.getElementById('bmkg-paloh-canvas');
         const detailEl = document.getElementById('bmkg-paloh-detail');
         const btnRx1 = document.getElementById('btn-paloh-rx1');
         const btnD50 = document.getElementById('btn-paloh-d50');
-        if (!container || !Array.isArray(palohChartRows) || !palohChartRows.length) return;
+        if (!canvas || typeof Chart === 'undefined' || !Array.isArray(palohChartRows) || !palohChartRows.length) return;
 
         const isRx1 = mode === 'rx1day';
         if (btnRx1 && btnD50) {
@@ -463,38 +486,91 @@
             btnD50.classList.toggle('text-[#1F2C5D]', isRx1);
         }
 
-        const values = palohChartRows.map(r => isRx1 ? (r.rx1day_mm || 0) : (r.days_gt_50 || 0));
-        const maxVal = Math.max(1, ...values);
-        container.innerHTML = '';
+        if (palohChartInstance) {
+            palohChartInstance.destroy();
+        }
 
-        palohChartRows.forEach(row => {
-            const val = isRx1 ? (row.rx1day_mm || 0) : (row.days_gt_50 || 0);
-            const pct = val > 0 ? Math.max(10, Math.round((val / maxVal) * 100)) : 4;
-            const barColor = isRx1 ? 'bg-[#3A539F] hover:bg-[#1F2C5D]' : 'bg-amber-500 hover:bg-amber-600';
-            const labelVal = isRx1 ? Math.round(val) : `${val}h`;
+        const ctx = canvas.getContext('2d');
+        const labels = palohChartRows.map(r => String(r.year));
+        const values = palohChartRows.map(r => isRx1 ? (Number(r.rx1day_mm) || 0) : (Number(r.days_gt_50) || 0));
+        const grad = isRx1
+            ? createVerticalGradient(ctx, 'rgba(58, 83, 159, 0.92)', 'rgba(99, 132, 226, 0.35)', 170)
+            : createVerticalGradient(ctx, 'rgba(245, 158, 11, 0.92)', 'rgba(251, 191, 36, 0.35)', 170);
 
-            const col = document.createElement('button');
-            col.type = 'button';
-            col.className = 'flex-1 h-full flex flex-col items-center justify-end gap-1 group cursor-pointer focus:outline-none';
-            col.innerHTML = `
-                <span class="text-[9px] font-extrabold text-[#1F2C5D] leading-none">${labelVal}</span>
-                <div class="w-full max-w-[26px] ${barColor} rounded-t-md transition-all duration-300" style="height:${pct}%"></div>
-                <span class="text-[9px] font-bold text-[#64748B]">${row.year}</span>
-            `;
-            col.addEventListener('click', () => {
-                if (!detailEl) return;
-                detailEl.textContent = `Tahun ${row.year}: Rx1day ${row.rx1day_mm} mm, Rx3day ${row.rx3day_mm} mm, hari >50 mm sebanyak ${row.days_gt_50} hari (>100 mm: ${row.days_gt_100} hari, >150 mm: ${row.days_gt_150} hari).`;
-            });
-            container.appendChild(col);
+        palohChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [{
+                    label: isRx1 ? 'Rx1day (mm)' : 'Hari >50 mm',
+                    data: values,
+                    backgroundColor: grad,
+                    hoverBackgroundColor: isRx1 ? '#1F2C5D' : '#D97706',
+                    borderRadius: 8,
+                    borderSkipped: false,
+                    maxBarThickness: 28,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 450, easing: 'easeOutQuart' },
+                onClick: (_, elements) => {
+                    if (!elements.length || !detailEl) return;
+                    const row = palohChartRows[elements[0].index];
+                    if (!row) return;
+                    detailEl.textContent = `Tahun ${row.year}: Rx1day ${row.rx1day_mm} mm, Rx3day ${row.rx3day_mm} mm, hari >50 mm sebanyak ${row.days_gt_50} hari (>100 mm: ${row.days_gt_100} hari, >150 mm: ${row.days_gt_150} hari).`;
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1F2C5D',
+                        titleFont: { family: jageChartFont, size: 11, weight: 'bold' },
+                        bodyFont: { family: jageChartFont, size: 11 },
+                        padding: 10,
+                        cornerRadius: 12,
+                        displayColors: false,
+                        callbacks: {
+                            title: items => `Tahun ${items[0].label}`,
+                            label: ctxItem => {
+                                const row = palohChartRows[ctxItem.dataIndex];
+                                if (!row) return '';
+                                return [
+                                    `Rx1day: ${row.rx1day_mm} mm · Rx3day: ${row.rx3day_mm} mm`,
+                                    `Hari >50 mm: ${row.days_gt_50} hari (>100 mm: ${row.days_gt_100})`
+                                ];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        border: { display: false },
+                        ticks: { color: '#64748B', font: { family: jageChartFont, size: 10, weight: '600' } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        border: { display: false },
+                        grid: { color: 'rgba(194, 204, 223, 0.45)', borderDash: [4, 4] },
+                        ticks: {
+                            color: '#94A3B8',
+                            maxTicksLimit: 5,
+                            font: { family: jageChartFont, size: 10 },
+                            callback: v => isRx1 ? `${v} mm` : `${v}h`
+                        }
+                    }
+                }
+            }
         });
     }
 
     function renderStaklimChart(stationKey) {
-        const container = document.getElementById('bmkg-staklim-chart');
+        const canvas = document.getElementById('bmkg-staklim-canvas');
         const detailEl = document.getElementById('bmkg-staklim-detail');
         const codeEl = document.getElementById('bmkg-staklim-station-code');
         const series = staklimProfiles[stationKey] || [];
-        if (!container || !Array.isArray(series) || !series.length) return;
+        if (!canvas || typeof Chart === 'undefined' || !Array.isArray(series) || !series.length) return;
 
         document.querySelectorAll('.staklim-tab-btn').forEach(btn => {
             const active = btn.dataset.staklimStation === stationKey;
@@ -509,39 +585,99 @@
             codeEl.textContent = `${stMeta.name} (${stMeta.code}) · ${stMeta.zone_label}`;
         }
 
-        const maxVal = Math.max(1, ...series.map(m => m.mm || 0));
-        container.innerHTML = '';
+        if (staklimChartInstance) {
+            staklimChartInstance.destroy();
+        }
 
-        series.forEach(m => {
-            const val = m.mm || 0;
-            const pct = val > 0 ? Math.max(10, Math.round((val / maxVal) * 100)) : 4;
+        const ctx = canvas.getContext('2d');
+        const labels = series.map(m => m.month);
+        const values = series.map(m => Number(m.mm) || 0);
+        const bgColors = series.map(m => {
             const sifat = String(m.sifat || 'N').toUpperCase();
-            const barColor = sifat === 'AN'
-                ? 'bg-red-500 hover:bg-red-600'
-                : (sifat === 'BN' ? 'bg-amber-400 hover:bg-amber-500' : 'bg-[#3A539F] hover:bg-[#1F2C5D]');
+            if (sifat === 'AN') return 'rgba(239, 68, 68, 0.85)';
+            if (sifat === 'BN') return 'rgba(245, 158, 11, 0.85)';
+            return 'rgba(58, 83, 159, 0.85)';
+        });
+        const hoverColors = series.map(m => {
+            const sifat = String(m.sifat || 'N').toUpperCase();
+            if (sifat === 'AN') return '#DC2626';
+            if (sifat === 'BN') return '#D97706';
+            return '#1F2C5D';
+        });
 
-            const col = document.createElement('button');
-            col.type = 'button';
-            col.className = 'flex-1 h-full flex flex-col items-center justify-end gap-0.5 group cursor-pointer focus:outline-none';
-            col.innerHTML = `
-                <span class="text-[8px] font-extrabold text-[#1F2C5D] leading-none">${Math.round(val)}</span>
-                <div class="w-full max-w-[20px] ${barColor} rounded-t-md transition-all duration-300" style="height:${pct}%"></div>
-                <span class="text-[9px] font-bold text-[#64748B]">${m.month}</span>
-            `;
-            col.addEventListener('click', () => {
-                if (!detailEl) return;
-                detailEl.textContent = `${stMeta ? stMeta.name : stationKey} — ${m.month}: ${val} mm · Sifat Hujan ${sifat} (BN <85%, N 85–115%, AN >115% normal BMKG).`;
-            });
-            container.appendChild(col);
+        staklimChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Curah Hujan (mm)',
+                    data: values,
+                    backgroundColor: bgColors,
+                    hoverBackgroundColor: hoverColors,
+                    borderRadius: 7,
+                    borderSkipped: false,
+                    maxBarThickness: 22,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 420, easing: 'easeOutQuart' },
+                onClick: (_, elements) => {
+                    if (!elements.length || !detailEl) return;
+                    const m = series[elements[0].index];
+                    if (!m) return;
+                    const sifat = String(m.sifat || 'N').toUpperCase();
+                    detailEl.textContent = `${stMeta ? stMeta.name : stationKey} — ${m.month}: ${m.mm} mm · Sifat Hujan ${sifat} (BN <85%, N 85–115%, AN >115% normal BMKG).`;
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1F2C5D',
+                        titleFont: { family: jageChartFont, size: 11, weight: 'bold' },
+                        bodyFont: { family: jageChartFont, size: 11 },
+                        padding: 10,
+                        cornerRadius: 12,
+                        displayColors: false,
+                        callbacks: {
+                            title: items => `${stMeta ? stMeta.name : stationKey} · ${items[0].label}`,
+                            label: ctxItem => {
+                                const m = series[ctxItem.dataIndex];
+                                if (!m) return '';
+                                const sifat = String(m.sifat || 'N').toUpperCase();
+                                return [`Curah Hujan: ${m.mm} mm`, `Sifat Hujan: ${sifat}`];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        border: { display: false },
+                        ticks: { color: '#64748B', font: { family: jageChartFont, size: 10, weight: '600' } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        border: { display: false },
+                        grid: { color: 'rgba(194, 204, 223, 0.45)', borderDash: [4, 4] },
+                        ticks: {
+                            color: '#94A3B8',
+                            maxTicksLimit: 5,
+                            font: { family: jageChartFont, size: 10 },
+                            callback: v => `${v} mm`
+                        }
+                    }
+                }
+            }
         });
     }
 
     function renderFloodHistoryChart(mode) {
-        const container = document.getElementById('bpbd-history-chart');
+        const canvas = document.getElementById('bpbd-history-canvas');
         const detailEl = document.getElementById('bpbd-history-detail');
         const btnHouses = document.getElementById('btn-hist-houses');
         const btnEvents = document.getElementById('btn-hist-events');
-        if (!container || !Array.isArray(bpbdTrendRows) || !bpbdTrendRows.length) return;
+        if (!canvas || typeof Chart === 'undefined' || !Array.isArray(bpbdTrendRows) || !bpbdTrendRows.length) return;
 
         const isHouses = mode === 'houses';
         if (btnHouses && btnEvents) {
@@ -553,30 +689,106 @@
             btnEvents.classList.toggle('text-[#1F2C5D]', isHouses);
         }
 
-        const values = bpbdTrendRows.map(r => isHouses ? (r.houses_flooded || 0) : (r.total_flood_events || 0));
-        const maxVal = Math.max(1, ...values);
+        if (bpbdHistoryChartInstance) {
+            bpbdHistoryChartInstance.destroy();
+        }
 
-        container.innerHTML = '';
-        bpbdTrendRows.forEach((row) => {
-            const val = isHouses ? (row.houses_flooded || 0) : (row.total_flood_events || 0);
-            const pct = val > 0 ? Math.max(8, Math.round((val / maxVal) * 100)) : 2;
-            const barColor = val === 0 ? 'bg-slate-200' : (isHouses ? 'bg-[#3A539F] hover:bg-[#1F2C5D]' : 'bg-amber-500 hover:bg-amber-600');
-            const labelVal = isHouses ? val.toLocaleString('id-ID') : `${val}x`;
+        const ctx = canvas.getContext('2d');
+        const labels = bpbdTrendRows.map(r => String(r.year));
+        const values = bpbdTrendRows.map(r => isHouses ? (Number(r.houses_flooded) || 0) : (Number(r.total_flood_events) || 0));
 
-            const col = document.createElement('button');
-            col.type = 'button';
-            col.className = 'flex-1 h-full flex flex-col items-center justify-end gap-1 group cursor-pointer focus:outline-none';
-            col.innerHTML = `
-                <span class="text-[10px] font-extrabold text-[#1F2C5D] leading-none">${labelVal}</span>
-                <div class="w-full max-w-[36px] ${barColor} rounded-t-lg transition-all duration-300" style="height:${pct}%"></div>
-                <span class="text-[10px] font-bold text-[#64748B] group-hover:text-[#1F2C5D]">${row.year}</span>
-            `;
-            col.addEventListener('click', () => {
-                if (!detailEl) return;
-                const extra = row.affected_people ? ` · ${Number(row.affected_people).toLocaleString('id-ID')} jiwa terdampak` : '';
-                detailEl.textContent = `Tahun ${row.year}: ${row.total_flood_events} kejadian banjir/bandang di ${row.districts_count} kec. (${row.villages_count} desa), ${Number(row.houses_flooded || 0).toLocaleString('id-ID')} rumah terendam, ${row.evacuees || 0} pengungsi${extra}. Penyebab: ${row.causes}.`;
-            });
-            container.appendChild(col);
+        const strokeColor = isHouses ? '#3A539F' : '#D97706';
+        const areaGrad = isHouses
+            ? createVerticalGradient(ctx, 'rgba(58, 83, 159, 0.30)', 'rgba(58, 83, 159, 0.01)', 210)
+            : createVerticalGradient(ctx, 'rgba(245, 158, 11, 0.32)', 'rgba(245, 158, 11, 0.01)', 210);
+
+        const updateDetailText = (row) => {
+            if (!detailEl || !row) return;
+            const extra = row.affected_people ? ` · ${Number(row.affected_people).toLocaleString('id-ID')} jiwa terdampak` : '';
+            detailEl.textContent = `Tahun ${row.year}: ${row.total_flood_events} kejadian banjir/bandang di ${row.districts_count} kec. (${row.villages_count} desa), ${Number(row.houses_flooded || 0).toLocaleString('id-ID')} rumah terendam, ${row.evacuees || 0} pengungsi${extra}. Penyebab: ${row.causes}.`;
+        };
+
+        bpbdHistoryChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [{
+                    label: isHouses ? 'Rumah Terendam (Unit)' : 'Jumlah Kejadian Banjir',
+                    data: values,
+                    borderColor: strokeColor,
+                    backgroundColor: areaGrad,
+                    fill: true,
+                    tension: 0.38,
+                    borderWidth: 2.75,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: strokeColor,
+                    pointBorderWidth: 2.5,
+                    pointRadius: 4.5,
+                    pointHoverRadius: 7,
+                    pointHoverBackgroundColor: strokeColor,
+                    pointHoverBorderColor: '#ffffff',
+                    pointHoverBorderWidth: 2.5,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                animation: { duration: 550, easing: 'easeOutQuart' },
+                onClick: (_, elements) => {
+                    if (!elements.length) return;
+                    updateDetailText(bpbdTrendRows[elements[0].index]);
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1F2C5D',
+                        titleFont: { family: jageChartFont, size: 12, weight: 'bold' },
+                        bodyFont: { family: jageChartFont, size: 11 },
+                        padding: 12,
+                        cornerRadius: 14,
+                        displayColors: false,
+                        callbacks: {
+                            title: items => `Rekap Banjir Tahun ${items[0].label}`,
+                            label: ctxItem => {
+                                const row = bpbdTrendRows[ctxItem.dataIndex];
+                                if (!row) return '';
+                                const lines = [
+                                    `Rumah Terendam: ${Number(row.houses_flooded || 0).toLocaleString('id-ID')} unit`,
+                                    `Kejadian: ${row.total_flood_events}x (${row.districts_count} kec · ${row.villages_count} desa)`,
+                                    `Pengungsi: ${Number(row.evacuees || 0).toLocaleString('id-ID')} jiwa`,
+                                ];
+                                if (row.affected_people) {
+                                    lines.push(`Terdampak: ${Number(row.affected_people).toLocaleString('id-ID')} jiwa`);
+                                }
+                                return lines;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        border: { display: false },
+                        ticks: { color: '#475569', font: { family: jageChartFont, size: 11, weight: '700' } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        border: { display: false },
+                        grid: { color: 'rgba(194, 204, 223, 0.5)', borderDash: [4, 4] },
+                        ticks: {
+                            color: '#94A3B8',
+                            maxTicksLimit: 5,
+                            font: { family: jageChartFont, size: 10 },
+                            callback: v => {
+                                if (!isHouses) return `${v}x`;
+                                if (v >= 1000) return `${(v / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 })} rb`;
+                                return v.toLocaleString('id-ID');
+                            }
+                        }
+                    }
+                }
+            }
         });
     }
 

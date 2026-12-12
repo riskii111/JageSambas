@@ -49,7 +49,7 @@
                 <tbody class="divide-y divide-[#EEF2F8]">
                     @foreach($logs as $log)
                         <tr class="hover:bg-[#F7F9FC] transition-colors">
-                            <td class="p-3 text-xs text-[#829FB6] whitespace-nowrap">{{ $log->created_at?->format('d M Y H:i') }}</td>
+                            <td class="p-3 text-xs text-[#829FB6] whitespace-nowrap">{{ $log->created_at?->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</td>
                             <td class="p-3 font-bold text-xs text-[#1F2C5D]">{{ $log->user?->name ?? 'Sistem' }}</td>
                             <td class="p-3 text-xs font-mono font-bold text-[#3A539F]">{{ $log->action }}</td>
                             <td class="p-3 text-xs text-slate-700">{{ $log->description }}</td>
