@@ -110,6 +110,7 @@ Route::prefix('bpbd')->name('bpbd.')->middleware(['auth', 'role:admin_bpbd'])->g
     Route::post('/model-ai/{model}/publish', [BpbdAdminController::class, 'publishModel'])->name('model-ai.publish');
     Route::get('/operator', [BpbdAdminController::class, 'operators'])->name('operator');
     Route::post('/operator', [BpbdAdminController::class, 'storeOperator'])->name('operator.store');
+    Route::patch('/operator/registration-codes', [BpbdAdminController::class, 'updateRegistrationCode'])->name('operator.registration-code');
     Route::patch('/operator/{user}', [BpbdAdminController::class, 'updateOperator'])->name('operator.update');
     Route::patch('/operator/{user}/toggle-active', [BpbdAdminController::class, 'toggleOperatorActive'])->name('operator.toggle');
     Route::patch('/operator/{user}/reset-password', [BpbdAdminController::class, 'resetOperatorPassword'])->name('operator.reset-password');

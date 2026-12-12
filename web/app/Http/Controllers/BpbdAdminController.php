@@ -8,6 +8,7 @@ use App\Models\District;
 use App\Models\EvacuationPost;
 use App\Models\FloodReport;
 use App\Models\SusceptibilityModel;
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\Village;
 use App\Models\WeatherObservation;
@@ -389,7 +390,12 @@ class BpbdAdminController extends Controller
 
         $villages = Village::select(['id', 'district_id', 'code_adm4', 'name'])->with('district')->orderBy('name')->get();
 
-        return view('bpbd.operator', compact('operators', 'villages'));
+        $registrationCodes = [
+            User::ROLE_OPERATOR_DESA => SystemSetting::registrationCodeForRole(User::ROLE_OPERATOR_DESA),
+            User::ROLE_ADMIN_BPBD => SystemSetting::registrationCodeForRole(User::ROLE_ADMIN_BPBD),
+        ];
+
+        return view('bpbd.operator', compact('operators', 'villages', 'registrationCodes'));
     }
 
     public function storeOperator(Request $request): RedirectResponse
@@ -418,7 +424,7 @@ class BpbdAdminController extends Controller
 
         $officerId = ! empty($data['officer_id'])
             ? strtoupper(trim($data['officer_id']))
-            : $this->generateUniqueOfficerId($targetRole, $village);
+            : User::generateUniqueOfficerId($targetRole, $village);
 
         $operator = User::create([
             'name' => $data['name'],
@@ -540,6 +546,43 @@ class BpbdAdminController extends Controller
         );
 
         return redirect()->route('bpbd.operator')->with('success', "Kata sandi untuk {$user->name} berhasil direset.");
+    }
+
+    public function updateRegistrationCode(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'role' => ['required', 'in:' . User::ROLE_OPERATOR_DESA . ',' . User::ROLE_ADMIN_BPBD],
+            'action' => ['required', 'in:save,rotate,disable'],
+            'code' => ['required_if:action,save', 'nullable', 'string', 'min:6', 'max:60'],
+        ], [
+            'code.required_if' => 'Kode undangan wajib diisi jika memilih Simpan.',
+            'code.min' => 'Kode undangan minimal terdiri dari 6 karakter.',
+        ]);
+
+        $role = $data['role'];
+        $action = $data['action'];
+        $roleLabel = $role === User::ROLE_ADMIN_BPBD ? 'Admin BPBD' : 'Operator Desa';
+        $actorId = $request->user()->id;
+
+        if ($action === 'save') {
+            SystemSetting::setRegistrationCodeForRole($role, (string) $data['code'], $actorId);
+            AuditLog::record($actorId, 'update_registration_code', "Admin BPBD memperbarui kode undangan registrasi {$roleLabel}.");
+
+            return redirect()->route('bpbd.operator')->with('success', "Kode undangan {$roleLabel} berhasil diperbarui.");
+        }
+
+        if ($action === 'rotate') {
+            $newCode = SystemSetting::generateRandomRegistrationCode($role);
+            SystemSetting::setRegistrationCodeForRole($role, $newCode, $actorId);
+            AuditLog::record($actorId, 'rotate_registration_code', "Admin BPBD mengacak ulang kode undangan registrasi {$roleLabel}.");
+
+            return redirect()->route('bpbd.operator')->with('success', "Kode undangan {$roleLabel} berhasil diacak ulang: {$newCode}");
+        }
+
+        SystemSetting::setRegistrationCodeForRole($role, '', $actorId);
+        AuditLog::record($actorId, 'disable_registration_code', "Admin BPBD menonaktifkan sementara pendaftaran mandiri {$roleLabel}.");
+
+        return redirect()->route('bpbd.operator')->with('success', "Pendaftaran mandiri {$roleLabel} telah dinonaktifkan sementara.");
     }
 
     public function auditLog(): View
@@ -743,31 +786,6 @@ class BpbdAdminController extends Controller
         if (! in_array($user->role, [User::ROLE_OPERATOR_DESA, User::ROLE_ADMIN_BPBD], true)) {
             abort(404);
         }
-    }
-
-    private function generateUniqueOfficerId(string $role, ?Village $village): string
-    {
-        if ($role === User::ROLE_ADMIN_BPBD) {
-            $seq = 1;
-            do {
-                $candidate = 'PUSDALOPS-6101-' . str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
-                $seq++;
-            } while (User::where('officer_id', $candidate)->exists());
-
-            return $candidate;
-        }
-
-        $base = 'OPD-' . ($village?->code_adm4 ?? $village?->id ?? Str::upper(Str::random(4)));
-        if (! User::where('officer_id', $base)->exists()) {
-            return $base;
-        }
-
-        $suffix = 2;
-        while (User::where('officer_id', "{$base}-{$suffix}")->exists()) {
-            $suffix++;
-        }
-
-        return "{$base}-{$suffix}";
     }
 
     private function validatePosko(Request $request, bool $requireVillage = true, bool $isUpdate = false): array

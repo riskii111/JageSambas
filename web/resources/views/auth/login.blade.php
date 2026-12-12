@@ -134,9 +134,17 @@
                         <span class="text-sm font-extrabold text-[#04202E] tracking-tight">JageSambas</span>
                     </div>
                     <h2 class="text-xl font-extrabold text-[#04202E] tracking-tight">Hai, selamat datang kembali</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
+                    <p id="login-register-warga" class="text-xs text-slate-500 mt-0.5 {{ $initialMode === 'petugas' ? 'hidden' : '' }}">
                         Belum punya akun?
-                        <a href="{{ route('register') }}" class="font-bold text-[#0F5E83] hover:text-[#04202E] underline underline-offset-2 ml-0.5">Daftar Akun</a>
+                        <a href="{{ route('register', ['role' => 'warga']) }}" class="font-bold text-[#0F5E83] hover:text-[#04202E] underline underline-offset-2 ml-0.5">Daftar Akun Warga</a>
+                    </p>
+                    <p id="login-register-petugas" class="text-xs text-slate-500 mt-1 {{ $initialMode === 'petugas' ? '' : 'hidden' }}">
+                        Belum punya akun petugas?
+                        <span class="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 ml-0.5">
+                            <a href="{{ route('register', ['role' => 'operator_desa']) }}" class="font-bold text-[#0F5E83] hover:text-[#04202E] underline underline-offset-2">Daftar Operator Desa</a>
+                            <span class="text-slate-300">·</span>
+                            <a href="{{ route('register', ['role' => 'admin_bpbd']) }}" class="font-bold text-[#0A3C55] hover:text-[#04202E] underline underline-offset-2">Daftar Admin BPBD</a>
+                        </span>
                     </p>
                 </div>
 
@@ -234,6 +242,8 @@
         const btnPetugas = document.getElementById('tab-btn-petugas');
         const emailLabel = document.getElementById('login-email-label');
         const submitBtn = document.getElementById('login-submit-btn');
+        const regWarga = document.getElementById('login-register-warga');
+        const regPetugas = document.getElementById('login-register-petugas');
 
         if (isPetugas) {
             wrap.classList.remove('hidden');
@@ -243,6 +253,8 @@
             emailLabel.textContent = 'Email Dinas / Nomor HP Petugas';
             submitBtn.textContent = 'Masuk sebagai Petugas Resmi';
             submitBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-[#0A3C55] hover:bg-[#04202E] text-white font-bold text-sm shadow-sm transition cursor-pointer';
+            if (regWarga) regWarga.classList.add('hidden');
+            if (regPetugas) regPetugas.classList.remove('hidden');
         } else {
             wrap.classList.add('hidden');
             officerInput.required = false;
@@ -252,6 +264,8 @@
             emailLabel.textContent = 'Alamat Email atau Nomor HP Warga';
             submitBtn.textContent = 'Masuk';
             submitBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-[#0F5E83] hover:bg-[#0A3C55] text-white font-bold text-sm shadow-sm transition cursor-pointer';
+            if (regWarga) regWarga.classList.remove('hidden');
+            if (regPetugas) regPetugas.classList.add('hidden');
         }
     }
 

@@ -124,6 +124,31 @@ class User extends Authenticatable
         return $cleaned !== '' ? $cleaned : null;
     }
 
+    public static function generateUniqueOfficerId(string $role, ?Village $village = null): string
+    {
+        if ($role === self::ROLE_ADMIN_BPBD) {
+            $seq = 1;
+            do {
+                $candidate = 'PUSDALOPS-6101-' . str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
+                $seq++;
+            } while (self::where('officer_id', $candidate)->exists());
+
+            return $candidate;
+        }
+
+        $base = 'OPD-' . ($village?->code_adm4 ?? $village?->id ?? Str::upper(Str::random(4)));
+        if (! self::where('officer_id', $base)->exists()) {
+            return $base;
+        }
+
+        $suffix = 2;
+        while (self::where('officer_id', "{$base}-{$suffix}")->exists()) {
+            $suffix++;
+        }
+
+        return "{$base}-{$suffix}";
+    }
+
     public function revokeActiveSessions(): void
     {
         $this->setRememberToken(Str::random(60));
