@@ -377,4 +377,67 @@ class Village extends Model
             'para_para_rule' => '10–30 cm: amankan barang di tempat tinggi · 30–60 cm: pindahkan ke tempat lebih tinggi & evakuasi rentan · >60 cm: mengungsi ke posko.',
         ];
     }
+
+    public static function floodHistoryEndYear(?array $years = null): int
+    {
+        $candidates = array_merge([2025, (int) now()->year], array_map('intval', $years ?? []));
+
+        return max($candidates);
+    }
+
+    public function combinedFloodHistory(array $liveVerifiedYears = []): array
+    {
+        $rawBaseline = is_array($this->bpbd_flood_years_json) ? $this->bpbd_flood_years_json : [];
+        $baselineYears = array_values(array_unique(array_filter(
+            array_map('intval', $rawBaseline),
+            static fn (int $y): bool => $y >= 2000
+        )));
+        sort($baselineYears);
+
+        $liveYears = array_values(array_unique(array_filter(
+            array_map('intval', $liveVerifiedYears),
+            static fn (int $y): bool => $y >= 2000
+        )));
+        sort($liveYears);
+
+        $years = array_values(array_unique(array_merge($baselineYears, $liveYears)));
+        sort($years);
+
+        $liveOnlyYears = array_values(array_diff($liveYears, $baselineYears));
+        $baseCount = (int) ($this->bpbd_flood_years_count ?? 0);
+        $count = max(count($years), $baseCount + count($liveOnlyYears));
+        $latestYear = ! empty($years) ? max($years) : null;
+
+        if ($count >= 5) {
+            $categoryKey = 'langganan';
+            $categoryLabel = 'Langganan';
+        } elseif ($count >= 3) {
+            $categoryKey = 'sering';
+            $categoryLabel = 'Sering';
+        } elseif ($count >= 1) {
+            $categoryKey = 'pernah';
+            $categoryLabel = 'Pernah';
+        } else {
+            $categoryKey = 'belum_tercatat';
+            $categoryLabel = 'Belum tercatat';
+        }
+
+        $hasLiveReports = count($liveOnlyYears) > 0;
+        $sourceLabel = $hasLiveReports
+            ? 'Arsip BPBD 2017–2025 + Kejadian Terverifikasi JageSambas'
+            : 'Arsip BPBD 2017–2025';
+
+        return [
+            'years' => $years,
+            'count' => $count,
+            'baseline_years' => $baselineYears,
+            'live_years' => $liveOnlyYears,
+            'has_live_reports' => $hasLiveReports,
+            'latest_year' => $latestYear,
+            'end_year' => self::floodHistoryEndYear($years),
+            'category_key' => $categoryKey,
+            'category_label' => $categoryLabel,
+            'source_label' => $sourceLabel,
+        ];
+    }
 }

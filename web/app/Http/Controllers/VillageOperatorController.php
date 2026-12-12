@@ -78,6 +78,7 @@ class VillageOperatorController extends Controller
         }
 
         $rasterBounds = \App\Services\SpatialVillageService::rasterBounds();
+        $publishedModel = $this->mapCache->getPublishedModel();
 
         return view('desa.dashboard', compact(
             'village',
@@ -87,7 +88,8 @@ class VillageOperatorController extends Controller
             'trendCounts',
             'waterLabels',
             'waterCounts',
-            'rasterBounds'
+            'rasterBounds',
+            'publishedModel'
         ));
     }
 

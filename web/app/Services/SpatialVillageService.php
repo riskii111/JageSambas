@@ -97,6 +97,191 @@ class SpatialVillageService
         return $this->pointInGeoJson($lng, $lat, $geom);
     }
 
+    /**
+     * Cari desa tetangga terdekat yang batas poligonnya berjarak <= maxMeters dari koordinat GPS.
+     *
+     * @return array<int, array{id: int, name: string, district_name: ?string, code_adm4: string, distance_m: int}>
+     */
+    public function nearbyBorderVillages(
+        float $lat,
+        float $lng,
+        ?int $excludeVillageId = null,
+        float $maxMeters = 200.0,
+        int $limit = 3
+    ): array {
+        if (! $this->isWithinSambasBounds($lat, $lng)) {
+            return [];
+        }
+
+        $mPerDegLat = 110540.0;
+        $mPerDegLng = max(1.0, 111320.0 * cos(deg2rad($lat)));
+        $latTol = ($maxMeters / $mPerDegLat) + 0.0005;
+        $lngTol = ($maxMeters / $mPerDegLng) + 0.0005;
+
+        $candidates = Village::with('district')->whereNotNull('boundary_geojson')->get();
+        $nearby = [];
+
+        foreach ($candidates as $village) {
+            if ($excludeVillageId !== null && $village->id === $excludeVillageId) {
+                continue;
+            }
+
+            $geom = json_decode((string) $village->boundary_geojson, true);
+            if (! is_array($geom) || ! isset($geom['type'], $geom['coordinates'])) {
+                continue;
+            }
+
+            $minDist = $this->minDistanceToGeoJsonMeters(
+                $lng,
+                $lat,
+                $geom,
+                $lngTol,
+                $latTol,
+                $mPerDegLng,
+                $mPerDegLat
+            );
+
+            if ($minDist <= $maxMeters) {
+                $nearby[] = [
+                    'id' => (int) $village->id,
+                    'name' => (string) $village->name,
+                    'district_name' => $village->district?->name,
+                    'code_adm4' => (string) $village->code_adm4,
+                    'distance_m' => (int) round($minDist),
+                ];
+            }
+        }
+
+        usort($nearby, function (array $a, array $b): int {
+            $cmp = $a['distance_m'] <=> $b['distance_m'];
+
+            return $cmp !== 0 ? $cmp : strcmp($a['name'], $b['name']);
+        });
+
+        return array_slice($nearby, 0, max(1, $limit));
+    }
+
+    private function minDistanceToGeoJsonMeters(
+        float $x,
+        float $y,
+        array $geom,
+        float $lngTol,
+        float $latTol,
+        float $mPerDegLng,
+        float $mPerDegLat
+    ): float {
+        $type = $geom['type'];
+        $coords = $geom['coordinates'];
+        $minDist = INF;
+
+        if ($type === 'Polygon') {
+            if (! empty($coords[0])) {
+                $minDist = $this->minDistanceToRingMeters($x, $y, $coords[0], $lngTol, $latTol, $mPerDegLng, $mPerDegLat);
+            }
+        } elseif ($type === 'MultiPolygon') {
+            foreach ($coords as $polygon) {
+                if (empty($polygon[0])) {
+                    continue;
+                }
+                $d = $this->minDistanceToRingMeters($x, $y, $polygon[0], $lngTol, $latTol, $mPerDegLng, $mPerDegLat);
+                if ($d < $minDist) {
+                    $minDist = $d;
+                }
+            }
+        }
+
+        return $minDist;
+    }
+
+    private function minDistanceToRingMeters(
+        float $x,
+        float $y,
+        array $ring,
+        float $lngTol,
+        float $latTol,
+        float $mPerDegLng,
+        float $mPerDegLat
+    ): float {
+        $n = count($ring);
+        if ($n < 2) {
+            return INF;
+        }
+
+        $minX = INF;
+        $maxX = -INF;
+        $minY = INF;
+        $maxY = -INF;
+        foreach ($ring as $pt) {
+            $rx = (float) $pt[0];
+            $ry = (float) $pt[1];
+            if ($rx < $minX) {
+                $minX = $rx;
+            }
+            if ($rx > $maxX) {
+                $maxX = $rx;
+            }
+            if ($ry < $minY) {
+                $minY = $ry;
+            }
+            if ($ry > $maxY) {
+                $maxY = $ry;
+            }
+        }
+
+        if ($x < $minX - $lngTol || $x > $maxX + $lngTol || $y < $minY - $latTol || $y > $maxY + $latTol) {
+            return INF;
+        }
+
+        $minDist = INF;
+        $j = $n - 1;
+        for ($i = 0; $i < $n; $i++) {
+            $d = $this->pointToSegmentMeters(
+                $x,
+                $y,
+                (float) $ring[$j][0],
+                (float) $ring[$j][1],
+                (float) $ring[$i][0],
+                (float) $ring[$i][1],
+                $mPerDegLng,
+                $mPerDegLat
+            );
+            if ($d < $minDist) {
+                $minDist = $d;
+            }
+            $j = $i;
+        }
+
+        return $minDist;
+    }
+
+    private function pointToSegmentMeters(
+        float $px,
+        float $py,
+        float $ax,
+        float $ay,
+        float $bx,
+        float $by,
+        float $mPerDegLng,
+        float $mPerDegLat
+    ): float {
+        $axm = ($ax - $px) * $mPerDegLng;
+        $aym = ($ay - $py) * $mPerDegLat;
+        $bxm = ($bx - $px) * $mPerDegLng;
+        $bym = ($by - $py) * $mPerDegLat;
+
+        $dx = $bxm - $axm;
+        $dy = $bym - $aym;
+        $lenSq = ($dx * $dx) + ($dy * $dy);
+        $t = $lenSq > 0.0
+            ? max(0.0, min(1.0, (-$axm * $dx - $aym * $dy) / $lenSq))
+            : 0.0;
+
+        $projX = $axm + $t * $dx;
+        $projY = $aym + $t * $dy;
+
+        return sqrt(($projX * $projX) + ($projY * $projY));
+    }
+
     private function pointInGeoJson(float $x, float $y, array $geom): bool
     {
         $type = $geom['type'];

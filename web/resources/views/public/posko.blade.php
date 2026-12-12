@@ -200,17 +200,17 @@
                                     </svg>
                                     <span>Lihat Lokasi di Peta</span>
                                 </button>
-                                <a href="https://www.google.com/maps/dir/?api=1&destination={{ $posko['latitude'] }},{{ $posko['longitude'] }}&travelmode=driving"
+                                <a href="https://www.google.com/maps/dir/?api=1&destination={{ $posko['latitude'] }},{{ $posko['longitude'] }}&travelmode=driving&dir_action=navigate"
                                    target="_blank"
                                    rel="noopener noreferrer"
                                    class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1">
                                     <span>🗺️ Rute Google Maps ↗</span>
                                 </a>
-                                <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={{ number_format((float) $posko['latitude'], 6, '.', '') }},{{ number_format((float) $posko['longitude'], 6, '.', '') }}"
+                                <a href="https://www.google.com/maps/search/?api=1&query={{ number_format((float) $posko['latitude'], 6, '.', '') }},{{ number_format((float) $posko['longitude'], 6, '.', '') }}"
                                    target="_blank"
                                    rel="noopener noreferrer"
                                    class="px-3 py-1.5 rounded-xl bg-[#375534] hover:bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold transition-all shadow-xs flex items-center gap-1">
-                                    <span>👁️ Street View 360° ↗</span>
+                                    <span>📍 Lokasi &amp; 360° ↗</span>
                                 </a>
                             </div>
 
@@ -358,17 +358,13 @@
                                 class="posko-basemap-btn px-2 py-0.5 rounded-lg text-[#0F2A1D] hover:bg-[#E3EED4] cursor-pointer transition-colors">
                             Satelit
                         </button>
-                        <button type="button" data-posko-basemap="medan" onclick="setPoskoBasemap('medan')"
-                                class="posko-basemap-btn px-2 py-0.5 rounded-lg text-[#0F2A1D] hover:bg-[#E3EED4] cursor-pointer transition-colors">
-                            Medan
-                        </button>
                     </div>
                 </div>
 
                 <!-- Kontrol Toggle Layer -->
                 <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
                     <button type="button" id="btn-posko-kerawanan" onclick="togglePoskoKerawanan()"
-                            class="px-2 py-1 rounded-lg border border-[#375534]/30 bg-[#375534] text-white transition-colors cursor-pointer">
+                            class="px-2 py-1 rounded-lg border border-[#AEC3B0]/50 bg-[#F8FAF9] text-[#0F2A1D] transition-colors cursor-pointer">
                         Kerawanan ML
                     </button>
                     <button type="button" id="btn-posko-villages" onclick="togglePoskoVillages()"
@@ -382,10 +378,6 @@
                     <button type="button" id="btn-posko-markers" onclick="togglePoskoMarkers()"
                             class="px-2 py-1 rounded-lg border border-sky-700/30 bg-sky-600 text-white transition-colors cursor-pointer">
                         Posko
-                    </button>
-                    <button type="button" id="btn-posko-districts" onclick="togglePoskoDistricts()"
-                            class="px-2 py-1 rounded-lg border border-[#1F2C5D]/30 bg-[#1F2C5D] text-white transition-colors cursor-pointer">
-                        Kecamatan
                     </button>
                 </div>
 
@@ -408,15 +400,20 @@
                     <span class="flex items-center gap-1">
                         <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> Posko ({{ count($poskoList) }})
                     </span>
-                    <span class="flex items-center gap-1">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#1F2C5D]"></span> Kec.
-                    </span>
                     <span class="flex items-center gap-1.5 text-[#6B9071]">
                         <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
                         <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>
                         <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500/80"></span> Rendah</span>
                     </span>
                 </div>
+                <p class="text-[10px] font-medium text-[#6B9071] border-t border-[#AEC3B0]/30 pt-1">
+                    @if(!empty($publishedModel))
+                        Model ML Aktif: {{ $publishedModel->version }} (AUC {{ $publishedModel->metrics_json['auc_roc'] ?? '0.814' }})
+                    @else
+                        Model ML Aktif: RF-v2.0-FABDEM120m
+                    @endif
+                    &middot; Batas Desa: BIG Skala 1:10.000 (Edisi 2026)
+                </p>
 
                 <!-- Info Bar Posko yang Dipilih di Peta -->
                 <div id="selected-posko-bar" class="p-2.5 rounded-xl bg-[#E3EED4] border border-[#AEC3B0]/60 text-xs text-[#0F2A1D] flex items-center justify-between">
@@ -439,13 +436,11 @@
 let poskoMap = null;
 const poskoMarkers = {};
 const poskoFloodMarkers = [];
-const poskoDistrictMarkers = [];
 const poskoRasterBounds = @json($rasterBounds);
-let poskoKerawananVisible = true;
+let poskoKerawananVisible = false;
 let poskoVillagesVisible = true;
 let poskoFloodsVisible = true;
 let poskoMarkersVisible = true;
-let poskoDistrictsVisible = true;
 let currentKecamatan = 'all';
 
 const escPoskoHtml = (s) => String(s ?? '')
@@ -475,7 +470,7 @@ function setPoskoToggleVisual(id, isActive, activeBg, activeBorder) {
 
 function setPoskoBasemap(mode) {
     if (!poskoMap) return;
-    ['osm', 'satelit', 'medan'].forEach(id => {
+    ['osm', 'satelit'].forEach(id => {
         if (poskoMap.getLayer(id)) {
             poskoMap.setLayoutProperty(id, 'visibility', id === mode ? 'visible' : 'none');
         }
@@ -505,7 +500,7 @@ function togglePoskoVillages() {
 function highlightPoskoVillage(codeAdm4) {
     if (!poskoMap) return;
     const filterExpr = ['==', ['get', 'code_adm4'], String(codeAdm4 || '')];
-    ['posko-batas-desa-selected-fill', 'posko-batas-desa-selected-line'].forEach(layerId => {
+    ['posko-batas-desa-selected-casing', 'posko-batas-desa-selected-line'].forEach(layerId => {
         if (poskoMap.getLayer(layerId)) {
             poskoMap.setFilter(layerId, filterExpr);
         }
@@ -525,12 +520,6 @@ function togglePoskoMarkers() {
     poskoMarkersVisible = !poskoMarkersVisible;
     syncPoskoMarkerGroup(Object.values(poskoMarkers), poskoMarkersVisible);
     setPoskoToggleVisual('btn-posko-markers', poskoMarkersVisible, 'bg-sky-600', 'border-sky-700/30');
-}
-
-function togglePoskoDistricts() {
-    poskoDistrictsVisible = !poskoDistrictsVisible;
-    syncPoskoMarkerGroup(poskoDistrictMarkers, poskoDistrictsVisible);
-    setPoskoToggleVisual('btn-posko-districts', poskoDistrictsVisible, 'bg-[#1F2C5D]', 'border-[#1F2C5D]/30');
 }
 
 // Data Posko untuk Map
@@ -578,19 +567,11 @@ function initPoskoMap() {
                     maxzoom: 19,
                     attribution: '&copy; OpenStreetMap contributors'
                 },
-                satelit: window.jageSatelliteSourceConfig(),
-                medan: {
-                    type: 'raster',
-                    tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
-                    tileSize: 256,
-                    maxzoom: 17,
-                    attribution: '&copy; OpenTopoMap'
-                }
+                satelit: window.jageSatelliteSourceConfig()
             },
             layers: [
                 { id: 'osm', type: 'raster', source: 'osm' },
-                { id: 'satelit', type: 'raster', source: 'satelit', layout: { visibility: 'none' } },
-                { id: 'medan', type: 'raster', source: 'medan', layout: { visibility: 'none' } }
+                { id: 'satelit', type: 'raster', source: 'satelit', layout: { visibility: 'none' } }
             ]
         },
         center: [109.2500, 1.3000],
@@ -603,8 +584,8 @@ function initPoskoMap() {
 
     // Marker Posko Evakuasi (#0284C7 - konsisten lintas role)
     mapPoskoData.forEach(p => {
-        const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving`;
-        const svUrl = window.jageStreetViewUrl(p.lat, p.lng);
+        const gmDirUrl = window.jageGoogleMapsDirUrl(p.lat, p.lng);
+        const gmPlaceUrl = window.jageGoogleMapsPlaceUrl(p.lat, p.lng);
         const occ = Number(p.occupancy || 0);
         const cap = Math.max(1, Number(p.capacity || 0));
         const pct = Math.min(100, Math.round((occ / cap) * 100));
@@ -624,8 +605,8 @@ function initPoskoMap() {
                         <div class="jage-pop-bar"><span style="width:${pct}%;"></span></div>
                     </div>
                     <div class="jage-pop-actions">
-                        <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">Google Maps ↗</a>
-                        <a href="${svUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">Street View ↗</a>
+                        <a href="${gmDirUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">🗺️ Rute Maps ↗</a>
+                        <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">📍 Google Maps &amp; 360° ↗</a>
                     </div>
                 </div>`
             ))
@@ -662,8 +643,8 @@ function initPoskoMap() {
                 .setLngLat([clickLng, clickLat])
                 .addTo(poskoMap);
         }
-        const svUrl = window.jageStreetViewUrl(clickLat, clickLng);
-        const gmapsUrl = window.jageGoogleMapsDirUrl(clickLat, clickLng);
+        const gmDirUrl = window.jageGoogleMapsDirUrl(clickLat, clickLng);
+        const gmPlaceUrl = window.jageGoogleMapsPlaceUrl(clickLat, clickLng);
         const poskoClickPop = new maplibregl.Popup({ offset: 14 })
             .setLngLat(e.lngLat)
             .setHTML(`
@@ -673,8 +654,8 @@ function initPoskoMap() {
                         <p class="jage-pop-sub" style="font-family:monospace;">${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</p>
                     </div>
                     <div class="jage-pop-actions">
-                        <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">Rute Maps ↗</a>
-                        <a href="${svUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">Street View ↗</a>
+                        <a href="${gmDirUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">🗺️ Rute Maps ↗</a>
+                        <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">📍 Google Maps &amp; 360° ↗</a>
                     </div>
                 </div>
             `)
@@ -701,6 +682,7 @@ function initPoskoMap() {
                 id: 'posko-kerawanan-raster-layer',
                 type: 'raster',
                 source: 'posko-kerawanan-raster',
+                layout: { visibility: 'none' },
                 paint: { 'raster-opacity': 0.40, 'raster-resampling': 'nearest' }
             });
         }
@@ -716,18 +698,26 @@ function initPoskoMap() {
                 paint: { 'line-color': '#0F2A1D', 'line-width': 0.7, 'line-opacity': 0.24 }
             });
             poskoMap.addLayer({
-                id: 'posko-batas-desa-selected-fill',
-                type: 'fill',
+                id: 'posko-batas-desa-selected-casing',
+                type: 'line',
                 source: 'posko-batas-desa',
                 filter: ['==', ['get', 'code_adm4'], ''],
-                paint: { 'fill-color': '#0284C7', 'fill-opacity': 0.14 }
+                layout: {
+                    'line-join': 'round',
+                    'line-cap': 'round'
+                },
+                paint: { 'line-color': '#FFFFFF', 'line-width': 5.2, 'line-opacity': 0.9 }
             });
             poskoMap.addLayer({
                 id: 'posko-batas-desa-selected-line',
                 type: 'line',
                 source: 'posko-batas-desa',
                 filter: ['==', ['get', 'code_adm4'], ''],
-                paint: { 'line-color': '#0EA5E9', 'line-width': 3.0, 'line-opacity': 0.95 }
+                layout: {
+                    'line-join': 'round',
+                    'line-cap': 'round'
+                },
+                paint: { 'line-color': '#0EA5E9', 'line-width': 2.8, 'line-opacity': 1 }
             });
         } catch (err) {
             console.warn('Gagal memuat batas desa di peta posko:', err);
@@ -785,7 +775,7 @@ function initPoskoMap() {
                     if (!f) return;
                     const p = f.properties;
                     const coords = f.geometry.coordinates;
-                    const svUrl = window.jageStreetViewUrl(coords[1], coords[0]);
+                    const gmPlaceUrl = window.jageGoogleMapsPlaceUrl(coords[1], coords[0]);
                     highlightPoskoVillage(p.code_adm4 || '');
                     new maplibregl.Popup({ offset: 16 })
                         .setLngLat(coords)
@@ -807,7 +797,7 @@ function initPoskoMap() {
                                 </div>
                                 <div class="jage-pop-actions">
                                     <a href="/?village_id=${p.id}" class="jage-pop-btn jage-pop-btn--gmaps">Peta Utama ↗</a>
-                                    <a href="${svUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">Street View ↗</a>
+                                    <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">📍 Google Maps &amp; 360° ↗</a>
                                 </div>
                             </div>
                         `)
@@ -835,28 +825,11 @@ function initPoskoMap() {
                     .addTo(poskoMap);
                 poskoFloodMarkers.push(m);
             });
-
-            (data.districts || []).forEach(d => {
-                const distEl = document.createElement('div');
-                distEl.className = 'w-5 h-5 rounded-full bg-[#1F2C5D] border-2 border-white shadow-md flex items-center justify-center text-white cursor-pointer';
-                distEl.title = `Kec. ${d.name}`;
-                distEl.innerHTML = '<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>';
-                const capHtml = d.capital_name ? `<div style="color:#375534;font-size:10.5px;font-weight:700;">Ibu Kota: ${escPoskoHtml(d.capital_name)}</div>` : '';
-                const m = new maplibregl.Marker({ element: distEl })
-                    .setLngLat([d.longitude, d.latitude])
-                    .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(`
-                        <div style="font-size:11.5px;">
-                            <strong style="color:#1F2C5D;">Kec. ${escPoskoHtml(d.name)}</strong>
-                            ${capHtml}
-                            <span style="color:#6B9071;font-size:10.5px;">${Number(d.villages_count || 0)} Desa Terdaftar</span>
-                        </div>
-                    `))
-                    .addTo(poskoMap);
-                poskoDistrictMarkers.push(m);
-            });
         } catch (err) {
             console.warn('Gagal memuat layer peta posko:', err);
         }
+
+        window.jageCreateLiveGpsController({ map: poskoMap, accentColor: '#0284C7' }).autoLocateSilent();
     });
 }
 

@@ -393,60 +393,74 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table class="w-full text-center text-xs border-collapse">
                 <thead>
-                    <tr class="text-[#829FB6] border-b border-[#C2CCDF]">
-                        <th class="py-2.5 pr-4 font-bold">Nama Desa</th>
-                        <th class="py-2.5 pr-4 font-bold">Kecamatan</th>
-                        <th class="py-2.5 pr-4 font-bold">Model ML Spasial</th>
-                        <th class="py-2.5 pr-4 font-bold">Riwayat BPBD (2017–2025)</th>
-                        <th class="py-2.5 pr-4 font-bold">Status Resmi BPBD</th>
-                        <th class="py-2.5 font-bold">Tindakan Penetapan</th>
+                    <tr class="bg-[#F7F9FC] border-y border-[#E2E8F0] text-[11px] font-bold text-[#64748B] text-center">
+                        <th class="px-3 py-3 font-bold whitespace-nowrap text-center">Nama Desa</th>
+                        <th class="px-3 py-3 font-bold whitespace-nowrap text-center">Kecamatan</th>
+                        <th class="px-3 py-3 font-bold whitespace-nowrap text-center">Model ML Spasial</th>
+                        <th class="px-3 py-3 font-bold whitespace-nowrap text-center" title="Arsip BPBD 2017–2025 + Kejadian Terverifikasi JageSambas">Riwayat Banjir (2017–Sekarang)</th>
+                        <th class="px-3 py-3 font-bold whitespace-nowrap text-center">Status Resmi BPBD</th>
+                        <th class="px-3 py-3 font-bold whitespace-nowrap text-center">Tindakan Penetapan</th>
                     </tr>
                 </thead>
-                <tbody id="bpbd-village-tbody" class="divide-y divide-[#EEF2F8]">
+                <tbody id="bpbd-village-tbody" class="text-center divide-y divide-[#EEF2F8]">
                     @foreach($villages as $village)
                         @php
-                            $vHistCount = (int) ($village->bpbd_flood_years_count ?? 0);
-                            $vHistYears = is_array($village->bpbd_flood_years_json) ? $village->bpbd_flood_years_json : [];
+                            $vHist = $villageHistories[$village->id] ?? $village->combinedFloodHistory();
+                            $vHistCount = (int) ($vHist['count'] ?? 0);
+                            $vHistYears = is_array($vHist['years'] ?? null) ? $vHist['years'] : [];
+                            $vHistLatest = $vHist['latest_year'] ?? null;
+                            $vHistCat = (string) ($vHist['category_label'] ?? 'Belum tercatat');
+                            $vHistSource = (string) ($vHist['source_label'] ?? 'Arsip BPBD 2017–2025');
                         @endphp
-                        <tr class="bpbd-village-row hover:bg-[#F7F9FC] transition-colors"
+                        <tr class="bpbd-village-row align-middle hover:bg-[#F7F9FC] transition-colors"
                             data-village-id="{{ $village->id }}"
                             data-district-id="{{ $village->district_id }}"
                             data-alert-status="{{ $village->official_alert_status }}"
                             data-village-search="{{ strtolower('desa ' . $village->name . ' kec ' . ($village->district?->name ?? '')) }}">
-                            <td class="py-3 pr-4 font-extrabold text-[#1F2C5D]">{{ $village->name }}</td>
-                            <td class="py-3 pr-4 text-slate-600 font-medium">Kec. {{ $village->district?->name }}</td>
-                            <td class="py-3 pr-4">
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $village->susceptibility_level === 'tinggi' ? 'bg-red-100 text-red-800' : ($village->susceptibility_level === 'sedang' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800') }}">
+                            <td class="px-3 py-3 whitespace-nowrap font-extrabold text-[#1F2C5D]">{{ $village->name }}</td>
+                            <td class="px-3 py-3 whitespace-nowrap text-slate-600 font-medium">Kec. {{ $village->district?->name }}</td>
+                            <td class="px-3 py-3 whitespace-nowrap">
+                                <span class="text-xs font-bold {{ $village->susceptibility_level === 'tinggi' ? 'text-red-700' : ($village->susceptibility_level === 'sedang' ? 'text-amber-600' : 'text-emerald-700') }}">
                                     {{ ucfirst($village->susceptibility_level) }}
                                 </span>
                             </td>
-                            <td class="py-3 pr-4">
+                            <td class="px-3 py-3 whitespace-nowrap">
                                 @if($vHistCount > 0)
-                                    <span title="{{ implode(', ', $vHistYears) }}"
-                                          class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border {{ $vHistCount >= 5 ? 'bg-red-50 text-red-800 border-red-200' : ($vHistCount >= 3 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-[#EEF2F8] text-[#1F2C5D] border-[#C2CCDF]') }}">
-                                        {{ $vHistCount }} thn
-                                    </span>
+                                    <div class="flex flex-col items-center leading-tight">
+                                        <span title="{{ $vHistSource }}: {{ implode(', ', $vHistYears) }}"
+                                              class="text-xs font-bold text-slate-800">
+                                            {{ $vHistCat }} ({{ $vHistCount }} thn)
+                                        </span>
+                                        @if($vHistLatest)
+                                            <span class="text-[11px] text-slate-500 font-medium mt-0.5">
+                                                Terakhir {{ $vHistLatest }}@if(!empty($vHist['has_live_reports'])) · <span class="text-emerald-700 font-bold">+Live</span>@endif
+                                            </span>
+                                        @endif
+                                    </div>
                                 @else
-                                    <span class="text-[#829FB6]">—</span>
+                                    <span title="Belum tercatat pada Arsip BPBD 2017–2025 maupun laporan terverifikasi JageSambas"
+                                          class="text-xs font-bold text-slate-500">
+                                        Belum tercatat
+                                    </span>
                                 @endif
                             </td>
-                            <td class="py-3 pr-4">
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider {{ $village->official_alert_status === 'awas' ? 'bg-red-100 text-red-800 border border-red-300' : ($village->official_alert_status === 'siaga' ? 'bg-amber-100 text-amber-800 border border-amber-300' : ($village->official_alert_status === 'waspada' ? 'bg-yellow-100 text-yellow-800' : 'bg-[#EEF2F8] text-[#1F2C5D] border border-[#C2CCDF]')) }}">
+                            <td class="px-3 py-3 whitespace-nowrap">
+                                <span class="text-xs font-bold uppercase tracking-wide {{ $village->official_alert_status === 'normal' ? 'text-slate-700' : 'text-slate-900' }}">
                                     {{ $village->official_alert_status }}
                                 </span>
                             </td>
-                            <td class="py-3">
-                                <form method="POST" action="{{ route('bpbd.status-siaga.update', $village) }}" class="flex items-center gap-2">
+                            <td class="px-3 py-3 whitespace-nowrap">
+                                <form method="POST" action="{{ route('bpbd.status-siaga.update', $village) }}" class="flex items-center justify-center gap-2">
                                     @csrf
                                     @method('PATCH')
-                                    <select name="official_alert_status" class="rounded-xl border border-[#C2CCDF] px-2.5 py-1 text-xs bg-white text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
+                                    <select name="official_alert_status" class="rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs bg-white text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
                                         @foreach(\App\Models\Village::alertStatuses() as $k => $lbl)
                                             <option value="{{ $k }}" @selected($village->official_alert_status === $k)>{{ $lbl }}</option>
                                         @endforeach
                                     </select>
-                                    <button type="submit" class="px-3 py-1 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-bold transition-all cursor-pointer">
+                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-bold transition-all cursor-pointer">
                                         Simpan
                                     </button>
                                 </form>

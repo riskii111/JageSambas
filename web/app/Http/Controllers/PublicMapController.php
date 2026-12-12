@@ -49,7 +49,7 @@ class PublicMapController extends Controller
         $selectedVillage = $request->filled('village_id')
             ? ($allVillages->firstWhere('id', $request->integer('village_id'))
                 ?? Village::select(Village::LIST_COLUMNS)->with('district')->find($request->integer('village_id')))
-            : ($villages->firstWhere('name', 'Tebas Kuala') ?? $villages->first());
+            : null;
 
         $districtWeatherMap = $this->bmkg->resolveCurrentDistrictWeatherMap();
         $villageWeatherMap = $this->mapCache->getLatestWeatherByVillage();
@@ -116,16 +116,49 @@ class PublicMapController extends Controller
                 ->get()
             : collect();
 
+        $liveYearsByVillage = $this->mapCache->getVerifiedFloodYearsByVillage();
+        $selectedFloodHistory = $selectedVillage
+            ? $selectedVillage->combinedFloodHistory($liveYearsByVillage[$selectedVillage->id] ?? [])
+            : null;
+        $historyEndYear = Village::floodHistoryEndYear($selectedFloodHistory['years'] ?? []);
+
         $publishedModel = $this->mapCache->getPublishedModel();
+
+        $floodedVillagesCount = $allVillages->filter(function (Village $v) use ($liveYearsByVillage) {
+            $hist = $v->combinedFloodHistory($liveYearsByVillage[$v->id] ?? []);
+
+            return count($hist['years'] ?? []) > 0;
+        })->count();
+
+        $highRiskVillagesCount = $allVillages->filter(
+            fn (Village $v) => strtolower((string) $v->susceptibility_level) === 'tinggi'
+        )->count();
+
+        $kabupatenSummary = [
+            'districts_count' => $districts->count(),
+            'villages_count' => $allVillages->count(),
+            'flooded_villages_count' => $floodedVillagesCount,
+            'high_risk_villages_count' => $highRiskVillagesCount,
+            'active_reports_count' => FloodReport::activeOnMap()->count(),
+            'active_posts_count' => EvacuationPost::where('status', '!=', 'nonaktif')->count(),
+            'latest_weather' => collect($districtWeatherMap)->first(fn ($w) => ! empty($w)) ?: null,
+        ];
 
         $rasterBounds = SpatialVillageService::rasterBounds();
         $villageIdByAdm4 = $allVillages->pluck('id', 'code_adm4')->all();
+        $nearbyBorderVillages = ($selectedVillage && $isFromGps && $gpsLat !== null && $gpsLng !== null)
+            ? $this->spatial->nearbyBorderVillages($gpsLat, $gpsLng, $selectedVillage->id, 200.0, 3)
+            : [];
 
         return view('public.map', [
             'districts' => $districts,
             'villages' => $villages,
             'villageIdByAdm4' => $villageIdByAdm4,
             'selectedVillage' => $selectedVillage,
+            'nearbyBorderVillages' => $nearbyBorderVillages,
+            'kabupatenSummary' => $kabupatenSummary,
+            'selectedFloodHistory' => $selectedFloodHistory,
+            'historyEndYear' => $historyEndYear,
             'isManualVillageSelection' => $isManualVillageSelection,
             'isFromGps' => $isFromGps,
             'isReset' => $isReset,
@@ -164,6 +197,7 @@ class PublicMapController extends Controller
 
         $districtWeather = $this->bmkg->resolveCurrentDistrictWeatherMap();
         $villageWeather = $this->mapCache->getLatestWeatherByVillage();
+        $liveYearsByVillage = $this->mapCache->getVerifiedFloodYearsByVillage();
         $upstreamHeavySummary = $this->mapCache->resolveUpstreamHeavySummary($allDistricts, $districtWeather);
         $coastalTide = $this->bigTide->getCurrentSummary();
         $bwskHydrology = $this->bwsk->publicPayload();
@@ -176,7 +210,7 @@ class PublicMapController extends Controller
 
         $reportsByVillage = $activeReports->groupBy('village_id');
 
-        $villages = $villageCollection->values()->map(function (Village $v) use ($villageWeather, $districtWeather, $upstreamHeavySummary, $reportsByVillage, $coastalTide) {
+        $villages = $villageCollection->values()->map(function (Village $v) use ($villageWeather, $districtWeather, $upstreamHeavySummary, $reportsByVillage, $coastalTide, $liveYearsByVillage) {
             $wArr = $villageWeather[$v->id] ?? ($districtWeather[$v->district_id] ?? null);
             $weather = $wArr ? (object) $wArr : null;
 
@@ -195,6 +229,8 @@ class PublicMapController extends Controller
                 $v->is_coastal ? $coastalTide : null
             );
 
+            $hist = $v->combinedFloodHistory($liveYearsByVillage[$v->id] ?? []);
+
             return [
                 'id' => $v->id,
                 'code_adm4' => $v->code_adm4,
@@ -206,8 +242,12 @@ class PublicMapController extends Controller
                 'susceptibility_score' => $v->susceptibility_score,
                 'high_risk_area_pct' => $v->high_risk_area_pct,
                 'susceptibility_level' => $v->susceptibility_level, // null = Belum dianalisis
-                'bpbd_flood_years_count' => (int) ($v->bpbd_flood_years_count ?? 0),
-                'bpbd_flood_years' => $v->bpbd_flood_years_json ?? [],
+                'bpbd_flood_years_count' => $hist['count'],
+                'bpbd_flood_years' => $hist['years'],
+                'flood_history_live_years' => $hist['live_years'],
+                'flood_history_latest_year' => $hist['latest_year'],
+                'flood_history_category' => $hist['category_label'],
+                'flood_history_source' => $hist['source_label'],
                 'bpbd_flood_types' => $v->bpbd_flood_types,
                 'official_alert_status' => $v->official_alert_status,
                 'system_alert' => $sysAlert,
@@ -333,6 +373,7 @@ class PublicMapController extends Controller
             'village_name' => $village->name,
             'district_id' => $village->district_id,
             'district_name' => $village->district?->name,
+            'nearby_villages' => $this->spatial->nearbyBorderVillages($lat, $lng, $village->id, 200.0, 3),
         ]);
     }
 
@@ -412,6 +453,7 @@ class PublicMapController extends Controller
             'poskoList' => $poskoList,
             'poskoDistricts' => $poskoDistricts,
             'rasterBounds' => SpatialVillageService::rasterBounds(),
+            'publishedModel' => $this->mapCache->getPublishedModel(),
         ]);
     }
 

@@ -80,11 +80,20 @@ class BpbdAdminController extends Controller
         $coastalTide = $bigTide->getCurrentSummary();
         $bwskHydrology = $bwsk->publicPayload();
 
+        $liveYearsByVillage = $this->mapCache->getVerifiedFloodYearsByVillage();
+        $villageHistories = $villages
+            ->mapWithKeys(fn (Village $v) => [$v->id => $v->combinedFloodHistory($liveYearsByVillage[$v->id] ?? [])])
+            ->all();
+        $allHistoryYears = collect($villageHistories)->flatMap(fn (array $h) => $h['years'])->all();
+        $historyEndYear = Village::floodHistoryEndYear($allHistoryYears);
+
         return view('bpbd.dashboard', compact(
             'villages',
             'districts',
             'kpis',
             'floodHistory',
+            'villageHistories',
+            'historyEndYear',
             'bmkgStatus',
             'kalbarNowcast',
             'climatologyBundle',
@@ -654,6 +663,8 @@ class BpbdAdminController extends Controller
 
         $rasterBounds = \App\Services\SpatialVillageService::rasterBounds();
         $bwskHydrology = $bwsk->publicPayload();
+        $liveYearsByVillage = $this->mapCache->getVerifiedFloodYearsByVillage();
+        $historyEndYear = Village::floodHistoryEndYear();
 
         return view('bpbd.peta', compact(
             'districts',
@@ -664,7 +675,9 @@ class BpbdAdminController extends Controller
             'posts',
             'verifiedReportMarkers',
             'rasterBounds',
-            'bwskHydrology'
+            'bwskHydrology',
+            'liveYearsByVillage',
+            'historyEndYear'
         ));
     }
 
