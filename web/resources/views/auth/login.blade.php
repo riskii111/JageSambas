@@ -90,7 +90,8 @@
                 </div>
             </div>
 
-            {{-- Quick Demo Credentials Box (Preserved 100% Intact) --}}
+            @if(! app()->isProduction())
+            {{-- Quick Demo Credentials Box (hanya tampil di luar lingkungan produksi) --}}
             <div class="relative z-10 pt-2.5 border-t border-[#98D5EE]/70 text-[11px]">
                 <p class="font-bold text-[#0A3C55] mb-1.5 uppercase tracking-wider text-[10px]">
                     Akun Pengujian Cepat (Klik untuk Isi Otomatis)
@@ -110,6 +111,7 @@
                     </button>
                 </div>
             </div>
+            @endif
         </div>
 
         {{-- Right Clean White Form Panel --}}
@@ -272,12 +274,14 @@
         }
     }
 
+    @if(! app()->isProduction())
     function fillDemo(mode, email, password, officerId) {
         setLoginMode(mode);
         document.getElementById('login-email').value = email;
         document.getElementById('login-password').value = password;
         document.getElementById('login-officer-id').value = officerId || '';
     }
+    @endif
 
     function togglePassword(inputId, btn) {
         const input = document.getElementById(inputId);
