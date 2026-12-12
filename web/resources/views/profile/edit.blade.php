@@ -45,7 +45,7 @@
             : 'bg-[#151C4B] hover:bg-[#24306E] text-white');
 @endphp
 
-<div class="w-full space-y-4">
+<div class="w-full space-y-4 pb-20 md:pb-16">
     {{-- 1. KARTU PROFIL & PP (PUTIH BERSIH, FULL-WIDTH, SEJAJAR SIDEBAR) --}}
     <section class="bg-white border {{ $cardBorder }} rounded-3xl p-5 sm:p-6 shadow-sm">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">

@@ -35,6 +35,9 @@ class VillageOperatorController extends Controller
             'ditinjau' => (int) ($statusCounts[FloodReport::STATUS_DITINJAU] ?? 0),
             'terverifikasi' => (int) ($statusCounts[FloodReport::STATUS_TERVERIFIKASI] ?? 0),
             'posko_aktif' => EvacuationPost::where('village_id', $village->id)->where('status', 'aktif')->count(),
+            'posko_kecamatan' => EvacuationPost::where('status', 'aktif')
+                ->whereHas('village', fn ($q) => $q->where('district_id', $village->district_id))
+                ->count(),
         ];
 
         $recentReports = FloodReport::where('village_id', $village->id)
@@ -201,39 +204,22 @@ class VillageOperatorController extends Controller
         $village = $this->operatorVillage($request);
         $posts = EvacuationPost::where('village_id', $village->id)->latest()->get();
 
-        return view('desa.posko', compact('village', 'posts'));
+        $districtPosts = EvacuationPost::with('village.district')
+            ->where('status', '!=', 'nonaktif')
+            ->where('village_id', '!=', $village->id)
+            ->whereHas('village', fn ($q) => $q->where('district_id', $village->district_id))
+            ->orderByRaw('CASE WHEN source_note IS NOT NULL THEN 0 ELSE 1 END')
+            ->orderBy('name')
+            ->get();
+
+        $kabupatenPostsCount = EvacuationPost::where('status', '!=', 'nonaktif')->count();
+
+        return view('desa.posko', compact('village', 'posts', 'districtPosts', 'kabupatenPostsCount'));
     }
 
     public function poskoStore(Request $request): RedirectResponse
     {
-        $village = $this->operatorVillage($request);
-
-        $data = $this->validatePosko($request);
-
-        $post = EvacuationPost::create([
-            'village_id' => $village->id,
-            'name' => $data['name'],
-            'address' => $data['address'] ?? null,
-            'phone' => $data['phone'] ?? null,
-            'latitude' => $data['latitude'],
-            'longitude' => $data['longitude'],
-            'capacity' => $data['capacity'],
-            'occupancy' => $data['occupancy'],
-            'status' => $data['status'],
-            'facilities_json' => $this->parseFacilities($request->input('facilities')),
-            'updated_by' => $request->user()->id,
-        ]);
-
-        AuditLog::record(
-            $request->user()->id,
-            'create_evacuation_post',
-            "Menambah posko evakuasi {$post->name} di {$village->name}",
-            $post
-        );
-
-        $this->mapCache->flushPublicMapCache();
-
-        return redirect()->route('desa.posko')->with('success', "Posko {$post->name} berhasil disimpan.");
+        abort(403, 'Penambahan titik posko evakuasi hanya dapat dilakukan oleh Admin BPBD Kabupaten Sambas.');
     }
 
     public function poskoUpdate(Request $request, EvacuationPost $evacuationPost): RedirectResponse

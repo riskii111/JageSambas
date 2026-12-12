@@ -938,26 +938,6 @@
                     </div>
                 </div>
             </a>
-
-            <!-- Profil & Kata Sandi -->
-            <a href="{{ route('profile.edit') }}"
-               class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('profile.*') ? $navActiveClass : $navIdleClass }}"
-               title="Profil & Sandi">
-                <div class="sidebar-icon-box shrink-0">
-                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                    </svg>
-                </div>
-                <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
-                    <span>Profil &amp; Sandi</span>
-                </div>
-                <div class="sidebar-popup">
-                    <div class="{{ $popupBoxClass }} text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border relative">
-                        <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid {{ $popupArrowClass }} border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
-                        <span>Profil &amp; Sandi</span>
-                    </div>
-                </div>
-            </a>
         </nav>
     </aside>
 
@@ -1384,6 +1364,47 @@
     </div>
     @endauth
 
+    <!-- LIGHTBOX PREVIEW & UNDUH FOTO LAPORAN (REUSABLE SEMUA ROLE) -->
+    <div id="jage-photo-lightbox"
+         style="display: none;"
+         onclick="if (event.target === this) closePhotoLightbox()"
+         class="fixed inset-0 z-[95] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs">
+        <div class="relative w-full max-w-4xl flex flex-col items-center gap-3">
+            <div class="w-full flex items-center justify-between gap-3 text-white px-1">
+                <div class="min-w-0">
+                    <p id="jage-lightbox-caption" class="text-xs sm:text-sm font-extrabold truncate">Foto Bukti Lapangan</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a id="jage-lightbox-download"
+                       href="#"
+                       download
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
+                        </svg>
+                        <span>Unduh Foto</span>
+                    </a>
+                    <a id="jage-lightbox-open"
+                       href="#"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 transition">
+                        <span>Tab Baru ↗</span>
+                    </a>
+                    <button type="button"
+                            onclick="closePhotoLightbox()"
+                            aria-label="Tutup pratinjau foto"
+                            class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-lg font-bold transition cursor-pointer">
+                        &times;
+                    </button>
+                </div>
+            </div>
+            <div class="w-full rounded-2xl overflow-hidden bg-slate-900/90 border border-white/15 shadow-2xl flex items-center justify-center p-2">
+                <img id="jage-lightbox-img" src="" alt="Pratinjau Foto Laporan" class="max-h-[78vh] max-w-full object-contain rounded-xl">
+            </div>
+        </div>
+    </div>
+
     @unless(request()->routeIs('login', 'register', 'otp.show', 'password.request', 'password.reset'))
         @include('components.bpbd-assistant-widget')
     @endunless
@@ -1628,9 +1649,31 @@
             }
         });
 
+        window.openPhotoLightbox = function(photoUrl, downloadUrl, caption) {
+            const box = document.getElementById('jage-photo-lightbox');
+            const img = document.getElementById('jage-lightbox-img');
+            const dl = document.getElementById('jage-lightbox-download');
+            const openBtn = document.getElementById('jage-lightbox-open');
+            const cap = document.getElementById('jage-lightbox-caption');
+            if (!box || !img || !photoUrl) return;
+            img.src = photoUrl;
+            if (dl) dl.href = downloadUrl || (photoUrl + (photoUrl.includes('?') ? '&' : '?') + 'download=1');
+            if (openBtn) openBtn.href = photoUrl;
+            if (cap) cap.textContent = caption || 'Foto Bukti Lapangan';
+            box.style.display = 'flex';
+        };
+
+        window.closePhotoLightbox = function() {
+            const box = document.getElementById('jage-photo-lightbox');
+            const img = document.getElementById('jage-lightbox-img');
+            if (box) box.style.display = 'none';
+            if (img) img.src = '';
+        };
+
         // Tutup semua modal, dropdown, & laci asisten dengan tombol Escape (Windows Fluent UX)
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape') return;
+            if (typeof closePhotoLightbox === 'function') closePhotoLightbox();
             tutupModalGuest();
             tutupPanduanBanjir();
             if (typeof closeProfileModal === 'function') closeProfileModal();

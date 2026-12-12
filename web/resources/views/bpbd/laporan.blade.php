@@ -87,10 +87,18 @@
                                 <p class="text-[10px] text-[#829FB6] font-mono">{{ $r->latitude }}, {{ $r->longitude }}</p>
                                 <p class="text-[11px] text-slate-600 truncate mt-0.5">{{ $r->description }}</p>
                                 @if($r->photo_path)
-                                    <a href="{{ route('reports.photo', $r) }}" target="_blank" rel="noopener noreferrer"
-                                       class="inline-block mt-1 text-[10px] font-bold text-[#3A539F] hover:underline">
-                                        Lihat Foto Lapangan ↗
-                                    </a>
+                                    <div class="mt-1.5 flex items-center gap-2">
+                                        <button type="button"
+                                                onclick="openPhotoLightbox({{ json_encode(route('reports.photo', $r)) }}, {{ json_encode(route('reports.photo', [$r, 'download' => 1])) }}, {{ json_encode('Foto Laporan ' . $r->report_code . ' · Desa ' . ($r->village?->name ?? 'Sambas')) }})"
+                                                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#EEF2F8] hover:bg-[#3A539F] text-[#3A539F] hover:text-white text-[10px] font-bold transition cursor-pointer">
+                                            <span>Lihat Foto</span>
+                                        </button>
+                                        <a href="{{ route('reports.photo', [$r, 'download' => 1]) }}"
+                                           download
+                                           class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-[#C2CCDF] bg-white hover:bg-[#EEF2F8] text-[#1F2C5D] text-[10px] font-bold transition">
+                                            <span>Unduh</span>
+                                        </a>
+                                    </div>
                                 @endif
                             </td>
                             <td class="py-3 pr-3 text-[#829FB6] whitespace-nowrap">{{ $r->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</td>

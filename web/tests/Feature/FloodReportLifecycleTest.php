@@ -14,6 +14,7 @@ use App\Services\CitizenReportExtractorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class FloodReportLifecycleTest extends TestCase
@@ -381,5 +382,56 @@ class FloodReportLifecycleTest extends TestCase
         $freshJson = $report->fresh()->ai_extracted_json;
         $this->assertSame('Dusun Koreksi Operator', $freshJson['dusun']);
         $this->assertSame('RT 09 / RW 03', $freshJson['rt_rw']);
+    }
+
+    public function test_report_photo_can_be_viewed_and_downloaded_by_authorized_roles(): void
+    {
+        Storage::fake('local');
+        Storage::disk('local')->put('reports/sample-flood.jpg', 'fake-jpeg-binary');
+
+        $report = FloodReport::create([
+            'report_code' => 'JS-PHOTO-01',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.221,
+            'longitude' => 109.171,
+            'water_level' => 'selutut',
+            'description' => 'Foto genangan di jalan desa.',
+            'photo_path' => 'reports/sample-flood.jpg',
+            'status' => FloodReport::STATUS_MENUNGGU,
+        ]);
+
+        $photoUrl = route('reports.photo', $report);
+        $downloadUrl = route('reports.photo', [$report, 'download' => 1]);
+
+        // Guest & other warga blocked while unverified
+        $this->get($downloadUrl)->assertForbidden();
+        $this->actingAs($this->otherWarga)->get($downloadUrl)->assertForbidden();
+
+        // Owner warga, village operator, and admin BPBD can view and download
+        foreach ([$this->warga, $this->operatorTebas, $this->adminBpbd] as $authorized) {
+            $this->actingAs($authorized)
+                ->get($photoUrl)
+                ->assertOk();
+
+            $dl = $this->actingAs($authorized)
+                ->get($downloadUrl)
+                ->assertOk();
+            $this->assertStringContainsString('attachment', (string) $dl->headers->get('Content-Disposition'));
+            $this->assertStringContainsString('foto-laporan-JS-PHOTO-01.jpg', (string) $dl->headers->get('Content-Disposition'));
+        }
+
+        // Operator dashboard & verification render lightbox and download controls
+        $this->actingAs($this->operatorTebas)
+            ->get('/desa/verifikasi')
+            ->assertOk()
+            ->assertSee('openPhotoLightbox')
+            ->assertSee('Unduh Foto');
+
+        $this->actingAs($this->operatorTebas)
+            ->get('/desa/dashboard')
+            ->assertOk()
+            ->assertSee('openPhotoLightbox')
+            ->assertSee('download=1');
     }
 }

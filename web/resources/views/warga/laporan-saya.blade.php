@@ -351,12 +351,37 @@
             </div>
 
             <!-- Foto Bukti Lapangan -->
-            <div id="detail-photo-wrapper" class="hidden rounded-2xl overflow-hidden border border-slate-200/80 shadow-2xs max-h-52 relative group">
-                <img id="detail-photo" src="" alt="Dokumentasi Lapangan" class="w-full h-52 object-cover group-hover:scale-[1.02] transition-transform duration-300">
-                <a id="detail-photo-link" href="#" target="_blank" rel="noopener noreferrer"
-                   class="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-full bg-[#151C4B]/80 hover:bg-[#151C4B] text-white text-[11px] font-bold backdrop-blur-xs transition">
-                    Buka Foto Penuh ↗
-                </a>
+            <div id="detail-photo-wrapper" class="hidden space-y-2">
+                <button type="button"
+                        id="detail-photo-preview-btn"
+                        onclick="openPhotoLightbox(this.dataset.photoUrl || '', this.dataset.downloadUrl || '', this.dataset.caption || 'Dokumentasi Lapangan')"
+                        class="w-full rounded-2xl overflow-hidden border border-slate-200/80 shadow-2xs max-h-52 relative group cursor-pointer text-left block">
+                    <img id="detail-photo" src="" alt="Dokumentasi Lapangan" class="w-full h-52 object-cover group-hover:scale-[1.02] transition-transform duration-300">
+                    <span class="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-full bg-[#151C4B]/80 text-white text-[11px] font-bold backdrop-blur-xs">
+                        Klik Perbesar
+                    </span>
+                </button>
+                <div class="flex items-center justify-end gap-2">
+                    <button type="button"
+                            id="detail-photo-view-btn"
+                            onclick="openPhotoLightbox(this.dataset.photoUrl || '', this.dataset.downloadUrl || '', this.dataset.caption || 'Dokumentasi Lapangan')"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#151C4B] text-[11px] font-bold transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        </svg>
+                        <span>Lihat Foto</span>
+                    </button>
+                    <a id="detail-photo-download"
+                       href="#"
+                       download
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#151C4B] hover:bg-[#24306E] text-white text-[11px] font-bold transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
+                        </svg>
+                        <span>Unduh Foto</span>
+                    </a>
+                </div>
             </div>
 
             <!-- Grid Informasi Ringkas -->
@@ -442,6 +467,7 @@ const reportsData = {
             lng: {!! json_encode((string) $r->longitude) !!},
             mapUrl: {!! json_encode($r->village_id ? route('public.map', ['village_id' => $r->village_id]) : route('public.map'), JSON_UNESCAPED_SLASHES) !!},
             photoUrl: {!! json_encode($r->photo_path ? route('reports.photo', $r) : '', JSON_UNESCAPED_SLASHES) !!},
+            photoDownloadUrl: {!! json_encode($r->photo_path ? route('reports.photo', [$r, 'download' => 1]) : '', JSON_UNESCAPED_SLASHES) !!},
             editUrl: {!! json_encode($r->status === \App\Models\FloodReport::STATUS_PERBAIKAN ? route('warga.laporan.edit', $r) : '', JSON_UNESCAPED_SLASHES) !!}
         },
     @endforeach
@@ -475,10 +501,24 @@ function openWargaReportModal(id) {
 
     const photoWrapper = document.getElementById('detail-photo-wrapper');
     const photoImg = document.getElementById('detail-photo');
-    const photoLink = document.getElementById('detail-photo-link');
+    const photoPreviewBtn = document.getElementById('detail-photo-preview-btn');
+    const photoViewBtn = document.getElementById('detail-photo-view-btn');
+    const photoDownload = document.getElementById('detail-photo-download');
     if (data.photoUrl && data.photoUrl.trim() !== '') {
+        const dlUrl = data.photoDownloadUrl || (data.photoUrl + '?download=1');
+        const caption = 'Foto Laporan ' + data.code + ' · Desa ' + data.village;
         if (photoImg) photoImg.src = data.photoUrl;
-        if (photoLink) photoLink.href = data.photoUrl;
+        if (photoPreviewBtn) {
+            photoPreviewBtn.dataset.photoUrl = data.photoUrl;
+            photoPreviewBtn.dataset.downloadUrl = dlUrl;
+            photoPreviewBtn.dataset.caption = caption;
+        }
+        if (photoViewBtn) {
+            photoViewBtn.dataset.photoUrl = data.photoUrl;
+            photoViewBtn.dataset.downloadUrl = dlUrl;
+            photoViewBtn.dataset.caption = caption;
+        }
+        if (photoDownload) photoDownload.href = dlUrl;
         if (photoWrapper) photoWrapper.classList.remove('hidden');
     } else if (photoWrapper) {
         photoWrapper.classList.add('hidden');
