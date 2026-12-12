@@ -210,13 +210,20 @@
 
                 <div class="space-y-2 max-h-[340px] overflow-y-auto pr-1">
                     @foreach($districts as $district)
-                        <div class="p-3 rounded-2xl border border-[#C2CCDF]/80 bg-[#F7F9FC] hover:border-[#3A539F]/60 hover:bg-white transition-all space-y-1">
+                        @php
+                            $firstV = $district->villages->first();
+                            $distLat = $district->latitude ?? $firstV?->latitude;
+                            $distLng = $district->longitude ?? $firstV?->longitude;
+                        @endphp
+                        <button type="button"
+                                onclick="focusBpbdDistrict({{ $district->id }}, {{ $distLat !== null ? (float) $distLat : 'null' }}, {{ $distLng !== null ? (float) $distLng : 'null' }})"
+                                class="w-full text-left p-3 rounded-2xl border border-[#C2CCDF]/80 bg-[#F7F9FC] hover:border-[#3A539F]/60 hover:bg-white transition-all space-y-1 cursor-pointer">
                             <div class="flex items-center justify-between">
                                 <h4 class="text-xs font-extrabold text-[#1F2C5D]">Kec. {{ $district->name }}</h4>
                                 <span class="text-[10px] font-bold text-[#3A539F]">{{ $district->villages->count() }} Desa</span>
                             </div>
                             <p class="text-[10px] text-[#829FB6]">Desa: {{ $district->villages->pluck('name')->take(3)->implode(', ') }}...</p>
-                        </div>
+                        </button>
                     @endforeach
                 </div>
             </div>
@@ -242,6 +249,19 @@
 <script>
     let bpbdMapInstance = null;
     let bpbdFocusPopup = null;
+    const bpbdDistrictMarkersById = {};
+
+    function focusBpbdDistrict(districtId, lat, lng) {
+        if (!bpbdMapInstance || lat === null || lng === null) return;
+        bpbdMapInstance.flyTo({ center: [lng, lat], zoom: 11.8, speed: 1.2 });
+        const marker = bpbdDistrictMarkersById[districtId];
+        if (marker) {
+            const popup = marker.getPopup();
+            if (popup && !popup.isOpen()) {
+                marker.togglePopup();
+            }
+        }
+    }
 
     function focusBpbdVillage(village) {
         if (!bpbdMapInstance || !village || village.lat === null || village.lng === null) return;
@@ -547,7 +567,8 @@
                     const histLine = histCount > 0 ? `${histCount} thn (${yearsArr.join(', ')})` : '0 thn tercatat';
                     const mlScore = p.susceptibility_score !== undefined && p.susceptibility_score !== null ? Number(p.susceptibility_score).toFixed(3) : '-';
                     const detailLink = vId
-                        ? `<a href="/?village_id=${vId}" target="_blank" class="jage-pop-btn jage-pop-btn--primary">Buka di Peta Publik ↗</a>`
+                        ? `<a href="{{ route('bpbd.laporan') }}?village_id=${vId}" class="jage-pop-btn" style="background:#1F2C5D;color:#FFFFFF;">Laporan Desa &rarr;</a>
+                           <a href="/?village_id=${vId}" target="_blank" class="jage-pop-btn" style="background:#EEF2F8;color:#1F2C5D;border-color:#C2CCDF;">Peta Publik ↗</a>`
                         : '';
                     new maplibregl.Popup({ offset: 14 })
                         .setLngLat(e.lngLat)
@@ -682,6 +703,7 @@
                                         </div>
                                     </div>
                                     <div class="jage-pop-actions">
+                                        <a href="{{ route('bpbd.laporan') }}?village_id=${p.id}" class="jage-pop-btn jage-pop-btn--primary">Laporan Desa &rarr;</a>
                                         <a href="/?village_id=${p.id}" target="_blank" class="jage-pop-btn jage-pop-btn--gmaps">Peta Publik ↗</a>
                                         <a href="${svUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">Street View ↗</a>
                                     </div>
@@ -798,6 +820,7 @@
                     `))
                     .addTo(map);
                 bpbdDistrictMarkers.push(dMarker{{ $d->id }});
+                bpbdDistrictMarkersById[{{ $d->id }}] = dMarker{{ $d->id }};
             @endif
         @endforeach
 

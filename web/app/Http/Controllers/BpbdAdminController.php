@@ -11,7 +11,6 @@ use App\Models\SusceptibilityModel;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\Village;
-use App\Models\WeatherObservation;
 use App\Notifications\FloodReportStatusChangedNotification;
 use App\Notifications\VillageAlertEscalatedNotification;
 use App\Services\BigTideService;
@@ -44,25 +43,17 @@ class BpbdAdminController extends Controller
         $villages = Village::select(Village::LIST_COLUMNS)
             ->with('district')
             ->withCount(['floodReports as verified_reports_count' => fn ($q) => $q->where('status', FloodReport::STATUS_TERVERIFIKASI)])
+            ->orderByRaw("CASE official_alert_status WHEN 'awas' THEN 1 WHEN 'siaga' THEN 2 WHEN 'waspada' THEN 3 ELSE 4 END")
             ->orderBy('name')
             ->get();
 
+        $districts = District::orderBy('name')->get(['id', 'name']);
+
         $districtWeather = $bmkg->resolveCurrentDistrictWeatherMap();
-        $villageWeather = $this->mapCache->getLatestWeatherByVillage();
         $latestFetchedWib = collect($districtWeather)
             ->sortByDesc('fetched_at')
             ->first()['fetched_at_wib'] ?? null;
         $staleDistricts = collect($districtWeather)->where('is_stale', true)->count();
-
-        $villages->each(function (Village $v) use ($villageWeather, $districtWeather): void {
-            $w = $villageWeather[$v->id] ?? ($districtWeather[$v->district_id] ?? null);
-            if (is_array($w)) {
-                $w = new WeatherObservation($w);
-            }
-            $v->setRelation('latestWeather', $w);
-        });
-
-        $publishedModel = $this->mapCache->getPublishedModel();
 
         $historyPath = public_path('data/bpbd_flood_history_2017_2025.json');
         $historyMtime = is_file($historyPath) ? (string) (@filemtime($historyPath) ?: 0) : '0';
@@ -79,6 +70,7 @@ class BpbdAdminController extends Controller
 
         $kpis = [
             'total_reports' => FloodReport::count(),
+            'pending_reports' => FloodReport::where('status', FloodReport::STATUS_MENUNGGU)->count(),
             'verified_reports' => FloodReport::where('status', FloodReport::STATUS_TERVERIFIKASI)->count(),
             'alert_villages' => Village::whereIn('official_alert_status', ['waspada', 'siaga', 'awas'])->count(),
             'active_operators' => User::where('role', User::ROLE_OPERATOR_DESA)->where('is_active', true)->count(),
@@ -90,7 +82,7 @@ class BpbdAdminController extends Controller
 
         return view('bpbd.dashboard', compact(
             'villages',
-            'publishedModel',
+            'districts',
             'kpis',
             'floodHistory',
             'bmkgStatus',
@@ -242,17 +234,6 @@ class BpbdAdminController extends Controller
     {
         $models = SusceptibilityModel::with('publisher')->latest()->get();
         $publishedModel = $models->firstWhere('status', 'published') ?? $models->first();
-        $kpis = [
-            'total_reports' => FloodReport::count(),
-            'verified_reports' => FloodReport::where('status', FloodReport::STATUS_TERVERIFIKASI)->count(),
-            'alert_villages' => Village::whereIn('official_alert_status', ['waspada', 'siaga', 'awas'])->count(),
-        ];
-        $priorityVillages = Village::select(Village::LIST_COLUMNS)
-            ->with('district')
-            ->orderByRaw("CASE official_alert_status WHEN 'awas' THEN 1 WHEN 'siaga' THEN 2 WHEN 'waspada' THEN 3 ELSE 4 END")
-            ->orderBy('name')
-            ->limit(12)
-            ->get();
 
         $metaPath = public_path('data/model_metadata_seed.json');
         $metaJson = is_file($metaPath) ? (json_decode((string) file_get_contents($metaPath), true) ?: []) : [];
@@ -271,7 +252,7 @@ class BpbdAdminController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('bpbd.model-ai', compact('models', 'publishedModel', 'kpis', 'priorityVillages', 'krbValidation', 'bpbdValidation', 'krbVillages'));
+        return view('bpbd.model-ai', compact('models', 'publishedModel', 'krbValidation', 'bpbdValidation', 'krbVillages'));
     }
 
     public function storeModel(Request $request): RedirectResponse
@@ -390,12 +371,19 @@ class BpbdAdminController extends Controller
 
         $villages = Village::select(['id', 'district_id', 'code_adm4', 'name'])->with('district')->orderBy('name')->get();
 
+        return view('bpbd.operator', compact('operators', 'villages'));
+    }
+
+    public function createOperator(): View
+    {
+        $villages = Village::select(['id', 'district_id', 'code_adm4', 'name'])->with('district')->orderBy('name')->get();
+
         $registrationCodes = [
             User::ROLE_OPERATOR_DESA => SystemSetting::registrationCodeForRole(User::ROLE_OPERATOR_DESA),
             User::ROLE_ADMIN_BPBD => SystemSetting::registrationCodeForRole(User::ROLE_ADMIN_BPBD),
         ];
 
-        return view('bpbd.operator', compact('operators', 'villages', 'registrationCodes'));
+        return view('bpbd.operator-create', compact('villages', 'registrationCodes'));
     }
 
     public function storeOperator(Request $request): RedirectResponse
@@ -445,7 +433,7 @@ class BpbdAdminController extends Controller
             $operator
         );
 
-        return redirect()->route('bpbd.operator')->with('success', "Akun {$operator->roleLabel()} {$operator->name} berhasil dibuat dengan ID Petugas: {$officerId}.");
+        return redirect()->route('bpbd.operator.create')->with('success', "Akun {$operator->roleLabel()} {$operator->name} berhasil dibuat dengan ID Petugas: {$officerId}.");
     }
 
     public function updateOperator(Request $request, User $user): RedirectResponse
@@ -568,7 +556,7 @@ class BpbdAdminController extends Controller
             SystemSetting::setRegistrationCodeForRole($role, (string) $data['code'], $actorId);
             AuditLog::record($actorId, 'update_registration_code', "Admin BPBD memperbarui kode undangan registrasi {$roleLabel}.");
 
-            return redirect()->route('bpbd.operator')->with('success', "Kode undangan {$roleLabel} berhasil diperbarui.");
+            return redirect()->route('bpbd.operator.create')->with('success', "Kode undangan {$roleLabel} berhasil diperbarui.");
         }
 
         if ($action === 'rotate') {
@@ -576,13 +564,13 @@ class BpbdAdminController extends Controller
             SystemSetting::setRegistrationCodeForRole($role, $newCode, $actorId);
             AuditLog::record($actorId, 'rotate_registration_code', "Admin BPBD mengacak ulang kode undangan registrasi {$roleLabel}.");
 
-            return redirect()->route('bpbd.operator')->with('success', "Kode undangan {$roleLabel} berhasil diacak ulang: {$newCode}");
+            return redirect()->route('bpbd.operator.create')->with('success', "Kode undangan {$roleLabel} berhasil diacak ulang: {$newCode}");
         }
 
         SystemSetting::setRegistrationCodeForRole($role, '', $actorId);
         AuditLog::record($actorId, 'disable_registration_code', "Admin BPBD menonaktifkan sementara pendaftaran mandiri {$roleLabel}.");
 
-        return redirect()->route('bpbd.operator')->with('success', "Pendaftaran mandiri {$roleLabel} telah dinonaktifkan sementara.");
+        return redirect()->route('bpbd.operator.create')->with('success', "Pendaftaran mandiri {$roleLabel} telah dinonaktifkan sementara.");
     }
 
     public function auditLog(): View

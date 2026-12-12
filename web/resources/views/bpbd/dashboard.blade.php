@@ -26,21 +26,18 @@
         @include('components.profile-badge')
     </header>
 
-    @if(session('success'))
-        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2 shadow-xs">
-            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-            </svg>
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
-
     <!-- 2. STATISTIK KPI KABUPATEN (4 KARTU) -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div class="bg-white border-l-4 border-l-[#1F2C5D] border border-[#C2CCDF] rounded-2xl p-4 shadow-xs">
             <p class="text-xs font-bold text-[#829FB6]">Total Laporan Warga</p>
             <p class="text-2xl font-black text-[#1F2C5D] mt-1">{{ $kpis['total_reports'] }}</p>
             <p class="text-[10px] text-[#829FB6] mt-0.5">Seluruh kecamatan &amp; desa</p>
+            @if(($kpis['pending_reports'] ?? 0) > 0)
+                <a href="{{ route('bpbd.laporan', ['status' => \App\Models\FloodReport::STATUS_MENUNGGU]) }}"
+                   class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold hover:bg-red-100 transition-colors">
+                    {{ $kpis['pending_reports'] }} Menunggu Verifikasi &rarr;
+                </a>
+            @endif
         </div>
         <div class="bg-white border-l-4 border-l-[#3A539F] border border-[#C2CCDF] rounded-2xl p-4 shadow-xs">
             <p class="text-xs font-bold text-[#829FB6]">Laporan Terverifikasi</p>
@@ -209,35 +206,36 @@
             $anySim = !empty($climatologyBundle['any_simulated']);
         @endphp
         <!-- 2C. ANALITIK CURAH HUJAN & KALIBRASI AMBANG (BMKG PALOH & STAKLIM KALBAR) -->
-        <div class="bg-white border border-[#C2CCDF] rounded-3xl p-5 shadow-xs space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EEF2F8]">
+        <div class="bg-white border border-[#C2CCDF] rounded-3xl p-5 shadow-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h2 class="text-sm font-extrabold text-[#1F2C5D]">2C. Analitik Curah Hujan &amp; Kalibrasi Ambang (BMKG Paloh &amp; Staklim Kalbar)</h2>
                     <p class="text-[11px] text-[#829FB6]">Modul kalibrasi ambang waktu &amp; profil klimatologi 4 zona DAS (bukan fitur spasial model ML 193 desa)</p>
                 </div>
-                @if($anySim)
-                    <span class="px-3 py-1 rounded-full text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-400 uppercase tracking-wide">
-                        ⚠ DATA SIMULASI PENGEMBANGAN
-                    </span>
-                @else
-                    <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300 uppercase tracking-wide">
-                        ✓ DATA RESMI TERVERIFIKASI BMKG
-                    </span>
-                @endif
+                <div class="flex items-center gap-2">
+                    @if($anySim)
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300 uppercase tracking-wide">
+                            ⚠ DATA SIMULASI PENGEMBANGAN
+                        </span>
+                    @else
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300 uppercase tracking-wide">
+                            ✓ DATA RESMI BMKG
+                        </span>
+                    @endif
+                    <button type="button" id="btn-toggle-panel-2c" onclick="togglePanel2c()"
+                            class="px-3 py-1.5 rounded-xl border border-[#C2CCDF] bg-[#F7F9FC] hover:bg-[#EEF2F8] text-[#1F2C5D] text-xs font-bold cursor-pointer transition-colors">
+                        {{ $anySim ? 'Tampilkan Grafik' : 'Sembunyikan' }}
+                    </button>
+                </div>
             </div>
 
             @if($anySim)
-                <div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-3.5 text-xs text-amber-950 space-y-1">
-                    <p class="font-black text-amber-900 uppercase tracking-wide">
-                        ⚠ DATA SIMULASI PENGEMBANGAN (BUKAN PENGAMATAN ASLI)
-                    </p>
-                    <p class="text-[11px] leading-relaxed">
-                        Grafik pada panel 2C di bawah ini masih menggunakan <em>fixture</em> simulasi terstruktur berisolasi sambil menunggu pengiriman data resmi BMKG Paloh &amp; Staklim Kalbar.
-                        Sistem otomatis beralih ke data resmi saat file <code>bmkg_paloh_official.json</code> / <code>bmkg_staklim_official.json</code> tersedia, dan dilarang mengklaim angka simulasi ini sebagai pengamatan lapangan.
-                    </p>
-                </div>
+                <p class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                    <strong>Data simulasi terstruktur</strong> (bukan pengamatan lapangan) — sistem otomatis beralih ke data resmi saat <code>bmkg_paloh_official.json</code> / <code>bmkg_staklim_official.json</code> tersedia.
+                </p>
             @endif
 
+            <div id="panel-2c-body" class="{{ $anySim ? 'hidden' : '' }} pt-2 border-t border-[#EEF2F8]">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 <!-- Kiri (6 kol): BMKG Stamet Singkawang / Pos Meteorologi Paloh -->
                 @if(!empty($palohData))
@@ -345,6 +343,7 @@
                     </div>
                 @endif
             </div>
+            </div>
         </div>
     @endif
 
@@ -356,6 +355,22 @@
                 <p class="text-[11px] text-[#829FB6]">Kewenangan manual Administrator BPBD (kebijakan resmi mitigasi bencana)</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+                <select id="bpbd-status-filter" onchange="applyBpbdVillageFilters(true)"
+                        class="rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs bg-white text-[#1F2C5D] font-semibold focus:ring-2 focus:ring-[#3A539F] outline-none">
+                    <option value="">Semua Status Siaga</option>
+                    <option value="attention">Perlu Perhatian (Waspada/Siaga/Awas)</option>
+                    <option value="awas">Awas</option>
+                    <option value="siaga">Siaga</option>
+                    <option value="waspada">Waspada</option>
+                    <option value="normal">Normal</option>
+                </select>
+                <select id="bpbd-district-filter" onchange="applyBpbdVillageFilters(true)"
+                        class="rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs bg-white text-[#1F2C5D] font-semibold focus:ring-2 focus:ring-[#3A539F] outline-none">
+                    <option value="">Semua Kecamatan</option>
+                    @foreach($districts as $dist)
+                        <option value="{{ $dist->id }}">Kec. {{ $dist->name }}</option>
+                    @endforeach
+                </select>
                 @include('components.village-search', [
                     'id' => 'bpbd-dashboard-village-search',
                     'name' => null,
@@ -363,7 +378,7 @@
                     'compact' => true,
                     'allowEmpty' => true,
                     'theme' => 'bpbd',
-                    'wrapperClass' => 'w-56 sm:w-64',
+                    'wrapperClass' => 'w-52 sm:w-60',
                     'onSelect' => 'filterBpbdDashboardVillages',
                     'placeholder' => 'Cari desa di Kab. Sambas...',
                 ])
@@ -397,6 +412,8 @@
                         @endphp
                         <tr class="bpbd-village-row hover:bg-[#F7F9FC] transition-colors"
                             data-village-id="{{ $village->id }}"
+                            data-district-id="{{ $village->district_id }}"
+                            data-alert-status="{{ $village->official_alert_status }}"
                             data-village-search="{{ strtolower('desa ' . $village->name . ' kec ' . ($village->district?->name ?? '')) }}">
                             <td class="py-3 pr-4 font-extrabold text-[#1F2C5D]">{{ $village->name }}</td>
                             <td class="py-3 pr-4 text-slate-600 font-medium">Kec. {{ $village->district?->name }}</td>
@@ -438,6 +455,20 @@
                     @endforeach
                 </tbody>
             </table>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EEF2F8] text-xs">
+            <span id="bpbd-village-pagination-info" class="text-[#829FB6] font-medium"></span>
+            <div class="flex items-center gap-1.5">
+                <button type="button" id="bpbd-village-prev" onclick="changeBpbdVillagePage(-1)"
+                        class="px-3 py-1 rounded-xl border border-[#C2CCDF] bg-white hover:bg-[#EEF2F8] text-[#1F2C5D] font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                    Sebelumnya
+                </button>
+                <button type="button" id="bpbd-village-next" onclick="changeBpbdVillagePage(1)"
+                        class="px-3 py-1 rounded-xl border border-[#C2CCDF] bg-white hover:bg-[#EEF2F8] text-[#1F2C5D] font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                    Berikutnya
+                </button>
+            </div>
         </div>
     </div>
 
@@ -792,27 +823,104 @@
         });
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        renderFloodHistoryChart('houses');
+    let panel2cChartsRendered = false;
+
+    function initPanel2cCharts() {
+        if (panel2cChartsRendered) return;
+        panel2cChartsRendered = true;
         renderPalohChart('rx1day');
         if (Array.isArray(staklimStations) && staklimStations.length) {
             renderStaklimChart(staklimStations[0].key);
         }
-    });
+    }
+
+    function togglePanel2c() {
+        const body = document.getElementById('panel-2c-body');
+        const btn = document.getElementById('btn-toggle-panel-2c');
+        if (!body || !btn) return;
+        const willOpen = body.classList.contains('hidden');
+        body.classList.toggle('hidden', !willOpen);
+        btn.textContent = willOpen ? 'Sembunyikan' : 'Tampilkan Grafik';
+        if (willOpen) {
+            requestAnimationFrame(initPanel2cCharts);
+        }
+    }
+
+    let bpbdVillageSearchState = { villageId: null, query: '' };
+    let bpbdVillagePage = 1;
+    const bpbdVillagePageSize = 15;
+
+    function applyBpbdVillageFilters(resetPage = false) {
+        if (resetPage) bpbdVillagePage = 1;
+        const rows = Array.from(document.querySelectorAll('#bpbd-village-tbody .bpbd-village-row'));
+        const statusFilter = document.getElementById('bpbd-status-filter')?.value || '';
+        const districtFilter = document.getElementById('bpbd-district-filter')?.value || '';
+
+        const matched = rows.filter(row => {
+            if (bpbdVillageSearchState.villageId !== null) {
+                if (parseInt(row.dataset.villageId, 10) !== bpbdVillageSearchState.villageId) return false;
+            } else if (bpbdVillageSearchState.query) {
+                if (!(row.dataset.villageSearch || '').includes(bpbdVillageSearchState.query)) return false;
+            }
+
+            if (districtFilter && String(row.dataset.districtId) !== String(districtFilter)) {
+                return false;
+            }
+
+            const st = row.dataset.alertStatus || 'normal';
+            if (statusFilter === 'attention') {
+                if (!['waspada', 'siaga', 'awas'].includes(st)) return false;
+            } else if (statusFilter && st !== statusFilter) {
+                return false;
+            }
+
+            return true;
+        });
+
+        const total = matched.length;
+        const totalPages = Math.max(1, Math.ceil(total / bpbdVillagePageSize));
+        if (bpbdVillagePage > totalPages) bpbdVillagePage = totalPages;
+        const start = (bpbdVillagePage - 1) * bpbdVillagePageSize;
+        const end = start + bpbdVillagePageSize;
+        const visibleSet = new Set(matched.slice(start, end));
+
+        rows.forEach(row => {
+            row.classList.toggle('hidden', !visibleSet.has(row));
+        });
+
+        const infoEl = document.getElementById('bpbd-village-pagination-info');
+        const prevBtn = document.getElementById('bpbd-village-prev');
+        const nextBtn = document.getElementById('bpbd-village-next');
+        if (infoEl) {
+            infoEl.textContent = total === 0
+                ? 'Tidak ada desa yang sesuai filter.'
+                : `Menampilkan ${start + 1}–${Math.min(end, total)} dari ${total} desa (Hal. ${bpbdVillagePage}/${totalPages})`;
+        }
+        if (prevBtn) prevBtn.disabled = bpbdVillagePage <= 1;
+        if (nextBtn) nextBtn.disabled = bpbdVillagePage >= totalPages;
+    }
+
+    function changeBpbdVillagePage(delta) {
+        bpbdVillagePage += delta;
+        applyBpbdVillageFilters(false);
+    }
 
     function filterBpbdDashboardVillages(village, hidden, root, typedText) {
-        const rows = document.querySelectorAll('#bpbd-village-tbody .bpbd-village-row');
-        const q = (typedText || '').toLowerCase().trim();
-        rows.forEach(row => {
-            if (village) {
-                row.classList.toggle('hidden', parseInt(row.dataset.villageId, 10) !== village.id);
-            } else if (q) {
-                row.classList.toggle('hidden', !(row.dataset.villageSearch || '').includes(q));
-            } else {
-                row.classList.remove('hidden');
-            }
-        });
+        bpbdVillageSearchState = {
+            villageId: village ? village.id : null,
+            query: (typedText || '').toLowerCase().trim(),
+        };
+        applyBpbdVillageFilters(true);
     }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderFloodHistoryChart('houses');
+        const panel2cBody = document.getElementById('panel-2c-body');
+        if (panel2cBody && !panel2cBody.classList.contains('hidden')) {
+            initPanel2cCharts();
+        }
+        applyBpbdVillageFilters(true);
+    });
 </script>
 @endpush
 @endsection

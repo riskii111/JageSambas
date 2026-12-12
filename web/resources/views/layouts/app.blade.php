@@ -68,6 +68,10 @@
             height: calc(100vh - 24px) !important;
             border-radius: 16px !important;
         }
+        #main-sidebar.sidebar-no-transition,
+        #main-sidebar.sidebar-no-transition * {
+            transition: none !important;
+        }
         #main-sidebar.is-expanded {
             width: 240px !important;
         }
@@ -86,6 +90,12 @@
             display: block;
             opacity: 1;
             transform: translateX(0);
+        }
+        #main-sidebar.is-expanded .sidebar-text.flex {
+            display: flex;
+        }
+        #main-sidebar.is-expanded .sidebar-icon-badge {
+            display: none !important;
         }
 
         /* Saat collapsed (72px), kotak item menu rata tengah simetris 44px x 44px */
@@ -778,6 +788,9 @@
                 </a>
 
             @elseif(auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin')
+                @php
+                    $bpbdPendingReportsCount = \App\Models\FloodReport::where('status', \App\Models\FloodReport::STATUS_MENUNGGU)->count();
+                @endphp
                 <!-- ======================================================== -->
                 <!-- 3. SUSUNAN MENU KHUSUS ADMIN KABUPATEN (EXECUTIVE COBALT)-->
                 <!-- ======================================================== -->
@@ -825,18 +838,24 @@
                 <a href="{{ route('bpbd.laporan') }}" 
                    class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('bpbd.laporan') ? 'bg-[#3A539F] text-white ring-1 ring-[#C2CCDF]/60 font-bold shadow-md' : 'text-[#C2CCDF] hover:text-white hover:bg-white/10' }}"
                    title="Semua Laporan Banjir">
-                    <div class="sidebar-icon-box shrink-0">
+                    <div class="sidebar-icon-box relative shrink-0">
                         <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                         </svg>
+                        @if($bpbdPendingReportsCount > 0)
+                            <span class="sidebar-icon-badge absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $bpbdPendingReportsCount > 99 ? '99+' : $bpbdPendingReportsCount }}</span>
+                        @endif
                     </div>
-                    <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
+                    <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden flex items-center gap-1.5">
                         <span>Semua Laporan</span>
+                        @if($bpbdPendingReportsCount > 0)
+                            <span class="px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-black leading-none">{{ $bpbdPendingReportsCount > 99 ? '99+' : $bpbdPendingReportsCount }}</span>
+                        @endif
                     </div>
                     <div class="sidebar-popup">
                         <div class="bg-[#1F2C5D] text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#C2CCDF]/50 relative">
                             <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#1F2C5D] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
-                            <span>Semua Laporan</span>
+                            <span>Semua Laporan{{ $bpbdPendingReportsCount > 0 ? " ({$bpbdPendingReportsCount} Menunggu)" : '' }}</span>
                         </div>
                     </div>
                 </a>
@@ -863,7 +882,7 @@
 
                 <!-- 5. Manajemen Akun & Operator -->
                 <a href="{{ route('bpbd.operator') }}" 
-                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('bpbd.operator') ? 'bg-[#3A539F] text-white ring-1 ring-[#C2CCDF]/60 font-bold shadow-md' : 'text-[#C2CCDF] hover:text-white hover:bg-white/10' }}"
+                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('bpbd.operator*') ? 'bg-[#3A539F] text-white ring-1 ring-[#C2CCDF]/60 font-bold shadow-md' : 'text-[#C2CCDF] hover:text-white hover:bg-white/10' }}"
                    title="Manajemen Akun & Operator">
                     <div class="sidebar-icon-box shrink-0">
                         <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -922,7 +941,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                     </svg>
                     @if($unreadNotifCount > 0)
-                        <span class="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
+                        <span class="sidebar-icon-badge absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
                     @endif
                 </div>
                 <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden flex items-center gap-1.5">
@@ -960,6 +979,21 @@
             </a>
         </nav>
     </aside>
+    <script>
+        try {
+            if (localStorage.getItem('sidebar_state') === 'expanded') {
+                const sb = document.getElementById('main-sidebar');
+                const ic = document.getElementById('toggle-icon');
+                if (sb) {
+                    sb.classList.add('sidebar-no-transition');
+                    sb.classList.remove('is-collapsed');
+                    sb.classList.add('is-expanded');
+                    if (ic) ic.style.transform = 'rotate(180deg)';
+                    requestAnimationFrame(() => requestAnimationFrame(() => sb.classList.remove('sidebar-no-transition')));
+                }
+            }
+        } catch (e) {}
+    </script>
 
     <!-- HEADER MOBILE KHUSUS PENGGUNA LOGIN (NOTIFIKASI & PROFIL) -->
     <header class="native-safe-top md:hidden w-full rounded-2xl px-3.5 py-2.5 text-white shadow-md flex items-center justify-between gap-3 no-print"
@@ -1002,6 +1036,13 @@
             <div class="rounded-2xl bg-[#E3EED4] border border-[#AEC3B0] text-[#0F2A1D] px-4 py-3 text-sm font-semibold shadow-sm flex items-center justify-between">
                 <span>{{ session('success') }}</span>
                 <button onclick="this.parentElement.remove()" class="text-[#375534] hover:text-black font-bold">&times;</button>
+            </div>
+        @endif
+
+        @if(session('info'))
+            <div class="rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 px-4 py-3 text-sm font-semibold shadow-sm flex items-center justify-between">
+                <span>{{ session('info') }}</span>
+                <button onclick="this.parentElement.remove()" class="text-sky-700 hover:text-sky-950 font-bold">&times;</button>
             </div>
         @endif
 
@@ -1145,9 +1186,14 @@
             <!-- 3. Laporan -->
             <a href="{{ route('bpbd.laporan') }}" 
                class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.laporan') ? 'text-white font-bold' : 'text-[#C2CCDF] hover:text-white' }}">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                </svg>
+                <div class="relative">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                    </svg>
+                    @if(($bpbdPendingReportsCount ?? 0) > 0)
+                        <span class="absolute -top-1 -right-2 min-w-[15px] h-3.5 px-1 rounded-full bg-red-500 text-white text-[8px] font-black flex items-center justify-center leading-none">{{ $bpbdPendingReportsCount > 99 ? '99+' : $bpbdPendingReportsCount }}</span>
+                    @endif
+                </div>
                 <span class="text-[10px] mt-0.5">Laporan</span>
             </a>
 
@@ -1162,7 +1208,7 @@
 
             <!-- 5. Operator -->
             <a href="{{ route('bpbd.operator') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.operator') ? 'text-white font-bold' : 'text-[#C2CCDF] hover:text-white' }}">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.operator*') ? 'text-white font-bold' : 'text-[#C2CCDF] hover:text-white' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
                 </svg>
@@ -1645,14 +1691,7 @@
             @auth
             refreshAllAvatars();
             @endauth
-            const savedState = localStorage.getItem('sidebar_state');
             const sidebar = document.getElementById('main-sidebar');
-            const icon = document.getElementById('toggle-icon');
-            if (sidebar && savedState === 'expanded') {
-                sidebar.classList.remove('is-collapsed');
-                sidebar.classList.add('is-expanded');
-                if (icon) icon.style.transform = 'rotate(180deg)';
-            }
 
             // Aktifkan pop-up saat icon diklik khusus mode collapsed
             document.querySelectorAll('#main-sidebar nav a').forEach(link => {
