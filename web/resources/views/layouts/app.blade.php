@@ -961,32 +961,6 @@
 
             <div class="w-full h-px {{ $dividerClass }} my-1"></div>
 
-            <!-- Notifikasi -->
-            <a href="{{ route('notifications.index') }}"
-               class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('notifications.*') ? $navActiveClass : $navIdleClass }}"
-               title="Notifikasi">
-                <div class="sidebar-icon-box relative shrink-0">
-                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                    </svg>
-                    @if($unreadNotifCount > 0)
-                        <span class="sidebar-icon-badge absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
-                    @endif
-                </div>
-                <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden flex items-center gap-1.5">
-                    <span>Notifikasi</span>
-                    @if($unreadNotifCount > 0)
-                        <span class="px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-black leading-none">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
-                    @endif
-                </div>
-                <div class="sidebar-popup">
-                    <div class="{{ $popupBoxClass }} text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border relative">
-                        <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid {{ $popupArrowClass }} border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
-                        <span>Notifikasi{{ $unreadNotifCount > 0 ? " ({$unreadNotifCount})" : '' }}</span>
-                    </div>
-                </div>
-            </a>
-
             <!-- Profil & Kata Sandi -->
             <a href="{{ route('profile.edit') }}"
                class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('profile.*') ? $navActiveClass : $navIdleClass }}"
@@ -1053,7 +1027,7 @@
                     <span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
                 @endif
             </a>
-            @include('components.profile-badge')
+            @include('components.profile-badge', ['mobileHeader' => true])
         </div>
     </header>
     @endauth
@@ -1758,6 +1732,7 @@
             }
         });
     </script>
+    @stack('modals')
     @stack('scripts')
 </body>
 </html>

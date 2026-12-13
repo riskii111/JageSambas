@@ -51,19 +51,26 @@
                     Total {{ $posts->count() }} posko terdaftar · <span class="font-bold text-[#3A539F]">{{ $posts->where('status', 'aktif')->count() }} Siaga Aktif</span>
                 </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                 <input type="text" id="bpbd-posko-search" oninput="filterBpbdPoskoList()"
                        placeholder="Cari posko, desa, kecamatan..."
-                       class="w-48 sm:w-60 rounded-xl border border-[#C2CCDF] px-3 py-1.5 text-xs text-[#1F2C5D] bg-[#F7F9FC] focus:bg-white focus:ring-2 focus:ring-[#3A539F] outline-none">
+                       class="w-full sm:w-52 rounded-xl border border-[#C2CCDF] px-3 py-1.5 text-xs text-[#1F2C5D] bg-[#F7F9FC] focus:bg-white focus:ring-2 focus:ring-[#3A539F] outline-none">
+                <select id="bpbd-posko-district-filter" onchange="filterBpbdPoskoList()"
+                        class="w-full sm:w-auto rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs text-[#1F2C5D] bg-white font-semibold focus:ring-2 focus:ring-[#3A539F] outline-none">
+                    <option value="">Semua Kecamatan</option>
+                    @foreach($districts as $dist)
+                        <option value="{{ $dist->id }}">Kec. {{ $dist->name }}</option>
+                    @endforeach
+                </select>
                 <select id="bpbd-posko-status-filter" onchange="filterBpbdPoskoList()"
-                        class="rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs text-[#1F2C5D] bg-white font-semibold focus:ring-2 focus:ring-[#3A539F] outline-none">
+                        class="flex-1 sm:flex-initial rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs text-[#1F2C5D] bg-white font-semibold focus:ring-2 focus:ring-[#3A539F] outline-none">
                     <option value="">Semua Status</option>
                     <option value="aktif">Aktif</option>
                     <option value="penuh">Penuh</option>
                     <option value="nonaktif">Nonaktif</option>
                 </select>
                 <button type="button" onclick="openBpbdPoskoModal('create')"
-                        class="px-3.5 py-1.5 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer flex items-center gap-1.5">
+                        class="px-3.5 py-1.5 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer flex items-center gap-1.5 shrink-0">
                     <span>+ Tambah Posko</span>
                 </button>
             </div>
@@ -79,6 +86,7 @@
                 @endphp
                 <div class="bpbd-posko-card p-4 rounded-2xl border border-[#C2CCDF]/80 bg-[#F7F9FC] hover:border-[#3A539F]/60 hover:bg-white transition-all space-y-3 shadow-2xs flex flex-col justify-between"
                      data-search="{{ $searchText }}"
+                     data-district-id="{{ $post->village?->district_id }}"
                      data-status="{{ $post->status }}">
                     <div class="space-y-3">
                         <div class="flex items-start justify-between gap-2">
@@ -122,10 +130,19 @@
                     </div>
 
                     <div class="pt-2.5 border-t border-[#EEF2F8] flex flex-wrap items-center justify-between gap-2">
-                        <button type="button" onclick="openBpbdPoskoModal('edit', {{ $post->id }})"
-                                class="px-3 py-1.5 rounded-xl bg-white border border-[#C2CCDF] hover:border-[#3A539F] text-xs font-bold text-[#1F2C5D] transition-all cursor-pointer">
-                            Edit &amp; Peta Posko
-                        </button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="openBpbdPoskoModal('edit', {{ $post->id }})"
+                                    class="px-3 py-1.5 rounded-xl bg-white border border-[#C2CCDF] hover:border-[#3A539F] text-xs font-bold text-[#1F2C5D] transition-all cursor-pointer">
+                                Edit &amp; Peta Posko
+                            </button>
+                            @if($post->latitude && $post->longitude)
+                                <a href="https://www.google.com/maps/search/?api=1&query={{ $post->latitude }},{{ $post->longitude }}"
+                                   target="_blank" rel="noopener noreferrer"
+                                   class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-800 transition-all">
+                                    Buka Maps ↗
+                                </a>
+                            @endif
+                        </div>
                         <form method="POST" action="{{ route('bpbd.posko.destroy', $post) }}" onsubmit="return confirm('Hapus posko {{ addslashes($post->name) }}?')">
                             @csrf
                             @method('DELETE')
@@ -148,8 +165,9 @@
 
 </div>
 
+@push('modals')
 <!-- MODAL BERSAMA TAMBAH & EDIT POSKO + PETA PICKER -->
-<div id="bpbd-posko-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+<div id="bpbd-posko-modal" style="z-index: 80;" class="hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white border border-[#C2CCDF] rounded-3xl shadow-2xl w-full max-w-5xl max-h-[92vh] overflow-y-auto p-5 md:p-6 space-y-4">
         <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#EEF2F8]">
             <div>
@@ -284,6 +302,7 @@
         </div>
     </div>
 </div>
+@endpush
 
 @push('scripts')
 <script>
@@ -297,14 +316,16 @@
 
     function filterBpbdPoskoList() {
         const q = (document.getElementById('bpbd-posko-search')?.value || '').toLowerCase().trim();
+        const districtId = document.getElementById('bpbd-posko-district-filter')?.value || '';
         const status = document.getElementById('bpbd-posko-status-filter')?.value || '';
         const cards = document.querySelectorAll('#bpbd-posko-grid .bpbd-posko-card');
         let visibleCount = 0;
 
         cards.forEach(card => {
             const matchText = !q || (card.dataset.search || '').includes(q);
+            const matchDistrict = !districtId || String(card.dataset.districtId || '') === String(districtId);
             const matchStatus = !status || card.dataset.status === status;
-            const show = matchText && matchStatus;
+            const show = matchText && matchDistrict && matchStatus;
             card.classList.toggle('hidden', !show);
             if (show) visibleCount++;
         });

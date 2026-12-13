@@ -382,4 +382,41 @@ class FloodReportLifecycleTest extends TestCase
         $this->assertSame('Dusun Koreksi Operator', $freshJson['dusun']);
         $this->assertSame('RT 09 / RW 03', $freshJson['rt_rw']);
     }
+
+    public function test_bpbd_laporan_search_query_filters_by_code_and_reporter(): void
+    {
+        FloodReport::create([
+            'report_code' => 'JS-CARI-101',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.221,
+            'longitude' => 109.171,
+            'water_level' => 'selutut',
+            'description' => 'Genangan jalan poros pasar tebas.',
+            'status' => FloodReport::STATUS_MENUNGGU,
+        ]);
+
+        FloodReport::create([
+            'report_code' => 'JS-LAIN-202',
+            'user_id' => $this->operatorTebas->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.222,
+            'longitude' => 109.172,
+            'water_level' => 'mata_kaki',
+            'description' => 'Drainase tersumbat di gang melati.',
+            'status' => FloodReport::STATUS_TERVERIFIKASI,
+        ]);
+
+        $this->actingAs($this->adminBpbd)
+            ->get('/bpbd/laporan?q=JS-CARI-101')
+            ->assertOk()
+            ->assertSee('JS-CARI-101')
+            ->assertDontSee('JS-LAIN-202');
+
+        $this->actingAs($this->adminBpbd)
+            ->get('/bpbd/laporan?q=' . urlencode('Drainase tersumbat'))
+            ->assertOk()
+            ->assertSee('JS-LAIN-202')
+            ->assertDontSee('JS-CARI-101');
+    }
 }

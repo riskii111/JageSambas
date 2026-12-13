@@ -111,7 +111,19 @@ class BpbdAdminController extends Controller
             ->orderBy('name')
             ->get();
 
+        $searchQuery = trim((string) $request->input('q', ''));
+
         $reports = FloodReport::with(['village.district', 'reporter'])
+            ->when($searchQuery !== '', function ($q) use ($searchQuery) {
+                $like = '%' . mb_strtolower($searchQuery) . '%';
+                $q->where(function ($sub) use ($like) {
+                    $sub->whereRaw('LOWER(report_code) LIKE ?', [$like])
+                        ->orWhereRaw('LOWER(description) LIKE ?', [$like])
+                        ->orWhereRaw("LOWER(COALESCE(verifier_note, '')) LIKE ?", [$like])
+                        ->orWhereHas('reporter', fn ($rq) => $rq->whereRaw('LOWER(name) LIKE ?', [$like]))
+                        ->orWhereHas('village', fn ($vq) => $vq->whereRaw('LOWER(name) LIKE ?', [$like]));
+                });
+            })
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
             ->when($request->filled('district_id'), function ($q) use ($request) {
                 $q->whereHas('village', fn ($vq) => $vq->where('district_id', $request->integer('district_id')));

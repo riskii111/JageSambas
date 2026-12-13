@@ -56,29 +56,29 @@
             </select>
         </div>
 
-        <div id="bpbd-op-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <div id="bpbd-op-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
             @forelse($operators as $op)
                         @php
                             $opSearchText = strtolower(trim($op->name . ' ' . $op->email . ' ' . ($op->officer_id ?? '') . ' ' . ($op->village?->name ?? '') . ' ' . ($op->village?->district?->name ?? '')));
                         @endphp
-                        <div class="bpbd-op-card p-4 rounded-2xl border border-[#C2CCDF]/80 bg-[#F7F9FC] hover:border-[#3A539F]/60 hover:bg-white transition-all space-y-3 shadow-2xs"
+                        <div class="bpbd-op-card h-full flex flex-col justify-between p-4 rounded-2xl border border-[#C2CCDF]/80 bg-[#F7F9FC] hover:border-[#3A539F]/60 hover:bg-white transition-all gap-3 shadow-2xs"
                              data-search="{{ $opSearchText }}"
                              data-role="{{ $op->role }}"
                              data-active="{{ $op->is_active ? '1' : '0' }}">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="flex items-center gap-3">
+                            <div class="flex items-start justify-between gap-2.5">
+                                <div class="flex items-start gap-3 min-w-0 flex-1">
                                     <div class="w-10 h-10 rounded-xl bg-[#EEF2F8] text-[#1F2C5D] flex items-center justify-center font-extrabold text-sm border border-[#C2CCDF] shrink-0">
                                         {{ strtoupper(substr($op->name, 0, 2)) }}
                                     </div>
-                                    <div>
-                                        <div class="flex items-center gap-2 flex-wrap">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
                                             <h3 class="font-extrabold text-sm text-[#1F2C5D]">{{ $op->name }}</h3>
-                                            <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase {{ $op->isAdminBpbd() ? 'bg-[#1F2C5D] text-white' : 'bg-[#EEF2F8] text-[#3A539F] border border-[#C2CCDF]' }}">
+                                            <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase whitespace-nowrap shrink-0 {{ $op->isAdminBpbd() ? 'bg-[#1F2C5D] text-white' : 'bg-[#EEF2F8] text-[#3A539F] border border-[#C2CCDF]' }}">
                                                 {{ $op->roleLabel() }}
                                             </span>
                                         </div>
-                                        <p class="text-xs text-slate-600 font-medium">{{ $op->email }} · {{ $op->phone ?? 'Tidak ada No. HP' }}</p>
-                                        <p class="text-[10px] text-[#3A539F] font-bold mt-0.5">
+                                        <p class="text-xs text-slate-600 font-medium break-words mt-0.5">{{ $op->email }} · {{ $op->phone ?? 'Tidak ada No. HP' }}</p>
+                                        <p class="text-[10px] text-[#3A539F] font-bold mt-0.5 break-words">
                                             ID Petugas: <span class="font-mono">{{ $op->officer_id ?? '-' }}</span>
                                             @if($op->village)
                                                 · Desa {{ $op->village->name }} (Kec. {{ $op->village->district?->name }})
@@ -86,7 +86,7 @@
                                         </p>
                                     </div>
                                 </div>
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider {{ $op->is_active ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-red-50 text-red-700 border border-red-200' }}">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 {{ $op->is_active ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-red-50 text-red-700 border border-red-200' }}">
                                     {{ $op->is_active ? 'Aktif' : 'Nonaktif' }}
                                 </span>
                             </div>

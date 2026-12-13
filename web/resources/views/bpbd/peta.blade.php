@@ -20,7 +20,7 @@
 @endpush
 
 @section('content')
-<div class="space-y-5 w-full">
+<div class="space-y-5 w-full pb-14 md:pb-16">
 
     <!-- 1. TOP HEADER BAR: KONSISTEN DENGAN IDENTITAS VISUAL JAGESAMBAS -->
     <header class="bg-white border border-[#C2CCDF] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
@@ -58,7 +58,7 @@
         </div>
         <div class="bg-white border-l-4 border-l-amber-500 border border-[#C2CCDF] rounded-2xl p-4 shadow-xs">
             <p class="text-xs font-bold text-[#829FB6]">Model Spasial Aktif</p>
-            <p class="text-lg font-black text-amber-700 mt-1 truncate">{{ $publishedModel?->version ?? 'RF-v1.2 (Random Forest)' }}</p>
+            <p class="text-sm sm:text-base font-black text-amber-700 mt-1 break-words leading-snug">{{ $publishedModel?->version ?? 'RF-v1.2 (Random Forest)' }}</p>
             <p class="text-[10px] text-[#829FB6] mt-0.5">Klasifikasi kerawanan desa</p>
         </div>
     </div>
@@ -72,7 +72,7 @@
                     <span class="w-2.5 h-2.5 rounded-full bg-[#3A539F] animate-ping"></span>
                     <h2 class="text-sm font-extrabold text-[#1F2C5D]">Peta Spasial Kabupaten Sambas</h2>
                 </div>
-                <div class="w-full sm:w-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 sm:flex-wrap sm:overflow-visible [&>*]:shrink-0 text-[11px]">
+                <div class="w-full sm:w-auto flex flex-wrap items-center gap-1.5 text-[11px]">
                     <div class="inline-flex rounded-xl border border-[#C2CCDF] bg-[#F7F9FC] p-0.5 font-bold">
                         <button type="button" data-bpbd-basemap="osm" onclick="setBpbdBasemap('osm')"
                                 class="bpbd-basemap-btn px-2 py-0.5 rounded-lg bg-[#1F2C5D] text-white cursor-pointer transition-colors">
@@ -107,7 +107,7 @@
                         </button>
                         <div id="bpbd-analysis-menu"
                              data-jage-dropdown-menu
-                             class="hidden absolute right-0 mt-1.5 w-60 rounded-2xl bg-white border border-[#C2CCDF] shadow-xl p-2.5 z-30 space-y-2">
+                             class="hidden absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-60 rounded-2xl bg-white border border-[#C2CCDF] shadow-xl p-2.5 z-30 space-y-2">
                             <div class="space-y-1">
                                 <p class="text-[10px] font-bold uppercase tracking-wider text-[#829FB6] px-1">Overlay Tematik</p>
                                 <div class="grid grid-cols-1 gap-1">
