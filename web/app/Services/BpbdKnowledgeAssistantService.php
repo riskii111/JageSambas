@@ -1195,6 +1195,7 @@ class BpbdKnowledgeAssistantService
             '4. Jika suatu informasi spesifik tidak ada di konteks yang diberikan, nyatakan dengan jujur bahwa data tersebut belum tersedia dan arahkan menghubungi Pusdalops PB BPBD Kab. Sambas (' . BpbdKnowledgeBase::PUSDALOPS_PHONE . ' / Radio VHF ' . BpbdKnowledgeBase::PUSDALOPS_VHF . ').',
             '5. Tegaskan bila relevan bahwa JageSambas adalah sistem pendukung kewaspadaan; penetapan status tanggap darurat resmi tetap menjadi kewenangan BPBD dan Bupati Sambas.',
             '6. Jawab ringkas, jelas, terstruktur dengan poin bila perlu (maksimal ~180 kata).',
+            '7. DILARANG menggunakan sintaks LaTeX atau formula seperti $...$, \\ge, \\le, \\pm, atau \\(...\\). Gunakan teks biasa atau simbol Unicode langsung (≥, ≤, >, <, ±, –) dan markdown sederhana (**tebal**, poin).',
             '',
             '=== MODUL PENGETAHUAN RESMI RELEVAN ===',
             implode("\n\n", $kbParts),
@@ -1405,7 +1406,7 @@ class BpbdKnowledgeAssistantService
         ?string $cacheKey,
     ): array {
         $result = [
-            'answer' => $answerText,
+            'answer' => $this->normalizeAnswerFormatting($answerText),
             'mode' => $mode,
             'model' => $model,
             'sources' => $sources,
@@ -1422,6 +1423,31 @@ class BpbdKnowledgeAssistantService
         }
 
         return $result;
+    }
+
+    private function normalizeAnswerFormatting(string $text): string
+    {
+        $normalized = preg_replace('/\$\$([\s\S]*?)\$\$/u', '$1', $text) ?? $text;
+        $normalized = preg_replace('/\\\\\(([\s\S]*?)\\\\\)/u', '$1', $normalized) ?? $normalized;
+        $normalized = preg_replace('/\\\\\[([\s\S]*?)\\\\\]/u', '$1', $normalized) ?? $normalized;
+        $normalized = preg_replace('/\$([^\n$]*(?:\\\\[a-zA-Z%]+|[<>=≥≤±×≈≠→^_{}])[^\n$]*)\$/u', '$1', $normalized) ?? $normalized;
+
+        $normalized = preg_replace('/\\\\(?:text|mathrm|textbf|textit)\{([^{}]*)\}/u', '$1', $normalized) ?? $normalized;
+        $normalized = preg_replace('/\^\s*\{\s*\\\\circ\s*\}|\^\s*\\\\circ|\\\\degree(?![a-zA-Z])/u', '°', $normalized) ?? $normalized;
+        $normalized = preg_replace('/\\\\(?:geqslant|geq|ge)(?![a-zA-Z])/u', '≥', $normalized) ?? $normalized;
+        $normalized = preg_replace('/\\\\(?:leqslant|leq|le)(?![a-zA-Z])/u', '≤', $normalized) ?? $normalized;
+        $normalized = preg_replace('/\\\\pm(?![a-zA-Z])/u', '±', $normalized) ?? $normalized;
+        $normalized = preg_replace('/\\\\times(?![a-zA-Z])/u', '×', $normalized) ?? $normalized;
+        $normalized = preg_replace('/\\\\approx(?![a-zA-Z])/u', '≈', $normalized) ?? $normalized;
+        $normalized = preg_replace('/\\\\(?:neq|ne)(?![a-zA-Z])/u', '≠', $normalized) ?? $normalized;
+        $normalized = preg_replace('/\\\\(?:rightarrow|to)(?![a-zA-Z])/u', '→', $normalized) ?? $normalized;
+        $normalized = str_replace('\\%', '%', $normalized);
+
+        $normalized = preg_replace('/\(\s+/u', '(', $normalized) ?? $normalized;
+        $normalized = preg_replace('/\s+\)/u', ')', $normalized) ?? $normalized;
+        $normalized = preg_replace('/[ \t]{2,}/u', ' ', $normalized) ?? $normalized;
+
+        return trim($normalized);
     }
 
     private function mentionsName(string $text, string $name): bool

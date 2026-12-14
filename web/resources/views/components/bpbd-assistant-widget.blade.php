@@ -273,8 +273,29 @@
         return /^(\/(?!\/)|https:\/\/|tel:)/i.test(String(url ?? '').trim());
     }
 
+    function normalizeMathFormatting(str) {
+        return String(str ?? '')
+            .replace(/\$\$([\s\S]*?)\$\$/g, '$1')
+            .replace(/\\\(([\s\S]*?)\\\)/g, '$1')
+            .replace(/\\\[([\s\S]*?)\\\]/g, '$1')
+            .replace(/\$([^\n$]*(?:\\[a-zA-Z%]+|[<>=≥≤±×≈≠→^_{}])[^\n$]*)\$/g, '$1')
+            .replace(/\\(?:text|mathrm|textbf|textit)\{([^{}]*)\}/g, '$1')
+            .replace(/\^\s*\{\s*\\circ\s*\}|\^\s*\\circ|\\degree(?![a-zA-Z])/g, '°')
+            .replace(/\\(?:geqslant|geq|ge)(?![a-zA-Z])/g, '≥')
+            .replace(/\\(?:leqslant|leq|le)(?![a-zA-Z])/g, '≤')
+            .replace(/\\pm(?![a-zA-Z])/g, '±')
+            .replace(/\\times(?![a-zA-Z])/g, '×')
+            .replace(/\\approx(?![a-zA-Z])/g, '≈')
+            .replace(/\\(?:neq|ne)(?![a-zA-Z])/g, '≠')
+            .replace(/\\(?:rightarrow|to)(?![a-zA-Z])/g, '→')
+            .replace(/\\%/g, '%')
+            .replace(/\(\s+/g, '(')
+            .replace(/\s+\)/g, ')')
+            .replace(/[ \t]{2,}/g, ' ');
+    }
+
     function formatAnswerHtml(str) {
-        const escaped = escapeHtml(str);
+        const escaped = escapeHtml(normalizeMathFormatting(str));
         return escaped
             .replace(/^\s*[\*\-]\s+/gm, '• ')
             .replace(/`([^`\n]+?)`/g, '<code class="px-1 py-0.5 rounded bg-slate-100 text-[11px] font-mono text-slate-800">$1</code>')
@@ -479,7 +500,7 @@
                 </svg>
             </div>
             <div class="max-w-[85%] bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-2xs space-y-2">
-                <div class="text-xs text-slate-800 leading-relaxed">${formatAnswerHtml(data?.answer || 'Tidak ada respons.')}</div>
+                <div class="text-xs text-slate-800 leading-relaxed break-words">${formatAnswerHtml(data?.answer || 'Tidak ada respons.')}</div>
                 ${actionsHtml}
                 ${footerHtml}
             </div>
