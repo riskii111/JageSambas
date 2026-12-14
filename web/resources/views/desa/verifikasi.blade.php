@@ -48,6 +48,7 @@
             $r->id => [
                 'id' => $r->id,
                 'update_url' => route('desa.verifikasi.update', $r),
+                'action_notify_url' => route('desa.verifikasi.action-notify', $r),
                 'report_code' => $r->report_code,
                 'reporter_id' => $r->user_id,
                 'reporter_name' => $r->reporter?->name ?? 'Warga Sambas',
@@ -491,18 +492,62 @@
             </div>
 
             <!-- Footer Modal -->
-            <div class="px-5 py-3.5 sm:px-6 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2.5 shrink-0">
+            <div class="px-5 py-3.5 sm:px-6 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
                 <button type="button"
-                        onclick="closeReportDrawer()"
-                        class="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer">
-                    Tutup
+                        onclick="toggleDrawerActionNotify()"
+                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#FDBA74] bg-[#FFF3E8] hover:bg-[#F26513] text-[#EA580C] hover:text-white text-xs font-bold transition-colors cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                    <span>Kirim Notifikasi Tindakan</span>
                 </button>
-                <button type="submit"
-                        class="flex-1 sm:flex-none px-5 py-2 rounded-lg bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-extrabold transition-colors flex items-center justify-center gap-2 cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    <span>Simpan Verifikasi</span>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button type="button"
+                            onclick="closeReportDrawer()"
+                            class="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer">
+                        Tutup
+                    </button>
+                    <button type="submit"
+                            class="px-5 py-2 rounded-lg bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-extrabold transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <span>Simpan Verifikasi</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Panel Terpisah: Kirim Notifikasi Tindakan Lapangan ke Pelapor (+ Opsional Eskalasi BPBD) -->
+        <form id="drawer-action-notify-form" method="POST" action="" class="hidden px-5 py-4 sm:px-6 border-t border-[#FDBA74]/80 bg-[#FFF7F2] space-y-2.5 shrink-0">
+            @csrf
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-[#162A45]">Kirim Notifikasi Tindakan Lapangan</span>
+                <button type="button" onclick="toggleDrawerActionNotify(false)" class="text-xs font-bold text-[#5A6B82] hover:text-[#162A45] cursor-pointer">&times;</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+                @foreach([
+                    ['Tim Menuju Lokasi', 'Tim relawan desa sedang menuju titik genangan untuk pengecekan dan bantuan awal.'],
+                    ['Evakuasi ke Posko', 'Proses evakuasi warga terdampak menuju posko aman desa sedang berlangsung.'],
+                    ['Logistik & Perahu Dikerahkan', 'Bantuan perahu lokal dan paket logistik darurat sedang dikerahkan ke lokasi.'],
+                ] as [$tTitle, $tNote])
+                    <button type="button" onclick="fillDrawerActionTemplate({{ json_encode($tTitle) }}, {{ json_encode($tNote) }})"
+                            class="px-2 py-0.5 rounded-md bg-white border border-[#FDBA74] text-[#EA580C] hover:bg-[#F26513] hover:text-white text-[10px] font-bold transition-colors cursor-pointer">
+                        {{ $tTitle }}
+                    </button>
+                @endforeach
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input type="text" id="drawer-action-title" name="action_title" required maxlength="120" placeholder="Judul tindakan (mis. Tim Menuju Lokasi)"
+                       class="h-8 rounded-lg border border-[#DCE3EC] bg-white px-2.5 text-xs text-[#162A45] focus:border-[#F26513] outline-none">
+                <input type="text" id="drawer-action-note" name="action_note" required maxlength="600" placeholder="Detail singkat tindakan lapangan..."
+                       class="h-8 rounded-lg border border-[#DCE3EC] bg-white px-2.5 text-xs text-[#162A45] focus:border-[#F26513] outline-none">
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#162A45] cursor-pointer">
+                    <input type="checkbox" name="escalate_bpbd" value="1" class="rounded border-[#DCE3EC] text-[#F26513]">
+                    <span>Eskalasi / teruskan juga ke Admin BPBD</span>
+                </label>
+                <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#F26513] hover:bg-[#D9530A] text-white text-xs font-extrabold cursor-pointer">
+                    Kirim Notifikasi
                 </button>
             </div>
         </form>
@@ -514,6 +559,23 @@
     const jageOldInputs = @json($oldFormInputs);
     const jageInitialDrawerId = @json($initialDrawerId);
     let jageDrawerCloseTimer = null;
+
+    function toggleDrawerActionNotify(forceState) {
+        const panel = document.getElementById('drawer-action-notify-form');
+        if (!panel) return;
+        if (typeof forceState === 'boolean') {
+            panel.classList.toggle('hidden', !forceState);
+        } else {
+            panel.classList.toggle('hidden');
+        }
+    }
+
+    function fillDrawerActionTemplate(title, note) {
+        const t = document.getElementById('drawer-action-title');
+        const n = document.getElementById('drawer-action-note');
+        if (t) t.value = title;
+        if (n) n.value = note;
+    }
 
     function openReportDrawer(reportId, useOldInputs) {
         const data = jageDrawerReports[reportId];
@@ -530,6 +592,11 @@
         const form = document.getElementById('drawer-verify-form');
 
         form.action = data.update_url;
+        const actionNotifyForm = document.getElementById('drawer-action-notify-form');
+        if (actionNotifyForm) {
+            actionNotifyForm.action = data.action_notify_url || '';
+            actionNotifyForm.classList.add('hidden');
+        }
         document.getElementById('drawer-hidden-report-id').value = data.id;
 
         const initialChars = (data.reporter_name || 'W').trim().substring(0, 2).toUpperCase() || 'W';

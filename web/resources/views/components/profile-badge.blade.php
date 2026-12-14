@@ -5,25 +5,23 @@
     $profileUnreadNotifCount = $unreadNotifCount ?? auth()->user()->unreadNotifications()->count();
     $notifActive = request()->routeIs('notifications.*');
 
-    $notifBtnClass = $isBpbd
-        ? ($notifActive ? 'bg-[#FEF6E7] border-[#DA6D09] text-[#062540]' : 'bg-white hover:bg-[#FEF6E7] border-[#D4E1EA] text-[#062540]')
-        : ($notifActive ? 'bg-[#FFF3E8] border-[#F26513] text-[#EA580C]' : 'bg-[#F8F9FB] hover:bg-[#FFF7F2] border-[#E5E9F0] hover:border-[#FDBA74]/80 text-[#162A45]');
+    $notifBtnClass = $notifActive
+        ? 'bg-[#FFF3E8] border-[#F26513] text-[#EA580C]'
+        : 'bg-[#F8F9FB] hover:bg-[#FFF7F2] border-[#E5E9F0] hover:border-[#FDBA74]/80 text-[#162A45]';
 
-    $triggerBtnClass = $isBpbd
-        ? 'bg-white hover:bg-[#FEF6E7]/70 border border-[#D4E1EA]'
-        : 'bg-[#F8F9FB] hover:bg-[#FFF7F2] border border-[#E5E9F0] hover:border-[#FDBA74]/80';
+    $triggerBtnClass = 'bg-[#F8F9FB] hover:bg-[#FFF7F2] border border-[#E5E9F0] hover:border-[#FDBA74]/80';
 
     $avatarCls = $isBpbd
-        ? 'bg-[#154466] text-white'
+        ? 'bg-[#162A45] text-white ring-1 ring-[#F26513]/60'
         : ($isOp ? 'bg-[#1D3557] text-white' : 'bg-[#F26513] text-white');
 
-    $nameCls = $isBpbd ? 'text-[#062540]' : 'text-[#162A45]';
-    $subCls = $isBpbd ? 'text-[#587A91]' : 'text-[#5A6B82]';
-    $dropdownBorderCls = $isBpbd ? 'border-[#D4E1EA]' : 'border-[#E5E9F0]';
-    $dropdownHeaderCls = $isBpbd ? 'border-[#D4E1EA] bg-[#FEF6E7]/60' : 'border-[#E5E9F0] bg-[#F8F9FB]';
+    $nameCls = 'text-[#162A45]';
+    $subCls = $isBpbd ? 'text-[#EA580C]' : 'text-[#5A6B82]';
+    $dropdownBorderCls = 'border-[#E5E9F0]';
+    $dropdownHeaderCls = 'border-[#E5E9F0] bg-[#F8F9FB]';
 
     $roleTagCls = $isBpbd
-        ? 'bg-[#FEF6E7] text-[#062540] border border-[#F0A315]/45'
+        ? 'bg-[#162A45] text-[#FDBA74] border border-[#162A45]'
         : ($isOp ? 'bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC]' : 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70');
 @endphp
 <div class="{{ !empty($mobileHeader) ? 'inline-flex' : 'hidden md:inline-flex' }} items-center gap-2 shrink-0">

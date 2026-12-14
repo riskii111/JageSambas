@@ -11,6 +11,7 @@ use App\Models\SusceptibilityModel;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\Village;
+use App\Notifications\BpbdBroadcastNotification;
 use App\Notifications\FloodReportStatusChangedNotification;
 use App\Notifications\VillageAlertEscalatedNotification;
 use App\Services\BigTideService;
@@ -857,6 +858,80 @@ class BpbdAdminController extends Controller
         }
 
         return [];
+    }
+
+    /**
+     * Kirim notifikasi / peringatan dini manual oleh Admin BPBD.
+     */
+    public function broadcastNotification(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'severity' => ['required', Rule::in(['info', 'waspada', 'siaga', 'awas'])],
+            'target_scope' => ['required', Rule::in(['all', 'operators', 'district', 'village'])],
+            'district_id' => ['nullable', 'integer', 'exists:districts,id', 'required_if:target_scope,district'],
+            'village_id' => ['nullable', 'integer', 'exists:villages,id', 'required_if:target_scope,village'],
+            'title' => ['required', 'string', 'min:4', 'max:140'],
+            'message' => ['required', 'string', 'min:8', 'max:1000'],
+            'action_url' => ['nullable', 'string', Rule::in(['', '/', '/posko-evakuasi', '/panduan-siaga'])],
+        ]);
+
+        $scope = $validated['target_scope'];
+        $targetLabel = 'Seluruh Pengguna Aktif';
+        $actionUrl = ! empty($validated['action_url']) ? $validated['action_url'] : null;
+
+        $recipientQuery = User::where('is_active', true);
+
+        if ($scope === 'operators') {
+            $recipientQuery->where('role', User::ROLE_OPERATOR_DESA);
+            $targetLabel = 'Seluruh Operator Desa';
+        } elseif ($scope === 'district') {
+            $district = District::findOrFail((int) $validated['district_id']);
+            $villageIds = Village::where('district_id', $district->id)->pluck('id');
+            $recipientQuery->where(function ($q) use ($villageIds) {
+                $q->whereIn('village_id', $villageIds)
+                    ->orWhere('role', User::ROLE_ADMIN_BPBD);
+            });
+            $targetLabel = 'Kec. ' . $district->name;
+        } elseif ($scope === 'village') {
+            $village = Village::with('district')->findOrFail((int) $validated['village_id']);
+            $recipientQuery->where(function ($q) use ($village) {
+                $q->where('village_id', $village->id)
+                    ->orWhere('role', User::ROLE_ADMIN_BPBD);
+            });
+            $targetLabel = 'Desa ' . $village->name . ($village->district ? ' (Kec. ' . $village->district->name . ')' : '');
+            $actionUrl = $actionUrl ?: route('public.map', ['village_id' => $village->id], false);
+        }
+
+        $recipients = $recipientQuery->get();
+
+        if ($recipients->isNotEmpty()) {
+            Notification::send($recipients, new BpbdBroadcastNotification(
+                severity: $validated['severity'],
+                title: trim($validated['title']),
+                message: trim($validated['message']),
+                senderName: $request->user()->name,
+                targetLabel: $targetLabel,
+                actionUrl: $actionUrl,
+            ));
+        }
+
+        AuditLog::record(
+            $request->user()->id,
+            'bpbd_broadcast_notification',
+            "Kirim notifikasi BPBD [{$validated['severity']}] ke {$targetLabel} ({$recipients->count()} penerima): {$validated['title']}",
+            null,
+            [
+                'severity' => $validated['severity'],
+                'target_scope' => $scope,
+                'target_label' => $targetLabel,
+                'recipients_count' => $recipients->count(),
+                'title' => trim($validated['title']),
+            ]
+        );
+
+        return redirect()
+            ->route('notifications.index')
+            ->with('success', "Notifikasi \"{$validated['title']}\" berhasil dikirim ke {$recipients->count()} akun ({$targetLabel}).");
     }
 
     private function sanitizeCsvCell(?string $value): string

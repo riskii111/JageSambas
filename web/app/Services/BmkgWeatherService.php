@@ -3,11 +3,14 @@
 namespace App\Services;
 
 use App\Models\District;
+use App\Models\User;
 use App\Models\Village;
 use App\Models\WeatherObservation;
+use App\Notifications\BmkgEarlyWarningNotification;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 
 class BmkgWeatherService
 {
@@ -524,6 +527,67 @@ class BmkgWeatherService
                 ];
             }
         });
+    }
+
+    /**
+     * Kirim peringatan dini otomatis saat curah hujan BMKG melampaui ambang Renkon BPBD
+     * (>= 50 mm Waspada, >= 101 mm Siaga, > 150 mm Awas) dengan deduplikasi 6 jam per desa & level.
+     */
+    public function dispatchEarlyWarningNotifications(): int
+    {
+        $cutoff = now()->subHours(6);
+        $heavyRows = WeatherObservation::with('village.district')
+            ->where('fetched_at', '>=', $cutoff)
+            ->where('rainfall_mm', '>=', 50)
+            ->orderByDesc('rainfall_mm')
+            ->get()
+            ->unique('village_id');
+
+        if ($heavyRows->isEmpty()) {
+            return 0;
+        }
+
+        $bpbdAdmins = User::where('role', User::ROLE_ADMIN_BPBD)
+            ->where('is_active', true)
+            ->get();
+
+        $sentVillages = 0;
+
+        foreach ($heavyRows as $obs) {
+            $village = $obs->village;
+            if (! $village) {
+                continue;
+            }
+
+            $rain = (float) $obs->rainfall_mm;
+            $level = $rain > 150 ? 'awas' : ($rain >= 101 ? 'siaga' : 'waspada');
+            $dedupKey = "bmkg_early_warn_sent_{$village->id}_{$level}";
+
+            if (! Cache::add($dedupKey, true, now()->addHours(6))) {
+                continue;
+            }
+
+            $localUsers = User::where('is_active', true)
+                ->where('village_id', $village->id)
+                ->whereIn('role', [User::ROLE_OPERATOR_DESA, User::ROLE_WARGA])
+                ->get();
+
+            $recipients = $bpbdAdmins->merge($localUsers)->unique('id');
+            if ($recipients->isEmpty()) {
+                continue;
+            }
+
+            Notification::send($recipients, new BmkgEarlyWarningNotification(
+                village: $village,
+                severity: $level,
+                rainfallMm: $rain,
+                weatherCondition: self::friendlyConditionLabel($obs->weather_condition),
+            ));
+
+            $sentVillages++;
+        }
+
+        return $sentVillages;
     }
 
     public static function flushWeatherCaches(): void

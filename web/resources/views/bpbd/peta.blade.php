@@ -20,19 +20,19 @@
 @endpush
 
 @section('content')
-<div class="space-y-5 w-full pb-14 md:pb-16">
+<div class="space-y-5 w-full">
 
     <!-- 1. TOP HEADER BAR: KONSISTEN DENGAN IDENTITAS VISUAL JAGESAMBAS -->
-    <header class="bg-white border border-[#D4E1EA] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
+    <header class="bg-white border border-[#E5E9F0] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#062540] text-[#F0A315] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#154466]">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-8 h-8 rounded-xl bg-[#162A45] text-white flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#1D3557]/40">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                 </svg>
             </div>
             <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#062540] tracking-tight leading-tight">Peta Sebaran Multi-Layer Kabupaten Sambas</h1>
-                <p class="text-[10px] md:text-[11px] text-[#587A91] font-medium leading-none">Pemantauan geospasial real-time seluruh kecamatan, sebaran titik posko, dan laporan valid</p>
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight">Peta Sebaran Multi-Layer Kabupaten Sambas</h1>
+                <p class="text-[10px] md:text-[11px] text-[#5A6B82] font-medium leading-none">Pemantauan geospasial real-time seluruh kecamatan, sebaran titik posko, dan laporan valid</p>
             </div>
         </div>
 
@@ -41,50 +41,50 @@
 
     <!-- 2. RINGKASAN METRIK SEBARAN (4 KARTU) -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div class="bg-white border-l-4 border-l-[#062540] border border-[#D4E1EA] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-[#587A91]">Cakupan Kecamatan</p>
-            <p class="text-2xl font-black text-[#062540] mt-1">{{ $districts->count() }} Kecamatan</p>
-            <p class="text-[10px] text-[#587A91] mt-0.5">Kabupaten Sambas, Kalimantan Barat</p>
+        <div class="bg-white border-l-4 border-l-[#162A45] border border-[#E5E9F0] rounded-2xl p-4 shadow-xs">
+            <p class="text-xs font-bold text-[#5A6B82]">Cakupan Kecamatan</p>
+            <p class="text-2xl font-black text-[#162A45] mt-1">{{ $districts->count() }} Kecamatan</p>
+            <p class="text-[10px] text-[#5A6B82] mt-0.5">Kabupaten Sambas, Kalimantan Barat</p>
         </div>
-        <div class="bg-white border-l-4 border-l-[#154466] border border-[#D4E1EA] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-[#587A91]">Laporan Terverifikasi</p>
-            <p class="text-2xl font-black text-[#154466] mt-1">{{ $verifiedReports }} Laporan</p>
-            <p class="text-[10px] text-[#587A91] mt-0.5">Dari total {{ $totalReports }} laporan masyarakat</p>
+        <div class="bg-white border-l-4 border-l-[#162A45] border border-[#E5E9F0] rounded-2xl p-4 shadow-xs">
+            <p class="text-xs font-bold text-[#5A6B82]">Laporan Terverifikasi</p>
+            <p class="text-2xl font-black text-[#1D3557] mt-1">{{ $verifiedReports }} Laporan</p>
+            <p class="text-[10px] text-[#5A6B82] mt-0.5">Dari total {{ $totalReports }} laporan masyarakat</p>
         </div>
-        <div class="bg-white border-l-4 border-l-[#216083] border border-[#D4E1EA] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-[#587A91]">Titik Posko Evakuasi</p>
-            <p class="text-2xl font-black text-[#062540] mt-1">{{ $totalPosts }} Posko</p>
-            <p class="text-[10px] text-[#587A91] mt-0.5">Tersebar di wilayah siaga</p>
+        <div class="bg-white border-l-4 border-l-[#F26513] border border-[#E5E9F0] rounded-2xl p-4 shadow-xs">
+            <p class="text-xs font-bold text-[#5A6B82]">Titik Posko Evakuasi</p>
+            <p class="text-2xl font-black text-[#162A45] mt-1">{{ $totalPosts }} Posko</p>
+            <p class="text-[10px] text-[#5A6B82] mt-0.5">Tersebar di wilayah siaga</p>
         </div>
-        <div class="bg-white border-l-4 border-l-[#DA6D09] border border-[#D4E1EA] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-[#587A91]">Model Spasial Aktif</p>
-            <p class="text-sm sm:text-base font-black text-[#DA6D09] mt-1 break-words leading-snug">{{ $publishedModel?->version ?? 'RF-v1.2 (Random Forest)' }}</p>
-            <p class="text-[10px] text-[#587A91] mt-0.5">Klasifikasi kerawanan desa</p>
+        <div class="bg-white border-l-4 border-l-amber-500 border border-[#E5E9F0] rounded-2xl p-4 shadow-xs">
+            <p class="text-xs font-bold text-[#5A6B82]">Model Spasial Aktif</p>
+            <p class="text-lg font-black text-amber-700 mt-1 truncate">{{ $publishedModel?->version ?? 'RF-v1.2 (Random Forest)' }}</p>
+            <p class="text-[10px] text-[#5A6B82] mt-0.5">Klasifikasi kerawanan desa</p>
         </div>
     </div>
 
     <!-- 3. TATA LETAK 2 KOLOM (grid-cols-12, gap-6) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- KOLOM KIRI (lg:col-span-8): PETA KABUPATEN -->
-        <div class="lg:col-span-8 bg-white border border-[#D4E1EA] rounded-3xl p-4 shadow-xs space-y-3">
+        <div class="lg:col-span-8 bg-white border border-[#E5E9F0] rounded-3xl p-4 shadow-xs space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#DA6D09] animate-ping"></span>
-                    <h2 class="text-sm font-extrabold text-[#062540]">Peta Spasial Kabupaten Sambas</h2>
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#1D3557] animate-ping"></span>
+                    <h2 class="text-sm font-extrabold text-[#162A45]">Peta Spasial Kabupaten Sambas</h2>
                 </div>
-                <div class="w-full sm:w-auto flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <div class="inline-flex rounded-xl border border-[#D4E1EA] bg-[#F4F7FA] p-0.5 font-bold">
+                <div class="w-full sm:w-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 sm:flex-wrap sm:overflow-visible [&>*]:shrink-0 text-[11px]">
+                    <div class="inline-flex rounded-xl border border-[#E5E9F0] bg-[#F8F9FB] p-0.5 font-bold">
                         <button type="button" data-bpbd-basemap="osm" onclick="setBpbdBasemap('osm')"
-                                class="bpbd-basemap-btn px-2 py-0.5 rounded-lg bg-[#062540] text-white cursor-pointer transition-colors">
+                                class="bpbd-basemap-btn px-2 py-0.5 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
                             Default
                         </button>
                         <button type="button" data-bpbd-basemap="satelit" onclick="setBpbdBasemap('satelit')"
-                                class="bpbd-basemap-btn px-2 py-0.5 rounded-lg text-[#062540] hover:bg-[#EAF1F6] cursor-pointer transition-colors">
+                                class="bpbd-basemap-btn px-2 py-0.5 rounded-lg text-[#162A45] hover:bg-[#F5F7FA] cursor-pointer transition-colors">
                             Satelit
                         </button>
                     </div>
                     <button type="button" id="btn-bpbd-villages" onclick="toggleBpbdVillages()"
-                            class="px-2.5 py-1 rounded-xl font-bold border border-[#062540]/30 bg-[#062540] text-white hover:bg-[#154466] transition-colors cursor-pointer">
+                            class="px-2.5 py-1 rounded-xl font-bold border border-[#162A45]/30 bg-[#162A45] text-white hover:bg-[#1D3557] transition-colors cursor-pointer">
                         Desa Banjir
                     </button>
                     <button type="button" id="btn-bpbd-floods" onclick="toggleBpbdFloods()"
@@ -101,40 +101,40 @@
                                 data-jage-dropdown-trigger
                                 aria-expanded="false"
                                 onclick="jageToggleDropdown('bpbd-analysis-menu', this)"
-                                class="px-2.5 py-1 rounded-xl font-bold border border-[#D4E1EA] bg-[#F4F7FA] text-[#062540] hover:bg-[#EAF1F6] transition-colors cursor-pointer inline-flex items-center gap-1">
+                                class="px-2.5 py-1 rounded-xl font-bold border border-[#E5E9F0] bg-[#F8F9FB] text-[#162A45] hover:bg-[#F5F7FA] transition-colors cursor-pointer inline-flex items-center gap-1">
                             <span id="bpbd-analysis-label">Layer Analisis</span>
                             <span>▾</span>
                         </button>
                         <div id="bpbd-analysis-menu"
                              data-jage-dropdown-menu
-                             class="hidden absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-60 rounded-2xl bg-white border border-[#D4E1EA] shadow-xl p-2.5 z-30 space-y-2">
+                             class="hidden absolute right-0 mt-1.5 w-60 rounded-2xl bg-white border border-[#E5E9F0] shadow-xl p-2.5 z-30 space-y-2">
                             <div class="space-y-1">
-                                <p class="text-[10px] font-bold uppercase tracking-wider text-[#587A91] px-1">Overlay Tematik</p>
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-[#5A6B82] px-1">Overlay Tematik</p>
                                 <div class="grid grid-cols-1 gap-1">
                                     <button type="button" data-bpbd-thematic="raster" onclick="setBpbdThematicLayer('raster')"
-                                            class="bpbd-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#062540] hover:bg-[#EAF1F6] cursor-pointer transition-colors">
+                                            class="bpbd-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#162A45] hover:bg-[#F5F7FA] cursor-pointer transition-colors">
                                         Raster ML
                                     </button>
                                     <button type="button" data-bpbd-thematic="krb" onclick="setBpbdThematicLayer('krb')"
-                                            class="bpbd-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#062540] hover:bg-[#EAF1F6] cursor-pointer transition-colors">
+                                            class="bpbd-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#162A45] hover:bg-[#F5F7FA] cursor-pointer transition-colors">
                                         KRB BPBD
                                     </button>
                                     <button type="button" data-bpbd-thematic="history" onclick="setBpbdThematicLayer('history')"
                                             title="Riwayat Banjir 2017–Sekarang (Arsip BPBD 2017–2025 + Kejadian Terverifikasi JageSambas)"
-                                            class="bpbd-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#062540] hover:bg-[#EAF1F6] cursor-pointer transition-colors">
+                                            class="bpbd-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#162A45] hover:bg-[#F5F7FA] cursor-pointer transition-colors">
                                         Riwayat Banjir
                                     </button>
                                 </div>
                             </div>
-                            <div class="border-t border-[#EAF1F6] pt-2 space-y-1">
-                                <p class="text-[10px] font-bold uppercase tracking-wider text-[#587A91] px-1">Layer Pendukung</p>
+                            <div class="border-t border-[#F5F7FA] pt-2 space-y-1">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-[#5A6B82] px-1">Layer Pendukung</p>
                                 <div class="flex flex-wrap gap-1.5 pt-0.5">
                                     <button type="button" id="btn-bpbd-river" onclick="toggleBpbdRiver()"
-                                            class="px-2.5 py-1 rounded-xl font-bold border border-[#D4E1EA] bg-[#F4F7FA] text-[#062540] hover:bg-[#EAF1F6] transition-colors cursor-pointer">
+                                            class="px-2.5 py-1 rounded-xl font-bold border border-[#E5E9F0] bg-[#F8F9FB] text-[#162A45] hover:bg-[#F5F7FA] transition-colors cursor-pointer">
                                         Sungai
                                     </button>
                                     <button type="button" id="btn-bpbd-das" onclick="toggleBpbdDas()"
-                                            class="px-2.5 py-1 rounded-xl font-bold border border-[#D4E1EA] bg-[#F4F7FA] text-[#062540] hover:bg-[#EAF1F6] transition-colors cursor-pointer">
+                                            class="px-2.5 py-1 rounded-xl font-bold border border-[#E5E9F0] bg-[#F8F9FB] text-[#162A45] hover:bg-[#F5F7FA] transition-colors cursor-pointer">
                                         Layer DAS
                                     </button>
                                     @if(!empty($bwskHydrology['enabled']) && !empty($bwskHydrology['stations']))
@@ -151,22 +151,22 @@
             </div>
 
             <!-- Kontainer Peta MapLibre (Bersih Tanpa Overlay Teks) -->
-            <div class="relative w-full h-[52dvh] min-h-[340px] md:h-[480px] rounded-2xl overflow-hidden border border-[#D4E1EA] shadow-inner bg-[#F4F7FA]">
+            <div class="relative w-full h-[52dvh] min-h-[340px] md:h-[480px] rounded-2xl overflow-hidden border border-[#E5E9F0] shadow-inner bg-[#F8F9FB]">
                 <div id="bpbd-map" class="w-full h-full"></div>
                 <!-- Tombol GPS Lokasi Saya (Real-Time) -->
                 <div class="absolute top-3 right-3 z-10 flex flex-col items-end pointer-events-auto">
                     <button type="button"
                             id="btn-bpbd-gps-locate"
                             onclick="bpbdGpsLocate()"
-                            class="w-10 h-10 bg-white hover:bg-[#EAF1F6] text-[#062540] border border-[#D4E1EA] rounded-xl shadow-md flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer group outline-none"
+                            class="w-10 h-10 bg-white hover:bg-[#F5F7FA] text-[#162A45] border border-[#E5E9F0] rounded-xl shadow-md flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer group outline-none"
                             title="Deteksi Lokasi Saya (GPS Real-Time)">
-                        <svg class="w-5 h-5 text-[#154466] group-hover:text-[#062540] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5 text-[#1D3557] group-hover:text-[#162A45] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>
                         </svg>
                     </button>
                 </div>
                 <!-- Banner Status GPS Real-Time BPBD -->
-                <div id="bpbd-gps-banner" class="hidden absolute top-3 left-3 max-w-sm bg-white/95 backdrop-blur-md border border-[#154466]/40 rounded-2xl px-3 py-2 shadow-md z-10 text-[11px] text-[#062540] flex items-center gap-2">
+                <div id="bpbd-gps-banner" class="hidden absolute top-3 left-3 max-w-sm bg-white/95 backdrop-blur-md border border-[#1D3557]/40 rounded-2xl px-3 py-2 shadow-md z-10 text-[11px] text-[#162A45] flex items-center gap-2">
                     <span id="bpbd-gps-banner-text" class="flex-1 leading-snug font-semibold"></span>
                     <button type="button" id="btn-bpbd-gps-watch" onclick="bpbdGpsToggleWatch()"
                             class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800 text-[10px] font-bold shrink-0 cursor-pointer transition-colors">
@@ -177,19 +177,19 @@
             </div>
 
             <!-- Keterangan & Legenda Peta (Di Bawah Peta) -->
-            <div class="bg-[#F4F7FA] border border-[#D4E1EA] rounded-2xl px-3.5 py-2.5 space-y-2 text-xs">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#D4E1EA]/70">
-                    <span class="inline-flex items-center gap-1.5 font-bold text-[#062540]">
-                        <svg class="w-3.5 h-3.5 text-[#154466] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-[#F8F9FB] border border-[#E5E9F0]/80 rounded-2xl px-3.5 py-2.5 space-y-2 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#E5E9F0]/50">
+                    <span class="inline-flex items-center gap-1.5 font-bold text-[#162A45]">
+                        <svg class="w-3.5 h-3.5 text-[#1D3557] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                         </svg>
                         <span>Legenda &amp; Cakupan Wilayah Kabupaten Sambas</span>
                     </span>
-                    <a href="{{ route('public.map') }}" target="_blank" class="text-[#216083] hover:text-[#062540] font-bold hover:underline">
+                    <a href="{{ route('public.map') }}" target="_blank" class="text-[#1D3557] hover:text-[#162A45] font-bold hover:underline">
                         Buka Versi Publik &rarr;
                     </a>
                 </div>
-                <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[#062540] font-semibold">
+                <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[#162A45] font-semibold">
                     <span class="flex items-center gap-1.5" title="Penanda desa terdampak banjir BPBD 2017–2025">
                         Pin Desa Banjir (<span id="bpbd-legend-flood-villages">124</span>):
                         <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
@@ -210,14 +210,14 @@
                             Pos Duga Air ({{ count($bwskHydrology['stations']) }})
                         </span>
                     @endif
-                    <span id="bpbd-legend-scale" class="flex items-center gap-2 text-[11px] text-[#587A91]">
+                    <span id="bpbd-legend-scale" class="flex items-center gap-2 text-[11px] text-[#5A6B82]">
                         <span>Layer kerawanan nonaktif</span>
                     </span>
                 </div>
-                <p id="bpbd-legend-note" class="text-[10px] text-[#587A91]">
+                <p id="bpbd-legend-note" class="text-[10px] text-[#5A6B82]">
                     Aktifkan Raster ML, KRB BPBD, atau Riwayat Banjir lewat menu Layer Analisis ▾. Klik titik atau poligon desa untuk memeriksa detail.
                 </p>
-                <p class="text-[10px] font-medium text-[#587A91] border-t border-[#D4E1EA]/70 pt-1">
+                <p class="text-[10px] font-medium text-[#5A6B82] border-t border-[#E5E9F0]/50 pt-1">
                     @if(!empty($publishedModel))
                         Model ML Aktif: {{ $publishedModel->version }} (AUC {{ $publishedModel->metrics_json['auc_roc'] ?? '0.814' }})
                     @else
@@ -231,13 +231,13 @@
         <!-- KOLOM KANAN (lg:col-span-4): DAFTAR KECAMATAN & JENDELA PENGENDALIAN -->
         <div class="lg:col-span-4 space-y-4 lg:sticky lg:top-4">
             <!-- Jendela Kecamatan & Titik Pantau -->
-            <div class="bg-white border border-[#D4E1EA] rounded-3xl p-5 shadow-xs space-y-3.5">
-                <div class="pb-2 border-b border-[#EAF1F6] flex items-center justify-between">
+            <div class="bg-white border border-[#E5E9F0] rounded-3xl p-5 shadow-xs space-y-3.5">
+                <div class="pb-2 border-b border-[#F5F7FA] flex items-center justify-between">
                     <div>
-                        <h3 class="text-sm font-extrabold text-[#062540]">Daftar Wilayah Kecamatan</h3>
-                        <p class="text-[11px] text-[#587A91]">Cari desa di Kab. Sambas untuk fokus peta</p>
+                        <h3 class="text-sm font-extrabold text-[#162A45]">Daftar Wilayah Kecamatan</h3>
+                        <p class="text-[11px] text-[#5A6B82]">Cari desa di Kab. Sambas untuk fokus peta</p>
                     </div>
-                    <span class="px-2 py-0.5 rounded-full bg-[#FEF6E7] text-[#062540] border border-[#F0A315]/40 text-xs font-bold">{{ $districts->count() }} Wilayah</span>
+                    <span class="text-xs font-bold text-[#5A6B82]">{{ $districts->count() }} Wilayah</span>
                 </div>
 
                 @include('components.village-search', [
@@ -251,7 +251,7 @@
                     'placeholder' => 'Cari desa di Kab. Sambas...',
                 ])
 
-                <div class="space-y-2 max-h-[340px] overflow-y-auto pr-1">
+                <div class="space-y-2 max-h-[340px] overflow-y-auto pr-2">
                     @foreach($districts as $district)
                         @php
                             $firstV = $district->villages->first();
@@ -260,25 +260,25 @@
                         @endphp
                         <button type="button"
                                 onclick="focusBpbdDistrict({{ $district->id }}, {{ $distLat !== null ? (float) $distLat : 'null' }}, {{ $distLng !== null ? (float) $distLng : 'null' }})"
-                                class="w-full text-left p-3 rounded-2xl border border-[#D4E1EA] bg-[#F4F7FA] hover:border-[#216083] hover:bg-white transition-all space-y-1 cursor-pointer">
+                                class="w-full text-left p-3 rounded-2xl border border-[#E5E9F0]/80 bg-[#F8F9FB] hover:border-[#FDBA74]/60 hover:bg-white transition-all space-y-1 cursor-pointer">
                             <div class="flex items-center justify-between">
-                                <h4 class="text-xs font-extrabold text-[#062540]">Kec. {{ $district->name }}</h4>
-                                <span class="text-[10px] font-bold text-[#154466]">{{ $district->villages->count() }} Desa</span>
+                                <h4 class="text-xs font-extrabold text-[#162A45]">Kec. {{ $district->name }}</h4>
+                                <span class="text-[10px] font-bold text-[#1D3557]">{{ $district->villages->count() }} Desa</span>
                             </div>
-                            <p class="text-[10px] text-[#587A91]">Desa: {{ $district->villages->pluck('name')->take(3)->implode(', ') }}...</p>
+                            <p class="text-[10px] text-[#5A6B82]">Desa: {{ $district->villages->pluck('name')->take(3)->implode(', ') }}...</p>
                         </button>
                     @endforeach
                 </div>
             </div>
 
             <!-- Tautan Tindakan Admin Cepat -->
-            <div class="bg-white border border-[#D4E1EA] rounded-3xl p-4 shadow-xs space-y-2">
-                <p class="text-xs font-extrabold text-[#062540]">Aksi Cepat Pengendalian</p>
+            <div class="bg-white border border-[#E5E9F0] rounded-3xl p-4 shadow-xs space-y-2">
+                <p class="text-xs font-extrabold text-[#162A45]">Aksi Cepat Pengendalian</p>
                 <div class="grid grid-cols-2 gap-2 text-xs">
-                    <a href="{{ route('bpbd.laporan') }}" class="p-2.5 rounded-xl bg-[#EAF1F6] hover:bg-[#154466] text-[#062540] hover:text-white border border-[#D4E1EA] font-bold text-center transition-all">
+                    <a href="{{ route('bpbd.laporan') }}" class="p-2.5 rounded-xl bg-[#F5F7FA] hover:bg-[#1D3557] text-[#162A45] hover:text-white border border-[#E5E9F0] font-bold text-center transition-all">
                         Rekap Laporan
                     </a>
-                    <a href="{{ route('bpbd.posko') }}" class="p-2.5 rounded-xl bg-[#EAF1F6] hover:bg-[#154466] text-[#062540] hover:text-white border border-[#D4E1EA] font-bold text-center transition-all">
+                    <a href="{{ route('bpbd.posko') }}" class="p-2.5 rounded-xl bg-[#F5F7FA] hover:bg-[#1D3557] text-[#162A45] hover:text-white border border-[#E5E9F0] font-bold text-center transition-all">
                         Kelola Posko
                     </a>
                 </div>
@@ -308,8 +308,8 @@
         bpbdFocusPopup = new maplibregl.Popup({ offset: 14 })
             .setLngLat([village.lng, village.lat])
             .setHTML(`
-                <p class="font-extrabold text-xs text-[#062540]">Desa ${village.name}</p>
-                <p class="text-[10px] text-[#587A91]">Pusat Desa · Kec. ${village.district || '-'} · Kab. Sambas</p>
+                <p class="font-extrabold text-xs text-[#162A45]">Desa ${village.name}</p>
+                <p class="text-[10px] text-[#5A6B82]">Pusat Desa · Kec. ${village.district || '-'} · Kab. Sambas</p>
             `)
             .addTo(bpbdMapInstance);
     }
@@ -349,7 +349,7 @@
             btnWatchId: 'btn-bpbd-gps-watch',
             bannerId: 'bpbd-gps-banner',
             bannerTextId: 'bpbd-gps-banner-text',
-            accentColor: '#154466'
+            accentColor: '#1D3557'
         });
         window.bpbdGpsLocate = () => bpbdGps.locateOnce();
         window.bpbdGpsToggleWatch = () => bpbdGps.toggleWatch();
@@ -407,12 +407,12 @@
             if (supportCount > 0) parts.push(`+${supportCount}`);
             const hasAny = parts.length > 0;
             lbl.textContent = hasAny ? `Layer Analisis · ${parts.join(' ')}` : 'Layer Analisis';
-            btn.classList.toggle('bg-[#154466]', hasAny);
+            btn.classList.toggle('bg-[#1D3557]', hasAny);
             btn.classList.toggle('text-white', hasAny);
-            btn.classList.toggle('border-[#154466]', hasAny);
-            btn.classList.toggle('bg-[#F4F7FA]', !hasAny);
-            btn.classList.toggle('text-[#062540]', !hasAny);
-            btn.classList.toggle('border-[#D4E1EA]', !hasAny);
+            btn.classList.toggle('border-[#1D3557]', hasAny);
+            btn.classList.toggle('bg-[#F8F9FB]', !hasAny);
+            btn.classList.toggle('text-[#162A45]', !hasAny);
+            btn.classList.toggle('border-[#E5E9F0]', !hasAny);
         }
 
         const escMapHtml = (s) => String(s ?? '')
@@ -435,9 +435,9 @@
             btn.classList.toggle(activeBg, isActive);
             btn.classList.toggle(activeBorder, isActive);
             btn.classList.toggle('text-white', isActive);
-            btn.classList.toggle('bg-[#F4F7FA]', !isActive);
-            btn.classList.toggle('text-[#062540]', !isActive);
-            btn.classList.toggle('border-[#D4E1EA]', !isActive);
+            btn.classList.toggle('bg-[#F8F9FB]', !isActive);
+            btn.classList.toggle('text-[#162A45]', !isActive);
+            btn.classList.toggle('border-[#E5E9F0]', !isActive);
         }
 
         window.setBpbdBasemap = function (mode) {
@@ -449,10 +449,9 @@
             });
             document.querySelectorAll('.bpbd-basemap-btn').forEach(btn => {
                 const active = btn.dataset.bpbdBasemap === mode;
-                btn.classList.toggle('bg-[#062540]', active);
+                btn.classList.toggle('bg-[#162A45]', active);
                 btn.classList.toggle('text-white', active);
-                btn.classList.toggle('text-[#062540]', !active);
-                btn.classList.toggle('hover:bg-[#EAF1F6]', !active);
+                btn.classList.toggle('text-[#162A45]', !active);
             });
         };
 
@@ -473,10 +472,9 @@
 
             document.querySelectorAll('.bpbd-thematic-btn').forEach(btn => {
                 const active = btn.dataset.bpbdThematic === nextMode;
-                btn.classList.toggle('bg-[#154466]', active);
+                btn.classList.toggle('bg-[#1D3557]', active);
                 btn.classList.toggle('text-white', active);
-                btn.classList.toggle('text-[#062540]', !active);
-                btn.classList.toggle('hover:bg-[#EAF1F6]', !active);
+                btn.classList.toggle('text-[#162A45]', !active);
             });
 
             updateBpbdAnalysisMenuLabel();
@@ -594,7 +592,7 @@
                     id: 'bpbd-batas-desa-hit',
                     type: 'fill',
                     source: 'bpbd-batas-desa',
-                    paint: { 'fill-color': '#062540', 'fill-opacity': 0.01 }
+                    paint: { 'fill-color': '#162A45', 'fill-opacity': 0.01 }
                 });
 
                 map.addLayer({
@@ -602,7 +600,7 @@
                     type: 'line',
                     source: 'bpbd-batas-desa',
                     layout: { visibility: 'none' },
-                    paint: { 'line-color': '#062540', 'line-width': 0.8, 'line-opacity': 0.28 }
+                    paint: { 'line-color': '#162A45', 'line-width': 0.8, 'line-opacity': 0.28 }
                 });
 
                 map.addLayer({
@@ -620,7 +618,7 @@
                     source: 'bpbd-batas-desa',
                     filter: ['==', ['get', 'code_adm4'], ''],
                     layout: { 'line-join': 'round', 'line-cap': 'round' },
-                    paint: { 'line-color': '#154466', 'line-width': 3.0, 'line-opacity': 1 }
+                    paint: { 'line-color': '#1D3557', 'line-width': 3.0, 'line-opacity': 1 }
                 });
 
                 map.on('mouseenter', 'bpbd-batas-desa-hit', () => { map.getCanvas().style.cursor = 'pointer'; });
@@ -653,8 +651,8 @@
                     const histSrc = histCount > 0 && p.flood_history_source ? `<div style="font-size:9.5px;color:#64748B;">${escMapHtml(p.flood_history_source)}</div>` : '';
                     const mlScore = p.susceptibility_score !== undefined && p.susceptibility_score !== null ? Number(p.susceptibility_score).toFixed(3) : '-';
                     const detailLink = vId
-                        ? `<a href="{{ route('bpbd.laporan') }}?village_id=${vId}" class="jage-pop-btn" style="background:#154466;color:#FFFFFF;">Laporan Desa &rarr;</a>
-                           <a href="/?village_id=${vId}" target="_blank" class="jage-pop-btn" style="background:#EAF1F6;color:#062540;border-color:#D4E1EA;">Peta Publik ↗</a>`
+                        ? `<a href="{{ route('bpbd.laporan') }}?village_id=${vId}" class="jage-pop-btn" style="background:#162A45;color:#FFFFFF;">Laporan Desa &rarr;</a>
+                           <a href="/?village_id=${vId}" target="_blank" class="jage-pop-btn" style="background:#F5F7FA;color:#162A45;border-color:#E5E9F0;">Peta Publik ↗</a>`
                         : '';
                     new maplibregl.Popup({ offset: 14 })
                         .setLngLat(e.lngLat)
@@ -749,7 +747,7 @@
                         const p = f.properties;
                         bpbdVillageHoverPopup
                             .setLngLat(f.geometry.coordinates)
-                            .setHTML(`<div style="font-size:11px;font-weight:700;color:#062540;">Desa ${escMapHtml(p.name)}<br><span style="font-weight:500;color:#64748B;">Kec. ${escMapHtml(p.district)} · ${window.jageFloodCategoryLabel(p.hist_count)}</span></div>`)
+                            .setHTML(`<div style="font-size:11px;font-weight:700;color:#162A45;">Desa ${escMapHtml(p.name)}<br><span style="font-weight:500;color:#64748B;">Kec. ${escMapHtml(p.district)} · ${window.jageFloodCategoryLabel(p.hist_count)}</span></div>`)
                             .addTo(map);
                     });
                     map.on('mouseleave', 'bpbd-village-points-circle', () => {
@@ -790,8 +788,8 @@
                                         </div>
                                     </div>
                                     <div class="jage-pop-actions">
-                                        <a href="{{ route('bpbd.laporan') }}?village_id=${p.id}" class="jage-pop-btn" style="background:#154466;color:#FFFFFF;">Laporan Desa &rarr;</a>
-                                        <a href="/?village_id=${p.id}" target="_blank" class="jage-pop-btn" style="background:#EAF1F6;color:#062540;border-color:#D4E1EA;">Peta Publik ↗</a>
+                                        <a href="{{ route('bpbd.laporan') }}?village_id=${p.id}" class="jage-pop-btn" style="background:#162A45;color:#FFFFFF;">Laporan Desa &rarr;</a>
+                                        <a href="/?village_id=${p.id}" target="_blank" class="jage-pop-btn" style="background:#F5F7FA;color:#162A45;border-color:#E5E9F0;">Peta Publik ↗</a>
                                         <a href="${gmDirUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">🗺️ Rute Maps ↗</a>
                                         <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">📍 Google Maps &amp; 360° ↗</a>
                                     </div>
@@ -811,7 +809,7 @@
             if (!bpbdMapInstance || !bpbdMapInstance.getLayer('bpbd-village-points-circle')) return;
             bpbdVillagesVisible = !bpbdVillagesVisible;
             bpbdMapInstance.setLayoutProperty('bpbd-village-points-circle', 'visibility', bpbdVillagesVisible ? 'visible' : 'none');
-            setBpbdBtnVisual('btn-bpbd-villages', bpbdVillagesVisible, 'bg-[#062540]', 'border-[#062540]/30');
+            setBpbdBtnVisual('btn-bpbd-villages', bpbdVillagesVisible, 'bg-[#162A45]', 'border-[#162A45]/30');
         };
 
         window.toggleBpbdFloods = function () {
@@ -953,7 +951,7 @@
                 .setLngLat([r.lng, r.lat])
                 .setPopup(new maplibregl.Popup({ offset: 16 }).setHTML(`
                     <div style="font-size:11.5px;line-height:1.45;">
-                        <strong style="color:#062540;">${escMapHtml(r.code)}</strong><br>
+                        <strong style="color:#162A45;">${escMapHtml(r.code)}</strong><br>
                         <span style="color:#9333EA;font-weight:700;">Banjir Terverifikasi · ${escMapHtml(r.water)}</span><br>
                         <span style="color:#475569;">Desa ${escMapHtml(r.village)}, Kec. ${escMapHtml(r.district)}</span><br>
                         <span style="color:#64748B;font-size:10px;">Waktu: ${escMapHtml(r.verified_at)}</span>
@@ -977,11 +975,11 @@
                 const pdaM = new maplibregl.Marker({ element: el })
                     .setLngLat([st.longitude, st.latitude])
                     .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(`
-                        <div style="font-size:11.5px;line-height:1.45;color:#062540;">
+                        <div style="font-size:11.5px;line-height:1.45;color:#162A45;">
                             <span style="display:inline-block;margin-bottom:2px;padding:1px 6px;border-radius:6px;background:#0D9488;color:#fff;font-size:10px;font-weight:700;">Pos Duga Air BWSK I</span><br>
                             <strong>${escMapHtml(st.name)}</strong> (${escMapHtml(st.station_code)})<br>
                             <span style="color:#64748B;">${escMapHtml(st.river)} · Zona ${escMapHtml(st.das_zone)}</span>
-                            <hr style="margin:4px 0;border-color:#EAF1F6;">
+                            <hr style="margin:4px 0;border-color:#F5F7FA;">
                             <div><strong>Periode:</strong> ${escMapHtml(st.observation_period || '-')}</div>
                             <div><strong>TMA Maks/Min:</strong> ${st.max_tma_cm ?? '-'} / ${st.min_tma_cm ?? '-'} cm</div>
                             <div><strong>Ambang:</strong> ${escMapHtml(thLine)}</div>

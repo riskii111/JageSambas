@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\Village;
 use App\Models\WeatherObservation;
 use App\Notifications\FloodReportStatusChangedNotification;
+use App\Notifications\OperatorFieldActionNotification;
 use App\Services\BigTideService;
 use App\Services\BmkgWeatherService;
 use App\Services\MapCacheService;
@@ -277,6 +278,70 @@ class VillageOperatorController extends Controller
         return redirect()
             ->route('desa.verifikasi')
             ->with('success', "Status laporan {$floodReport->report_code} berhasil diperbarui.");
+    }
+
+    /**
+     * Kirim notifikasi tindakan lapangan oleh Operator Desa terkait laporan warga.
+     */
+    public function sendActionNotification(Request $request, FloodReport $floodReport): RedirectResponse
+    {
+        $village = $this->operatorVillage($request);
+
+        if (! Gate::forUser($request->user())->allows('verify', $floodReport)) {
+            abort(403, 'Operator Desa hanya boleh mengirim notifikasi tindakan untuk laporan di wilayah tugasnya.');
+        }
+
+        $validated = $request->validate([
+            'action_title' => ['required', 'string', 'min:4', 'max:120'],
+            'action_note' => ['required', 'string', 'min:5', 'max:600'],
+            'escalate_bpbd' => ['nullable', 'boolean'],
+        ]);
+
+        $escalate = (bool) ($validated['escalate_bpbd'] ?? false);
+        $actionTitle = trim($validated['action_title']);
+        $actionNote = trim($validated['action_note']);
+
+        $floodReport->loadMissing(['reporter', 'village.district']);
+        $notification = new OperatorFieldActionNotification(
+            report: $floodReport,
+            actionTitle: $actionTitle,
+            actionNote: $actionNote,
+            operatorName: $request->user()->name,
+            escalatedToBpbd: $escalate,
+        );
+
+        $notifiedCount = 0;
+        if ($floodReport->reporter && $floodReport->reporter->is_active) {
+            $floodReport->reporter->notify($notification);
+            $notifiedCount++;
+        }
+
+        if ($escalate) {
+            $bpbdAdmins = User::where('role', User::ROLE_ADMIN_BPBD)
+                ->where('is_active', true)
+                ->get();
+            if ($bpbdAdmins->isNotEmpty()) {
+                Notification::send($bpbdAdmins, $notification);
+                $notifiedCount += $bpbdAdmins->count();
+            }
+        }
+
+        AuditLog::record(
+            $request->user()->id,
+            'operator_action_notification',
+            "Operator Desa {$village->name} mengirim notifikasi tindakan [{$actionTitle}] untuk {$floodReport->report_code}" . ($escalate ? ' (+ eskalasi BPBD)' : ''),
+            $floodReport,
+            [
+                'action_title' => $actionTitle,
+                'escalated_to_bpbd' => $escalate,
+                'notified_count' => $notifiedCount,
+            ]
+        );
+
+        return back()->with(
+            'success',
+            "Notifikasi tindakan \"{$actionTitle}\" untuk {$floodReport->report_code} terkirim ke pelapor" . ($escalate ? ' & Admin BPBD.' : '.')
+        );
     }
 
     public function poskoIndex(Request $request): View
