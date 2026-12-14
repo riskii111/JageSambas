@@ -395,32 +395,25 @@
 
                 <div class="border-t border-slate-100"></div>
 
-                <!-- 2. Koreksi Wilayah & Ringkasan AI -->
+                <!-- 2. Data Wilayah & Ringkasan AI (Hanya Baca — Diisi Pelapor) -->
                 <div class="space-y-3.5">
                     <div class="flex items-center justify-between gap-2">
                         <h3 class="text-xs font-extrabold text-[#1A1D2E]">Data Wilayah &amp; Tinggi Air</h3>
-                        <span class="text-[11px] text-slate-400">Sesuaikan bila perlu sebelum disimpan</span>
+                        <span class="text-[11px] text-slate-400">Data isian pelapor (hanya baca)</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label for="drawer-input-dusun" class="block text-xs font-semibold text-slate-600 mb-1">Dusun</label>
-                            <input type="text" id="drawer-input-dusun" name="dusun" value=""
-                                   class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs bg-slate-50/75 text-slate-800 focus:bg-white focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 outline-none transition">
+                        <div class="rounded-2xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-2.5">
+                            <span class="block text-[11px] font-semibold text-slate-500">Dusun</span>
+                            <p id="drawer-view-dusun" class="text-xs font-bold text-[#1A1D2E] mt-0.5 break-words">-</p>
                         </div>
-                        <div>
-                            <label for="drawer-input-rtrw" class="block text-xs font-semibold text-slate-600 mb-1">RT / RW</label>
-                            <input type="text" id="drawer-input-rtrw" name="rt_rw" value=""
-                                   class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs bg-slate-50/75 text-slate-800 focus:bg-white focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 outline-none transition">
+                        <div class="rounded-2xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-2.5">
+                            <span class="block text-[11px] font-semibold text-slate-500">RT / RW</span>
+                            <p id="drawer-view-rtrw" class="text-xs font-bold text-[#1A1D2E] mt-0.5 break-words">-</p>
                         </div>
-                        <div>
-                            <label for="drawer-select-water" class="block text-xs font-semibold text-slate-600 mb-1">Ketinggian Air</label>
-                            <select id="drawer-select-water" name="water_level"
-                                    class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs bg-slate-50/75 text-slate-800 focus:bg-white focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 outline-none transition">
-                                @foreach($waterLevels as $k => $lbl)
-                                    <option value="{{ $k }}">{{ $lbl }}</option>
-                                @endforeach
-                            </select>
+                        <div class="rounded-2xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-2.5">
+                            <span class="block text-[11px] font-semibold text-slate-500">Ketinggian Air</span>
+                            <p id="drawer-view-water" class="text-xs font-bold text-[#1A1D2E] mt-0.5 break-words">-</p>
                         </div>
                     </div>
 
@@ -596,9 +589,9 @@
         document.getElementById('drawer-gmaps-link').href = 'https://www.google.com/maps?q=' + encodeURIComponent(data.latitude + ',' + data.longitude);
 
         const applyOld = Boolean(useOldInputs && jageOldInputs && String(jageOldInputs.report_id) === String(data.id));
-        document.getElementById('drawer-input-dusun').value = applyOld && jageOldInputs.dusun !== null ? jageOldInputs.dusun : data.dusun;
-        document.getElementById('drawer-input-rtrw').value = applyOld && jageOldInputs.rt_rw !== null ? jageOldInputs.rt_rw : data.rt_rw;
-        document.getElementById('drawer-select-water').value = applyOld && jageOldInputs.water_level ? jageOldInputs.water_level : data.water_level;
+        document.getElementById('drawer-view-dusun').textContent = data.dusun || 'Belum diketahui';
+        document.getElementById('drawer-view-rtrw').textContent = data.rt_rw || 'Belum diketahui';
+        document.getElementById('drawer-view-water').textContent = data.water_label || '-';
         document.getElementById('drawer-verifier-note').value = applyOld && jageOldInputs.verifier_note !== null ? jageOldInputs.verifier_note : data.verifier_note;
 
         const targetStatus = applyOld && jageOldInputs.status ? jageOldInputs.status : data.status;

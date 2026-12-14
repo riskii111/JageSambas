@@ -217,9 +217,6 @@ class VillageOperatorController extends Controller
 
         $data = $request->validate([
             'status' => ['required', 'in:' . implode(',', array_keys(FloodReport::statusLabels()))],
-            'water_level' => ['nullable', 'in:' . implode(',', array_keys(FloodReport::waterLevelLabels()))],
-            'dusun' => ['nullable', 'string', 'max:120'],
-            'rt_rw' => ['nullable', 'string', 'max:40'],
             'verifier_note' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -227,18 +224,8 @@ class VillageOperatorController extends Controller
         $newStatus = $data['status'];
 
         DB::transaction(function () use ($request, $floodReport, $village, $data, $newStatus): void {
-            $aiJson = $floodReport->ai_extracted_json ?? [];
-            if (array_key_exists('dusun', $data)) {
-                $aiJson['dusun'] = $data['dusun'] ?: 'Belum diketahui';
-            }
-            if (array_key_exists('rt_rw', $data)) {
-                $aiJson['rt_rw'] = $data['rt_rw'] ?: 'Belum diketahui';
-            }
-
             $payload = [
                 'status' => $newStatus,
-                'water_level' => $data['water_level'] ?? $floodReport->water_level,
-                'ai_extracted_json' => $aiJson,
                 'verifier_note' => $data['verifier_note'] ?? null,
                 'verified_by' => $request->user()->id,
             ];
