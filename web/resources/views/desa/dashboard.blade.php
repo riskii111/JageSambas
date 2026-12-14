@@ -690,70 +690,13 @@
         </section>
     </div>
 
-    <!-- Modal Citra Satelit Awan Himawari-9 BMKG (Operator Desa) -->
-    <div id="desa-himawari-modal"
-         class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3 sm:p-5"
-         role="dialog"
-         aria-modal="true"
-         aria-labelledby="desa-himawari-modal-title"
-         onclick="if (event.target === this) closeDesaHimawariModal()">
-        <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
-            <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-slate-100 bg-slate-50">
-                <div class="min-w-0">
-                    <h3 id="desa-himawari-modal-title" class="text-sm font-extrabold text-[#1A1D2E] truncate">
-                        Citra Satelit Awan Himawari-9 · Kalbar
-                    </h3>
-                    <p class="text-[11px] text-slate-500 truncate">Sumber resmi BMKG (inderaja.bmkg.go.id)</p>
-                </div>
-                <button type="button"
-                        onclick="closeDesaHimawariModal()"
-                        class="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-[#1A1D2E] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                        aria-label="Tutup citra satelit">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-            <div class="p-4 sm:p-5 space-y-3 overflow-y-auto">
-                <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 flex items-center justify-center min-h-[260px]">
-                    <img id="desa-himawari-modal-img"
-                         src="https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_EH_Kalbar.png"
-                         alt="Citra Satelit Awan Himawari-9 Kalimantan Barat (BMKG)"
-                         loading="lazy"
-                         onload="document.getElementById('desa-himawari-modal-error')?.classList.add('hidden')"
-                         onerror="document.getElementById('desa-himawari-modal-error')?.classList.remove('hidden')"
-                         class="w-full max-h-[60vh] object-contain">
-                    <div id="desa-himawari-modal-error" class="hidden absolute inset-0 bg-slate-950/90 text-slate-200 p-6 flex flex-col items-center justify-center text-center gap-2">
-                        <p class="text-xs font-bold">Citra satelit BMKG sedang tidak dapat dimuat.</p>
-                        <p class="text-[11px] text-slate-400">Silakan muat ulang atau buka langsung melalui tautan BMKG di bawah.</p>
-                    </div>
-                </div>
-                <p class="text-[11px] text-slate-500 leading-relaxed">
-                    Warna <strong class="text-orange-600">oranye hingga merah</strong> menandakan puncak awan konvektif tebal yang berpotensi memicu hujan sedang–lebat di wilayah Kalimantan Barat &amp; Kabupaten Sambas.
-                </p>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-t border-slate-100 bg-slate-50">
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button"
-                            onclick="refreshDesaHimawariModal()"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[#1A1D2E] text-xs font-bold transition-colors cursor-pointer">
-                        <span>Muat Ulang</span>
-                    </button>
-                    <a href="https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_EH_Kalbar.png"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold transition-colors">
-                        <span>Buka Sumber BMKG ↗</span>
-                    </a>
-                </div>
-                <button type="button"
-                        onclick="closeDesaHimawariModal()"
-                        class="px-4 py-1.5 rounded-xl bg-[#1A1D2E] hover:bg-[#35ACBE] text-white text-xs font-bold transition-colors cursor-pointer">
-                    Tutup
-                </button>
-            </div>
-        </div>
-    </div>
+    <!-- Modal Pantauan Angin, Radar & Satelit Khusus Kab. Sambas (Operator Desa) -->
+    <x-himawari-weather-modal
+        prefix="desa-himawari"
+        theme="desa"
+        open-fn="openDesaHimawariModal"
+        close-fn="closeDesaHimawariModal"
+        refresh-fn="refreshDesaHimawariModal" />
 
 </div>
 
@@ -1504,34 +1447,6 @@
                 }
             }
         });
-    });
-
-    const DESA_HIMAWARI_URL = 'https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_EH_Kalbar.png';
-    function openDesaHimawariModal() {
-        const modal = document.getElementById('desa-himawari-modal');
-        if (!modal) return;
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        document.body.style.overflow = 'hidden';
-    }
-    function closeDesaHimawariModal() {
-        const modal = document.getElementById('desa-himawari-modal');
-        if (!modal) return;
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        document.body.style.overflow = '';
-    }
-    function refreshDesaHimawariModal() {
-        const img = document.getElementById('desa-himawari-modal-img');
-        const err = document.getElementById('desa-himawari-modal-error');
-        if (err) err.classList.add('hidden');
-        if (img) img.src = `${DESA_HIMAWARI_URL}?t=${Date.now()}`;
-    }
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            const modal = document.getElementById('desa-himawari-modal');
-            if (modal && !modal.classList.contains('hidden')) closeDesaHimawariModal();
-        }
     });
 </script>
 @endpush
