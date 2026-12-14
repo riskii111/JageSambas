@@ -54,7 +54,11 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('assistant-ask', function (Request $request) {
-            return Limit::perMinute(10)->by($request->ip());
+            if ($request->user()) {
+                return Limit::perMinute(15)->by('user:' . $request->user()->id);
+            }
+
+            return Limit::perMinute(10)->by('ip:' . $request->ip());
         });
 
         Gate::policy(FloodReport::class, FloodReportPolicy::class);

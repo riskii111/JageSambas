@@ -38,6 +38,14 @@ return [
     'gemini' => [
         'key' => env('GEMINI_API_KEY', ''),
         'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+        'fallback_model' => env('GEMINI_FALLBACK_MODEL', ''),
+    ],
+
+    'openrouter' => [
+        'key' => env('OPENROUTER_API_KEY', ''),
+        'model' => env('OPENROUTER_MODEL', 'openai/gpt-4o-mini'),
+        'fallback_model' => env('OPENROUTER_FALLBACK_MODEL', ''),
+        'base_url' => env('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1'),
     ],
 
     'bmkg' => [
