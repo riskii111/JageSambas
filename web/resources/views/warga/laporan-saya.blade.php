@@ -29,7 +29,7 @@
             'menunggu_verifikasi'  => 'bg-amber-50 text-amber-800 border-amber-200',
             'memerlukan_perbaikan' => 'bg-orange-50 text-orange-800 border-orange-200',
             'ditolak'              => 'bg-rose-50 text-rose-700 border-rose-200',
-            default                => 'bg-slate-100 text-[#151C4B] border-slate-200'
+            default                => 'bg-slate-100 text-[#162A45] border-slate-200'
         };
     };
 @endphp
@@ -37,16 +37,16 @@
 <div class="space-y-4 w-full pb-20">
 
     <!-- 1. TOP HEADER BAR -->
-    <header class="bg-white border border-[#5A7A9A]/25 rounded-2xl px-4 py-3 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+    <header class="bg-white border border-[#5A6B82]/25 rounded-2xl px-4 py-3 shadow-2xs flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0 flex-1">
-            <div class="w-9 h-9 rounded-xl bg-[#151C4B] text-[#69BFEF] flex items-center justify-center shadow-xs shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shadow-xs shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
                 </svg>
             </div>
             <div class="min-w-0">
-                <h1 class="text-sm md:text-base font-extrabold text-[#151C4B] tracking-tight leading-tight">Laporan Saya</h1>
-                <p class="text-[11px] text-[#5A7A9A] font-medium leading-snug mt-0.5 truncate">Hanya menampilkan riwayat laporan milik Anda sendiri. Identitas Anda tidak ditampilkan ke publik.</p>
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight">Laporan Saya</h1>
+                <p class="text-[11px] text-[#5A6B82] font-medium leading-snug mt-0.5 truncate">Hanya menampilkan riwayat laporan milik Anda sendiri. Identitas Anda tidak ditampilkan ke publik.</p>
             </div>
         </div>
 
@@ -57,13 +57,13 @@
 
     <!-- 2. 4 KARTU RINGKASAN STATISTIK SEJAJAR -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 items-stretch">
-        <div class="h-full bg-white border border-[#5A7A9A]/25 rounded-2xl p-4 shadow-2xs flex items-center justify-between gap-2">
+        <div class="h-full bg-white border border-[#5A6B82]/25 rounded-2xl p-4 shadow-2xs flex items-center justify-between gap-2">
             <div>
-                <span class="text-[10px] uppercase font-bold text-[#5A7A9A] tracking-wider block">Total Laporan</span>
-                <span class="text-2xl font-black text-[#151C4B] mt-0.5 block">{{ $totalReports }}</span>
-                <span class="text-[10px] text-[#5A7A9A] font-medium">Seluruh Riwayat</span>
+                <span class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider block">Total Laporan</span>
+                <span class="text-2xl font-black text-[#162A45] mt-0.5 block">{{ $totalReports }}</span>
+                <span class="text-[10px] text-[#5A6B82] font-medium">Seluruh Riwayat</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-slate-100 border border-[#5A7A9A]/15 text-[#151C4B] flex items-center justify-center shrink-0">
+            <div class="w-10 h-10 rounded-2xl bg-slate-100 border border-[#5A6B82]/15 text-[#162A45] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
                 </svg>
@@ -83,13 +83,13 @@
             </div>
         </div>
 
-        <div class="h-full bg-white border border-[#69BFEF]/50 rounded-2xl p-4 shadow-2xs flex items-center justify-between gap-2">
+        <div class="h-full bg-white border border-[#F26513]/50 rounded-2xl p-4 shadow-2xs flex items-center justify-between gap-2">
             <div>
-                <span class="text-[10px] uppercase font-bold text-[#5A7A9A] tracking-wider block">Sedang Ditinjau</span>
-                <span class="text-2xl font-black text-[#151C4B] mt-0.5 block">{{ $ditinjauCount }}</span>
-                <span class="text-[10px] text-[#5A7A9A] font-medium">Pemeriksaan Operator</span>
+                <span class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider block">Sedang Ditinjau</span>
+                <span class="text-2xl font-black text-[#162A45] mt-0.5 block">{{ $ditinjauCount }}</span>
+                <span class="text-[10px] text-[#5A6B82] font-medium">Pemeriksaan Operator</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-[#69BFEF]/15 border border-[#69BFEF]/40 text-[#151C4B] flex items-center justify-center shrink-0">
+            <div class="w-10 h-10 rounded-2xl bg-[#F26513]/15 border border-[#F26513]/40 text-[#162A45] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
                 </svg>
@@ -111,21 +111,21 @@
     </div>
 
     <!-- 3. FILTER TAB FULL-WIDTH -->
-    <div class="bg-white border border-[#5A7A9A]/25 rounded-2xl p-2 shadow-2xs flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible text-xs font-bold [&>*]:shrink-0">
+    <div class="bg-white border border-[#5A6B82]/25 rounded-2xl p-2 shadow-2xs flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible text-xs font-bold [&>*]:shrink-0">
         <button type="button" onclick="filterStatus('all')" id="tab-all"
-                class="tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#151C4B] text-white shadow-xs cursor-pointer">
+                class="tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#162A45] text-white shadow-xs cursor-pointer">
             Semua ({{ $totalReports }})
         </button>
         <button type="button" onclick="filterStatus('terverifikasi')" id="tab-terverifikasi"
-                class="tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A7A9A] hover:bg-slate-100 hover:text-[#151C4B] cursor-pointer">
+                class="tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A6B82] hover:bg-slate-100 hover:text-[#162A45] cursor-pointer">
             Terverifikasi ({{ $terverifikasiCount }})
         </button>
         <button type="button" onclick="filterStatus('sedang_ditinjau')" id="tab-sedang_ditinjau"
-                class="tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A7A9A] hover:bg-slate-100 hover:text-[#151C4B] cursor-pointer">
+                class="tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A6B82] hover:bg-slate-100 hover:text-[#162A45] cursor-pointer">
             Ditinjau ({{ $ditinjauCount }})
         </button>
         <button type="button" onclick="filterStatus('menunggu_verifikasi')" id="tab-menunggu_verifikasi"
-                class="tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A7A9A] hover:bg-slate-100 hover:text-[#151C4B] cursor-pointer">
+                class="tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A6B82] hover:bg-slate-100 hover:text-[#162A45] cursor-pointer">
             Menunggu ({{ $menungguCount }})
         </button>
         @if($perbaikanCount > 0)
@@ -136,7 +136,7 @@
         @endif
         @if($selesaiCount > 0)
             <button type="button" onclick="filterStatus('selesai')" id="tab-selesai"
-                    class="tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A7A9A] hover:bg-slate-100 hover:text-[#151C4B] cursor-pointer">
+                    class="tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A6B82] hover:bg-slate-100 hover:text-[#162A45] cursor-pointer">
                 Selesai ({{ $selesaiCount }})
             </button>
         @endif
@@ -145,11 +145,11 @@
     <!-- 4. DAFTAR LIST RIWAYAT LAPORAN FULL-WIDTH (KARTU TERPISAH BERJARAK JELAS) -->
     <div class="space-y-3">
         <div class="px-1 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2 font-extrabold text-[#151C4B]">
+            <div class="flex items-center gap-2 font-extrabold text-[#162A45]">
                 <span>Daftar Riwayat Laporan</span>
-                <span class="px-2 py-0.5 rounded-full bg-white border border-[#5A7A9A]/25 text-[#151C4B] text-[10px] font-mono-num shadow-2xs">{{ $totalReports }}</span>
+                <span class="px-2 py-0.5 rounded-full bg-white border border-[#5A6B82]/25 text-[#162A45] text-[10px] font-mono-num shadow-2xs">{{ $totalReports }}</span>
             </div>
-            <span class="text-[11px] text-[#5A7A9A]">Klik salah satu kartu laporan untuk melihat rincian &amp; progres verifikasi</span>
+            <span class="text-[11px] text-[#5A6B82]">Klik salah satu kartu laporan untuk melihat rincian &amp; progres verifikasi</span>
         </div>
 
         <div id="reports-list" class="space-y-3">
@@ -158,11 +158,11 @@
                     $cardAccent = match($report->status) {
                         'terverifikasi'        => 'border-l-4 border-l-emerald-500',
                         'selesai'              => 'border-l-4 border-l-slate-400',
-                        'sedang_ditinjau'      => 'border-l-4 border-l-[#69BFEF]',
+                        'sedang_ditinjau'      => 'border-l-4 border-l-[#F26513]',
                         'menunggu_verifikasi'  => 'border-l-4 border-l-amber-500',
                         'memerlukan_perbaikan' => 'border-l-4 border-l-orange-500',
                         'ditolak'              => 'border-l-4 border-l-rose-500',
-                        default                => 'border-l-4 border-l-[#5A7A9A]'
+                        default                => 'border-l-4 border-l-[#5A6B82]'
                     };
                 @endphp
                 <div onclick="openWargaReportModal({{ $report->id }})"
@@ -172,7 +172,7 @@
                      role="button"
                      tabindex="0"
                      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openWargaReportModal({{ $report->id }});}"
-                     class="report-card bg-white border border-[#5A7A9A]/25 {{ $cardAccent }} rounded-2xl px-4 md:px-5 py-4 shadow-xs hover:shadow-md hover:border-[#69BFEF] hover:-translate-y-[1px] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 cursor-pointer group">
+                     class="report-card bg-white border border-[#5A6B82]/25 {{ $cardAccent }} rounded-2xl px-4 md:px-5 py-4 shadow-xs hover:shadow-md hover:border-[#F26513] hover:-translate-y-[1px] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 cursor-pointer group">
 
                     <div class="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
                         <!-- Thumbnail Foto / Ikon -->
@@ -192,13 +192,13 @@
                         <!-- Ringkasan Baris -->
                         <div class="min-w-0 flex-1 space-y-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-xs font-mono font-extrabold text-[#151C4B] group-hover:text-[#2563EB] transition-colors">
+                                <span class="text-xs font-mono font-extrabold text-[#162A45] group-hover:text-[#2563EB] transition-colors">
                                     {{ $report->report_code }}
                                 </span>
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-bold {{ $waterBadgeClass($report->water_level) }}">
                                     {{ $report->waterLevelLabel() }}
                                 </span>
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5A7A9A]">
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5A6B82]">
                                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/>
                                         <circle cx="12" cy="11" r="3"/>
@@ -221,7 +221,7 @@
                                         'memerlukan_perbaikan' => 'bg-orange-50 border-orange-200/90 text-orange-950',
                                         'ditolak' => 'bg-rose-50 border-rose-200/90 text-rose-950',
                                         'terverifikasi' => 'bg-emerald-50/80 border-emerald-200/80 text-emerald-950',
-                                        default => 'bg-sky-50/85 border-sky-200/80 text-[#151C4B]',
+                                        default => 'bg-sky-50/85 border-sky-200/80 text-[#162A45]',
                                     };
                                     $noteIconClass = match($report->status) {
                                         'memerlukan_perbaikan' => 'text-orange-600',
@@ -257,7 +257,7 @@
                             </a>
                         @endif
 
-                        <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 group-hover:bg-[#151C4B] text-[#151C4B] group-hover:text-white text-[11px] font-bold transition-colors">
+                        <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 group-hover:bg-[#162A45] text-[#162A45] group-hover:text-white text-[11px] font-bold transition-colors">
                             <span>Detail</span>
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
@@ -266,24 +266,24 @@
                     </div>
                 </div>
             @empty
-                <div class="bg-white border border-[#5A7A9A]/25 rounded-2xl p-10 text-center space-y-3 shadow-2xs">
-                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-[#5A7A9A] mx-auto flex items-center justify-center">
+                <div class="bg-white border border-[#5A6B82]/25 rounded-2xl p-10 text-center space-y-3 shadow-2xs">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-[#5A6B82] mx-auto flex items-center justify-center">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
                         </svg>
                     </div>
-                    <h3 class="text-sm font-extrabold text-[#151C4B]">Belum Ada Laporan Dikirim</h3>
-                    <p class="text-xs text-[#5A7A9A] max-w-sm mx-auto">Anda belum pernah mengirim laporan banjir. Gunakan tombol Lapor Banjir untuk melaporkan genangan di sekitar Anda.</p>
-                    <a href="{{ route('warga.lapor') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#151C4B] text-white text-xs font-bold hover:bg-[#24306E] transition-all">
+                    <h3 class="text-sm font-extrabold text-[#162A45]">Belum Ada Laporan Dikirim</h3>
+                    <p class="text-xs text-[#5A6B82] max-w-sm mx-auto">Anda belum pernah mengirim laporan banjir. Gunakan tombol Lapor Banjir untuk melaporkan genangan di sekitar Anda.</p>
+                    <a href="{{ route('warga.lapor') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F26513] text-white text-xs font-extrabold hover:bg-[#D9530A] transition-all shadow-xs">
                         <span>+ Lapor Banjir Sekarang</span>
                     </a>
                 </div>
             @endforelse
         </div>
 
-        <div id="tab-empty-state" class="hidden bg-white border border-[#5A7A9A]/25 rounded-2xl p-10 text-center space-y-1 shadow-2xs">
-            <h3 class="text-xs font-extrabold text-[#151C4B]">Tidak Ada Laporan di Kategori Ini</h3>
-            <p class="text-[11px] text-[#5A7A9A]">Tidak ditemukan laporan dengan status yang dipilih pada halaman ini.</p>
+        <div id="tab-empty-state" class="hidden bg-white border border-[#5A6B82]/25 rounded-2xl p-10 text-center space-y-1 shadow-2xs">
+            <h3 class="text-xs font-extrabold text-[#162A45]">Tidak Ada Laporan di Kategori Ini</h3>
+            <p class="text-[11px] text-[#5A6B82]">Tidak ditemukan laporan dengan status yang dipilih pada halaman ini.</p>
         </div>
     </div>
 
@@ -313,17 +313,17 @@
         <!-- Header Modal -->
         <div class="px-5 py-4 sm:px-6 border-b border-slate-100 bg-gradient-to-r from-[#EFF6FF]/90 via-white to-[#F8FAFC] flex items-start justify-between gap-3 shrink-0">
             <div class="flex items-start gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-2xl bg-[#151C4B] text-[#69BFEF] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                <div class="w-10 h-10 rounded-2xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
                 </div>
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
-                        <h2 id="detail-code" class="text-base sm:text-lg font-extrabold text-[#151C4B] font-mono tracking-tight">-</h2>
+                        <h2 id="detail-code" class="text-base sm:text-lg font-extrabold text-[#162A45] font-mono tracking-tight">-</h2>
                         <span id="detail-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border">-</span>
                     </div>
-                    <p class="text-xs text-[#5A7A9A] mt-0.5">
+                    <p class="text-xs text-[#5A6B82] mt-0.5">
                         <span id="detail-village-header" class="font-semibold text-slate-700">-</span>
                         <span class="mx-1.5 text-slate-300">·</span>
                         <span id="detail-date-header">-</span>
@@ -334,7 +334,7 @@
             <button type="button"
                     onclick="closeWargaReportModal()"
                     aria-label="Tutup detail laporan"
-                    class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-500 hover:text-[#151C4B] flex items-center justify-center transition cursor-pointer shrink-0">
+                    class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-500 hover:text-[#162A45] flex items-center justify-center transition cursor-pointer shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
@@ -346,12 +346,12 @@
 
             <!-- Stepper Progres Verifikasi -->
             <div class="rounded-2xl bg-slate-50/90 border border-slate-200/75 px-4 py-3.5 space-y-2.5">
-                <div class="flex items-center justify-between text-[11px] font-bold text-[#5A7A9A]">
+                <div class="flex items-center justify-between text-[11px] font-bold text-[#5A6B82]">
                     <span>Progres Verifikasi Laporan</span>
                 </div>
                 <div class="flex items-center justify-between text-[11px] font-bold">
-                    <span id="flow-step-1" class="flex items-center gap-1.5 text-[#151C4B] shrink-0">
-                        <span class="w-5 h-5 rounded-full bg-[#151C4B] text-white flex items-center justify-center text-[10px]">✓</span> Terkirim
+                    <span id="flow-step-1" class="flex items-center gap-1.5 text-[#162A45] shrink-0">
+                        <span class="w-5 h-5 rounded-full bg-[#162A45] text-white flex items-center justify-center text-[10px]">✓</span> Terkirim
                     </span>
                     <span id="flow-line-1" class="h-0.5 flex-1 mx-2.5 rounded-full bg-slate-200 transition-colors"></span>
                     <span id="flow-step-2" class="flex items-center gap-1.5 text-slate-400 shrink-0">
@@ -374,13 +374,13 @@
 
             <!-- Catatan Verifikator Desa (Ditampilkan Menonjol di Bagian Atas Modal) -->
             <div id="detail-note-wrapper" class="hidden space-y-1.5">
-                <span class="text-xs font-extrabold text-[#151C4B] flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-[#162A45] flex items-center gap-1.5">
                     <svg class="w-4 h-4 text-orange-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6m-8 8l4-4h9a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                     </svg>
                     <span>Catatan Verifikator Desa</span>
                 </span>
-                <div id="detail-note-box" class="px-4 py-3 rounded-2xl bg-orange-50/90 border border-orange-200 text-[13px] font-semibold text-[#151C4B] leading-relaxed space-y-1">
+                <div id="detail-note-box" class="px-4 py-3 rounded-2xl bg-orange-50/90 border border-orange-200 text-[13px] font-semibold text-[#162A45] leading-relaxed space-y-1">
                     <p id="detail-note">-</p>
                     <p id="detail-verified-at" class="text-[11px] text-slate-600 font-medium"></p>
                 </div>
@@ -393,7 +393,7 @@
                         onclick="openPhotoLightbox(this.dataset.photoUrl || '', this.dataset.downloadUrl || '', this.dataset.caption || 'Dokumentasi Lapangan')"
                         class="w-full rounded-2xl overflow-hidden border border-slate-200/80 shadow-2xs max-h-52 relative group cursor-pointer text-left block">
                     <img id="detail-photo" src="" alt="Dokumentasi Lapangan" class="w-full h-52 object-cover group-hover:scale-[1.02] transition-transform duration-300">
-                    <span class="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-full bg-[#151C4B]/80 text-white text-[11px] font-bold backdrop-blur-xs">
+                    <span class="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-full bg-[#162A45]/80 text-white text-[11px] font-bold backdrop-blur-xs">
                         Klik Perbesar
                     </span>
                 </button>
@@ -401,7 +401,7 @@
                     <button type="button"
                             id="detail-photo-view-btn"
                             onclick="openPhotoLightbox(this.dataset.photoUrl || '', this.dataset.downloadUrl || '', this.dataset.caption || 'Dokumentasi Lapangan')"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#151C4B] text-[11px] font-bold transition cursor-pointer">
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#162A45] text-[11px] font-bold transition cursor-pointer">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
@@ -411,7 +411,7 @@
                     <a id="detail-photo-download"
                        href="#"
                        download
-                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#151C4B] hover:bg-[#24306E] text-white text-[11px] font-bold transition">
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
                         </svg>
@@ -423,30 +423,30 @@
             <!-- Grid Informasi Ringkas -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                 <div class="rounded-2xl bg-slate-50/80 px-3.5 py-2.5">
-                    <span class="text-[11px] font-medium text-[#5A7A9A] block">Wilayah Kejadian</span>
-                    <span id="detail-village" class="font-extrabold text-[#151C4B] block mt-0.5">-</span>
+                    <span class="text-[11px] font-medium text-[#5A6B82] block">Wilayah Kejadian</span>
+                    <span id="detail-village" class="font-extrabold text-[#162A45] block mt-0.5">-</span>
                     <span id="detail-district" class="text-[11px] text-slate-500">-</span>
                 </div>
                 <div class="rounded-2xl bg-slate-50/80 px-3.5 py-2.5">
-                    <span class="text-[11px] font-medium text-[#5A7A9A] block">Ketinggian Air &amp; Waktu</span>
-                    <span id="detail-water" class="font-extrabold text-[#151C4B] block mt-0.5">-</span>
+                    <span class="text-[11px] font-medium text-[#5A6B82] block">Ketinggian Air &amp; Waktu</span>
+                    <span id="detail-water" class="font-extrabold text-[#162A45] block mt-0.5">-</span>
                     <span id="detail-date" class="text-[11px] text-slate-500">-</span>
                 </div>
             </div>
 
             <!-- Koordinat GPS + Aksi -->
-            <div class="rounded-2xl bg-[#EFF6FF]/75 border border-[#69BFEF]/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="rounded-2xl bg-[#EFF6FF]/75 border border-[#F26513]/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <span class="text-[11px] font-semibold text-[#5A7A9A] block">Koordinat GPS Laporan</span>
-                    <span id="detail-coords" class="font-mono text-xs font-bold text-[#151C4B]">-</span>
+                    <span class="text-[11px] font-semibold text-[#5A6B82] block">Koordinat GPS Laporan</span>
+                    <span id="detail-coords" class="font-mono text-xs font-bold text-[#162A45]">-</span>
                 </div>
                 <div class="flex items-center gap-1.5">
                     <a id="detail-map-link" href="{{ route('public.map') }}"
-                       class="px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#151C4B] text-[11px] font-bold text-[#151C4B] transition shadow-2xs">
+                       class="px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#162A45] text-[11px] font-bold text-[#162A45] transition shadow-2xs">
                         Peta Sambas ↗
                     </a>
                     <a id="detail-gmaps-link" href="#" target="_blank" rel="noopener noreferrer"
-                       class="px-3 py-1.5 rounded-full bg-[#151C4B] hover:bg-[#24306E] text-white text-[11px] font-bold transition shadow-2xs">
+                       class="px-3 py-1.5 rounded-full bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition shadow-2xs">
                         Google Maps ↗
                     </a>
                 </div>
@@ -454,7 +454,7 @@
 
             <!-- Deskripsi Kondisi Lapangan -->
             <div class="space-y-1.5">
-                <span class="text-xs font-bold text-[#151C4B] block">Deskripsi Kondisi Lapangan</span>
+                <span class="text-xs font-bold text-[#162A45] block">Deskripsi Kondisi Lapangan</span>
                 <div class="px-4 py-3 rounded-2xl bg-slate-50/90 text-xs text-slate-700 leading-relaxed">
                     <p id="detail-description">-</p>
                 </div>
@@ -499,7 +499,7 @@
             </div>
             <button type="button"
                     onclick="closeWargaReportModal()"
-                    class="px-5 py-2 rounded-2xl bg-[#151C4B] hover:bg-[#24306E] text-white text-xs font-bold transition cursor-pointer shadow-2xs">
+                    class="px-5 py-2 rounded-2xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition cursor-pointer shadow-2xs">
                 Tutup
             </button>
         </div>
@@ -624,7 +624,7 @@ function openWargaReportModal(id) {
         } else if (data.status === 'ditolak') {
             badge.className += 'bg-rose-50 text-rose-700 border-rose-200';
         } else {
-            badge.className += 'bg-slate-100 text-[#151C4B] border-slate-200';
+            badge.className += 'bg-slate-100 text-[#162A45] border-slate-200';
         }
     }
 
@@ -635,14 +635,14 @@ function openWargaReportModal(id) {
     const line2 = document.getElementById('flow-line-2');
 
     if (step1 && step2 && step3) {
-        step1.innerHTML = '<span class="w-5 h-5 rounded-full bg-[#151C4B] text-white flex items-center justify-center text-[10px]">✓</span> Terkirim';
-        step1.className = 'flex items-center gap-1.5 text-[#151C4B] font-bold shrink-0';
+        step1.innerHTML = '<span class="w-5 h-5 rounded-full bg-[#162A45] text-white flex items-center justify-center text-[10px]">✓</span> Terkirim';
+        step1.className = 'flex items-center gap-1.5 text-[#162A45] font-bold shrink-0';
 
         if (data.status === 'sedang_ditinjau') {
-            if (line1) line1.className = 'h-0.5 flex-1 mx-2.5 rounded-full bg-[#69BFEF]';
+            if (line1) line1.className = 'h-0.5 flex-1 mx-2.5 rounded-full bg-[#F26513]';
             if (line2) line2.className = 'h-0.5 flex-1 mx-2.5 rounded-full bg-slate-200';
-            step2.innerHTML = '<span class="w-5 h-5 rounded-full bg-[#5A7A9A] text-white flex items-center justify-center text-[10px]">2</span> Diperiksa';
-            step2.className = 'flex items-center gap-1.5 text-[#151C4B] font-bold shrink-0';
+            step2.innerHTML = '<span class="w-5 h-5 rounded-full bg-[#5A6B82] text-white flex items-center justify-center text-[10px]">2</span> Diperiksa';
+            step2.className = 'flex items-center gap-1.5 text-[#162A45] font-bold shrink-0';
             step3.innerHTML = '<span class="w-5 h-5 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[10px]">3</span> Tayang';
             step3.className = 'flex items-center gap-1.5 text-slate-400 font-medium shrink-0';
         } else if (data.status === 'memerlukan_perbaikan') {
@@ -698,7 +698,7 @@ function openWargaReportModal(id) {
                         ? 'bg-rose-50 border-rose-200 text-rose-950'
                         : data.status === 'terverifikasi'
                             ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                            : 'bg-sky-50 border-sky-200 text-[#151C4B]'
+                            : 'bg-sky-50 border-sky-200 text-[#162A45]'
             );
         }
         if (noteWrapper) noteWrapper.classList.remove('hidden');
@@ -745,11 +745,11 @@ function closeWargaReportModal() {
 
 function filterStatus(status) {
     document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.className = 'tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A7A9A] hover:bg-slate-100 hover:text-[#151C4B] cursor-pointer';
+        btn.className = 'tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A6B82] hover:bg-slate-100 hover:text-[#162A45] cursor-pointer';
     });
     const activeTab = document.getElementById(`tab-${status}`);
     if (activeTab) {
-        activeTab.className = 'tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#151C4B] text-white shadow-xs cursor-pointer';
+        activeTab.className = 'tab-btn px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#162A45] text-white shadow-xs cursor-pointer';
     }
 
     const cards = document.querySelectorAll('.report-card');

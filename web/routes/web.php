@@ -52,6 +52,14 @@ Route::middleware('guest')->group(function () {
         ->name('password.update');
 });
 
+Route::get('/csrf-refresh', function () {
+    return response()->json(['token' => csrf_token()]);
+})->name('csrf.refresh');
+
+Route::get('/logout', function () {
+    return redirect()->route(auth()->check() ? 'dashboard' : 'public.map');
+});
+
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });

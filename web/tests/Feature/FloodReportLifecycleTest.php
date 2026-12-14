@@ -595,4 +595,30 @@ class FloodReportLifecycleTest extends TestCase
             ->assertSee('btn-operator-alert-toggle')
             ->assertSee('drawer-status-hint');
     }
+
+    public function test_expired_csrf_and_get_logout_redirect_cleanly_without_raw_error_page(): void
+    {
+        // GET /logout tidak boleh 405 Method Not Allowed
+        $this->get('/logout')->assertRedirect(route('public.map'));
+        $this->actingAs($this->warga)->get('/logout')->assertRedirect(route('dashboard'));
+
+        // Endpoint refresh token CSRF mengembalikan token valid
+        $refresh = $this->getJson(route('csrf.refresh'))->assertOk();
+        $this->assertNotEmpty($refresh->json('token'));
+
+        // Simulasikan TokenMismatchException nyata (melewati prepareException -> HttpException 419)
+        \Illuminate\Support\Facades\Route::middleware('web')->post('/_test-csrf-expired', function () {
+            throw new \Illuminate\Session\TokenMismatchException('CSRF token mismatch.');
+        });
+
+        $this->from('/login')
+            ->post('/_test-csrf-expired')
+            ->assertRedirect('/login')
+            ->assertSessionHas('error');
+
+        // Permintaan JSON tetap mendapat respons JSON 419 yang rapi
+        $this->postJson('/_test-csrf-expired')
+            ->assertStatus(419)
+            ->assertJsonStructure(['message']);
+    }
 }

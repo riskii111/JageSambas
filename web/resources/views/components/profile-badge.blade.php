@@ -1,44 +1,54 @@
 @auth
+@php
+    $isOp = auth()->user()->isOperatorDesa();
+    $isBpbd = auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin';
+    $avatarCls = $isBpbd
+        ? 'bg-[#162A45] text-white ring-1 ring-[#F26513]/60'
+        : ($isOp ? 'bg-[#1D3557] text-white' : 'bg-[#F26513] text-white');
+    $roleTagCls = $isBpbd
+        ? 'bg-[#162A45] text-[#FDBA74] border border-[#162A45]'
+        : ($isOp ? 'bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC]' : 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70');
+@endphp
 <div class="relative inline-block text-left shrink-0 profile-dropdown-container">
     <button type="button" 
             onclick="toggleProfileDropdown(event, this)" 
-            class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#F9FAFB] hover:bg-[#7DE2DF]/20 border border-[#E2E8F0]' : (auth()->user()->isAdminBpbd() ? 'bg-[#F7F9FC] hover:bg-[#EEF2F8] border border-[#C2CCDF]' : 'bg-[#EFF0F0] hover:bg-[#69BFEF]/15 border border-[#5A7A9A]/30') }} transition-all duration-200 hover:scale-[1.02] shadow-xs cursor-pointer outline-none">
+            class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl bg-[#F8F9FB] hover:bg-[#FFF7F2] border border-[#E5E9F0] hover:border-[#FDBA74]/80 transition-all duration-200 hover:scale-[1.01] shadow-2xs cursor-pointer outline-none">
         
         <!-- Avatar Inisial / Foto Profil (PP) -->
-        <div class="w-7 h-7 rounded-lg {{ auth()->user()->isOperatorDesa() ? 'bg-[#35ACBE] text-white' : (auth()->user()->isAdminBpbd() ? 'bg-[#3A539F] text-white' : 'bg-[#151C4B] text-white') }} flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0 header-avatar-badge">
+        <div class="w-7 h-7 rounded-lg {{ $avatarCls }} flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0 header-avatar-badge">
             <img class="w-full h-full object-cover hidden header-avatar-img" src="" alt="PP">
             <span class="header-avatar-initial">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
         </div>
         
         <div class="text-left hidden sm:block">
-            <p class="text-xs font-extrabold {{ auth()->user()->isOperatorDesa() ? 'text-[#1A1D2E]' : (auth()->user()->isAdminBpbd() ? 'text-[#1F2C5D]' : 'text-[#151C4B]') }} leading-tight">{{ auth()->user()->name }}</p>
-            <span class="text-[8px] uppercase font-bold {{ auth()->user()->isOperatorDesa() ? 'text-[#35ACBE]' : (auth()->user()->isAdminBpbd() ? 'text-[#829FB6]' : 'text-[#5A7A9A]') }} tracking-wider">
-                @if(auth()->user()->isOperatorDesa())
+            <p class="text-xs font-extrabold text-[#162A45] leading-tight">{{ auth()->user()->name }}</p>
+            <span class="text-[8.5px] uppercase font-bold {{ $isBpbd ? 'text-[#EA580C]' : 'text-[#5A6B82]' }} tracking-wider">
+                @if($isOp)
                     OPERATOR DESA · {{ auth()->user()->village?->name }}
-                @elseif(auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin')
-                    ADMINISTRATOR · BPBD KAB. SAMBAS
+                @elseif($isBpbd)
+                    PUSDALOPS · BPBD KAB. SAMBAS
                 @else
                     WARGA SAMBAS
                 @endif
             </span>
         </div>
-        <svg class="w-3 h-3 {{ auth()->user()->isOperatorDesa() ? 'text-[#35ACBE]' : (auth()->user()->isAdminBpbd() ? 'text-[#829FB6]' : 'text-[#5A7A9A]') }} transition-transform duration-200 profile-chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-3 h-3 text-[#5A6B82] transition-transform duration-200 profile-chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
         </svg>
     </button>
 
     <!-- Dropdown Menu Mengambang dengan Opsi Pengaturan Profil & Logout -->
-    <div class="hidden absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-white border {{ auth()->user()->isOperatorDesa() ? 'border-[#E2E8F0]' : (auth()->user()->isAdminBpbd() ? 'border-[#C2CCDF]' : 'border-[#5A7A9A]/30') }} rounded-2xl shadow-xl py-2 z-50 transition-all duration-200 profile-menu-dropdown">
+    <div class="hidden absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-white border border-[#E5E9F0] rounded-2xl shadow-xl py-2 z-50 transition-all duration-200 profile-menu-dropdown">
         <!-- Info Ringkas Akun -->
-        <div class="px-4 py-3 border-b {{ auth()->user()->isOperatorDesa() ? 'border-[#E2E8F0] bg-[#F9FAFB]' : (auth()->user()->isAdminBpbd() ? 'border-[#C2CCDF] bg-[#F7F9FC]' : 'border-[#5A7A9A]/20 bg-[#EFF0F0]') }} rounded-t-xl flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#35ACBE] text-white' : (auth()->user()->isAdminBpbd() ? 'bg-[#3A539F] text-white' : 'bg-[#151C4B] text-white') }} flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0 header-avatar-badge">
+        <div class="px-4 py-3 border-b border-[#E5E9F0] bg-[#F8F9FB] rounded-t-xl flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl {{ $avatarCls }} flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0 header-avatar-badge">
                 <img class="w-full h-full object-cover hidden header-avatar-img" src="" alt="PP">
                 <span class="header-avatar-initial">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
             </div>
             <div class="overflow-hidden">
-                <p class="text-xs font-bold {{ auth()->user()->isOperatorDesa() ? 'text-[#1A1D2E]' : (auth()->user()->isAdminBpbd() ? 'text-[#1F2C5D]' : 'text-[#151C4B]') }} truncate">{{ auth()->user()->name }}</p>
-                <p class="text-[10px] text-slate-500 truncate">{{ auth()->user()->email }}</p>
-                <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full {{ auth()->user()->isOperatorDesa() ? 'bg-[#7DE2DF]/20 text-[#35ACBE] border border-[#7DE2DF]/40' : (auth()->user()->isAdminBpbd() ? 'bg-[#C2CCDF]/45 text-[#1F2C5D] border border-[#C2CCDF]' : 'bg-[#69BFEF]/20 text-[#151C4B] border border-[#69BFEF]/50') }} text-[9px] font-extrabold uppercase">
+                <p class="text-xs font-bold text-[#162A45] truncate">{{ auth()->user()->name }}</p>
+                <p class="text-[10px] text-[#5A6B82] truncate">{{ auth()->user()->email }}</p>
+                <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full {{ $roleTagCls }} text-[9px] font-extrabold uppercase">
                     {{ strtoupper(auth()->user()->role) }}
                 </span>
             </div>

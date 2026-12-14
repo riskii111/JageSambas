@@ -10,16 +10,16 @@
 <div class="space-y-5 w-full">
 
     <!-- 1. TOP HEADER BAR: KONSISTEN DENGAN IDENTITAS VISUAL JAGESAMBAS -->
-    <header class="bg-white border border-[#C2CCDF] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
+    <header class="bg-white border border-[#E5E9F0] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#1F2C5D] text-white flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#3A539F]/40">
-                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-8 h-8 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#F26513]/40">
+                <svg class="w-4 h-4 text-[#FDBA74]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                 </svg>
             </div>
             <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#1F2C5D] tracking-tight leading-tight">Dashboard Komando Kabupaten Sambas</h1>
-                <p class="text-[10px] md:text-[11px] text-[#829FB6] font-medium leading-none">Pusdalops BPBD · Ringkasan statistik kecamatan, status siaga, dan pemantauan bencana</p>
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight">Dashboard Komando Kabupaten Sambas</h1>
+                <p class="text-[10px] md:text-[11px] text-[#5A6B82] font-medium leading-none">Pusdalops BPBD · Ringkasan statistik kecamatan, status siaga, dan pemantauan bencana</p>
             </div>
         </div>
 
@@ -28,10 +28,10 @@
 
     <!-- 2. STATISTIK KPI KABUPATEN (4 KARTU) -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div class="bg-white border-l-4 border-l-[#1F2C5D] border border-[#C2CCDF] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-[#829FB6]">Total Laporan Warga</p>
-            <p class="text-2xl font-black text-[#1F2C5D] mt-1">{{ $kpis['total_reports'] }}</p>
-            <p class="text-[10px] text-[#829FB6] mt-0.5">Seluruh kecamatan &amp; desa</p>
+        <div class="bg-white border-l-4 border-l-[#162A45] border border-[#E5E9F0] rounded-2xl p-4 shadow-xs">
+            <p class="text-xs font-bold text-[#5A6B82]">Total Laporan Warga</p>
+            <p class="text-2xl font-black text-[#162A45] mt-1">{{ $kpis['total_reports'] }}</p>
+            <p class="text-[10px] text-[#5A6B82] mt-0.5">Seluruh kecamatan &amp; desa</p>
             @if(($kpis['pending_reports'] ?? 0) > 0)
                 <a href="{{ route('bpbd.laporan', ['status' => \App\Models\FloodReport::STATUS_MENUNGGU]) }}"
                    class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold hover:bg-red-100 transition-colors">
@@ -39,33 +39,33 @@
                 </a>
             @endif
         </div>
-        <div class="bg-white border-l-4 border-l-[#3A539F] border border-[#C2CCDF] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-[#829FB6]">Laporan Terverifikasi</p>
-            <p class="text-2xl font-black text-[#3A539F] mt-1">{{ $kpis['verified_reports'] }}</p>
-            <p class="text-[10px] text-[#829FB6] mt-0.5">Tayang di peta publik</p>
+        <div class="bg-white border-l-4 border-l-[#162A45] border border-[#E5E9F0] rounded-2xl p-4 shadow-xs">
+            <p class="text-xs font-bold text-[#5A6B82]">Laporan Terverifikasi</p>
+            <p class="text-2xl font-black text-[#1D3557] mt-1">{{ $kpis['verified_reports'] }}</p>
+            <p class="text-[10px] text-[#5A6B82] mt-0.5">Tayang di peta publik</p>
         </div>
-        <div class="bg-white border-l-4 border-l-amber-500 border border-[#C2CCDF] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-[#829FB6]">Desa Siaga / Waspada</p>
+        <div class="bg-white border-l-4 border-l-amber-500 border border-[#E5E9F0] rounded-2xl p-4 shadow-xs">
+            <p class="text-xs font-bold text-[#5A6B82]">Desa Siaga / Waspada</p>
             <p class="text-2xl font-black text-amber-600 mt-1">{{ $kpis['alert_villages'] }} Desa</p>
-            <p class="text-[10px] text-[#829FB6] mt-0.5">Perlu perhatian Pusdalops</p>
+            <p class="text-[10px] text-[#5A6B82] mt-0.5">Perlu perhatian Pusdalops</p>
         </div>
-        <div class="bg-white border-l-4 border-l-[#829FB6] border border-[#C2CCDF] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-[#829FB6]">Operator Desa Aktif</p>
-            <p class="text-2xl font-black text-[#1F2C5D] mt-1">{{ $kpis['active_operators'] }} Operator</p>
-            <p class="text-[10px] text-[#829FB6] mt-0.5">Siaga melakukan verifikasi</p>
+        <div class="bg-white border-l-4 border-l-[#F26513] border border-[#E5E9F0] rounded-2xl p-4 shadow-xs">
+            <p class="text-xs font-bold text-[#5A6B82]">Operator Desa Aktif</p>
+            <p class="text-2xl font-black text-[#162A45] mt-1">{{ $kpis['active_operators'] }} Operator</p>
+            <p class="text-[10px] text-[#5A6B82] mt-0.5">Siaga melakukan verifikasi</p>
         </div>
     </div>
 
     <!-- 2A. PANEL SINKRONISASI BMKG & PANTAUAN STAMET SINGKAWANG -->
-    <div class="bg-[#F7F9FC] border border-[#C2CCDF] rounded-3xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+    <div class="bg-[#F8F9FB] border border-[#E5E9F0] rounded-3xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2">
-                <span class="font-extrabold text-[#1F2C5D]">Pantauan Cuaca BMKG (19 Kecamatan)</span>
+                <span class="font-extrabold text-[#162A45]">Pantauan Cuaca BMKG (19 Kecamatan)</span>
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ ($bmkgStatus['stale_districts'] ?? 0) > 0 ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-emerald-50 text-emerald-800 border-emerald-200' }}">
                     {{ $bmkgStatus['districts_covered'] ?? 0 }}/19 Kec. Tersinkron
                     @if(!empty($bmkgStatus['latest_fetched_wib'])) · Update: {{ $bmkgStatus['latest_fetched_wib'] }} @endif
                 </span>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ ($kalbarNowcast['status'] ?? 'kondusif') === 'peringatan' ? 'bg-red-100 text-red-800 border-red-300' : 'bg-white text-[#1F2C5D] border-[#C2CCDF]' }}">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ ($kalbarNowcast['status'] ?? 'kondusif') === 'peringatan' ? 'bg-red-100 text-red-800 border-red-300' : 'bg-white text-[#162A45] border-[#E5E9F0]' }}">
                     Nowcast Kalbar (Stamet Singkawang): {{ ucfirst($kalbarNowcast['status'] ?? 'kondusif') }}
                 </span>
                 @if(!empty($coastalTide))
@@ -73,7 +73,7 @@
                         Ina-Tide BIG {{ $coastalTide['station_code'] }}: {{ number_format((float) $coastalTide['current_height_m'], 2, ',', '.') }} m ({{ $coastalTide['status_label'] }})
                     </span>
                 @endif
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ !empty($bwskHydrology['enabled']) ? 'bg-teal-50 text-teal-800 border-teal-300' : 'bg-white text-[#64748B] border-[#C2CCDF]' }}">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ !empty($bwskHydrology['enabled']) ? 'bg-teal-50 text-teal-800 border-teal-300' : 'bg-white text-[#64748B] border-[#E5E9F0]' }}">
                     @if(!empty($bwskHydrology['enabled']))
                         Pos Duga Air BWSK I: {{ $bwskHydrology['stations_count'] ?? 0 }} Pos Aktif
                     @else
@@ -82,12 +82,12 @@
                 </span>
             </div>
             <p class="text-[11px] text-[#64748B]">
-                Slot prakiraan 3-jaman terdekat waktu sekarang (<a href="https://stamet-singkawang.bmkg.go.id/#prakiraan-cuaca" target="_blank" rel="noopener noreferrer" class="font-bold text-[#3A539F] hover:underline">BMKG Stamet Singkawang ↗</a>).
+                Slot prakiraan 3-jaman terdekat waktu sekarang (<a href="https://stamet-singkawang.bmkg.go.id/#prakiraan-cuaca" target="_blank" rel="noopener noreferrer" class="font-bold text-[#1D3557] hover:underline">BMKG Stamet Singkawang ↗</a>).
             </p>
         </div>
         <form method="POST" action="{{ route('bpbd.bmkg.sync') }}">
             @csrf
-            <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#1F2C5D] hover:bg-[#3A539F] text-white text-xs font-bold transition-all shadow-xs cursor-pointer">
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-all shadow-xs cursor-pointer">
                 🔄 Sinkronkan BMKG (19 Kec.)
             </button>
         </form>
@@ -100,35 +100,35 @@
             $topFloodVillages = array_slice($floodHistory['top_villages'] ?? [], 0, 10);
         @endphp
         <!-- 2B. TREN HISTORIS BANJIR KAB. SAMBAS (REKAP BPBD 2017–2025) -->
-        <div class="bg-white border border-[#C2CCDF] rounded-3xl p-5 shadow-xs space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EEF2F8]">
+        <div class="bg-white border border-[#E5E9F0] rounded-3xl p-5 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#F5F7FA]">
                 <div>
-                    <h2 class="text-sm font-extrabold text-[#1F2C5D]">Tren Historis Banjir Kab. Sambas (Rekap BPBD 2017–2025)</h2>
-                    <p class="text-[11px] text-[#829FB6]">Data agregat tahunan kejadian banjir &amp; banjir bandang seluruh kecamatan (tidak memuat log TMA harian)</p>
+                    <h2 class="text-sm font-extrabold text-[#162A45]">Tren Historis Banjir Kab. Sambas (Rekap BPBD 2017–2025)</h2>
+                    <p class="text-[11px] text-[#5A6B82]">Data agregat tahunan kejadian banjir &amp; banjir bandang seluruh kecamatan (tidak memuat log TMA harian)</p>
                 </div>
-                <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#EEF2F8] text-[#1F2C5D] border border-[#C2CCDF]">
+                <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#F5F7FA] text-[#162A45] border border-[#E5E9F0]">
                     Rekap BPBD 2017–2025 · {{ $histSummary['districts_affected'] ?? 19 }}/19 Kec. · {{ $histSummary['villages_affected'] ?? 124 }}/193 Desa
                 </span>
             </div>
 
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                <div class="p-3 rounded-2xl bg-[#F7F9FC] border border-[#C2CCDF]/70">
-                    <p class="text-[11px] font-bold text-[#829FB6]">Total Kejadian Banjir</p>
-                    <p class="text-lg font-black text-[#1F2C5D] mt-0.5">{{ $histSummary['total_flood_events'] ?? 69 }} Kejadian</p>
+                <div class="p-3 rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0]/70">
+                    <p class="text-[11px] font-bold text-[#5A6B82]">Total Kejadian Banjir</p>
+                    <p class="text-lg font-black text-[#162A45] mt-0.5">{{ $histSummary['total_flood_events'] ?? 69 }} Kejadian</p>
                     <p class="text-[10px] text-[#64748B]">{{ $histSummary['total_banjir_events'] ?? 62 }} Banjir + {{ $histSummary['total_banjir_bandang_events'] ?? 7 }} Banjir Bandang</p>
                 </div>
-                <div class="p-3 rounded-2xl bg-[#F7F9FC] border border-[#C2CCDF]/70">
-                    <p class="text-[11px] font-bold text-[#829FB6]">Total Rumah Terendam</p>
-                    <p class="text-lg font-black text-[#3A539F] mt-0.5">{{ number_format((int) ($histSummary['total_houses_flooded'] ?? 62392), 0, ',', '.') }} Unit</p>
+                <div class="p-3 rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0]/70">
+                    <p class="text-[11px] font-bold text-[#5A6B82]">Total Rumah Terendam</p>
+                    <p class="text-lg font-black text-[#1D3557] mt-0.5">{{ number_format((int) ($histSummary['total_houses_flooded'] ?? 62392), 0, ',', '.') }} Unit</p>
                     <p class="text-[10px] text-[#64748B]">Puncak 2023 ({{ number_format((int) ($histSummary['peak_houses_flooded'] ?? 26163), 0, ',', '.') }} unit / 84 desa)</p>
                 </div>
-                <div class="p-3 rounded-2xl bg-[#F7F9FC] border border-[#C2CCDF]/70">
-                    <p class="text-[11px] font-bold text-[#829FB6]">Total Mengungsi (2017–2025)</p>
+                <div class="p-3 rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0]/70">
+                    <p class="text-[11px] font-bold text-[#5A6B82]">Total Mengungsi (2017–2025)</p>
                     <p class="text-lg font-black text-amber-600 mt-0.5">{{ number_format((int) ($histSummary['total_evacuees'] ?? 965), 0, ',', '.') }} Jiwa</p>
                     <p class="text-[10px] text-[#64748B]">Terbanyak di 2017 (267) &amp; 2025 (234)</p>
                 </div>
-                <div class="p-3 rounded-2xl bg-[#F7F9FC] border border-[#C2CCDF]/70">
-                    <p class="text-[11px] font-bold text-[#829FB6]">Terdampak Tahun 2025</p>
+                <div class="p-3 rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0]/70">
+                    <p class="text-[11px] font-bold text-[#5A6B82]">Terdampak Tahun 2025</p>
                     <p class="text-lg font-black text-red-700 mt-0.5">{{ number_format((int) ($histSummary['latest_2025_people'] ?? 64846), 0, ',', '.') }} Jiwa</p>
                     <p class="text-[10px] text-[#64748B]">{{ number_format((int) ($histSummary['latest_2025_kk'] ?? 18577), 0, ',', '.') }} KK · Hujan, Limpasan, Pasut</p>
                 </div>
@@ -136,16 +136,16 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 <!-- Kiri (7 kol): Grafik Batang Interaktif 9 Tahun -->
-                <div class="lg:col-span-7 bg-[#F7F9FC] border border-[#C2CCDF]/80 rounded-2xl p-4 space-y-3">
+                <div class="lg:col-span-7 bg-[#F8F9FB] border border-[#E5E9F0]/80 rounded-2xl p-4 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="text-xs font-extrabold text-[#1F2C5D]">Grafik Tahunan Banjir (2017–2025)</p>
-                        <div class="inline-flex rounded-xl border border-[#C2CCDF] bg-white p-0.5 text-[11px] font-bold">
+                        <p class="text-xs font-extrabold text-[#162A45]">Grafik Tahunan Banjir (2017–2025)</p>
+                        <div class="inline-flex rounded-xl border border-[#E5E9F0] bg-white p-0.5 text-[11px] font-bold">
                             <button type="button" id="btn-hist-houses" onclick="renderFloodHistoryChart('houses')"
-                                    class="px-2.5 py-1 rounded-lg bg-[#1F2C5D] text-white cursor-pointer transition-colors">
+                                    class="px-2.5 py-1 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
                                 Rumah Terendam
                             </button>
                             <button type="button" id="btn-hist-events" onclick="renderFloodHistoryChart('events')"
-                                    class="px-2.5 py-1 rounded-lg text-[#1F2C5D] hover:bg-[#EEF2F8] cursor-pointer transition-colors">
+                                    class="px-2.5 py-1 rounded-lg text-[#162A45] hover:bg-[#F5F7FA] cursor-pointer transition-colors">
                                 Jumlah Kejadian
                             </button>
                         </div>
@@ -160,10 +160,10 @@
                 </div>
 
                 <!-- Kanan (5 kol): Top 10 Desa Langganan Banjir -->
-                <div class="lg:col-span-5 bg-[#F7F9FC] border border-[#C2CCDF]/80 rounded-2xl p-4 space-y-2.5">
+                <div class="lg:col-span-5 bg-[#F8F9FB] border border-[#E5E9F0]/80 rounded-2xl p-4 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
-                        <p class="text-xs font-extrabold text-[#1F2C5D]">Top 10 Desa Langganan Banjir</p>
-                        <span class="text-[10px] font-semibold text-[#829FB6]">Vs Kelas ML Spasial</span>
+                        <p class="text-xs font-extrabold text-[#162A45]">Top 10 Desa Langganan Banjir</p>
+                        <span class="text-[10px] font-semibold text-[#5A6B82]">Vs Kelas ML Spasial</span>
                     </div>
                     <div class="space-y-1.5 max-h-60 overflow-y-auto pr-1">
                         @foreach($topFloodVillages as $idx => $tv)
@@ -173,9 +173,9 @@
                                     ? 'bg-red-100 text-red-800 border-red-200'
                                     : ($mlCls === 'sedang' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200');
                             @endphp
-                            <div class="flex items-center justify-between gap-2 bg-white border border-[#C2CCDF]/60 rounded-xl px-2.5 py-1.5 text-[11px]">
+                            <div class="flex items-center justify-between gap-2 bg-white border border-[#E5E9F0]/60 rounded-xl px-2.5 py-1.5 text-[11px]">
                                 <div class="min-w-0">
-                                    <p class="font-bold text-[#1F2C5D] truncate">
+                                    <p class="font-bold text-[#162A45] truncate">
                                         {{ $idx + 1 }}. {{ $tv['name'] }}
                                         <span class="font-normal text-[#64748B]">({{ $tv['district_name'] }})</span>
                                     </p>
@@ -184,7 +184,7 @@
                                     @endif
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#EEF2F8] text-[#1F2C5D] border border-[#C2CCDF]">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#F5F7FA] text-[#162A45] border border-[#E5E9F0]">
                                         {{ $tv['years_count'] }} thn
                                     </span>
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase {{ $mlPill }}">
@@ -206,11 +206,11 @@
             $anySim = !empty($climatologyBundle['any_simulated']);
         @endphp
         <!-- 2C. ANALITIK CURAH HUJAN & KALIBRASI AMBANG (BMKG PALOH & STAKLIM KALBAR) -->
-        <div class="bg-white border border-[#C2CCDF] rounded-3xl p-5 shadow-xs space-y-3">
+        <div class="bg-white border border-[#E5E9F0] rounded-3xl p-5 shadow-xs space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h2 class="text-sm font-extrabold text-[#1F2C5D]">2C. Analitik Curah Hujan &amp; Kalibrasi Ambang (BMKG Paloh &amp; Staklim Kalbar)</h2>
-                    <p class="text-[11px] text-[#829FB6]">Modul kalibrasi ambang waktu &amp; profil klimatologi 4 zona DAS (bukan fitur spasial model ML 193 desa)</p>
+                    <h2 class="text-sm font-extrabold text-[#162A45]">2C. Analitik Curah Hujan &amp; Kalibrasi Ambang (BMKG Paloh &amp; Staklim Kalbar)</h2>
+                    <p class="text-[11px] text-[#5A6B82]">Modul kalibrasi ambang waktu &amp; profil klimatologi 4 zona DAS (bukan fitur spasial model ML 193 desa)</p>
                 </div>
                 <div class="flex items-center gap-2">
                     @if($anySim)
@@ -223,7 +223,7 @@
                         </span>
                     @endif
                     <button type="button" id="btn-toggle-panel-2c" onclick="togglePanel2c()"
-                            class="px-3 py-1.5 rounded-xl border border-[#C2CCDF] bg-[#F7F9FC] hover:bg-[#EEF2F8] text-[#1F2C5D] text-xs font-bold cursor-pointer transition-colors">
+                            class="px-3 py-1.5 rounded-xl border border-[#E5E9F0] bg-[#F8F9FB] hover:bg-[#F5F7FA] text-[#162A45] text-xs font-bold cursor-pointer transition-colors">
                         {{ $anySim ? 'Tampilkan Grafik' : 'Sembunyikan' }}
                     </button>
                 </div>
@@ -235,15 +235,15 @@
                 </p>
             @endif
 
-            <div id="panel-2c-body" class="{{ $anySim ? 'hidden' : '' }} pt-2 border-t border-[#EEF2F8]">
+            <div id="panel-2c-body" class="{{ $anySim ? 'hidden' : '' }} pt-2 border-t border-[#F5F7FA]">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 <!-- Kiri (6 kol): BMKG Stamet Singkawang / Pos Meteorologi Paloh -->
                 @if(!empty($palohData))
                     @php $pSum = $palohData['extreme_summary'] ?? []; @endphp
-                    <div class="lg:col-span-6 bg-[#F7F9FC] border border-[#C2CCDF]/80 rounded-2xl p-4 space-y-3">
+                    <div class="lg:col-span-6 bg-[#F8F9FB] border border-[#E5E9F0]/80 rounded-2xl p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <p class="text-xs font-extrabold text-[#1F2C5D]">
+                                <p class="text-xs font-extrabold text-[#162A45]">
                                     {{ $palohData['station']['name'] ?? 'Pos Meteorologi Paloh' }} ({{ $palohData['station']['code'] ?? '61010801a' }})
                                 </p>
                                 <p class="text-[10px] text-[#64748B]">
@@ -256,32 +256,32 @@
                         </div>
 
                         <div class="grid grid-cols-3 gap-2 text-xs">
-                            <div class="bg-white border border-[#C2CCDF]/70 rounded-xl p-2.5">
-                                <p class="text-[10px] font-bold text-[#829FB6]">Rx1day Maks</p>
-                                <p class="text-sm font-black text-[#1F2C5D]">{{ number_format((float) ($pSum['rx1day_max_mm'] ?? 0), 1, ',', '.') }} mm</p>
+                            <div class="bg-white border border-[#E5E9F0]/70 rounded-xl p-2.5">
+                                <p class="text-[10px] font-bold text-[#5A6B82]">Rx1day Maks</p>
+                                <p class="text-sm font-black text-[#162A45]">{{ number_format((float) ($pSum['rx1day_max_mm'] ?? 0), 1, ',', '.') }} mm</p>
                                 <p class="text-[9px] text-[#64748B]">Tahun {{ $pSum['rx1day_max_year'] ?? '-' }}</p>
                             </div>
-                            <div class="bg-white border border-[#C2CCDF]/70 rounded-xl p-2.5">
-                                <p class="text-[10px] font-bold text-[#829FB6]">Rx3day Maks</p>
-                                <p class="text-sm font-black text-[#3A539F]">{{ number_format((float) ($pSum['rx3day_max_mm'] ?? 0), 1, ',', '.') }} mm</p>
+                            <div class="bg-white border border-[#E5E9F0]/70 rounded-xl p-2.5">
+                                <p class="text-[10px] font-bold text-[#5A6B82]">Rx3day Maks</p>
+                                <p class="text-sm font-black text-[#1D3557]">{{ number_format((float) ($pSum['rx3day_max_mm'] ?? 0), 1, ',', '.') }} mm</p>
                                 <p class="text-[9px] text-[#64748B]">Akumulasi 3 hari</p>
                             </div>
-                            <div class="bg-white border border-[#C2CCDF]/70 rounded-xl p-2.5">
-                                <p class="text-[10px] font-bold text-[#829FB6]">Ambang 3-Jam</p>
+                            <div class="bg-white border border-[#E5E9F0]/70 rounded-xl p-2.5">
+                                <p class="text-[10px] font-bold text-[#5A6B82]">Ambang 3-Jam</p>
                                 <p class="text-sm font-black text-amber-700">&ge;{{ number_format((float) ($pSum['recommended_3h_heavy_mm'] ?? 15), 1, ',', '.') }} mm</p>
                                 <p class="text-[9px] text-[#64748B]">Kalibrasi Village.php</p>
                             </div>
                         </div>
 
                         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                            <p class="text-[11px] font-bold text-[#1F2C5D]">Profil Ekstrem 10 Tahun (2016–2025)</p>
-                            <div class="inline-flex rounded-xl border border-[#C2CCDF] bg-white p-0.5 text-[10px] font-bold">
+                            <p class="text-[11px] font-bold text-[#162A45]">Profil Ekstrem 10 Tahun (2016–2025)</p>
+                            <div class="inline-flex rounded-xl border border-[#E5E9F0] bg-white p-0.5 text-[10px] font-bold">
                                 <button type="button" id="btn-paloh-rx1" onclick="renderPalohChart('rx1day')"
-                                        class="px-2 py-0.5 rounded-lg bg-[#1F2C5D] text-white cursor-pointer transition-colors">
+                                        class="px-2 py-0.5 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
                                     Rx1day Harian (mm)
                                 </button>
                                 <button type="button" id="btn-paloh-d50" onclick="renderPalohChart('days50')"
-                                        class="px-2 py-0.5 rounded-lg text-[#1F2C5D] hover:bg-[#EEF2F8] cursor-pointer transition-colors">
+                                        class="px-2 py-0.5 rounded-lg text-[#162A45] hover:bg-[#F5F7FA] cursor-pointer transition-colors">
                                     Hari &gt;50 mm
                                 </button>
                             </div>
@@ -298,10 +298,10 @@
 
                 <!-- Kanan (6 kol): BMKG Stasiun Klimatologi Kalbar (Data Blending 3 Titik) -->
                 @if(!empty($staklimData))
-                    <div class="lg:col-span-6 bg-[#F7F9FC] border border-[#C2CCDF]/80 rounded-2xl p-4 space-y-3">
+                    <div class="lg:col-span-6 bg-[#F8F9FB] border border-[#E5E9F0]/80 rounded-2xl p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <p class="text-xs font-extrabold text-[#1F2C5D]">
+                                <p class="text-xs font-extrabold text-[#162A45]">
                                     {{ $staklimData['agency'] ?? 'BMKG Stasiun Klimatologi Kalbar' }}
                                 </p>
                                 <p class="text-[10px] text-[#64748B]">
@@ -318,7 +318,7 @@
                                 <button type="button"
                                         data-staklim-station="{{ $st['key'] }}"
                                         onclick="renderStaklimChart('{{ $st['key'] }}')"
-                                        class="staklim-tab-btn px-2.5 py-1 rounded-xl border border-[#C2CCDF] cursor-pointer transition-colors {{ $loop->first ? 'bg-[#1F2C5D] text-white' : 'bg-white text-[#1F2C5D] hover:bg-[#EEF2F8]' }}">
+                                        class="staklim-tab-btn px-2.5 py-1 rounded-xl border border-[#E5E9F0] cursor-pointer transition-colors {{ $loop->first ? 'bg-[#162A45] text-white' : 'bg-white text-[#162A45] hover:bg-[#F5F7FA]' }}">
                                     {{ str_replace('Pos Hujan ', '', $st['name']) }} ({{ $st['zone_label'] }})
                                 </button>
                             @endforeach
@@ -331,7 +331,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#475569]">
                             <div class="flex items-center gap-2.5 font-semibold">
                                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-500"></span> AN (Atas Normal)</span>
-                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#3A539F]"></span> N (Normal)</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#1D3557]"></span> N (Normal)</span>
                                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400"></span> BN (Bawah Normal)</span>
                             </div>
                             <span id="bmkg-staklim-station-code" class="font-mono text-[10px] text-[#64748B]"></span>
@@ -348,15 +348,15 @@
     @endif
 
     <!-- 3. KONTROL STATUS SIAGA RESMI DESA -->
-    <div class="bg-white border border-[#C2CCDF] rounded-3xl p-5 shadow-xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EEF2F8]">
+    <div class="bg-white border border-[#E5E9F0] rounded-3xl p-5 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#F5F7FA]">
             <div>
-                <h2 class="text-sm font-extrabold text-[#1F2C5D]">Kontrol Status Siaga Resmi Desa</h2>
-                <p class="text-[11px] text-[#829FB6]">Kewenangan manual Administrator BPBD (kebijakan resmi mitigasi bencana)</p>
+                <h2 class="text-sm font-extrabold text-[#162A45]">Kontrol Status Siaga Resmi Desa</h2>
+                <p class="text-[11px] text-[#5A6B82]">Kewenangan manual Administrator BPBD (kebijakan resmi mitigasi bencana)</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <select id="bpbd-status-filter" onchange="applyBpbdVillageFilters(true)"
-                        class="rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs bg-white text-[#1F2C5D] font-semibold focus:ring-2 focus:ring-[#3A539F] outline-none">
+                        class="rounded-xl border border-[#E5E9F0] px-2.5 py-1.5 text-xs bg-white text-[#162A45] font-semibold focus:ring-2 focus:ring-[#F26513] outline-none">
                     <option value="">Semua Status Siaga</option>
                     <option value="attention">Perlu Perhatian (Waspada/Siaga/Awas)</option>
                     <option value="awas">Awas</option>
@@ -365,7 +365,7 @@
                     <option value="normal">Normal</option>
                 </select>
                 <select id="bpbd-district-filter" onchange="applyBpbdVillageFilters(true)"
-                        class="rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs bg-white text-[#1F2C5D] font-semibold focus:ring-2 focus:ring-[#3A539F] outline-none">
+                        class="rounded-xl border border-[#E5E9F0] px-2.5 py-1.5 text-xs bg-white text-[#162A45] font-semibold focus:ring-2 focus:ring-[#F26513] outline-none">
                     <option value="">Semua Kecamatan</option>
                     @foreach($districts as $dist)
                         <option value="{{ $dist->id }}">Kec. {{ $dist->name }}</option>
@@ -383,7 +383,7 @@
                     'placeholder' => 'Cari desa di Kab. Sambas...',
                 ])
                 <a href="{{ route('bpbd.rekap.csv') }}" 
-                   class="px-3.5 py-2 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
+                   class="px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                     </svg>
@@ -395,7 +395,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-center text-xs border-collapse">
                 <thead>
-                    <tr class="bg-[#F7F9FC] border-y border-[#E2E8F0] text-[11px] font-bold text-[#64748B] text-center">
+                    <tr class="bg-[#F8F9FB] border-y border-[#E2E8F0] text-[11px] font-bold text-[#64748B] text-center">
                         <th class="px-3 py-3 font-bold whitespace-nowrap text-center">Nama Desa</th>
                         <th class="px-3 py-3 font-bold whitespace-nowrap text-center">Kecamatan</th>
                         <th class="px-3 py-3 font-bold whitespace-nowrap text-center">Model ML Spasial</th>
@@ -404,7 +404,7 @@
                         <th class="px-3 py-3 font-bold whitespace-nowrap text-center">Tindakan Penetapan</th>
                     </tr>
                 </thead>
-                <tbody id="bpbd-village-tbody" class="text-center divide-y divide-[#EEF2F8]">
+                <tbody id="bpbd-village-tbody" class="text-center divide-y divide-[#F5F7FA]">
                     @foreach($villages as $village)
                         @php
                             $vHist = $villageHistories[$village->id] ?? $village->combinedFloodHistory();
@@ -414,12 +414,12 @@
                             $vHistCat = (string) ($vHist['category_label'] ?? 'Belum tercatat');
                             $vHistSource = (string) ($vHist['source_label'] ?? 'Arsip BPBD 2017–2025');
                         @endphp
-                        <tr class="bpbd-village-row align-middle hover:bg-[#F7F9FC] transition-colors"
+                        <tr class="bpbd-village-row align-middle hover:bg-[#F8F9FB] transition-colors"
                             data-village-id="{{ $village->id }}"
                             data-district-id="{{ $village->district_id }}"
                             data-alert-status="{{ $village->official_alert_status }}"
                             data-village-search="{{ strtolower('desa ' . $village->name . ' kec ' . ($village->district?->name ?? '')) }}">
-                            <td class="px-3 py-3 whitespace-nowrap font-extrabold text-[#1F2C5D]">{{ $village->name }}</td>
+                            <td class="px-3 py-3 whitespace-nowrap font-extrabold text-[#162A45]">{{ $village->name }}</td>
                             <td class="px-3 py-3 whitespace-nowrap text-slate-600 font-medium">Kec. {{ $village->district?->name }}</td>
                             <td class="px-3 py-3 whitespace-nowrap">
                                 <span class="text-xs font-bold {{ $village->susceptibility_level === 'tinggi' ? 'text-red-700' : ($village->susceptibility_level === 'sedang' ? 'text-amber-600' : 'text-emerald-700') }}">
@@ -455,12 +455,12 @@
                                 <form method="POST" action="{{ route('bpbd.status-siaga.update', $village) }}" class="flex items-center justify-center gap-2">
                                     @csrf
                                     @method('PATCH')
-                                    <select name="official_alert_status" class="rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs bg-white text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
+                                    <select name="official_alert_status" class="rounded-xl border border-[#E5E9F0] px-2.5 py-1.5 text-xs bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513] outline-none">
                                         @foreach(\App\Models\Village::alertStatuses() as $k => $lbl)
                                             <option value="{{ $k }}" @selected($village->official_alert_status === $k)>{{ $lbl }}</option>
                                         @endforeach
                                     </select>
-                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-bold transition-all cursor-pointer">
+                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-all cursor-pointer">
                                         Simpan
                                     </button>
                                 </form>
@@ -471,15 +471,15 @@
             </table>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EEF2F8] text-xs">
-            <span id="bpbd-village-pagination-info" class="text-[#829FB6] font-medium"></span>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F5F7FA] text-xs">
+            <span id="bpbd-village-pagination-info" class="text-[#5A6B82] font-medium"></span>
             <div class="flex items-center gap-1.5">
                 <button type="button" id="bpbd-village-prev" onclick="changeBpbdVillagePage(-1)"
-                        class="px-3 py-1 rounded-xl border border-[#C2CCDF] bg-white hover:bg-[#EEF2F8] text-[#1F2C5D] font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                        class="px-3 py-1 rounded-xl border border-[#E5E9F0] bg-white hover:bg-[#F5F7FA] text-[#162A45] font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
                     Sebelumnya
                 </button>
                 <button type="button" id="bpbd-village-next" onclick="changeBpbdVillagePage(1)"
-                        class="px-3 py-1 rounded-xl border border-[#C2CCDF] bg-white hover:bg-[#EEF2F8] text-[#1F2C5D] font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                        class="px-3 py-1 rounded-xl border border-[#E5E9F0] bg-white hover:bg-[#F5F7FA] text-[#162A45] font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
                     Berikutnya
                 </button>
             </div>
@@ -523,12 +523,12 @@
 
         const isRx1 = mode === 'rx1day';
         if (btnRx1 && btnD50) {
-            btnRx1.classList.toggle('bg-[#1F2C5D]', isRx1);
+            btnRx1.classList.toggle('bg-[#162A45]', isRx1);
             btnRx1.classList.toggle('text-white', isRx1);
-            btnRx1.classList.toggle('text-[#1F2C5D]', !isRx1);
-            btnD50.classList.toggle('bg-[#1F2C5D]', !isRx1);
+            btnRx1.classList.toggle('text-[#162A45]', !isRx1);
+            btnD50.classList.toggle('bg-[#162A45]', !isRx1);
             btnD50.classList.toggle('text-white', !isRx1);
-            btnD50.classList.toggle('text-[#1F2C5D]', isRx1);
+            btnD50.classList.toggle('text-[#162A45]', isRx1);
         }
 
         if (palohChartInstance) {
@@ -539,7 +539,7 @@
         const labels = palohChartRows.map(r => String(r.year));
         const values = palohChartRows.map(r => isRx1 ? (Number(r.rx1day_mm) || 0) : (Number(r.days_gt_50) || 0));
         const grad = isRx1
-            ? createVerticalGradient(ctx, 'rgba(58, 83, 159, 0.92)', 'rgba(99, 132, 226, 0.35)', 170)
+            ? createVerticalGradient(ctx, 'rgba(22, 42, 69, 0.92)', 'rgba(99, 132, 226, 0.35)', 170)
             : createVerticalGradient(ctx, 'rgba(245, 158, 11, 0.92)', 'rgba(251, 191, 36, 0.35)', 170);
 
         palohChartInstance = new Chart(ctx, {
@@ -550,7 +550,7 @@
                     label: isRx1 ? 'Rx1day (mm)' : 'Hari >50 mm',
                     data: values,
                     backgroundColor: grad,
-                    hoverBackgroundColor: isRx1 ? '#1F2C5D' : '#D97706',
+                    hoverBackgroundColor: isRx1 ? '#162A45' : '#F26513',
                     borderRadius: 8,
                     borderSkipped: false,
                     maxBarThickness: 28,
@@ -569,7 +569,7 @@
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: '#1F2C5D',
+                        backgroundColor: '#162A45',
                         titleFont: { family: jageChartFont, size: 11, weight: 'bold' },
                         bodyFont: { family: jageChartFont, size: 11 },
                         padding: 10,
@@ -619,10 +619,10 @@
 
         document.querySelectorAll('.staklim-tab-btn').forEach(btn => {
             const active = btn.dataset.staklimStation === stationKey;
-            btn.classList.toggle('bg-[#1F2C5D]', active);
+            btn.classList.toggle('bg-[#162A45]', active);
             btn.classList.toggle('text-white', active);
             btn.classList.toggle('bg-white', !active);
-            btn.classList.toggle('text-[#1F2C5D]', !active);
+            btn.classList.toggle('text-[#162A45]', !active);
         });
 
         const stMeta = staklimStations.find(s => s.key === stationKey);
@@ -641,13 +641,13 @@
             const sifat = String(m.sifat || 'N').toUpperCase();
             if (sifat === 'AN') return 'rgba(239, 68, 68, 0.85)';
             if (sifat === 'BN') return 'rgba(245, 158, 11, 0.85)';
-            return 'rgba(58, 83, 159, 0.85)';
+            return 'rgba(22, 42, 69, 0.85)';
         });
         const hoverColors = series.map(m => {
             const sifat = String(m.sifat || 'N').toUpperCase();
             if (sifat === 'AN') return '#DC2626';
-            if (sifat === 'BN') return '#D97706';
-            return '#1F2C5D';
+            if (sifat === 'BN') return '#F26513';
+            return '#162A45';
         });
 
         staklimChartInstance = new Chart(ctx, {
@@ -678,7 +678,7 @@
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: '#1F2C5D',
+                        backgroundColor: '#162A45',
                         titleFont: { family: jageChartFont, size: 11, weight: 'bold' },
                         bodyFont: { family: jageChartFont, size: 11 },
                         padding: 10,
@@ -726,12 +726,12 @@
 
         const isHouses = mode === 'houses';
         if (btnHouses && btnEvents) {
-            btnHouses.classList.toggle('bg-[#1F2C5D]', isHouses);
+            btnHouses.classList.toggle('bg-[#162A45]', isHouses);
             btnHouses.classList.toggle('text-white', isHouses);
-            btnHouses.classList.toggle('text-[#1F2C5D]', !isHouses);
-            btnEvents.classList.toggle('bg-[#1F2C5D]', !isHouses);
+            btnHouses.classList.toggle('text-[#162A45]', !isHouses);
+            btnEvents.classList.toggle('bg-[#162A45]', !isHouses);
             btnEvents.classList.toggle('text-white', !isHouses);
-            btnEvents.classList.toggle('text-[#1F2C5D]', isHouses);
+            btnEvents.classList.toggle('text-[#162A45]', isHouses);
         }
 
         if (bpbdHistoryChartInstance) {
@@ -742,9 +742,9 @@
         const labels = bpbdTrendRows.map(r => String(r.year));
         const values = bpbdTrendRows.map(r => isHouses ? (Number(r.houses_flooded) || 0) : (Number(r.total_flood_events) || 0));
 
-        const strokeColor = isHouses ? '#3A539F' : '#D97706';
+        const strokeColor = isHouses ? '#1D3557' : '#F26513';
         const areaGrad = isHouses
-            ? createVerticalGradient(ctx, 'rgba(58, 83, 159, 0.30)', 'rgba(58, 83, 159, 0.01)', 210)
+            ? createVerticalGradient(ctx, 'rgba(22, 42, 69, 0.30)', 'rgba(22, 42, 69, 0.01)', 210)
             : createVerticalGradient(ctx, 'rgba(245, 158, 11, 0.32)', 'rgba(245, 158, 11, 0.01)', 210);
 
         const updateDetailText = (row) => {
@@ -787,7 +787,7 @@
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: '#1F2C5D',
+                        backgroundColor: '#162A45',
                         titleFont: { family: jageChartFont, size: 12, weight: 'bold' },
                         bodyFont: { family: jageChartFont, size: 11 },
                         padding: 12,

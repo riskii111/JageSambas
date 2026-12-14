@@ -17,21 +17,6 @@
             max-height: calc(100vh - 116px);
             overflow-y: auto;
             padding-right: 6px;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(90, 122, 154, 0.35) transparent;
-        }
-        .posko-scroll-pane::-webkit-scrollbar {
-            width: 6px;
-        }
-        .posko-scroll-pane::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        .posko-scroll-pane::-webkit-scrollbar-thumb {
-            background-color: rgba(90, 122, 154, 0.32);
-            border-radius: 9999px;
-        }
-        .posko-scroll-pane::-webkit-scrollbar-thumb:hover {
-            background-color: rgba(21, 28, 75, 0.55);
         }
     }
 </style>
@@ -94,7 +79,7 @@
                 @php
                     $poskoDistricts = collect($poskoList)->pluck('district_name')->filter()->unique()->sort()->values();
                 @endphp
-                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-bold select-none">
+                <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold select-none">
                     <button type="button" onclick="setKecamatanFilter('all')" id="kec-all"
                             class="kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#0F2A1D] text-[#E3EED4] shadow-xs cursor-pointer">
                         Semua Kecamatan ({{ count($poskoList) }})

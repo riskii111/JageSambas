@@ -61,13 +61,13 @@
     <header class="no-print bg-white border border-[#E2E8F0] rounded-3xl p-3 md:py-3 md:px-5 shadow-xs flex items-center justify-between gap-3">
         <!-- Sisi Kiri: Judul & Subjudul -->
         <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-2xl bg-[#7DE2DF]/20 text-[#35ACBE] flex items-center justify-center font-black shadow-inner shrink-0 border border-[#7DE2DF]/40">
-                <svg class="w-5 h-5 text-[#35ACBE]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-9 h-9 rounded-2xl bg-[#FDBA74]/20 text-[#F26513] flex items-center justify-center font-black shadow-inner shrink-0 border border-[#FDBA74]/40">
+                <svg class="w-5 h-5 text-[#F26513]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
             </div>
             <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#1A1D2E] tracking-tight leading-tight">Riwayat &amp; Rekapitulasi Laporan Banjir Desa</h1>
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight">Riwayat &amp; Rekapitulasi Laporan Banjir Desa</h1>
                 <p class="text-[11px] text-slate-500 font-medium leading-none mt-0.5">Desa {{ $village->name }} · Kec. {{ $village->district?->name ?? 'Sambas' }} · Arsip data dan cetak laporan resmi</p>
             </div>
         </div>
@@ -111,20 +111,20 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai</label>
                     <input type="date" name="start_date" value="{{ $startDate }}" 
-                           class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#35ACBE] focus:border-[#35ACBE] outline-none">
+                           class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#F26513] focus:border-[#F26513] outline-none">
                 </div>
 
                 <!-- Tanggal Akhir -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Akhir</label>
                     <input type="date" name="end_date" value="{{ $endDate }}" 
-                           class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#35ACBE] focus:border-[#35ACBE] outline-none">
+                           class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#F26513] focus:border-[#F26513] outline-none">
                 </div>
 
                 <!-- Filter Status -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Status Laporan</label>
-                    <select name="status" class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#35ACBE] focus:border-[#35ACBE] outline-none">
+                    <select name="status" class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#F26513] focus:border-[#F26513] outline-none">
                         <option value="">Semua Status</option>
                         @foreach($statusLabels as $k => $lbl)
                             <option value="{{ $k }}" @selected($selectedStatus === $k)>{{ $lbl }}</option>
@@ -135,7 +135,7 @@
                 <!-- Tombol Terapkan Filter -->
                 <div class="pt-5">
                     <button type="submit" 
-                            class="px-4 py-2 rounded-xl bg-[#1A1D2E] hover:bg-[#35ACBE] text-white text-xs font-bold transition-all shadow-xs cursor-pointer">
+                            class="px-4 py-2 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-bold transition-all shadow-xs cursor-pointer">
                         Terapkan Filter
                     </button>
                     @if($startDate || $endDate || $selectedStatus)
@@ -149,7 +149,7 @@
             <!-- Tombol Utama Ekspor CSV & Cetak Rekap Laporan -->
             <div class="flex items-center gap-2">
                 <a href="{{ route('desa.rekap.csv', request()->query()) }}"
-                   class="px-4 py-2.5 rounded-xl bg-[#1A1D2E] hover:bg-[#35ACBE] text-white text-xs font-bold shadow-xs transition-all flex items-center gap-2">
+                   class="px-4 py-2.5 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-bold shadow-xs transition-all flex items-center gap-2">
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                     </svg>
@@ -157,7 +157,7 @@
                 </a>
                 <button type="button" 
                         onclick="window.print()" 
-                        class="px-5 py-2.5 rounded-xl bg-[#35ACBE] hover:bg-[#1A1D2E] text-white text-xs font-black shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer">
+                        class="px-5 py-2.5 rounded-xl bg-[#F26513] hover:bg-[#162A45] text-white text-xs font-black shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer">
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                     </svg>
@@ -169,15 +169,15 @@
 
     <!-- 4. RINGKASAN REKAP PERIODE TERPILIH (3 KARTU KPI) -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-white border-l-4 border-l-[#1A1D2E] border border-[#E2E8F0] rounded-2xl p-4 shadow-xs">
+        <div class="bg-white border-l-4 border-l-[#162A45] border border-[#E2E8F0] rounded-2xl p-4 shadow-xs">
             <p class="text-xs font-bold text-slate-500">Total Laporan Masuk</p>
-            <p class="text-2xl font-black text-[#1A1D2E] mt-1">{{ $totalReports }} Laporan</p>
+            <p class="text-2xl font-black text-[#162A45] mt-1">{{ $totalReports }} Laporan</p>
             <p class="text-[11px] text-slate-400 mt-0.5">Pada periode tanggal yang dipilih</p>
         </div>
 
-        <div class="bg-white border-l-4 border-l-[#35ACBE] border border-[#E2E8F0] rounded-2xl p-4 shadow-xs">
+        <div class="bg-white border-l-4 border-l-[#F26513] border border-[#E2E8F0] rounded-2xl p-4 shadow-xs">
             <p class="text-xs font-bold text-slate-500">Laporan Terverifikasi</p>
-            <p class="text-2xl font-black text-[#35ACBE] mt-1">{{ $verifiedReports }} Laporan</p>
+            <p class="text-2xl font-black text-[#F26513] mt-1">{{ $verifiedReports }} Laporan</p>
             <p class="text-[11px] text-slate-400 mt-0.5">Divalidasi resmi oleh operator desa</p>
         </div>
 
@@ -192,10 +192,10 @@
     <div class="bg-white border border-[#E2E8F0] rounded-3xl p-5 md:p-6 shadow-xs space-y-4">
         <div class="no-print flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
             <div>
-                <h2 class="text-sm md:text-base font-black text-[#1A1D2E]">Tabel Himpunan Laporan Kejadian Banjir</h2>
+                <h2 class="text-sm md:text-base font-black text-[#162A45]">Tabel Himpunan Laporan Kejadian Banjir</h2>
                 <p class="text-xs text-slate-500">Menampilkan seluruh arsip data laporan warga Desa {{ $village->name }}</p>
             </div>
-            <span class="px-3 py-1 rounded-full bg-[#7DE2DF]/20 text-[#35ACBE] border border-[#7DE2DF]/40 text-xs font-bold">
+            <span class="px-3 py-1 rounded-full bg-[#FDBA74]/20 text-[#F26513] border border-[#FDBA74]/40 text-xs font-bold">
                 {{ $reports->total() }} Data Ditemukan
             </span>
         </div>
@@ -220,14 +220,23 @@
                             <td class="py-3 px-3 text-center font-bold text-slate-500">
                                 {{ ($reports->firstItem() ?? 1) + $index }}
                             </td>
-                            <td class="py-3 px-3 font-mono font-black text-[#1A1D2E] whitespace-nowrap">
+                            <td class="py-3 px-3 font-mono font-black text-[#162A45] whitespace-nowrap">
                                 {{ $rep->report_code }}
                             </td>
                             <td class="py-3 px-3 text-slate-600 whitespace-nowrap">
                                 {{ $rep->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
                             </td>
                             <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">
-                                {{ $rep->reporter?->name ?? 'Warga Sambas' }}
+                                <div class="flex items-center gap-2">
+                                    @include('components.user-avatar', [
+                                        'userId' => $rep->user_id,
+                                        'name' => $rep->reporter?->name ?? 'Warga Sambas',
+                                        'sizeClass' => 'w-6 h-6 rounded-lg text-[9px]',
+                                        'bgClass' => 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70',
+                                        'extraClass' => 'no-print',
+                                    ])
+                                    <span>{{ $rep->reporter?->name ?? 'Warga Sambas' }}</span>
+                                </div>
                             </td>
                             <td class="py-3 px-3 text-slate-700 whitespace-nowrap">
                                 {{ $rep->ai_extracted_json['dusun'] ?? '-' }} / {{ $rep->ai_extracted_json['rt_rw'] ?? '-' }}

@@ -3,7 +3,9 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Illuminate\Session\TokenMismatchException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -26,9 +28,45 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (TokenMismatchException $e, $request) {
-            return redirect()->back()
-                ->withInput($request->except(['password', 'password_confirmation']))
-                ->with('error', 'Sesi halaman telah diperbarui. Silakan coba kirim ulang.');
+        $handleExpiredSession = static function (Request $request) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Sesi halaman telah diperbarui. Silakan ulangi aksi Anda.',
+                ], 419);
+            }
+
+            if ($request->is('logout')) {
+                if (! auth()->check()) {
+                    return redirect()->route('public.map');
+                }
+
+                return redirect()
+                    ->back(fallback: route('public.map'))
+                    ->with('error', 'Sesi halaman baru saja diperbarui. Silakan klik Keluar sekali lagi.');
+            }
+
+            if ($request->is('login')) {
+                return redirect()
+                    ->route('login')
+                    ->withInput($request->only(['email', 'officer_id', 'login_mode']))
+                    ->with('error', 'Sesi halaman masuk telah diperbarui. Silakan klik Masuk kembali.');
+            }
+
+            return redirect()
+                ->back(fallback: route('public.map'))
+                ->withInput($request->except(['password', 'password_confirmation', '_token']))
+                ->with('error', 'Sesi halaman telah diperbarui otomatis. Silakan kirim ulang.');
+        };
+
+        $exceptions->render(function (TokenMismatchException $e, Request $request) use ($handleExpiredSession) {
+            return $handleExpiredSession($request);
+        });
+
+        $exceptions->render(function (HttpExceptionInterface $e, Request $request) use ($handleExpiredSession) {
+            if ($e->getStatusCode() === 419) {
+                return $handleExpiredSession($request);
+            }
+
+            return null;
         });
     })->create();

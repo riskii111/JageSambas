@@ -5,180 +5,237 @@
 @section('content')
 <div class="space-y-5 w-full">
 
-    <header class="bg-white border border-[#C2CCDF] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
+    <header class="bg-white border border-[#E5E9F0] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#1F2C5D] text-white flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#3A539F]/40">
-                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-8 h-8 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#F26513]/40">
+                <svg class="w-4 h-4 text-[#FDBA74]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                 </svg>
             </div>
             <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#1F2C5D] tracking-tight leading-tight">Semua Laporan Banjir Se-Kabupaten Sambas</h1>
-                <p class="text-[10px] md:text-[11px] text-[#829FB6] font-medium leading-none">Rekap, pengawasan, dan override verifikasi laporan warga lintas kecamatan</p>
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight">Semua Laporan Banjir Se-Kabupaten Sambas</h1>
+                <p class="text-[10px] md:text-[11px] text-[#5A6B82] font-medium leading-none">Rekap, pengawasan, dan override verifikasi laporan warga lintas kecamatan</p>
             </div>
         </div>
 
         @include('components.profile-badge')
     </header>
 
-    <!-- 2. KARTU FILTER & PENCARIAN -->
-    <div class="bg-white border border-[#C2CCDF] rounded-3xl p-5 shadow-xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EEF2F8]">
-            <div>
-                <h2 class="text-sm font-extrabold text-[#1F2C5D]">Daftar Pengawasan Laporan Masuk</h2>
-                <p class="text-[11px] text-[#829FB6]">Ditemukan {{ $reports->total() }} laporan sesuai filter</p>
+    <!-- 2. KARTU PENGAWASAN, FILTER & TABEL LAPORAN -->
+    <div class="bg-white border border-[#E5E9F0] rounded-3xl p-4 sm:p-5 shadow-xs space-y-4">
+        <!-- Header Kartu + Aksi Ekspor -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-sm font-extrabold text-[#162A45]">Daftar Pengawasan Laporan Masuk</h2>
+                        <span class="px-2 py-0.5 rounded-full bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 text-[10.5px] font-extrabold">
+                            {{ $reports->total() }} Laporan
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-[#5A6B82] mt-0.5">Filter lintas kecamatan, pantau foto bukti, atau lakukan override status resmi BPBD</p>
+                </div>
             </div>
-            <form method="GET" class="flex flex-wrap items-center gap-2">
-                <select name="district_id" onchange="this.form.submit()" class="rounded-xl border border-[#C2CCDF] px-3 py-1.5 text-xs bg-white text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
-                    <option value="">Semua Kecamatan</option>
-                    @foreach($districts as $dist)
-                        <option value="{{ $dist->id }}" @selected((string) request('district_id') === (string) $dist->id)>Kec. {{ $dist->name }}</option>
-                    @endforeach
-                </select>
-                @include('components.village-search', [
-                    'id' => 'bpbd-laporan-village',
-                    'name' => 'village_id',
-                    'villages' => $villages,
-                    'selected' => request('village_id'),
-                    'compact' => true,
-                    'allowEmpty' => true,
-                    'autoSubmit' => true,
-                    'theme' => 'bpbd',
-                    'wrapperClass' => 'w-56 sm:w-64',
-                    'placeholder' => 'Cari desa di Kab. Sambas...',
-                ])
-                <select name="status" onchange="this.form.submit()" class="rounded-xl border border-[#C2CCDF] px-3 py-1.5 text-xs bg-white text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
-                    <option value="">Semua Status</option>
-                    @foreach($statusLabels as $k => $lbl)
-                        <option value="{{ $k }}" @selected(request('status') === $k)>{{ $lbl }}</option>
-                    @endforeach
-                </select>
-                <input type="date" name="start_date" value="{{ request('start_date') }}" onchange="this.form.submit()" class="rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs bg-white text-[#1F2C5D]">
-                <input type="date" name="end_date" value="{{ request('end_date') }}" onchange="this.form.submit()" class="rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs bg-white text-[#1F2C5D]">
-                <a href="{{ route('bpbd.rekap.csv', request()->query()) }}" class="px-3 py-1.5 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-bold transition-all">
-                    Ekspor CSV
-                </a>
+            <div class="flex items-center gap-2 shrink-0">
                 @if(request('district_id') || request('village_id') || request('status') || request('start_date') || request('end_date'))
-                    <a href="{{ route('bpbd.laporan') }}" class="px-3 py-1.5 rounded-xl border border-[#C2CCDF] text-xs font-bold text-[#1F2C5D] hover:bg-[#EEF2F8] transition-all">
-                        Reset
+                    <a href="{{ route('bpbd.laporan') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-xs font-bold text-[#162A45] transition-all">
+                        <span>↺ Reset Filter</span>
                     </a>
                 @endif
-            </form>
-        </div>
-
-        @php
-            $quickStatuses = [
-                '' => 'Semua',
-                \App\Models\FloodReport::STATUS_MENUNGGU => 'Menunggu',
-                \App\Models\FloodReport::STATUS_DITINJAU => 'Sedang Ditinjau',
-                \App\Models\FloodReport::STATUS_TERVERIFIKASI => 'Terverifikasi',
-                \App\Models\FloodReport::STATUS_SELESAI => 'Selesai',
-            ];
-            $baseQuery = request()->except('status', 'page');
-        @endphp
-        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-            @foreach($quickStatuses as $stKey => $stLabel)
-                @php
-                    $isActiveChip = (string) request('status', '') === (string) $stKey;
-                    $chipQuery = $stKey === '' ? $baseQuery : array_merge($baseQuery, ['status' => $stKey]);
-                @endphp
-                <a href="{{ route('bpbd.laporan', $chipQuery) }}"
-                   class="px-3 py-1 rounded-full border transition-colors {{ $isActiveChip ? 'bg-[#1F2C5D] text-white border-[#1F2C5D]' : 'bg-[#F7F9FC] text-[#1F2C5D] border-[#C2CCDF] hover:bg-[#EEF2F8]' }}">
-                    {{ $stLabel }}
+                <a href="{{ route('bpbd.rekap.csv', request()->query()) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-extrabold transition-all shadow-xs">
+                    <svg class="w-3.5 h-3.5 text-[#FDBA74]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+                    </svg>
+                    <span>Ekspor CSV</span>
                 </a>
-            @endforeach
+            </div>
         </div>
 
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-                <thead>
-                    <tr class="text-[#829FB6] border-b border-[#C2CCDF]">
-                        <th class="py-2.5 pr-3 font-bold">Kode Laporan</th>
-                        <th class="py-2.5 pr-3 font-bold">Desa &amp; Kecamatan</th>
-                        <th class="py-2.5 pr-3 font-bold">Ketinggian Air</th>
-                        <th class="py-2.5 pr-3 font-bold">Pelapor &amp; Ringkasan</th>
-                        <th class="py-2.5 pr-3 font-bold">Waktu Masuk</th>
-                        <th class="py-2.5 pr-3 font-bold">Status Verifikasi</th>
-                        <th class="py-2.5 font-bold">Verifikasi / Override BPBD</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-[#EEF2F8]">
-                    @forelse($reports as $r)
-                        <tr class="hover:bg-[#F7F9FC] transition-colors align-top">
-                            <td class="py-3 pr-3 font-mono font-extrabold text-[#3A539F] whitespace-nowrap">{{ $r->report_code }}</td>
-                            <td class="py-3 pr-3">
-                                <p class="font-bold text-[#1F2C5D]">Desa {{ $r->village?->name }}</p>
-                                <p class="text-[10px] text-[#829FB6]">Kec. {{ $r->village?->district?->name }}</p>
-                            </td>
-                            <td class="py-3 pr-3 font-semibold text-[#1F2C5D] whitespace-nowrap">{{ $r->waterLevelLabel() }}</td>
-                            <td class="py-3 pr-3 max-w-xs">
-                                <p class="font-medium text-slate-700">{{ $r->reporter?->name ?? 'Anonim' }}</p>
-                                <p class="text-[10px] text-[#829FB6] font-mono">{{ $r->latitude }}, {{ $r->longitude }}</p>
-                                <p class="text-[11px] text-slate-600 truncate mt-0.5">{{ $r->description }}</p>
-                                @if($r->photo_path)
-                                    <div class="mt-1.5 flex items-center gap-2">
-                                        <button type="button"
-                                                onclick="openPhotoLightbox({{ json_encode(route('reports.photo', $r)) }}, {{ json_encode(route('reports.photo', [$r, 'download' => 1])) }}, {{ json_encode('Foto Laporan ' . $r->report_code . ' · Desa ' . ($r->village?->name ?? 'Sambas')) }})"
-                                                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#EEF2F8] hover:bg-[#3A539F] text-[#3A539F] hover:text-white text-[10px] font-bold transition cursor-pointer">
-                                            <span>Lihat Foto</span>
-                                        </button>
-                                        <a href="{{ route('reports.photo', [$r, 'download' => 1]) }}"
-                                           download
-                                           class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-[#C2CCDF] bg-white hover:bg-[#EEF2F8] text-[#1F2C5D] text-[10px] font-bold transition">
-                                            <span>Unduh</span>
-                                        </a>
+        <!-- Toolbar Filter Terpadu -->
+        <div class="bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl p-3 space-y-2.5">
+            <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-2 items-center">
+                <div class="xl:col-span-2">
+                    <select name="district_id" onchange="this.form.submit()" class="w-full h-9 rounded-xl border border-[#DCE3EC] px-3 text-xs font-semibold bg-white text-[#162A45] hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
+                        <option value="">Semua Kecamatan</option>
+                        @foreach($districts as $dist)
+                            <option value="{{ $dist->id }}" @selected((string) request('district_id') === (string) $dist->id)>Kec. {{ $dist->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="xl:col-span-4">
+                    @include('components.village-search', [
+                        'id' => 'bpbd-laporan-village',
+                        'name' => 'village_id',
+                        'villages' => $villages,
+                        'selected' => request('village_id'),
+                        'compact' => true,
+                        'allowEmpty' => true,
+                        'autoSubmit' => true,
+                        'theme' => 'bpbd',
+                        'wrapperClass' => 'w-full',
+                        'inputClass' => 'h-9 !bg-white',
+                        'placeholder' => 'Cari desa di Kab. Sambas...',
+                    ])
+                </div>
+                <div class="xl:col-span-2">
+                    <select name="status" onchange="this.form.submit()" class="w-full h-9 rounded-xl border border-[#DCE3EC] px-3 text-xs font-semibold bg-white text-[#162A45] hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
+                        <option value="">Semua Status</option>
+                        @foreach($statusLabels as $k => $lbl)
+                            <option value="{{ $k }}" @selected(request('status') === $k)>{{ $lbl }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="sm:col-span-2 xl:col-span-4 flex items-center gap-1.5">
+                    <input type="date" name="start_date" value="{{ request('start_date') }}" onchange="this.form.submit()" title="Tanggal mulai" class="flex-1 min-w-0 h-9 rounded-xl border border-[#DCE3EC] px-2.5 text-xs font-medium bg-white text-[#162A45] hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
+                    <span class="text-[11px] font-bold text-[#5A6B82] shrink-0">–</span>
+                    <input type="date" name="end_date" value="{{ request('end_date') }}" onchange="this.form.submit()" title="Tanggal akhir" class="flex-1 min-w-0 h-9 rounded-xl border border-[#DCE3EC] px-2.5 text-xs font-medium bg-white text-[#162A45] hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
+                </div>
+            </form>
+
+            @php
+                $quickStatuses = [
+                    '' => 'Semua',
+                    \App\Models\FloodReport::STATUS_MENUNGGU => 'Menunggu',
+                    \App\Models\FloodReport::STATUS_DITINJAU => 'Sedang Ditinjau',
+                    \App\Models\FloodReport::STATUS_PERBAIKAN => 'Perlu Perbaikan',
+                    \App\Models\FloodReport::STATUS_TERVERIFIKASI => 'Terverifikasi',
+                    \App\Models\FloodReport::STATUS_SELESAI => 'Selesai',
+                ];
+                $baseQuery = request()->except('status', 'page');
+            @endphp
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#E5E9F0]/80 text-[11px] font-bold">
+                @foreach($quickStatuses as $stKey => $stLabel)
+                    @php
+                        $isActiveChip = (string) request('status', '') === (string) $stKey;
+                        $chipQuery = $stKey === '' ? $baseQuery : array_merge($baseQuery, ['status' => $stKey]);
+                        $activeChipCls = $stKey === \App\Models\FloodReport::STATUS_MENUNGGU
+                            ? 'bg-[#F26513] text-white border-[#F26513] shadow-2xs'
+                            : 'bg-[#162A45] text-white border-[#162A45] shadow-2xs';
+                    @endphp
+                    <a href="{{ route('bpbd.laporan', $chipQuery) }}"
+                       class="px-3 py-1 rounded-lg border transition-colors {{ $isActiveChip ? $activeChipCls : 'bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]' }}">
+                        {{ $stLabel }}
+                    </a>
+                @endforeach
+            </div>
+        </div>
+
+        <!-- Tabel Laporan Terstruktur -->
+        <div class="rounded-2xl border border-[#E5E9F0] overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead>
+                        <tr class="bg-[#F5F7FA] text-[#5A6B82] border-b border-[#E5E9F0] text-[10.5px] uppercase tracking-wider">
+                            <th class="py-3 pl-4 pr-3 font-extrabold whitespace-nowrap">Kode &amp; Waktu</th>
+                            <th class="py-3 px-3 font-extrabold whitespace-nowrap">Desa &amp; Kecamatan</th>
+                            <th class="py-3 px-3 font-extrabold whitespace-nowrap">Tinggi Air</th>
+                            <th class="py-3 px-3 font-extrabold">Pelapor &amp; Ringkasan</th>
+                            <th class="py-3 px-3 font-extrabold whitespace-nowrap">Status</th>
+                            <th class="py-3 pl-3 pr-4 font-extrabold whitespace-nowrap w-[235px]">Verifikasi / Override BPBD</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#E5E9F0]/80 bg-white">
+                        @forelse($reports as $r)
+                            <tr class="hover:bg-[#F8F9FB] transition-colors align-top">
+                                <td class="py-3.5 pl-4 pr-3 whitespace-nowrap">
+                                    <span class="inline-block px-2 py-0.5 rounded-lg bg-[#F5F7FA] border border-[#E5E9F0] font-mono text-[11px] font-extrabold text-[#162A45]">
+                                        {{ $r->report_code }}
+                                    </span>
+                                    <p class="text-[10.5px] text-[#5A6B82] mt-1.5 font-medium">
+                                        {{ $r->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
+                                    </p>
+                                </td>
+                                <td class="py-3.5 px-3 whitespace-nowrap">
+                                    <p class="font-extrabold text-[#162A45]">Desa {{ $r->village?->name }}</p>
+                                    <p class="text-[10.5px] text-[#5A6B82] mt-0.5">Kec. {{ $r->village?->district?->name }}</p>
+                                </td>
+                                <td class="py-3.5 px-3 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[11px] text-[#162A45]">
+                                        {{ $r->waterLevelLabel() }}
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-3 min-w-[220px] max-w-[320px]">
+                                    <div class="flex items-center gap-2">
+                                        @include('components.user-avatar', [
+                                            'userId' => $r->user_id,
+                                            'name' => $r->reporter?->name ?? 'Anonim',
+                                            'sizeClass' => 'w-7 h-7 rounded-lg text-[10px]',
+                                            'bgClass' => 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70',
+                                        ])
+                                        <div class="min-w-0">
+                                            <p class="font-bold text-[#162A45] leading-tight truncate">{{ $r->reporter?->name ?? 'Anonim' }}</p>
+                                            <span class="text-[10px] text-[#5A6B82] font-mono block leading-tight mt-0.5">{{ $r->latitude }}, {{ $r->longitude }}</span>
+                                        </div>
                                     </div>
-                                @endif
-                            </td>
-                            <td class="py-3 pr-3 text-[#829FB6] whitespace-nowrap">{{ $r->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</td>
-                            <td class="py-3 pr-3 whitespace-nowrap">
-                                @if($r->status === 'terverifikasi')
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">Terverifikasi</span>
-                                @elseif($r->status === 'selesai')
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-200 text-slate-700 border border-slate-300">Selesai</span>
-                                @elseif($r->status === 'sedang_ditinjau')
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#EEF2F8] text-[#3A539F] border border-[#C2CCDF]">
-                                        Sedang Ditinjau
-                                    </span>
-                                @elseif($r->status === 'memerlukan_perbaikan')
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-orange-100 text-orange-800 border border-orange-300">
-                                        Perlu Perbaikan
-                                    </span>
-                                @elseif($r->status === 'ditolak')
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-100 text-red-800 border border-red-300">Ditolak</span>
-                                @else
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">Menunggu</span>
-                                @endif
-                            </td>
-                            <td class="py-3">
-                                <form method="POST" action="{{ route('bpbd.laporan.verify', $r) }}" class="flex flex-wrap items-center gap-1.5">
-                                    @csrf
-                                    @method('PATCH')
-                                    <select name="status" class="rounded-xl border border-[#C2CCDF] px-2 py-1 text-[11px] bg-white text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
-                                        @foreach($statusLabels as $k => $lbl)
-                                            <option value="{{ $k }}" @selected($r->status === $k)>{{ $lbl }}</option>
-                                        @endforeach
-                                    </select>
-                                    <input type="text" name="verifier_note" value="{{ $r->verifier_note }}" placeholder="Catatan BPBD (opsional)"
-                                           class="w-36 rounded-xl border border-[#C2CCDF] px-2 py-1 text-[11px] text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
-                                    <button type="submit" class="px-2.5 py-1 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-[11px] font-bold transition-all cursor-pointer">
-                                        Simpan
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="py-8 text-center text-[#829FB6] text-xs">
-                                Tidak ada data laporan yang sesuai dengan filter pencarian.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                                    <p class="text-[11px] text-slate-600 line-clamp-2 mt-1 leading-relaxed" title="{{ $r->description }}">{{ $r->description }}</p>
+                                    @if($r->photo_path)
+                                        <div class="mt-2 flex items-center gap-1.5">
+                                            <button type="button"
+                                                    onclick="openPhotoLightbox({{ json_encode(route('reports.photo', $r)) }}, {{ json_encode(route('reports.photo', [$r, 'download' => 1])) }}, {{ json_encode('Foto Laporan ' . $r->report_code . ' · Desa ' . ($r->village?->name ?? 'Sambas')) }})"
+                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF3E8] hover:bg-[#F26513] text-[#EA580C] hover:text-white border border-[#FDBA74]/60 text-[10.5px] font-bold transition cursor-pointer">
+                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                                </svg>
+                                                <span>Lihat Foto</span>
+                                            </button>
+                                            <a href="{{ route('reports.photo', [$r, 'download' => 1]) }}"
+                                               download
+                                               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#DCE3EC] bg-white hover:bg-[#162A45] text-[#162A45] hover:text-white text-[10.5px] font-bold transition">
+                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+                                                </svg>
+                                                <span>Unduh</span>
+                                            </a>
+                                        </div>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 px-3 whitespace-nowrap">
+                                    @if($r->status === 'terverifikasi')
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200">Terverifikasi</span>
+                                    @elseif($r->status === 'selesai')
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-slate-100 text-slate-600 border border-slate-200">Selesai</span>
+                                    @elseif($r->status === 'sedang_ditinjau')
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-sky-50 text-sky-700 border border-sky-200">Sedang Ditinjau</span>
+                                    @elseif($r->status === 'memerlukan_perbaikan')
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/80">Perlu Perbaikan</span>
+                                    @elseif($r->status === 'ditolak')
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-red-50 text-red-700 border border-red-200">Ditolak</span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-amber-50 text-amber-800 border border-amber-200">Menunggu</span>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 pl-3 pr-4">
+                                    <form method="POST" action="{{ route('bpbd.laporan.verify', $r) }}" class="w-[220px] space-y-1.5">
+                                        @csrf
+                                        @method('PATCH')
+                                        <select name="status" class="w-full h-8 rounded-lg border border-[#DCE3EC] px-2.5 text-[11px] font-bold bg-[#F8F9FB] hover:bg-white focus:bg-white text-[#162A45] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
+                                            @foreach($statusLabels as $k => $lbl)
+                                                <option value="{{ $k }}" @selected($r->status === $k)>{{ $lbl }}</option>
+                                            @endforeach
+                                        </select>
+                                        <div class="flex items-center gap-1.5">
+                                            <input type="text" name="verifier_note" value="{{ $r->verifier_note }}" title="{{ $r->verifier_note }}" placeholder="Catatan BPBD..."
+                                                   class="flex-1 min-w-0 h-8 rounded-lg border border-[#DCE3EC] bg-white px-2.5 text-[11px] text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
+                                            <button type="submit" class="h-8 px-3 rounded-lg bg-[#162A45] hover:bg-[#F26513] text-white text-[11px] font-extrabold transition-colors cursor-pointer shrink-0">
+                                                Simpan
+                                            </button>
+                                        </div>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="py-10 text-center text-[#5A6B82] text-xs">
+                                    Tidak ada data laporan yang sesuai dengan filter pencarian.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
 
-        <div class="pt-2">
+        <div class="pt-1">
             {{ $reports->links() }}
         </div>
     </div>

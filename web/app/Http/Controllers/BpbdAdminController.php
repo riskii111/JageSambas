@@ -593,7 +593,7 @@ class BpbdAdminController extends Controller
 
     public function exportCsv(Request $request): StreamedResponse
     {
-        $query = FloodReport::with(['village.district', 'verifier'])
+        $query = FloodReport::with(['village.district', 'reporter', 'verifier'])
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
             ->when($request->filled('district_id'), function ($q) use ($request) {
                 $q->whereHas('village', fn ($vq) => $vq->where('district_id', $request->integer('district_id')));
@@ -605,33 +605,47 @@ class BpbdAdminController extends Controller
 
         return response()->streamDownload(function () use ($query): void {
             $handle = fopen('php://output', 'w');
+            // Instruksi pemisah kolom untuk Microsoft Excel (kompatibel regional Indonesia & Inggris)
+            fwrite($handle, "sep=;\r\n");
+
             fputcsv($handle, [
                 'Kode Laporan',
                 'Kecamatan',
                 'Desa',
+                'Pelapor',
                 'Status',
                 'Tinggi Air',
                 'Latitude',
                 'Longitude',
                 'Deskripsi',
-                'Waktu Lapor',
-                'Waktu Verifikasi',
-            ]);
+                'Catatan Verifikasi',
+                'Waktu Lapor (WIB)',
+                'Waktu Verifikasi (WIB)',
+            ], ';', '"', '\\', "\r\n");
 
             $query->chunk(200, function ($reports) use ($handle): void {
                 foreach ($reports as $r) {
+                    $reportedWib = $r->created_at
+                        ? $r->created_at->copy()->timezone('Asia/Jakarta')->format('Y-m-d H:i:s') . ' WIB'
+                        : '';
+                    $verifiedWib = $r->verified_at
+                        ? $r->verified_at->copy()->timezone('Asia/Jakarta')->format('Y-m-d H:i:s') . ' WIB'
+                        : 'Belum Diverifikasi';
+
                     fputcsv($handle, [
                         $this->sanitizeCsvCell($r->report_code),
                         $this->sanitizeCsvCell($r->village?->district?->name),
                         $this->sanitizeCsvCell($r->village?->name),
+                        $this->sanitizeCsvCell($r->reporter?->name ?? 'Warga Sambas'),
                         $this->sanitizeCsvCell($r->statusLabel()),
                         $this->sanitizeCsvCell($r->waterLevelLabel()),
-                        $this->sanitizeCsvCell((string) $r->latitude),
-                        $this->sanitizeCsvCell((string) $r->longitude),
+                        $this->sanitizeCsvCell(number_format((float) $r->latitude, 6, '.', '')),
+                        $this->sanitizeCsvCell(number_format((float) $r->longitude, 6, '.', '')),
                         $this->sanitizeCsvCell($r->description),
-                        $this->sanitizeCsvCell($r->created_at?->toDateTimeString()),
-                        $this->sanitizeCsvCell($r->verified_at?->toDateTimeString()),
-                    ]);
+                        $this->sanitizeCsvCell($r->verifier_note ?: 'Tidak ada'),
+                        $this->sanitizeCsvCell($reportedWib),
+                        $this->sanitizeCsvCell($verifiedWib),
+                    ], ';', '"', '\\', "\r\n");
                 }
             });
 
@@ -835,7 +849,8 @@ class BpbdAdminController extends Controller
 
     private function sanitizeCsvCell(?string $value): string
     {
-        $str = (string) ($value ?? '');
+        $str = trim(preg_replace('/\s*\R\s*/u', ' ', (string) ($value ?? '')) ?? '');
+        $str = str_replace(['–', '—', '“', '”', '’', '‘'], ['-', '-', '"', '"', "'", "'"], $str);
         if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
             return "'" . $str;
         }

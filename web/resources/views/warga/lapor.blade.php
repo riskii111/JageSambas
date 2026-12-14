@@ -23,8 +23,8 @@
         cursor: grabbing;
     }
     @keyframes coordFlash {
-        0% { box-shadow: 0 0 0 3px rgba(105, 191, 239, 0.55); border-color: #151C4B; background-color: #F0F9FF; }
-        100% { box-shadow: 0 0 0 0 rgba(105, 191, 239, 0); }
+        0% { box-shadow: 0 0 0 3px rgba(242, 101, 19, 0.35); border-color: #162A45; background-color: #FFF7F2; }
+        100% { box-shadow: 0 0 0 0 rgba(242, 101, 19, 0); }
     }
     .coord-updated-flash {
         animation: coordFlash 0.65s ease-out;
@@ -33,20 +33,20 @@
 @endpush
 
 @section('content')
-<div class="space-y-4 w-full pb-16">
+<div class="space-y-4 w-full">
 
     <!-- 1. TOP HEADER BAR: SEJAJAR DENGAN PUNCAK SIDEBAR -->
-    <header class="bg-white border border-[#5A7A9A]/25 rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
+    <header class="bg-white border border-[#5A6B82]/25 rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
         <!-- Sisi Kiri: Judul & Subjudul -->
         <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[#151C4B] text-[#69BFEF] flex items-center justify-center shadow-xs shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shadow-xs shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                 </svg>
             </div>
             <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#151C4B] tracking-tight leading-tight">Form Lapor Banjir Cepat</h1>
-                <p class="text-[10px] md:text-[11px] text-[#5A7A9A] font-medium leading-none mt-0.5">Laporan Anda akan diperiksa Operator Desa sebelum ditampilkan di peta publik</p>
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight">Form Lapor Banjir Cepat</h1>
+                <p class="text-[10px] md:text-[11px] text-[#5A6B82] font-medium leading-none mt-0.5">Laporan Anda akan diperiksa Operator Desa sebelum ditampilkan di peta publik</p>
             </div>
         </div>
 
@@ -61,11 +61,11 @@
         <!-- ========================================== -->
         <!-- KOLOM KIRI (lg:col-span-7): KARTU FORM UTAMA -->
         <!-- ========================================== -->
-        <div class="lg:col-span-7 bg-white border border-[#5A7A9A]/25 rounded-3xl p-5 md:p-6 shadow-sm space-y-4">
+        <div class="lg:col-span-7 bg-white border border-[#5A6B82]/25 rounded-3xl p-5 md:p-6 shadow-sm space-y-4">
             
             <!-- Desa Lokasi Kejadian (Pencarian Desa Khusus Kab. Sambas) -->
             <div>
-                <label for="village-select_search" class="block text-xs font-bold text-[#151C4B] mb-1.5 flex items-center justify-between">
+                <label for="village-select_search" class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between">
                     <span>Desa Lokasi Kejadian (Kab. Sambas)</span>
                     <span class="text-[10px] text-red-600 font-bold">* Wajib</span>
                 </label>
@@ -84,9 +84,9 @@
             <!-- Dusun & RT/RW (Opsional, Mempermudah Operator Desa Menemukan Lokasi) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label for="dusun-input" class="block text-xs font-bold text-[#151C4B] mb-1.5 flex items-center justify-between">
+                    <label for="dusun-input" class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between">
                         <span>Dusun</span>
-                        <span class="text-[10px] text-[#5A7A9A] font-medium">Opsional</span>
+                        <span class="text-[10px] text-[#5A6B82] font-medium">Opsional</span>
                     </label>
                     <input id="dusun-input"
                            type="text"
@@ -94,12 +94,12 @@
                            maxlength="120"
                            value="{{ old('dusun') }}"
                            placeholder="Contoh: Dusun Mekar Jaya"
-                           class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs text-[#151C4B] bg-[#EFF0F0]/60 focus:bg-white hover:border-[#69BFEF] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 transition-all outline-none">
+                           class="w-full rounded-xl border border-[#5A6B82]/35 px-3 py-2 text-xs text-[#162A45] bg-[#F5F7FA]/60 focus:bg-white hover:border-[#F26513] focus:border-[#162A45] focus:ring-2 focus:ring-[#F26513]/30 transition-all outline-none">
                 </div>
                 <div>
-                    <label for="rtrw-input" class="block text-xs font-bold text-[#151C4B] mb-1.5 flex items-center justify-between">
+                    <label for="rtrw-input" class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between">
                         <span>RT / RW</span>
-                        <span class="text-[10px] text-[#5A7A9A] font-medium">Opsional</span>
+                        <span class="text-[10px] text-[#5A6B82] font-medium">Opsional</span>
                     </label>
                     <input id="rtrw-input"
                            type="text"
@@ -107,21 +107,21 @@
                            maxlength="40"
                            value="{{ old('rt_rw') }}"
                            placeholder="Contoh: RT 02 / RW 01"
-                           class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs text-[#151C4B] bg-[#EFF0F0]/60 focus:bg-white hover:border-[#69BFEF] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 transition-all outline-none">
+                           class="w-full rounded-xl border border-[#5A6B82]/35 px-3 py-2 text-xs text-[#162A45] bg-[#F5F7FA]/60 focus:bg-white hover:border-[#F26513] focus:border-[#162A45] focus:ring-2 focus:ring-[#F26513]/30 transition-all outline-none">
                 </div>
             </div>
 
             <!-- Blok Lokasi Ringkas: Input Koordinat GPS & Tombol Otomatis -->
-            <div class="bg-[#EFF0F0]/70 border border-[#5A7A9A]/25 rounded-2xl p-4 space-y-3">
+            <div class="bg-[#F5F7FA]/70 border border-[#5A6B82]/25 rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-[#151C4B] flex items-center gap-1.5">
-                        <svg class="w-4 h-4 text-[#5A7A9A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <span class="text-xs font-bold text-[#162A45] flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-[#5A6B82]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                         </svg>
                         <span>Koordinat Titik Kejadian (GPS)</span>
                     </span>
-                    <span class="text-[10px] text-[#5A7A9A] font-semibold">Presisi Desimal 6 Angka</span>
+                    <span class="text-[10px] text-[#5A6B82] font-semibold">Presisi Desimal 6 Angka</span>
                 </div>
 
                 @php
@@ -130,18 +130,18 @@
                 @endphp
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label for="lat-input" class="block text-[11px] font-bold text-[#5A7A9A] mb-1">Latitude GPS</label>
+                        <label for="lat-input" class="block text-[11px] font-bold text-[#5A6B82] mb-1">Latitude GPS</label>
                         <input id="lat-input" type="text" inputmode="decimal" name="latitude" value="{{ old('latitude', $defaultLatStr) }}" required placeholder="Contoh: 1.419448"
-                               class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs font-mono font-semibold bg-white text-[#151C4B] hover:border-[#69BFEF] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 transition-all outline-none">
+                               class="w-full rounded-xl border border-[#5A6B82]/35 px-3 py-2 text-xs font-mono font-semibold bg-white text-[#162A45] hover:border-[#F26513] focus:border-[#162A45] focus:ring-2 focus:ring-[#F26513]/30 transition-all outline-none">
                     </div>
                     <div>
-                        <label for="lng-input" class="block text-[11px] font-bold text-[#5A7A9A] mb-1">Longitude GPS</label>
+                        <label for="lng-input" class="block text-[11px] font-bold text-[#5A6B82] mb-1">Longitude GPS</label>
                         <input id="lng-input" type="text" inputmode="decimal" name="longitude" value="{{ old('longitude', $defaultLngStr) }}" required placeholder="Contoh: 109.306989"
-                               class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs font-mono font-semibold bg-white text-[#151C4B] hover:border-[#69BFEF] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 transition-all outline-none">
+                               class="w-full rounded-xl border border-[#5A6B82]/35 px-3 py-2 text-xs font-mono font-semibold bg-white text-[#162A45] hover:border-[#F26513] focus:border-[#162A45] focus:ring-2 focus:ring-[#F26513]/30 transition-all outline-none">
                     </div>
                 </div>
 
-                <p class="text-[10px] text-[#5A7A9A] leading-relaxed">
+                <p class="text-[10px] text-[#5A6B82] leading-relaxed">
                     Klik titik pada peta, geser pin merah, gunakan GPS otomatis, atau ketik/tempel koordinat manual (mis. dari Google Maps).
                 </p>
 
@@ -149,13 +149,13 @@
                     <button type="button" 
                             onclick="ambilGps()" 
                             id="btn-gps" 
-                            class="px-3.5 py-2 rounded-xl bg-[#151C4B] hover:bg-[#24306E] text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer hover:scale-[1.01] active:scale-95">
-                        <svg class="w-3.5 h-3.5 text-[#69BFEF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            class="px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer hover:scale-[1.01] active:scale-95">
+                        <svg class="w-3.5 h-3.5 text-[#FDBA74]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>
                         </svg>
                         <span>Ambil Lokasi GPS Otomatis</span>
                     </button>
-                    <span class="text-[10px] text-[#5A7A9A]">Auto-deteksi desa &amp; pin peta</span>
+                    <span class="text-[10px] text-[#5A6B82]">Auto-deteksi desa &amp; pin peta</span>
                 </div>
                 <p id="gps-detect-status" class="hidden text-[11px] font-bold rounded-xl px-3 py-2 border"></p>
 
@@ -165,7 +165,7 @@
 
             <!-- Perkiraan Tinggi Air (Grid Kartu Padat & Rapi) -->
             <div>
-                <label class="block text-xs font-bold text-[#151C4B] mb-1.5 flex items-center justify-between">
+                <label class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between">
                     <span>Perkiraan Tinggi Air</span>
                     <span class="text-[10px] text-red-600 font-bold">* Wajib</span>
                 </label>
@@ -181,17 +181,17 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                     @foreach($waterLevels as $key => $label)
                         @php $info = $waterIcons[$key] ?? ['sub' => '']; @endphp
-                        <label class="relative flex items-center gap-2.5 p-2.5 rounded-xl border border-[#5A7A9A]/30 bg-[#EFF0F0]/60 hover:bg-[#69BFEF]/10 cursor-pointer transition-all has-[:checked]:bg-[#69BFEF]/15 has-[:checked]:border-[#151C4B] has-[:checked]:ring-2 has-[:checked]:ring-[#69BFEF]/40 group h-14">
+                        <label class="relative flex items-center gap-2.5 p-2.5 rounded-xl border border-[#5A6B82]/30 bg-[#F5F7FA]/60 hover:bg-[#F26513]/10 cursor-pointer transition-all has-[:checked]:bg-[#F26513]/15 has-[:checked]:border-[#162A45] has-[:checked]:ring-2 has-[:checked]:ring-[#F26513]/40 group h-14">
                             <input type="radio" name="water_level" value="{{ $key }}" @checked(old('water_level', 'selutut') === $key) class="sr-only">
-                            <span class="w-7 h-7 rounded-lg bg-white border border-[#5A7A9A]/25 text-[#151C4B] flex items-center justify-center shrink-0">
-                                <svg class="w-3.5 h-3.5 text-[#5A7A9A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <span class="w-7 h-7 rounded-lg bg-white border border-[#5A6B82]/25 text-[#162A45] flex items-center justify-center shrink-0">
+                                <svg class="w-3.5 h-3.5 text-[#5A6B82]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/>
                                 </svg>
                             </span>
                             <div class="overflow-hidden">
-                                <span class="block text-[11px] font-extrabold text-[#151C4B] truncate leading-tight">{{ $label }}</span>
+                                <span class="block text-[11px] font-extrabold text-[#162A45] truncate leading-tight">{{ $label }}</span>
                                 @if($info['sub'])
-                                    <span class="block text-[9px] font-semibold text-[#5A7A9A] leading-tight mt-0.5">{{ $info['sub'] }}</span>
+                                    <span class="block text-[9px] font-semibold text-[#5A6B82] leading-tight mt-0.5">{{ $info['sub'] }}</span>
                                 @endif
                             </div>
                         </label>
@@ -201,13 +201,13 @@
 
             <!-- Dropzone Foto Kondisi Lapangan (Kotak Garis Putus-putus) -->
             <div>
-                <label class="block text-xs font-bold text-[#151C4B] mb-1.5 flex items-center justify-between">
+                <label class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between">
                     <span>Foto Kondisi Lapangan (Opsional)</span>
-                    <span class="text-[10px] text-[#5A7A9A]">Maks. 4MB (JPG, PNG, WEBP)</span>
+                    <span class="text-[10px] text-[#5A6B82]">Maks. 4MB (JPG, PNG, WEBP)</span>
                 </label>
                 
                 <div id="dropzone-container" 
-                     class="border-2 border-dashed border-[#5A7A9A]/40 rounded-2xl p-4 bg-[#EFF0F0]/60 hover:bg-[#69BFEF]/10 hover:border-[#69BFEF] transition-all text-center relative group min-h-[100px] flex flex-col items-center justify-center">
+                     class="border-2 border-dashed border-[#5A6B82]/40 rounded-2xl p-4 bg-[#F5F7FA]/60 hover:bg-[#F26513]/10 hover:border-[#F26513] transition-all text-center relative group min-h-[100px] flex flex-col items-center justify-center">
                     
                     <input type="file" 
                            name="photo" 
@@ -218,20 +218,20 @@
 
                     <!-- Prompt Awal Saat Belum Ada Foto -->
                     <div id="photo-upload-prompt" class="space-y-1 pointer-events-none">
-                        <div class="w-8 h-8 rounded-xl bg-white border border-[#5A7A9A]/25 text-[#151C4B] mx-auto flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
-                            <svg class="w-4 h-4 text-[#5A7A9A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="w-8 h-8 rounded-xl bg-white border border-[#5A6B82]/25 text-[#162A45] mx-auto flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+                            <svg class="w-4 h-4 text-[#5A6B82]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                             </svg>
                         </div>
-                        <p class="text-xs font-bold text-[#151C4B]">Klik atau seret foto kondisi banjir ke sini</p>
-                        <p class="text-[10px] text-[#5A7A9A]">Foto mempermudah validasi cepat oleh Operator Desa</p>
+                        <p class="text-xs font-bold text-[#162A45]">Klik atau seret foto kondisi banjir ke sini</p>
+                        <p class="text-[10px] text-[#5A6B82]">Foto mempermudah validasi cepat oleh Operator Desa</p>
                     </div>
 
                     <!-- Thumbnail Preview Saat File Dipilih -->
-                    <div id="photo-preview-container" class="hidden flex items-center gap-3 w-full bg-white p-2 rounded-xl border border-[#5A7A9A]/30 relative z-20">
-                        <img id="photo-preview-img" src="" alt="Preview Foto" class="w-14 h-14 rounded-lg object-cover border border-[#5A7A9A]/25 shrink-0">
+                    <div id="photo-preview-container" class="hidden flex items-center gap-3 w-full bg-white p-2 rounded-xl border border-[#5A6B82]/30 relative z-20">
+                        <img id="photo-preview-img" src="" alt="Preview Foto" class="w-14 h-14 rounded-lg object-cover border border-[#5A6B82]/25 shrink-0">
                         <div class="text-left overflow-hidden flex-1">
-                            <p id="photo-file-name" class="text-xs font-bold text-[#151C4B] truncate">nama_foto.jpg</p>
+                            <p id="photo-file-name" class="text-xs font-bold text-[#162A45] truncate">nama_foto.jpg</p>
                             <p id="photo-file-status" class="text-[10px] text-emerald-700 font-semibold mt-0.5">✓ Foto siap diunggah</p>
                         </div>
                         <button type="button" 
@@ -246,7 +246,7 @@
 
             <!-- Cerita Kondisi di Lapangan -->
             <div>
-                <label for="description-input" class="block text-xs font-bold text-[#151C4B] mb-1.5 flex items-center justify-between">
+                <label for="description-input" class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between">
                     <span>Cerita Kondisi di Lapangan</span>
                     <span class="text-[10px] text-red-600 font-bold">* Wajib</span>
                 </label>
@@ -256,19 +256,19 @@
                           minlength="8"
                           required 
                           placeholder="Contoh: Depan SDN 02 Dusun Mekar Jaya air sudah selutut sejak pukul 06.00, arus deras dan mulai masuk pekarangan rumah..." 
-                          class="w-full rounded-xl border border-[#5A7A9A]/35 px-3.5 py-2.5 text-xs text-[#151C4B] bg-[#EFF0F0]/60 focus:bg-white hover:border-[#69BFEF] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 transition-all outline-none leading-relaxed">{{ old('description') }}</textarea>
-                <div class="flex items-center gap-1.5 mt-1 text-[11px] text-[#5A7A9A]">
-                    <svg class="w-3.5 h-3.5 shrink-0 text-[#5A7A9A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          class="w-full rounded-xl border border-[#5A6B82]/35 px-3.5 py-2.5 text-xs text-[#162A45] bg-[#F5F7FA]/60 focus:bg-white hover:border-[#F26513] focus:border-[#162A45] focus:ring-2 focus:ring-[#F26513]/30 transition-all outline-none leading-relaxed">{{ old('description') }}</textarea>
+                <div class="flex items-center gap-1.5 mt-1 text-[11px] text-[#5A6B82]">
+                    <svg class="w-3.5 h-3.5 shrink-0 text-[#5A6B82]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <span>Narasi dapat dirapikan otomatis oleh asisten cerdas JageSambas tanpa mengubah fakta kejadian.</span>
                 </div>
             </div>
 
-            <!-- Tombol Kirim Laporan -->
+            <!-- Tombol Kirim Laporan (CTA Oranye Aksi Lapangan Warga) -->
             <button type="submit" 
-                    class="w-full py-3.5 rounded-xl bg-[#151C4B] hover:bg-[#24306E] text-white font-extrabold text-sm shadow-md transition-all duration-200 transform hover:scale-[1.01] active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
-                <svg class="w-4 h-4 text-[#69BFEF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="w-full py-3.5 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white font-extrabold text-sm shadow-md transition-all duration-200 transform hover:scale-[1.01] active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
                 </svg>
                 <span>Kirim Laporan Banjir</span>
@@ -276,31 +276,31 @@
         </div>
 
         <!-- ============================================== -->
-        <!-- KOLOM KANAN (lg:col-span-5): PETA PRATINJAU SEJAJAR FORM -->
+        <!-- KOLOM KANAN (lg:col-span-5): PETA PRATINJAU + ALUR VERIFIKASI -->
         <!-- ============================================== -->
-        <div id="desktop-map-slot" class="lg:col-span-5 flex flex-col">
-            <!-- Kartu 1: Pratinjau Titik Koordinat (Tinggi Sejajar Penuh dengan Form Kiri) -->
-            <div id="card-pratinjau-map" class="bg-white border border-[#5A7A9A]/25 rounded-3xl p-4 sm:p-5 shadow-sm flex-1 flex flex-col justify-between gap-3">
+        <div id="desktop-map-slot" class="lg:col-span-5 flex flex-col gap-4">
+            <!-- Kartu 1: Pratinjau Titik Koordinat (Tinggi Proporsional) -->
+            <div id="card-pratinjau-map" class="bg-white border border-[#5A6B82]/25 rounded-3xl p-4 sm:p-5 shadow-sm flex flex-col gap-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-xl bg-[#151C4B] text-[#69BFEF] flex items-center justify-center shrink-0">
+                        <div class="w-8 h-8 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/>
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                             </svg>
                         </div>
                         <div>
-                            <h3 class="text-xs font-extrabold text-[#151C4B]">Pratinjau Titik Koordinat</h3>
-                            <p class="text-[10px] text-[#5A7A9A]">Kerawanan ML, titik banjir &amp; posko terdekat</p>
+                            <h3 class="text-xs font-extrabold text-[#162A45]">Pratinjau Titik Koordinat</h3>
+                            <p class="text-[10px] text-[#5A6B82]">Kerawanan ML, titik banjir &amp; posko terdekat</p>
                         </div>
                     </div>
-                    <div class="inline-flex rounded-xl border border-[#5A7A9A]/25 bg-[#EFF0F0] p-0.5 text-[10px] font-bold">
+                    <div class="inline-flex rounded-xl border border-[#5A6B82]/25 bg-[#F5F7FA] p-0.5 text-[10px] font-bold">
                         <button type="button" data-lapor-basemap="osm" onclick="setLaporBasemap('osm')"
-                                class="lapor-basemap-btn px-2 py-0.5 rounded-lg bg-[#151C4B] text-white cursor-pointer transition-colors">
+                                class="lapor-basemap-btn px-2 py-0.5 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
                             Default
                         </button>
                         <button type="button" data-lapor-basemap="satelit" onclick="setLaporBasemap('satelit')"
-                                class="lapor-basemap-btn px-2 py-0.5 rounded-lg text-[#151C4B] hover:bg-white cursor-pointer transition-colors">
+                                class="lapor-basemap-btn px-2 py-0.5 rounded-lg text-[#162A45] hover:bg-white cursor-pointer transition-colors">
                             Satelit
                         </button>
                     </div>
@@ -309,11 +309,11 @@
                 <!-- Kontrol Toggle Overlay Mini Map -->
                 <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
                     <button type="button" id="btn-lapor-kerawanan" onclick="toggleLaporKerawanan()"
-                            class="px-2 py-1 rounded-lg border border-[#5A7A9A]/30 bg-[#EFF0F0] text-[#151C4B] transition-colors cursor-pointer">
+                            class="px-2 py-1 rounded-lg border border-[#5A6B82]/30 bg-[#F5F7FA] text-[#162A45] transition-colors cursor-pointer">
                         Kerawanan ML
                     </button>
                     <button type="button" id="btn-lapor-villages" onclick="toggleLaporVillages()"
-                            class="px-2 py-1 rounded-lg border border-[#151C4B]/30 bg-[#151C4B] text-white transition-colors cursor-pointer">
+                            class="px-2 py-1 rounded-lg border border-[#162A45]/30 bg-[#162A45] text-white transition-colors cursor-pointer">
                         Desa Banjir
                     </button>
                     <button type="button" id="btn-lapor-floods" onclick="toggleLaporFloods()"
@@ -326,15 +326,15 @@
                     </button>
                 </div>
 
-                <!-- Kotak Peta (Otomatis Mengisi Tinggi Sejajar Form di Desktop) -->
-                <div class="rounded-2xl overflow-hidden border border-[#5A7A9A]/25 shadow-inner relative h-[280px] lg:h-auto lg:flex-1 lg:min-h-[380px]">
+                <!-- Kotak Peta (Tinggi Proporsional & Nyaman Digeser) -->
+                <div class="rounded-2xl overflow-hidden border border-[#5A6B82]/25 shadow-inner relative h-[260px] sm:h-[280px] lg:h-[300px]">
                     <div id="mini-map" class="w-full h-full"></div>
                 </div>
 
                 <!-- Bar Koordinat Presisi di Bawah Peta (Bebas Halangan Peta) -->
-                <div class="bg-[#EFF0F0]/80 border border-[#5A7A9A]/25 rounded-xl px-2.5 py-1.5 flex items-center justify-between text-[10px] font-mono font-bold text-[#151C4B]">
-                    <span>Lat: <span id="preview-lat" class="text-[#5A7A9A]">{{ old('latitude', $defaultLatStr) }}</span></span>
-                    <span>Lng: <span id="preview-lng" class="text-[#5A7A9A]">{{ old('longitude', $defaultLngStr) }}</span></span>
+                <div class="bg-[#F5F7FA]/80 border border-[#5A6B82]/25 rounded-xl px-2.5 py-1.5 flex items-center justify-between text-[10px] font-mono font-bold text-[#162A45]">
+                    <span>Lat: <span id="preview-lat" class="text-[#5A6B82]">{{ old('latitude', $defaultLatStr) }}</span></span>
+                    <span>Lng: <span id="preview-lng" class="text-[#5A6B82]">{{ old('longitude', $defaultLngStr) }}</span></span>
                 </div>
 
                 <!-- Aksi Cek Lokasi Terpilih (Google Maps & 360° + Rute Google Maps) -->
@@ -356,7 +356,7 @@
                 </div>
 
                 <!-- Legenda Ringkas -->
-                <div class="flex flex-wrap items-center gap-2.5 text-[10px] font-semibold text-[#151C4B]">
+                <div class="flex flex-wrap items-center gap-2.5 text-[10px] font-semibold text-[#162A45]">
                     <span class="flex items-center gap-1">
                         <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> Pin Laporan Anda
                     </span>
@@ -372,20 +372,20 @@
                     <span class="flex items-center gap-1">
                         <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> Posko (<span id="lapor-legend-posko-count">0</span>)
                     </span>
-                    <span class="flex items-center gap-1.5 text-[#5A7A9A]">
+                    <span class="flex items-center gap-1.5 text-[#5A6B82]">
                         <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
                         <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>
                         <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500/80"></span> Rendah</span>
                     </span>
                 </div>
 
-                <p class="text-[10px] text-[#5A7A9A] leading-relaxed flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 shrink-0 text-[#69BFEF]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <p class="text-[10px] text-[#5A6B82] leading-relaxed flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0 text-[#FDBA74]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <span>Geser pin merah atau klik pada peta untuk mengatur koordinat lokasi secara presisi.</span>
                 </p>
-                <p class="text-[10px] font-medium text-[#5A7A9A] border-t border-[#5A7A9A]/15 pt-1.5">
+                <p class="text-[10px] font-medium text-[#5A6B82] border-t border-[#5A6B82]/15 pt-1.5">
                     @if(!empty($publishedModel))
                         Model ML Aktif: {{ $publishedModel->version }} (AUC {{ $publishedModel->metrics_json['auc_roc'] ?? '0.814' }})
                     @else
@@ -394,80 +394,80 @@
                     &middot; Batas Desa: BIG Skala 1:10.000 (Edisi 2026)
                 </p>
             </div>
+
+            <!-- Kartu 2: Alur Verifikasi & Panduan Singkat Foto (Menyeimbangkan Kolom Kanan) -->
+            <div class="bg-white border border-[#5A6B82]/25 rounded-3xl p-4 sm:p-5 shadow-sm flex-1 flex flex-col justify-between gap-3.5">
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2.5 pb-2.5 border-b border-[#5A6B82]/15">
+                        <div class="w-8 h-8 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xs font-extrabold text-[#162A45]">Alur Verifikasi Laporan</h3>
+                            <p class="text-[10px] text-[#5A6B82]">3 Tahap Validasi sebelum tayang di peta publik</p>
+                        </div>
+                    </div>
+
+                    <!-- 3 Tahap Status Laporan -->
+                    <div class="space-y-2 text-xs">
+                        <div class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-[#F5F7FA]/70 border border-[#5A6B82]/20">
+                            <div class="w-5 h-5 rounded-full bg-[#162A45] text-white font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                                1
+                            </div>
+                            <div>
+                                <h4 class="text-[11.5px] font-extrabold text-[#162A45]">Laporan Dikirim</h4>
+                                <p class="text-[10.5px] text-slate-600 mt-0.5 leading-snug">
+                                    Tersimpan di sistem dengan status <strong>Menunggu</strong> verifikasi.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-[#F26513]/10 border border-[#F26513]/35">
+                            <div class="w-5 h-5 rounded-full bg-[#5A6B82] text-white font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                                2
+                            </div>
+                            <div>
+                                <h4 class="text-[11.5px] font-extrabold text-[#162A45]">Pemeriksaan Operator Desa</h4>
+                                <p class="text-[10.5px] text-[#5A6B82] mt-0.5 leading-snug">
+                                    Perangkat desa mengecek kebenaran data dan foto lapangan.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/70">
+                            <div class="w-5 h-5 rounded-full bg-emerald-600 text-white font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                                3
+                            </div>
+                            <div>
+                                <h4 class="text-[11.5px] font-extrabold text-emerald-900">Tayang di Peta Publik</h4>
+                                <p class="text-[10.5px] text-emerald-800 mt-0.5 leading-snug">
+                                    Titik banjir terverifikasi tampil di peta kewaspadaan &amp; diteruskan ke BPBD.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tips Foto Lapangan -->
+                <div class="p-3 rounded-2xl bg-[#162A45]/[0.04] border border-[#5A6B82]/20 space-y-1.5 text-[11px] text-[#162A45]">
+                    <h4 class="font-extrabold text-[#162A45] flex items-center gap-1.5 text-xs">
+                        <svg class="w-3.5 h-3.5 text-[#5A6B82]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                            <circle cx="12" cy="13" r="3"/>
+                        </svg>
+                        <span>Panduan Singkat Foto Lapangan</span>
+                    </h4>
+                    <ul class="space-y-1 text-[10.5px] text-[#5A6B82] leading-snug font-medium">
+                        <li>• Sertakan patokan tinggi air (pagar rumah, tiang listrik, atau ban kendaraan).</li>
+                        <li>• Hindari memotret melawan cahaya matahari atau tanpa senter di malam hari.</li>
+                        <li>• <strong class="text-[#162A45]">Utamakan keselamatan</strong>, jangan membahayakan diri di arus deras.</li>
+                    </ul>
+                </div>
+            </div>
         </div>
     </form>
-
-    <!-- 3. ALUR VERIFIKASI & PANDUAN SINGKAT FOTO (FULL-WIDTH HORIZONTAL RAPI TANPA SPACE KOSONG) -->
-    <section class="bg-white border border-[#5A7A9A]/25 rounded-3xl p-5 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#5A7A9A]/15">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-[#151C4B] text-[#69BFEF] flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
-                    </svg>
-                </div>
-                <div>
-                    <h3 class="text-xs sm:text-sm font-extrabold text-[#151C4B]">Alur Verifikasi Laporan &amp; Panduan Foto Lapangan</h3>
-                    <p class="text-[10.5px] text-[#5A7A9A]">3 Tahap Validasi Siaga Bencana sebelum informasi ditayangkan ke peta publik</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- 3 Tahap Status Laporan Sejajar Horizontal -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-[#EFF0F0]/70 border border-[#5A7A9A]/20">
-                <div class="w-6 h-6 rounded-full bg-[#151C4B] text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                    1
-                </div>
-                <div>
-                    <h4 class="font-extrabold text-[#151C4B]">Laporan Dikirim</h4>
-                    <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
-                        Laporan tersimpan di database sistem dengan status <strong>Menunggu</strong> verifikasi.
-                    </p>
-                </div>
-            </div>
-
-            <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-[#69BFEF]/10 border border-[#69BFEF]/35">
-                <div class="w-6 h-6 rounded-full bg-[#5A7A9A] text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                    2
-                </div>
-                <div>
-                    <h4 class="font-extrabold text-[#151C4B]">Pemeriksaan Operator Desa</h4>
-                    <p class="text-[11px] text-[#5A7A9A] mt-0.5 leading-relaxed">
-                        Perangkat desa setempat mengecek kebenaran data dan foto lapangan untuk mencegah laporan palsu.
-                    </p>
-                </div>
-            </div>
-
-            <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/70">
-                <div class="w-6 h-6 rounded-full bg-emerald-600 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                    3
-                </div>
-                <div>
-                    <h4 class="font-extrabold text-emerald-900">Tayang di Peta Publik</h4>
-                    <p class="text-[11px] text-emerald-800 mt-0.5 leading-relaxed">
-                        Titik banjir diverifikasi dan langsung tampil di peta kewaspadaan kabupaten &amp; diteruskan ke BPBD.
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Tips Foto Lapangan yang Jelas (3 Kolom Horizontal) -->
-        <div class="p-3.5 rounded-2xl bg-[#151C4B]/[0.04] border border-[#5A7A9A]/20 space-y-2 text-xs text-[#151C4B]">
-            <h4 class="font-extrabold text-[#151C4B] flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-[#5A7A9A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                    <circle cx="12" cy="13" r="3"/>
-                </svg>
-                <span>Panduan Singkat Foto Lapangan</span>
-            </h4>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px] text-[#5A7A9A] leading-relaxed font-medium">
-                <p>• Sertakan patokan tinggi air (misal: pagar rumah, tiang listrik, atau ban kendaraan).</p>
-                <p>• Hindari memotret melawan cahaya matahari langsung atau tanpa senter di malam hari.</p>
-                <p>• <strong class="text-[#151C4B]">Utamakan keselamatan</strong>, jangan membahayakan diri di arus banjir deras.</p>
-            </div>
-        </div>
-    </section>
 </div>
 @endsection
 
@@ -510,9 +510,9 @@ function setLaporToggleVisual(id, isActive, activeBg, activeBorder) {
     btn.classList.toggle(activeBg, isActive);
     btn.classList.toggle(activeBorder, isActive);
     btn.classList.toggle('text-white', isActive);
-    btn.classList.toggle('bg-[#EFF0F0]', !isActive);
-    btn.classList.toggle('text-[#151C4B]', !isActive);
-    btn.classList.toggle('border-[#5A7A9A]/30', !isActive);
+    btn.classList.toggle('bg-[#F5F7FA]', !isActive);
+    btn.classList.toggle('text-[#162A45]', !isActive);
+    btn.classList.toggle('border-[#5A6B82]/30', !isActive);
 }
 
 function setLaporBasemap(mode) {
@@ -524,9 +524,9 @@ function setLaporBasemap(mode) {
     });
     document.querySelectorAll('.lapor-basemap-btn').forEach(btn => {
         const active = btn.dataset.laporBasemap === mode;
-        btn.classList.toggle('bg-[#151C4B]', active);
+        btn.classList.toggle('bg-[#162A45]', active);
         btn.classList.toggle('text-white', active);
-        btn.classList.toggle('text-[#151C4B]', !active);
+        btn.classList.toggle('text-[#162A45]', !active);
     });
 }
 
@@ -541,7 +541,7 @@ function toggleLaporVillages() {
     if (!miniMap || !miniMap.getLayer('lapor-village-points-circle')) return;
     laporVillagesVisible = !laporVillagesVisible;
     miniMap.setLayoutProperty('lapor-village-points-circle', 'visibility', laporVillagesVisible ? 'visible' : 'none');
-    setLaporToggleVisual('btn-lapor-villages', laporVillagesVisible, 'bg-[#151C4B]', 'border-[#151C4B]/30');
+    setLaporToggleVisual('btn-lapor-villages', laporVillagesVisible, 'bg-[#162A45]', 'border-[#162A45]/30');
 }
 
 function toggleLaporFloods() {
@@ -1003,7 +1003,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     id: 'lapor-batas-desa-outline',
                     type: 'line',
                     source: 'lapor-batas-desa',
-                    paint: { 'line-color': '#151C4B', 'line-width': 0.7, 'line-opacity': 0.24 }
+                    paint: { 'line-color': '#162A45', 'line-width': 0.7, 'line-opacity': 0.24 }
                 });
                 miniMap.addLayer({
                     id: 'lapor-selected-desa-fill',
@@ -1017,7 +1017,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     type: 'line',
                     source: 'lapor-batas-desa',
                     filter: ['==', ['get', 'code_adm4'], laporSelectedAdm4 || '__none__'],
-                    paint: { 'line-color': '#151C4B', 'line-width': 2.2, 'line-opacity': 0.88 }
+                    paint: { 'line-color': '#162A45', 'line-width': 2.2, 'line-opacity': 0.88 }
                 });
             } catch (err) {
                 console.warn('Gagal memuat batas desa di peta lapor:', err);
@@ -1058,7 +1058,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         const p = f.properties;
                         laporHoverPopup
                             .setLngLat(f.geometry.coordinates)
-                            .setHTML(`<div style="font-size:11px;font-weight:700;color:#151C4B;">Desa ${escLaporHtml(p.name)}<br><span style="font-weight:500;color:#5A7A9A;">Kec. ${escLaporHtml(p.district)} · ${window.jageFloodCategoryLabel(p.hist_count)}</span></div>`)
+                            .setHTML(`<div style="font-size:11px;font-weight:700;color:#162A45;">Desa ${escLaporHtml(p.name)}<br><span style="font-weight:500;color:#5A6B82;">Kec. ${escLaporHtml(p.district)} · ${window.jageFloodCategoryLabel(p.hist_count)}</span></div>`)
                             .addTo(miniMap);
                     });
                     miniMap.on('mouseleave', 'lapor-village-points-circle', () => {
@@ -1078,9 +1078,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         .setLngLat([r.longitude, r.latitude])
                         .setPopup(new maplibregl.Popup({ offset: 18 }).setHTML(`
                             <div style="font-size:11.5px;line-height:1.45;">
-                                <strong style="color:#151C4B;">Desa ${escLaporHtml(r.village_name)}</strong><br>
+                                <strong style="color:#162A45;">Desa ${escLaporHtml(r.village_name)}</strong><br>
                                 <span style="color:#9333EA;font-weight:700;">Banjir Terverifikasi · ${escLaporHtml(r.water_level_label)}</span><br>
-                                <small style="color:#5A7A9A;">Kode: ${escLaporHtml(r.report_code ?? '-')}</small>
+                                <small style="color:#5A6B82;">Kode: ${escLaporHtml(r.report_code ?? '-')}</small>
                             </div>
                         `))
                         .addTo(miniMap);

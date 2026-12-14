@@ -9,11 +9,11 @@
     $activeStatus = request('status');
 
     $filterTabs = [
-        ['key' => null, 'label' => 'Semua', 'count' => $totalAll, 'active' => 'bg-[#1A1D2E] text-white border-[#1A1D2E] shadow-xs'],
+        ['key' => null, 'label' => 'Semua', 'count' => $totalAll, 'active' => 'bg-[#162A45] text-white border-[#162A45] shadow-xs'],
         ['key' => 'menunggu_verifikasi', 'label' => 'Menunggu', 'count' => (int) ($counts['menunggu_verifikasi'] ?? 0), 'active' => 'bg-amber-600 text-white border-amber-600 shadow-xs'],
         ['key' => 'sedang_ditinjau', 'label' => 'Ditinjau', 'count' => (int) ($counts['sedang_ditinjau'] ?? 0), 'active' => 'bg-sky-700 text-white border-sky-700 shadow-xs'],
         ['key' => 'memerlukan_perbaikan', 'label' => 'Perlu Perbaikan', 'count' => (int) ($counts['memerlukan_perbaikan'] ?? 0), 'active' => 'bg-orange-600 text-white border-orange-600 shadow-xs'],
-        ['key' => 'terverifikasi', 'label' => 'Terverifikasi', 'count' => (int) ($counts['terverifikasi'] ?? 0), 'active' => 'bg-[#0F766E] text-white border-[#0F766E] shadow-xs'],
+        ['key' => 'terverifikasi', 'label' => 'Terverifikasi', 'count' => (int) ($counts['terverifikasi'] ?? 0), 'active' => 'bg-[#1D3557] text-white border-[#1D3557] shadow-xs'],
         ['key' => 'selesai', 'label' => 'Selesai', 'count' => (int) ($counts['selesai'] ?? 0), 'active' => 'bg-slate-700 text-white border-slate-700 shadow-xs'],
         ['key' => 'ditolak', 'label' => 'Ditolak', 'count' => (int) ($counts['ditolak'] ?? 0), 'active' => 'bg-rose-600 text-white border-rose-600 shadow-xs'],
     ];
@@ -49,6 +49,7 @@
                 'id' => $r->id,
                 'update_url' => route('desa.verifikasi.update', $r),
                 'report_code' => $r->report_code,
+                'reporter_id' => $r->user_id,
                 'reporter_name' => $r->reporter?->name ?? 'Warga Sambas',
                 'created_at_wib' => $r->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d F Y, H:i') . ' WIB',
                 'status' => $r->status,
@@ -94,13 +95,13 @@
     <!-- HEADER UTAMA -->
     <header class="bg-white border border-slate-200/90 rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-[#1A1D2E] text-[#7DE2DF] flex items-center justify-center shrink-0 shadow-xs">
+            <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shrink-0 shadow-xs">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
             </div>
             <div class="min-w-0">
-                <h1 class="text-sm md:text-base font-extrabold text-[#1A1D2E] tracking-tight leading-tight truncate">
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight truncate">
                     Verifikasi Laporan Masuk · Desa {{ $village->name }}
                 </h1>
                 <p class="text-[11px] text-slate-500 font-medium leading-snug mt-0.5 truncate">
@@ -114,8 +115,8 @@
                     id="btn-operator-alert-toggle"
                     onclick="toggleOperatorAlertPreference()"
                     title="Aktifkan/matikan notifikasi pop-up & suara saat laporan baru masuk"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-[#35ACBE]/10 text-[#1A1D2E] text-[11px] font-bold transition-colors cursor-pointer">
-                <svg class="w-3.5 h-3.5 text-[#35ACBE]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-[#F26513]/10 text-[#162A45] text-[11px] font-bold transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-[#F26513]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                 </svg>
                 <span id="operator-alert-toggle-label" class="hidden sm:inline">Notifikasi Masuk: Aktif</span>
@@ -132,7 +133,7 @@
                 $href = $tab['key'] ? route('desa.verifikasi', ['status' => $tab['key']]) : route('desa.verifikasi');
             @endphp
             <a href="{{ $href }}"
-               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border transition-all {{ $isActive ? $tab['active'] : 'border-transparent text-slate-600 hover:bg-slate-100/80 hover:text-[#1A1D2E]' }}">
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border transition-all {{ $isActive ? $tab['active'] : 'border-transparent text-slate-600 hover:bg-slate-100/80 hover:text-[#162A45]' }}">
                 <span>{{ $tab['label'] }}</span>
                 <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono-num {{ $isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600' }}">
                     {{ $tab['count'] }}
@@ -144,9 +145,9 @@
     <!-- DAFTAR LIST LAPORAN FULL-WIDTH -->
     <div class="bg-white border border-slate-200/90 rounded-2xl shadow-2xs overflow-hidden">
         <div class="px-4 md:px-5 py-3 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2 font-extrabold text-[#1A1D2E]">
+            <div class="flex items-center gap-2 font-extrabold text-[#162A45]">
                 <span>Daftar Laporan Warga</span>
-                <span class="px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-700 text-[10px] font-mono-num">{{ $reports->total() }}</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-200/70 text-slate-700 text-[10px] font-mono-num">{{ $reports->total() }}</span>
             </div>
             <span class="text-[11px] text-slate-500">Klik baris laporan untuk membuka detail &amp; formulir verifikasi</span>
         </div>
@@ -160,7 +161,7 @@
                 <button type="button"
                         data-report-row="{{ $report->id }}"
                         onclick="openReportDrawer({{ $report->id }})"
-                        class="w-full text-left px-4 md:px-5 py-3.5 hover:bg-[#F0FDFA]/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer group">
+                        class="w-full text-left px-4 md:px-5 py-3.5 hover:bg-slate-50/90 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer group">
 
                     <div class="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
                         <!-- Thumbnail Foto / Ikon -->
@@ -180,7 +181,7 @@
                         <!-- Ringkasan Laporan -->
                         <div class="min-w-0 flex-1 space-y-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-xs font-mono font-extrabold text-[#1A1D2E] group-hover:text-[#0F766E] transition-colors">
+                                <span class="text-xs font-mono font-extrabold text-[#162A45] group-hover:text-[#1D3557] transition-colors">
                                     {{ $report->report_code }}
                                 </span>
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-bold {{ $waterBadgeClass($report->water_level) }}">
@@ -206,7 +207,15 @@
                             </p>
 
                             <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400">
-                                <span class="font-medium text-slate-600">{{ $report->reporter?->name ?? 'Warga Sambas' }}</span>
+                                <span class="inline-flex items-center gap-1.5 font-medium text-slate-600">
+                                    @include('components.user-avatar', [
+                                        'userId' => $report->user_id,
+                                        'name' => $report->reporter?->name ?? 'Warga Sambas',
+                                        'sizeClass' => 'w-5 h-5 rounded-md text-[9px]',
+                                        'bgClass' => 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70',
+                                    ])
+                                    <span>{{ $report->reporter?->name ?? 'Warga Sambas' }}</span>
+                                </span>
                                 <span>·</span>
                                 <span>{{ $report->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</span>
                                 <span class="hidden md:inline">({{ $report->created_at->diffForHumans() }})</span>
@@ -215,11 +224,11 @@
                     </div>
 
                     <!-- Status & Tombol Periksa -->
-                    <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-16 sm:pl-0">
-                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold {{ $statusBadgeClass($report->status) }}">
+                    <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0 pl-16 sm:pl-0">
+                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold {{ $statusBadgeClass($report->status) }}">
                             {{ $statusLabels[$report->status] ?? $report->status }}
                         </span>
-                        <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 group-hover:bg-[#0F766E] text-slate-700 group-hover:text-white text-[11px] font-bold transition-colors">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white group-hover:bg-[#162A45] group-hover:border-[#162A45] text-slate-700 group-hover:text-white text-[11px] font-bold transition-colors">
                             <span>Periksa</span>
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
@@ -253,31 +262,32 @@
     <!-- Backdrop Gelap -->
     <div id="drawer-backdrop"
          onclick="closeReportDrawer()"
-         class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs opacity-0 transition-opacity duration-200"></div>
+         class="fixed inset-0 bg-slate-950/55 opacity-0 transition-opacity duration-200"></div>
 
     <!-- Panel Modal di Tengah -->
     <div id="drawer-panel"
-         class="relative z-10 w-full max-w-2xl max-h-[90vh] bg-white rounded-3xl shadow-[0_24px_70px_-15px_rgba(15,23,42,0.28)] border border-slate-200/70 flex flex-col overflow-hidden opacity-0 scale-95 translate-y-2 transition-all duration-200 ease-out">
+         class="relative z-10 w-full max-w-2xl max-h-[90vh] bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col overflow-hidden opacity-0 scale-95 translate-y-2 transition-all duration-200 ease-out">
         <form id="drawer-verify-form" method="POST" action="" class="flex flex-col max-h-[90vh]">
             @csrf
             @method('PATCH')
             <input type="hidden" name="_report_id" id="drawer-hidden-report-id" value="">
 
             <!-- Header Modal -->
-            <div class="px-5 py-4 sm:px-6 border-b border-slate-100 bg-gradient-to-r from-[#F0FDFA]/90 via-white to-[#F8FAFC] flex items-start justify-between gap-3 shrink-0">
-                <div class="flex items-start gap-3 min-w-0">
-                    <div id="drawer-avatar-initial"
-                         class="w-10 h-10 rounded-2xl bg-[#0F766E]/10 text-[#0F766E] font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">
-                        W
+            <div class="px-5 py-4 sm:px-6 border-b border-slate-200 bg-white flex items-start justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="drawer-avatar-box"
+                         class="w-10 h-10 rounded-xl bg-[#162A45] text-white border border-slate-200 font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+                        <img id="drawer-avatar-img" src="" alt="Foto profil pelapor" onerror="this.classList.add('hidden'); document.getElementById('drawer-avatar-initial')?.classList.remove('hidden');" class="w-full h-full object-cover hidden">
+                        <span id="drawer-avatar-initial">W</span>
                     </div>
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
-                            <h2 id="drawer-report-code" class="text-base sm:text-lg font-extrabold text-[#1A1D2E] font-mono tracking-tight">-</h2>
-                            <span id="drawer-water-badge" class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold"></span>
-                            <span id="drawer-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"></span>
+                            <h2 id="drawer-report-code" class="text-base font-extrabold text-[#162A45] font-mono tracking-tight">-</h2>
+                            <span id="drawer-water-badge" class="px-2 py-0.5 rounded-md border text-[11px] font-bold"></span>
+                            <span id="drawer-status-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold"></span>
                         </div>
-                        <p class="text-xs text-slate-500 mt-1">
-                            Dikirim oleh <span id="drawer-reporter-name" class="font-semibold text-slate-700">-</span>
+                        <p class="text-xs text-slate-500 mt-0.5 truncate">
+                            <span id="drawer-reporter-name" class="font-semibold text-slate-700">-</span>
                             <span class="mx-1.5 text-slate-300">·</span>
                             <span id="drawer-created-at" class="text-slate-500">-</span>
                         </p>
@@ -287,7 +297,7 @@
                 <button type="button"
                         onclick="closeReportDrawer()"
                         aria-label="Tutup panel detail"
-                        class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-500 hover:text-[#1A1D2E] flex items-center justify-center transition cursor-pointer shrink-0">
+                        class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-500 hover:text-[#162A45] flex items-center justify-center transition cursor-pointer shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -297,32 +307,28 @@
             <!-- Isi Modal (Scrollable) -->
             <div class="flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5 space-y-5">
 
-                <!-- 1. Bukti Foto & Cerita Pelapor -->
+                <!-- 1. Bukti Foto & Laporan Pelapor -->
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
                     <div class="md:col-span-5 flex flex-col">
-                        <span class="text-xs font-bold text-slate-600 mb-2 flex items-center gap-1.5">
-                            <svg class="w-3.5 h-3.5 text-[#0F766E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                                <circle cx="12" cy="13" r="3"/>
-                            </svg>
-                            <span>Foto Bukti Lapangan</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-2">
+                            Foto Bukti Lapangan
                         </span>
                         <div id="drawer-photo-container" class="hidden flex flex-col gap-2">
                             <button type="button"
                                     id="drawer-photo-preview-btn"
                                     onclick="openPhotoLightbox(this.dataset.photoUrl || '', this.dataset.downloadUrl || '', this.dataset.caption || 'Foto Bukti Lapangan')"
-                                    class="group relative w-full h-40 rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-100 shadow-2xs cursor-pointer text-left">
-                                <img id="drawer-photo-img" src="" alt="Foto bukti banjir" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
-                                <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[10px] font-semibold backdrop-blur-xs">
-                                    Klik Perbesar
+                                    class="group relative w-full h-40 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 cursor-pointer text-left">
+                                <img id="drawer-photo-img" src="" alt="Foto bukti banjir" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200">
+                                <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-slate-950/75 text-white text-[10px] font-semibold">
+                                    Perbesar
                                 </span>
                             </button>
                             <div class="grid grid-cols-2 gap-1.5">
                                 <button type="button"
                                         id="drawer-photo-view-btn"
                                         onclick="openPhotoLightbox(this.dataset.photoUrl || '', this.dataset.downloadUrl || '', this.dataset.caption || 'Foto Bukti Lapangan')"
-                                        class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#1A1D2E] text-[11px] font-bold transition cursor-pointer">
-                                    <svg class="w-3.5 h-3.5 text-[#0F766E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[#162A45] text-[11px] font-bold transition cursor-pointer">
+                                    <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                                     </svg>
@@ -331,7 +337,7 @@
                                 <a id="drawer-photo-download-link"
                                    href="#"
                                    download
-                                   class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-[11px] font-bold transition">
+                                   class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
                                     </svg>
@@ -340,39 +346,34 @@
                             </div>
                         </div>
                         <div id="drawer-photo-empty"
-                             class="w-full min-h-[132px] flex-1 rounded-2xl bg-slate-50/90 border border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400 px-3 py-4 text-center gap-1.5">
-                            <div class="w-9 h-9 rounded-full bg-white shadow-2xs flex items-center justify-center text-slate-300">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                </svg>
-                            </div>
-                            <span class="text-xs font-semibold text-slate-500">Belum ada foto terlampir</span>
-                            <span class="text-[11px] text-slate-400">Hanya narasi &amp; koordinat GPS</span>
+                             class="w-full min-h-[140px] flex-1 rounded-xl bg-slate-50 border border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400 px-3 py-4 text-center gap-1">
+                            <svg class="w-5 h-5 text-slate-300 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span class="text-xs font-semibold text-slate-500">Tanpa lampiran foto</span>
+                            <span class="text-[11px] text-slate-400">Hanya narasi &amp; titik GPS</span>
                         </div>
                     </div>
 
                     <div class="md:col-span-7 flex flex-col justify-between gap-3">
-                        <div class="rounded-2xl bg-slate-50/90 px-4 py-3.5 flex-1 flex flex-col justify-center">
-                            <span class="text-xs font-bold text-slate-500 mb-1.5 flex items-center gap-1.5">
-                                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
-                                </svg>
-                                <span>Cerita Pelapor</span>
+                        <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-4 py-3.5 flex-1">
+                            <span class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1.5">
+                                Laporan Pelapor
                             </span>
-                            <p id="drawer-description" class="text-[13px] text-slate-700 leading-relaxed font-medium">-</p>
+                            <p id="drawer-description" class="text-[13px] text-slate-800 leading-relaxed">-</p>
                         </div>
 
-                        <div class="rounded-2xl bg-[#F0FDFA]/70 border border-[#0F766E]/15 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <div class="rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <span class="text-[11px] font-semibold text-slate-500 block">Lokasi GPS Pelapor</span>
-                                <span id="drawer-coords-text" class="font-mono text-xs font-bold text-[#0F766E]">-</span>
+                                <span class="text-[11px] font-semibold text-slate-500 block">Koordinat GPS</span>
+                                <span id="drawer-coords-text" class="font-mono text-xs font-bold text-[#162A45]">-</span>
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <button type="button"
                                         id="drawer-copy-btn"
                                         onclick="copyReportCoords(this.dataset.coords || '', this)"
-                                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-slate-200/90 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700 transition cursor-pointer shadow-2xs">
+                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700 transition cursor-pointer">
                                     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                                     </svg>
@@ -381,7 +382,7 @@
                                 <a id="drawer-gmaps-link"
                                    href="#"
                                    target="_blank" rel="noopener noreferrer"
-                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#0F766E] hover:bg-[#115E59] text-white text-[11px] font-bold transition shadow-2xs">
+                                   class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -393,93 +394,86 @@
                     </div>
                 </div>
 
-                <div class="border-t border-slate-100"></div>
+                <div class="border-t border-slate-200/80"></div>
 
-                <!-- 2. Data Wilayah & Ringkasan AI (Hanya Baca — Diisi Pelapor) -->
-                <div class="space-y-3.5">
+                <!-- 2. Data Wilayah & Tinggi Air (Hanya Baca — Diisi Pelapor) -->
+                <div class="space-y-3">
                     <div class="flex items-center justify-between gap-2">
-                        <h3 class="text-xs font-extrabold text-[#1A1D2E]">Data Wilayah &amp; Tinggi Air</h3>
-                        <span class="text-[11px] text-slate-400">Data isian pelapor (hanya baca)</span>
+                        <h3 class="text-xs font-extrabold text-[#162A45]">Data Wilayah &amp; Tinggi Air</h3>
+                        <span class="text-[11px] text-slate-500">Data isian pelapor (hanya baca)</span>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div class="rounded-2xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
                             <span class="block text-[11px] font-semibold text-slate-500">Dusun</span>
-                            <p id="drawer-view-dusun" class="text-xs font-bold text-[#1A1D2E] mt-0.5 break-words">-</p>
+                            <p id="drawer-view-dusun" class="text-xs font-bold text-[#162A45] mt-0.5 break-words">-</p>
                         </div>
-                        <div class="rounded-2xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-2.5">
+                        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
                             <span class="block text-[11px] font-semibold text-slate-500">RT / RW</span>
-                            <p id="drawer-view-rtrw" class="text-xs font-bold text-[#1A1D2E] mt-0.5 break-words">-</p>
+                            <p id="drawer-view-rtrw" class="text-xs font-bold text-[#162A45] mt-0.5 break-words">-</p>
                         </div>
-                        <div class="rounded-2xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-2.5">
+                        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
                             <span class="block text-[11px] font-semibold text-slate-500">Ketinggian Air</span>
-                            <p id="drawer-view-water" class="text-xs font-bold text-[#1A1D2E] mt-0.5 break-words">-</p>
+                            <p id="drawer-view-water" class="text-xs font-bold text-[#162A45] mt-0.5 break-words">-</p>
                         </div>
                     </div>
 
-                    <div class="rounded-2xl bg-gradient-to-br from-slate-50 to-[#F0FDFA]/45 border border-slate-200/60 px-4 py-3 space-y-1 text-xs">
+                    <div id="drawer-impact-box" class="hidden rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 space-y-1 text-xs">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="font-bold text-[#1A1D2E] flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-[#0F766E]/80"></span>
-                                <span>Ringkasan AI (Gemini)</span>
-                            </span>
-                            <span id="drawer-duplicate-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                            <span class="text-[11px] font-bold uppercase tracking-wide text-slate-600">Dampak Lapangan</span>
+                            <span id="drawer-duplicate-badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 border border-amber-200 text-amber-800 text-[10px] font-bold">
                                 <svg class="w-3 h-3 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                                 </svg>
                                 <span>Potensi Duplikat (~250m / 3 jam)</span>
                             </span>
                         </div>
-                        <p class="text-slate-700">
-                            <span class="font-semibold text-slate-800">Dampak Utama:</span>
-                            <span id="drawer-ai-dampak">-</span>
-                        </p>
-                        <p class="text-[11px] text-slate-500">
-                            <span class="font-medium text-slate-600">Catatan Sistem:</span>
-                            <span id="drawer-ai-catatan">-</span>
+                        <p id="drawer-ai-dampak" class="text-slate-700 font-medium">-</p>
+                        <p id="drawer-ai-catatan-row" class="hidden text-[11px] text-slate-500">
+                            <span id="drawer-ai-catatan"></span>
                         </p>
                     </div>
                 </div>
 
-                <div class="border-t border-slate-100"></div>
+                <div class="border-t border-slate-200/80"></div>
 
                 <!-- 3. Keputusan Verifikasi & Catatan -->
                 <div class="space-y-3.5">
                     <div class="space-y-2">
-                        <label class="block text-xs font-extrabold text-[#1A1D2E]">Keputusan Verifikasi</label>
+                        <label class="block text-xs font-extrabold text-[#162A45]">Keputusan Verifikasi</label>
                         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                             <label class="cursor-pointer">
                                 <input type="radio" name="status" value="sedang_ditinjau" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
-                                <div class="px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-center text-xs font-bold text-slate-700 hover:bg-white hover:border-sky-300 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 peer-checked:shadow-sm transition-all">
+                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-center text-xs font-bold text-slate-700 hover:bg-slate-50 hover:border-sky-300 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 transition-colors">
                                     Ditinjau
                                 </div>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="status" value="memerlukan_perbaikan" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
-                                <div class="px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-center text-xs font-bold text-orange-700 hover:bg-white hover:border-orange-300 peer-checked:bg-orange-600 peer-checked:text-white peer-checked:border-orange-600 peer-checked:shadow-sm transition-all">
+                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-center text-xs font-bold text-orange-700 hover:bg-orange-50/40 hover:border-orange-300 peer-checked:bg-orange-600 peer-checked:text-white peer-checked:border-orange-600 transition-colors">
                                     Perbaikan
                                 </div>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="status" value="terverifikasi" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
-                                <div class="px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-center text-xs font-bold text-emerald-700 hover:bg-white hover:border-emerald-400 peer-checked:bg-[#0F766E] peer-checked:text-white peer-checked:border-[#0F766E] peer-checked:shadow-sm transition-all">
+                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-center text-xs font-bold text-emerald-700 hover:bg-emerald-50/40 hover:border-emerald-400 peer-checked:bg-[#1D3557] peer-checked:text-white peer-checked:border-[#1D3557] transition-colors">
                                     Terverifikasi
                                 </div>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="status" value="selesai" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
-                                <div class="px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-center text-xs font-bold text-slate-700 hover:bg-white hover:border-slate-400 peer-checked:bg-slate-700 peer-checked:text-white peer-checked:border-slate-700 peer-checked:shadow-sm transition-all">
+                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-center text-xs font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-400 peer-checked:bg-slate-700 peer-checked:text-white peer-checked:border-slate-700 transition-colors">
                                     Selesai
                                 </div>
                             </label>
                             <label class="cursor-pointer col-span-2 sm:col-span-1">
                                 <input type="radio" name="status" value="ditolak" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
-                                <div class="px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-center text-xs font-bold text-rose-700 hover:bg-white hover:border-rose-300 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 peer-checked:shadow-sm transition-all">
+                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-center text-xs font-bold text-rose-700 hover:bg-rose-50/40 hover:border-rose-300 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 transition-colors">
                                     Ditolak
                                 </div>
                             </label>
                         </div>
-                        <p id="drawer-status-hint" class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2 leading-relaxed">
+                        <p id="drawer-status-hint" class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 leading-relaxed">
                             Pilih status keputusan untuk melihat efeknya pada peta publik &amp; arsip desa.
                         </p>
                     </div>
@@ -487,24 +481,24 @@
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
                             <label for="drawer-verifier-note" class="block text-xs font-semibold text-slate-700">Catatan untuk Pelapor</label>
-                            <span class="text-[11px] text-[#0F766E] font-medium">Tampil di riwayat laporan warga</span>
+                            <span class="text-[11px] text-slate-500 font-medium">Tampil di riwayat laporan warga</span>
                         </div>
                         <textarea id="drawer-verifier-note" name="verifier_note" rows="2"
                                   placeholder="Contoh: Laporan terverifikasi valid. Tim posko desa sedang menuju lokasi."
-                                  class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 bg-slate-50/75 focus:bg-white placeholder:text-slate-400 focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 outline-none transition"></textarea>
+                                  class="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-800 bg-white placeholder:text-slate-400 focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/15 outline-none transition"></textarea>
                     </div>
                 </div>
             </div>
 
             <!-- Footer Modal -->
-            <div class="px-5 py-3.5 sm:px-6 border-t border-slate-100 bg-slate-50/60 flex items-center justify-end gap-2.5 shrink-0">
+            <div class="px-5 py-3.5 sm:px-6 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2.5 shrink-0">
                 <button type="button"
                         onclick="closeReportDrawer()"
-                        class="px-4 py-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-600 transition cursor-pointer">
+                        class="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer">
                     Tutup
                 </button>
                 <button type="submit"
-                        class="flex-1 sm:flex-none px-6 py-2.5 rounded-2xl bg-[#1A1D2E] hover:bg-[#0F766E] text-white text-xs font-extrabold shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        class="flex-1 sm:flex-none px-5 py-2 rounded-lg bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-extrabold transition-colors flex items-center justify-center gap-2 cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                     </svg>
@@ -538,19 +532,33 @@
         form.action = data.update_url;
         document.getElementById('drawer-hidden-report-id').value = data.id;
 
-        const initialChar = (data.reporter_name || 'W').trim().charAt(0).toUpperCase() || 'W';
-        document.getElementById('drawer-avatar-initial').textContent = initialChar;
+        const initialChars = (data.reporter_name || 'W').trim().substring(0, 2).toUpperCase() || 'W';
+        const avatarImg = document.getElementById('drawer-avatar-img');
+        const avatarInitial = document.getElementById('drawer-avatar-initial');
+        const savedReporterPp = data.reporter_id ? (localStorage.getItem('jagesambas_pp_' + data.reporter_id) || '') : '';
+        if (avatarImg && avatarInitial) {
+            if (savedReporterPp && savedReporterPp.trim() !== '') {
+                avatarImg.src = savedReporterPp;
+                avatarImg.classList.remove('hidden');
+                avatarInitial.classList.add('hidden');
+            } else {
+                avatarImg.src = '';
+                avatarImg.classList.add('hidden');
+                avatarInitial.textContent = initialChars;
+                avatarInitial.classList.remove('hidden');
+            }
+        }
         document.getElementById('drawer-report-code').textContent = data.report_code;
         document.getElementById('drawer-reporter-name').textContent = data.reporter_name;
         document.getElementById('drawer-created-at').textContent = data.created_at_wib;
 
         const waterBadge = document.getElementById('drawer-water-badge');
         waterBadge.textContent = data.water_level_label;
-        waterBadge.className = 'px-2.5 py-0.5 rounded-full border text-[11px] font-bold ' + data.water_badge_class;
+        waterBadge.className = 'px-2 py-0.5 rounded-md border text-[11px] font-bold ' + data.water_badge_class;
 
         const statusBadge = document.getElementById('drawer-status-badge');
         statusBadge.textContent = data.status_label;
-        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + data.status_badge_class;
+        statusBadge.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold ' + data.status_badge_class;
 
         const photoContainer = document.getElementById('drawer-photo-container');
         const photoPreviewBtn = document.getElementById('drawer-photo-preview-btn');
@@ -582,7 +590,7 @@
             photoEmpty.classList.remove('hidden');
         }
 
-        document.getElementById('drawer-description').textContent = '"' + data.description + '"';
+        document.getElementById('drawer-description').textContent = data.description;
         const coordsStr = data.latitude + ', ' + data.longitude;
         document.getElementById('drawer-coords-text').textContent = coordsStr;
         document.getElementById('drawer-copy-btn').dataset.coords = coordsStr;
@@ -591,7 +599,7 @@
         const applyOld = Boolean(useOldInputs && jageOldInputs && String(jageOldInputs.report_id) === String(data.id));
         document.getElementById('drawer-view-dusun').textContent = data.dusun || 'Belum diketahui';
         document.getElementById('drawer-view-rtrw').textContent = data.rt_rw || 'Belum diketahui';
-        document.getElementById('drawer-view-water').textContent = data.water_label || '-';
+        document.getElementById('drawer-view-water').textContent = data.water_level_label || '-';
         document.getElementById('drawer-verifier-note').value = applyOld && jageOldInputs.verifier_note !== null ? jageOldInputs.verifier_note : data.verifier_note;
 
         const targetStatus = applyOld && jageOldInputs.status ? jageOldInputs.status : data.status;
@@ -600,13 +608,25 @@
         });
         updateStatusHint(targetStatus);
 
-        document.getElementById('drawer-ai-dampak').textContent = data.dampak_utama;
-        document.getElementById('drawer-ai-catatan').textContent = data.catatan_ai;
+        const dampakRaw = (data.dampak_utama || '').trim();
+        const hasRealDampak = dampakRaw !== '' && dampakRaw.toLowerCase() !== 'belum diketahui';
+        const catatanRaw = (data.catatan_ai || '').trim();
+        const isDebugNote = catatanRaw === '' || /belum diekstrak|deterministik|anti-halusinasi/i.test(catatanRaw);
+        const impactBox = document.getElementById('drawer-impact-box');
+        const catatanRow = document.getElementById('drawer-ai-catatan-row');
+        document.getElementById('drawer-ai-dampak').textContent = hasRealDampak ? dampakRaw : 'Belum dirinci pelapor';
         document.getElementById('drawer-duplicate-badge').classList.toggle('hidden', !data.is_duplicate_suspected);
+        if (catatanRow) {
+            document.getElementById('drawer-ai-catatan').textContent = isDebugNote ? '' : catatanRaw;
+            catatanRow.classList.toggle('hidden', isDebugNote);
+        }
+        if (impactBox) {
+            impactBox.classList.toggle('hidden', !hasRealDampak && !data.is_duplicate_suspected && isDebugNote);
+        }
 
         document.querySelectorAll('[data-report-row]').forEach(function (row) {
             const match = String(row.dataset.reportRow) === String(reportId);
-            row.classList.toggle('bg-[#F0FDFA]/80', match);
+            row.classList.toggle('bg-slate-50', match);
         });
 
         drawer.classList.remove('hidden');

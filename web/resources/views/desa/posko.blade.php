@@ -51,13 +51,13 @@
     <!-- HEADER UTAMA -->
     <header class="bg-white border border-slate-200/90 rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-[#1A1D2E] text-[#7DE2DF] flex items-center justify-center shrink-0 shadow-xs">
+            <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shrink-0 shadow-xs">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
             </div>
             <div class="min-w-0">
-                <h1 class="text-sm md:text-base font-extrabold text-[#1A1D2E] tracking-tight leading-tight truncate">
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight truncate">
                     Kelola Posko Evakuasi · Desa {{ $village->name }}
                 </h1>
                 <p class="text-[11px] text-slate-500 font-medium leading-snug mt-0.5 truncate">
@@ -75,11 +75,11 @@
             <div>
                 <p class="text-[11px] font-semibold text-slate-500">Posko Siaga Aktif</p>
                 <div class="flex items-baseline gap-1.5 mt-0.5">
-                    <span class="text-xl font-black text-[#1A1D2E] font-mono-num">{{ $activePosko }}</span>
+                    <span class="text-xl font-black text-[#162A45] font-mono-num">{{ $activePosko }}</span>
                     <span class="text-xs font-semibold text-slate-400">/ {{ $totalPosko }} titik terdaftar</span>
                 </div>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-[#F0FDFA] border border-[#0F766E]/15 text-[#0F766E] flex items-center justify-center shrink-0">
+            <div class="w-10 h-10 rounded-2xl bg-[#FFF7F2] border border-[#1D3557]/15 text-[#1D3557] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -90,7 +90,7 @@
             <div>
                 <p class="text-[11px] font-semibold text-slate-500">Pengungsi Tercatat</p>
                 <div class="flex items-baseline gap-1.5 mt-0.5">
-                    <span class="text-xl font-black text-[#1A1D2E] font-mono-num">{{ number_format($totalOccupancy) }}</span>
+                    <span class="text-xl font-black text-[#162A45] font-mono-num">{{ number_format($totalOccupancy) }}</span>
                     <span class="text-xs font-semibold text-slate-400">jiwa di posko</span>
                 </div>
             </div>
@@ -105,7 +105,7 @@
             <div>
                 <p class="text-[11px] font-semibold text-slate-500">Sisa Daya Tampung</p>
                 <div class="flex items-baseline gap-1.5 mt-0.5">
-                    <span class="text-xl font-black text-[#0F766E] font-mono-num">{{ number_format($remainingSlots) }}</span>
+                    <span class="text-xl font-black text-[#1D3557] font-mono-num">{{ number_format($remainingSlots) }}</span>
                     <span class="text-xs font-semibold text-slate-400">jiwa ({{ $overallPct }}% terisi)</span>
                 </div>
             </div>
@@ -121,7 +121,7 @@
     <div class="bg-white border border-slate-200/90 rounded-2xl shadow-2xs overflow-hidden">
         <div class="px-4 md:px-6 py-3.5 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 class="text-sm font-extrabold text-[#1A1D2E]">Daftar Titik Posko Evakuasi Desa</h2>
+                <h2 class="text-sm font-extrabold text-[#162A45]">Daftar Titik Posko Evakuasi Desa</h2>
                 <p class="text-[11px] text-slate-500">Pantau kesiapan bangunan evakuasi dan perbarui jumlah pengungsi sewaktu-waktu</p>
             </div>
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-[11px] font-semibold">
@@ -135,7 +135,7 @@
                     @php
                         $percentage = $post->capacity > 0 ? min(100, round(($post->occupancy / $post->capacity) * 100)) : 0;
                         $remaining = max(0, (int) $post->capacity - (int) $post->occupancy);
-                        $barColor = $percentage >= 90 ? 'bg-rose-500' : ($percentage >= 70 ? 'bg-amber-500' : 'bg-[#0F766E]');
+                        $barColor = $percentage >= 90 ? 'bg-rose-500' : ($percentage >= 70 ? 'bg-amber-500' : 'bg-[#1D3557]');
                         $facilities = is_array($post->facilities_json) ? $post->facilities_json : [];
                         $statusChip = match ($post->status) {
                             'aktif' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -148,17 +148,17 @@
                             default => 'Nonaktif',
                         };
                     @endphp
-                    <div class="px-4 md:px-6 py-4 hover:bg-[#F0FDFA]/45 transition-colors grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                    <div class="px-4 md:px-6 py-4 hover:bg-[#FFF7F2]/45 transition-colors grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
                         <!-- Kiri: Identitas Posko, Lokasi & Fasilitas -->
                         <div class="lg:col-span-5 flex items-start gap-3.5 min-w-0">
-                            <div class="w-11 h-11 rounded-2xl bg-[#F0FDFA] border border-[#0F766E]/15 text-[#0F766E] flex items-center justify-center shrink-0 mt-0.5">
+                            <div class="w-11 h-11 rounded-2xl bg-[#FFF7F2] border border-[#1D3557]/15 text-[#1D3557] flex items-center justify-center shrink-0 mt-0.5">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                                 </svg>
                             </div>
                             <div class="min-w-0 flex-1 space-y-1.5">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="font-extrabold text-sm text-[#1A1D2E] leading-snug">{{ $post->name }}</h3>
+                                    <h3 class="font-extrabold text-sm text-[#162A45] leading-snug">{{ $post->name }}</h3>
                                     <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold shrink-0 {{ $statusChip }}">
                                         {{ $statusLabel }}
                                     </span>
@@ -169,10 +169,10 @@
                                 @endif
 
                                 <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-500">
-                                    <span class="font-mono font-semibold text-[#0F766E]">{{ $post->latitude }}, {{ $post->longitude }}</span>
+                                    <span class="font-mono font-semibold text-[#1D3557]">{{ $post->latitude }}, {{ $post->longitude }}</span>
                                     <a href="https://www.google.com/maps?q={{ $post->latitude }},{{ $post->longitude }}"
                                        target="_blank" rel="noopener noreferrer"
-                                       class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F0FDFA] border border-[#0F766E]/20 font-bold text-[#0F766E] hover:bg-[#0F766E] hover:text-white transition">
+                                       class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFF7F2] border border-[#1D3557]/20 font-bold text-[#1D3557] hover:bg-[#1D3557] hover:text-white transition">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -189,7 +189,7 @@
                                     <div class="flex flex-wrap gap-1.5 pt-0.5">
                                         @foreach($facilities as $fac)
                                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-semibold text-slate-700">
-                                                <svg class="w-3 h-3 text-[#0F766E] shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                                <svg class="w-3 h-3 text-[#1D3557] shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                                 </svg>
                                                 <span>{{ $fac }}</span>
@@ -204,7 +204,7 @@
                         <div class="lg:col-span-4 space-y-1.5">
                             <div class="flex items-center justify-between text-xs">
                                 <span class="font-semibold text-slate-500">Daya Tampung</span>
-                                <span class="font-extrabold text-[#1A1D2E] font-mono-num">
+                                <span class="font-extrabold text-[#162A45] font-mono-num">
                                     {{ $post->occupancy }} / {{ $post->capacity }} Jiwa
                                     <span class="text-slate-400 font-semibold">({{ $percentage }}%)</span>
                                 </span>
@@ -219,7 +219,7 @@
                         <div class="lg:col-span-3 flex items-center lg:justify-end gap-2">
                             <button type="button"
                                     onclick="openEditPoskoModal({{ $post->id }})"
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-[#0F766E] text-[#1A1D2E] hover:text-white text-xs font-bold transition-all cursor-pointer">
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-[#1D3557] text-[#162A45] hover:text-white text-xs font-bold transition-all cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                 </svg>
@@ -249,7 +249,7 @@
                     </svg>
                 </div>
                 <div class="space-y-1 max-w-md mx-auto">
-                    <p class="text-sm font-bold text-[#1A1D2E]">Belum ada posko terdaftar di Desa {{ $village->name }}</p>
+                    <p class="text-sm font-bold text-[#162A45]">Belum ada posko terdaftar di Desa {{ $village->name }}</p>
                     <p class="text-xs text-slate-500">
                         Penambahan titik posko resmi dikelola oleh Admin BPBD Kab. Sambas. Sementara itu, warga dapat diarahkan ke posko resmi terdekat di Kec. {{ $village->district?->name ?? 'Sambas' }} di bawah.
                     </p>
@@ -264,10 +264,10 @@
             <div class="px-4 md:px-6 py-3.5 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <h2 class="text-sm font-extrabold text-[#1A1D2E]">
+                        <h2 class="text-sm font-extrabold text-[#162A45]">
                             Posko Resmi &amp; Terdekat di Kec. {{ $village->district?->name ?? 'Sambas' }}
                         </h2>
-                        <span class="px-2 py-0.5 rounded-full bg-[#F0FDFA] border border-[#0F766E]/25 text-[#0F766E] text-[10px] font-extrabold">
+                        <span class="px-2 py-0.5 rounded-full bg-[#FFF7F2] border border-[#1D3557]/25 text-[#1D3557] text-[10px] font-extrabold">
                             {{ $districtPosts->count() }} Posko di Kecamatan
                         </span>
                     </div>
@@ -278,7 +278,7 @@
                 <a href="{{ route('posko.index') }}"
                    target="_blank"
                    rel="noopener noreferrer"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#1A1D2E] text-xs font-bold transition shrink-0">
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#162A45] text-xs font-bold transition shrink-0">
                     <span>Lihat Semua Posko Kab. Sambas ↗</span>
                 </a>
             </div>
@@ -288,21 +288,21 @@
                     @php
                         $dpPct = $dp->capacity > 0 ? min(100, round(($dp->occupancy / $dp->capacity) * 100)) : 0;
                         $dpRem = max(0, (int) $dp->capacity - (int) $dp->occupancy);
-                        $dpBar = $dpPct >= 90 ? 'bg-rose-500' : ($dpPct >= 70 ? 'bg-amber-500' : 'bg-[#0F766E]');
+                        $dpBar = $dpPct >= 90 ? 'bg-rose-500' : ($dpPct >= 70 ? 'bg-amber-500' : 'bg-[#1D3557]');
                         $dpFac = is_array($dp->facilities_json) ? $dp->facilities_json : [];
                     @endphp
                     <div class="px-4 md:px-6 py-4 hover:bg-slate-50/60 transition-colors grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
                         <div class="lg:col-span-6 space-y-1.5 min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
                                 @if($dp->source_note)
-                                    <span class="px-2 py-0.5 rounded-md bg-[#1A1D2E] text-white text-[10px] font-bold">Resmi Renkon BPBD</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-[#162A45] text-white text-[10px] font-bold">Resmi Renkon BPBD</span>
                                 @endif
                                 <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
                                     {{ ucfirst((string) ($dp->status ?: 'aktif')) }}
                                 </span>
-                                <span class="text-[11px] font-semibold text-[#0F766E]">Desa {{ $dp->village?->name }}</span>
+                                <span class="text-[11px] font-semibold text-[#1D3557]">Desa {{ $dp->village?->name }}</span>
                             </div>
-                            <h3 class="font-extrabold text-sm text-[#1A1D2E] leading-snug">{{ $dp->name }}</h3>
+                            <h3 class="font-extrabold text-sm text-[#162A45] leading-snug">{{ $dp->name }}</h3>
                             @if($dp->address || $dp->access_mode)
                                 <p class="text-xs text-slate-500">
                                     {{ $dp->address ?: 'Desa ' . ($dp->village?->name ?? '-') }}
@@ -326,7 +326,7 @@
                         <div class="lg:col-span-4 space-y-1.5">
                             <div class="flex items-center justify-between text-xs">
                                 <span class="font-semibold text-slate-500">Daya Tampung</span>
-                                <span class="font-extrabold text-[#1A1D2E] font-mono-num">
+                                <span class="font-extrabold text-[#162A45] font-mono-num">
                                     {{ $dp->occupancy }} / {{ $dp->capacity }} Jiwa
                                     <span class="text-slate-400 font-semibold">({{ $dpPct }}%)</span>
                                 </span>
@@ -341,7 +341,7 @@
                             <a href="https://www.google.com/maps/dir/?api=1&destination={{ $dp->latitude }},{{ $dp->longitude }}&travelmode=driving"
                                target="_blank"
                                rel="noopener noreferrer"
-                               class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#F0FDFA] hover:bg-[#0F766E] border border-[#0F766E]/25 text-[#0F766E] hover:text-white text-xs font-bold transition">
+                               class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#FFF7F2] hover:bg-[#1D3557] border border-[#1D3557]/25 text-[#1D3557] hover:text-white text-xs font-bold transition">
                                 <span>Rute Maps ↗</span>
                             </a>
                         </div>
@@ -374,15 +374,15 @@
             <input type="hidden" name="_posko_id" id="posko-form-id" value="">
 
             <!-- Header Modal -->
-            <div class="px-5 py-4 sm:px-6 border-b border-slate-100 bg-gradient-to-r from-[#F0FDFA]/90 via-white to-[#F8FAFC] flex items-start justify-between gap-3 shrink-0">
+            <div class="px-5 py-4 sm:px-6 border-b border-slate-100 bg-gradient-to-r from-[#FFF7F2]/90 via-white to-[#F8FAFC] flex items-start justify-between gap-3 shrink-0">
                 <div class="flex items-start gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-2xl bg-[#0F766E]/10 text-[#0F766E] flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-2xl bg-[#1D3557]/10 text-[#1D3557] flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/>
                         </svg>
                     </div>
                     <div>
-                        <h2 id="posko-modal-title" class="text-base font-extrabold text-[#1A1D2E]">Edit Data Posko</h2>
+                        <h2 id="posko-modal-title" class="text-base font-extrabold text-[#162A45]">Edit Data Posko</h2>
                         <p id="posko-modal-subtitle" class="text-xs text-slate-500 mt-0.5">Perbarui kapasitas, jumlah pengungsi, atau status siaga posko</p>
                     </div>
                 </div>
@@ -390,7 +390,7 @@
                 <button type="button"
                         onclick="closePoskoModal()"
                         aria-label="Tutup modal posko"
-                        class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-500 hover:text-[#1A1D2E] flex items-center justify-center transition cursor-pointer shrink-0">
+                        class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-500 hover:text-[#162A45] flex items-center justify-center transition cursor-pointer shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -403,14 +403,14 @@
                     <label for="posko-input-name" class="block text-xs font-semibold text-slate-700 mb-1">Nama Posko / Gedung Evakuasi <span class="text-rose-500">*</span></label>
                     <input type="text" id="posko-input-name" name="name" required
                            placeholder="Contoh: Gedung Serbaguna Desa {{ $village->name }}"
-                           class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs text-slate-800 bg-slate-50/75 focus:bg-white placeholder:text-slate-400 focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 outline-none transition">
+                           class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs text-slate-800 bg-slate-50/75 focus:bg-white placeholder:text-slate-400 focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/15 outline-none transition">
                 </div>
 
                 <div>
                     <label for="posko-input-address" class="block text-xs font-semibold text-slate-700 mb-1">Alamat Lengkap Posko</label>
                     <input type="text" id="posko-input-address" name="address"
                            placeholder="Contoh: Jl. Raya Desa {{ $village->name }} No. 10"
-                           class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs text-slate-800 bg-slate-50/75 focus:bg-white placeholder:text-slate-400 focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 outline-none transition">
+                           class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs text-slate-800 bg-slate-50/75 focus:bg-white placeholder:text-slate-400 focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/15 outline-none transition">
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -418,12 +418,12 @@
                         <label for="posko-input-phone" class="block text-xs font-semibold text-slate-700 mb-1">No. Kontak Posko</label>
                         <input type="text" id="posko-input-phone" name="phone"
                                placeholder="0812xxxxxxxx"
-                               class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs text-slate-800 bg-slate-50/75 focus:bg-white placeholder:text-slate-400 focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 outline-none transition">
+                               class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs text-slate-800 bg-slate-50/75 focus:bg-white placeholder:text-slate-400 focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/15 outline-none transition">
                     </div>
                     <div>
                         <label for="posko-select-status" class="block text-xs font-semibold text-slate-700 mb-1">Status Kesiapsiagaan</label>
                         <select id="posko-select-status" name="status"
-                                class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs text-slate-800 bg-slate-50/75 focus:bg-white focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 outline-none transition">
+                                class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs text-slate-800 bg-slate-50/75 focus:bg-white focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/15 outline-none transition">
                             <option value="aktif">Aktif (Siaga)</option>
                             <option value="penuh">Penuh</option>
                             <option value="nonaktif">Nonaktif</option>
@@ -435,12 +435,12 @@
                     <div>
                         <label for="posko-input-lat" class="block text-xs font-semibold text-slate-700 mb-1">Latitude GPS <span class="text-rose-500">*</span></label>
                         <input type="text" id="posko-input-lat" name="latitude" required
-                               class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs font-mono text-slate-800 bg-slate-50/75 focus:bg-white focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 outline-none transition">
+                               class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs font-mono text-slate-800 bg-slate-50/75 focus:bg-white focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/15 outline-none transition">
                     </div>
                     <div>
                         <label for="posko-input-lng" class="block text-xs font-semibold text-slate-700 mb-1">Longitude GPS <span class="text-rose-500">*</span></label>
                         <input type="text" id="posko-input-lng" name="longitude" required
-                               class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs font-mono text-slate-800 bg-slate-50/75 focus:bg-white focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 outline-none transition">
+                               class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs font-mono text-slate-800 bg-slate-50/75 focus:bg-white focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/15 outline-none transition">
                     </div>
                 </div>
 
@@ -448,12 +448,12 @@
                     <div>
                         <label for="posko-input-capacity" class="block text-xs font-semibold text-slate-700 mb-1">Kapasitas Maksimal (Jiwa) <span class="text-rose-500">*</span></label>
                         <input type="number" id="posko-input-capacity" name="capacity" min="1" required
-                               class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs text-slate-800 bg-slate-50/75 focus:bg-white focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 outline-none transition">
+                               class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs text-slate-800 bg-slate-50/75 focus:bg-white focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/15 outline-none transition">
                     </div>
                     <div>
                         <label for="posko-input-occupancy" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Terisi (Jiwa) <span class="text-rose-500">*</span></label>
                         <input type="number" id="posko-input-occupancy" name="occupancy" min="0" required
-                               class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs text-slate-800 bg-slate-50/75 focus:bg-white focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 outline-none transition">
+                               class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs text-slate-800 bg-slate-50/75 focus:bg-white focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/15 outline-none transition">
                     </div>
                 </div>
 
@@ -461,7 +461,7 @@
                     <label for="posko-input-facilities" class="block text-xs font-semibold text-slate-700 mb-1">Fasilitas Posko (pisahkan dengan koma)</label>
                     <input type="text" id="posko-input-facilities" name="facilities"
                            placeholder="Dapur Umum, Pos Kesehatan, MCK, Listrik Genset"
-                           class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs text-slate-800 bg-slate-50/75 focus:bg-white placeholder:text-slate-400 focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 outline-none transition">
+                           class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs text-slate-800 bg-slate-50/75 focus:bg-white placeholder:text-slate-400 focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/15 outline-none transition">
                 </div>
             </div>
 
@@ -474,7 +474,7 @@
                 </button>
                 <button type="submit"
                         id="posko-submit-btn"
-                        class="flex-1 sm:flex-none px-6 py-2.5 rounded-2xl bg-[#1A1D2E] hover:bg-[#0F766E] text-white text-xs font-extrabold shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        class="flex-1 sm:flex-none px-6 py-2.5 rounded-2xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-extrabold shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                     </svg>

@@ -8,41 +8,21 @@
     $isAdmin = $user->isAdminBpbd() || $user->role === 'admin';
     $villageTheme = $isAdmin ? 'bpbd' : ($user->isWarga() ? 'warga' : 'guest');
 
-    $cardBorder = $isOperator
-        ? 'border-[#E2E8F0]'
-        : ($isAdmin ? 'border-[#C2CCDF]' : 'border-[#5A7A9A]/25');
-    $softSurface = $isOperator
-        ? 'bg-[#F8FAFC] border-[#E2E8F0]'
-        : ($isAdmin ? 'bg-[#F7F9FC] border-[#C2CCDF]/80' : 'bg-[#EFF0F0]/70 border-[#5A7A9A]/20');
-    $primaryText = $isOperator
-        ? 'text-[#1A1D2E]'
-        : ($isAdmin ? 'text-[#1F2C5D]' : 'text-[#151C4B]');
-    $mutedText = $isOperator
-        ? 'text-slate-500'
-        : ($isAdmin ? 'text-[#64748B]' : 'text-[#5A7A9A]');
-    $avatarBg = $isOperator
-        ? 'bg-[#35ACBE]'
-        : ($isAdmin ? 'bg-[#3A539F]' : 'bg-[#151C4B]');
-    $iconBadge = $isOperator
-        ? 'bg-[#7DE2DF]/20 text-[#258B9B] border-[#7DE2DF]/45'
-        : ($isAdmin
-            ? 'bg-[#EEF2F8] text-[#3A539F] border-[#C2CCDF]'
-            : 'bg-[#69BFEF]/15 text-[#151C4B] border-[#69BFEF]/40');
-    $rolePill = $isOperator
-        ? 'bg-[#7DE2DF]/20 text-[#207D8C] border-[#7DE2DF]/50'
-        : ($isAdmin
-            ? 'bg-[#EEF2F8] text-[#1F2C5D] border-[#C2CCDF]'
-            : 'bg-[#E6F3FB] text-[#151C4B] border-[#69BFEF]/50');
-    $inputFocus = $isOperator
-        ? 'focus:border-[#35ACBE] focus:ring-[#7DE2DF]/30'
-        : ($isAdmin
-            ? 'focus:border-[#3A539F] focus:ring-[#3A539F]/20'
-            : 'focus:border-[#151C4B] focus:ring-[#69BFEF]/30');
-    $primaryBtn = $isOperator
-        ? 'bg-[#35ACBE] hover:bg-[#1A1D2E] text-white'
-        : ($isAdmin
-            ? 'bg-[#3A539F] hover:bg-[#1F2C5D] text-white'
-            : 'bg-[#151C4B] hover:bg-[#24306E] text-white');
+    $cardBorder = 'border-[#E5E9F0]';
+    $softSurface = 'bg-[#F8F9FB] border-[#E5E9F0]';
+    $primaryText = 'text-[#162A45]';
+    $mutedText = 'text-[#5A6B82]';
+    $avatarBg = $isAdmin
+        ? 'bg-[#162A45] ring-2 ring-[#F26513]/50'
+        : ($isOperator ? 'bg-[#1D3557]' : 'bg-[#F26513]');
+    $iconBadge = 'bg-[#FFF3E8] text-[#EA580C] border-[#FDBA74]/60';
+    $rolePill = $isAdmin
+        ? 'bg-[#162A45] text-[#FDBA74] border-[#162A45]'
+        : ($isOperator
+            ? 'bg-[#F5F7FA] text-[#162A45] border-[#DCE3EC]'
+            : 'bg-[#FFF3E8] text-[#EA580C] border-[#FDBA74]/70');
+    $inputFocus = 'focus:border-[#F26513] focus:ring-[#F26513]/15';
+    $primaryBtn = 'bg-[#162A45] hover:bg-[#1E3A5F] text-white';
 @endphp
 
 <div class="w-full space-y-4 pb-20 md:pb-16">

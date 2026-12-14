@@ -422,9 +422,12 @@ class VillageOperatorController extends Controller
 
         return response()->streamDownload(function () use ($query): void {
             $handle = fopen('php://output', 'w');
+            // Instruksi pemisah kolom untuk Microsoft Excel (kompatibel regional Indonesia & Inggris)
+            fwrite($handle, "sep=;\r\n");
+
             fputcsv($handle, [
                 'Kode Laporan',
-                'Tanggal Lapor',
+                'Waktu Lapor (WIB)',
                 'Pelapor',
                 'Dusun',
                 'RT/RW',
@@ -434,23 +437,27 @@ class VillageOperatorController extends Controller
                 'Longitude',
                 'Deskripsi',
                 'Catatan Petugas',
-            ]);
+            ], ';', '"', '\\', "\r\n");
 
             $query->chunk(200, function ($rows) use ($handle): void {
                 foreach ($rows as $r) {
+                    $reportedWib = $r->created_at
+                        ? $r->created_at->copy()->timezone('Asia/Jakarta')->format('Y-m-d H:i:s') . ' WIB'
+                        : '';
+
                     fputcsv($handle, [
                         $this->sanitizeCsvCell($r->report_code),
-                        $this->sanitizeCsvCell($r->created_at?->toDateTimeString()),
+                        $this->sanitizeCsvCell($reportedWib),
                         $this->sanitizeCsvCell($r->reporter?->name ?? 'Warga Sambas'),
-                        $this->sanitizeCsvCell($r->ai_extracted_json['dusun'] ?? '-'),
-                        $this->sanitizeCsvCell($r->ai_extracted_json['rt_rw'] ?? '-'),
+                        $this->sanitizeCsvCell($r->ai_extracted_json['dusun'] ?? 'Tidak dicantumkan'),
+                        $this->sanitizeCsvCell($r->ai_extracted_json['rt_rw'] ?? 'Tidak dicantumkan'),
                         $this->sanitizeCsvCell($r->waterLevelLabel()),
                         $this->sanitizeCsvCell($r->statusLabel()),
-                        $this->sanitizeCsvCell((string) $r->latitude),
-                        $this->sanitizeCsvCell((string) $r->longitude),
+                        $this->sanitizeCsvCell(number_format((float) $r->latitude, 6, '.', '')),
+                        $this->sanitizeCsvCell(number_format((float) $r->longitude, 6, '.', '')),
                         $this->sanitizeCsvCell($r->description),
-                        $this->sanitizeCsvCell($r->verifier_note ?? '-'),
-                    ]);
+                        $this->sanitizeCsvCell($r->verifier_note ?: 'Tidak ada'),
+                    ], ';', '"', '\\', "\r\n");
                 }
             });
 
@@ -515,7 +522,8 @@ class VillageOperatorController extends Controller
 
     private function sanitizeCsvCell(?string $value): string
     {
-        $str = (string) ($value ?? '');
+        $str = trim(preg_replace('/\s*\R\s*/u', ' ', (string) ($value ?? '')) ?? '');
+        $str = str_replace(['–', '—', '“', '”', '’', '‘'], ['-', '-', '"', '"', "'", "'"], $str);
         if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
             return "'" . $str;
         }
