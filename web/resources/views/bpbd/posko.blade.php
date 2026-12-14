@@ -2,7 +2,28 @@
 
 @section('title', 'Data Posko & Wilayah — Admin BPBD Sambas')
 
+@push('head')
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="{{ asset('js/sambas-map-guard.js') }}"></script>
+@endpush
+
 @section('content')
+@php
+    $poskoJson = $posts->map(fn ($p) => [
+        'id' => $p->id,
+        'village_id' => $p->village_id,
+        'name' => $p->name,
+        'address' => $p->address ?? '',
+        'phone' => $p->phone ?? '',
+        'latitude' => (float) $p->latitude,
+        'longitude' => (float) $p->longitude,
+        'capacity' => (int) $p->capacity,
+        'occupancy' => (int) $p->occupancy,
+        'status' => $p->status,
+        'facilities' => is_array($p->facilities_json) ? implode(', ', $p->facilities_json) : '',
+    ])->keyBy('id');
+@endphp
 <div class="space-y-5 w-full">
 
     <header class="bg-white border border-[#C2CCDF] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
@@ -21,255 +42,491 @@
         @include('components.profile-badge')
     </header>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- DAFTAR POSKO EVAKUASI SE-KABUPATEN -->
+    <div class="bg-white border border-[#C2CCDF] rounded-3xl p-5 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EEF2F8]">
+            <div>
+                <h2 class="text-sm font-extrabold text-[#1F2C5D]">Daftar Titik Posko Evakuasi</h2>
+                <p class="text-[11px] text-[#829FB6]">
+                    Total {{ $posts->count() }} posko terdaftar · <span class="font-bold text-[#3A539F]">{{ $posts->where('status', 'aktif')->count() }} Siaga Aktif</span>
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <input type="text" id="bpbd-posko-search" oninput="filterBpbdPoskoList()"
+                       placeholder="Cari posko, desa, kecamatan..."
+                       class="w-48 sm:w-60 rounded-xl border border-[#C2CCDF] px-3 py-1.5 text-xs text-[#1F2C5D] bg-[#F7F9FC] focus:bg-white focus:ring-2 focus:ring-[#3A539F] outline-none">
+                <select id="bpbd-posko-status-filter" onchange="filterBpbdPoskoList()"
+                        class="rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs text-[#1F2C5D] bg-white font-semibold focus:ring-2 focus:ring-[#3A539F] outline-none">
+                    <option value="">Semua Status</option>
+                    <option value="aktif">Aktif</option>
+                    <option value="penuh">Penuh</option>
+                    <option value="nonaktif">Nonaktif</option>
+                </select>
+                <button type="button" onclick="openBpbdPoskoModal('create')"
+                        class="px-3.5 py-1.5 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer flex items-center gap-1.5">
+                    <span>+ Tambah Posko</span>
+                </button>
+            </div>
+        </div>
 
-        <!-- KOLOM KIRI: DAFTAR POSKO EVAKUASI SE-KABUPATEN -->
-        <div class="lg:col-span-7 space-y-4">
-            <div class="bg-white border border-[#C2CCDF] rounded-3xl p-5 shadow-xs space-y-4">
-                <div class="flex items-center justify-between pb-3 border-b border-[#EEF2F8]">
-                    <div>
-                        <h2 class="text-sm font-extrabold text-[#1F2C5D]">Daftar Titik Posko Evakuasi</h2>
-                        <p class="text-[11px] text-[#829FB6]">Total {{ $posts->count() }} posko terdaftar di seluruh kecamatan</p>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-full bg-[#EEF2F8] text-[#3A539F] text-xs font-bold border border-[#C2CCDF]">
-                        {{ $posts->where('status', 'aktif')->count() }} Posko Siaga Aktif
-                    </span>
-                </div>
-
-                <div class="space-y-3 max-h-[calc(100vh-230px)] overflow-y-auto pr-1">
-                    @forelse($posts as $post)
-                        @php
-                            $percentage = $post->capacity > 0 ? min(100, round(($post->occupancy / $post->capacity) * 100)) : 0;
-                            $barColor = $percentage >= 90 ? 'bg-red-500' : ($percentage >= 70 ? 'bg-amber-500' : 'bg-[#3A539F]');
-                            $facilities = is_array($post->facilities_json) ? $post->facilities_json : [];
-                        @endphp
-                        <div class="p-4 rounded-2xl border border-[#C2CCDF]/80 bg-[#F7F9FC] hover:border-[#3A539F]/60 hover:bg-white transition-all space-y-3 shadow-2xs">
-                            <div class="flex items-start justify-between gap-2">
-                                <div>
-                                    <h3 class="font-extrabold text-sm text-[#1F2C5D]">{{ $post->name }}</h3>
-                                    <p class="text-xs text-slate-600">
-                                        Desa {{ $post->village?->name }} · Kec. {{ $post->village?->district?->name }}
-                                    </p>
-                                    @if($post->address)
-                                        <p class="text-[11px] text-slate-600 mt-0.5">{{ $post->address }}</p>
+        <div id="bpbd-posko-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            @forelse($posts as $post)
+                @php
+                    $percentage = $post->capacity > 0 ? min(100, round(($post->occupancy / $post->capacity) * 100)) : 0;
+                    $barColor = $percentage >= 90 ? 'bg-red-500' : ($percentage >= 70 ? 'bg-amber-500' : 'bg-[#3A539F]');
+                    $facilities = is_array($post->facilities_json) ? $post->facilities_json : [];
+                    $searchText = strtolower($post->name . ' ' . ($post->village?->name ?? '') . ' ' . ($post->village?->district?->name ?? '') . ' ' . ($post->address ?? ''));
+                @endphp
+                <div class="bpbd-posko-card p-4 rounded-2xl border border-[#C2CCDF]/80 bg-[#F7F9FC] hover:border-[#3A539F]/60 hover:bg-white transition-all space-y-3 shadow-2xs flex flex-col justify-between"
+                     data-search="{{ $searchText }}"
+                     data-status="{{ $post->status }}">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <h3 class="font-extrabold text-sm text-[#1F2C5D]">{{ $post->name }}</h3>
+                                <p class="text-xs text-slate-600">
+                                    Desa {{ $post->village?->name }} · Kec. {{ $post->village?->district?->name }}
+                                </p>
+                                @if($post->address)
+                                    <p class="text-[11px] text-slate-600 mt-0.5">{{ $post->address }}</p>
+                                @endif
+                                <p class="text-[10px] text-[#829FB6] font-mono mt-0.5">
+                                    GPS: {{ $post->latitude }}, {{ $post->longitude }}
+                                    @if($post->phone)
+                                        · Telp: {{ $post->phone }}
                                     @endif
-                                    <p class="text-[10px] text-[#829FB6] font-mono mt-0.5">
-                                        GPS: {{ $post->latitude }}, {{ $post->longitude }}
-                                        @if($post->phone)
-                                            · Telp: {{ $post->phone }}
-                                        @endif
-                                    </p>
-                                </div>
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider {{ $post->status === 'aktif' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : ($post->status === 'penuh' ? 'bg-red-100 text-red-800 border border-red-300' : 'bg-[#EEF2F8] text-[#829FB6] border border-[#C2CCDF]') }}">
-                                    {{ $post->status }}
-                                </span>
+                                </p>
                             </div>
-
-                            <div class="space-y-1.5">
-                                <div class="flex items-center justify-between text-xs">
-                                    <span class="font-semibold text-[#829FB6]">Kapasitas Pengungsi:</span>
-                                    <span class="font-extrabold text-[#1F2C5D]">{{ $post->occupancy }} / {{ $post->capacity }} Jiwa ({{ $percentage }}%)</span>
-                                </div>
-                                <div class="w-full h-2.5 bg-[#EEF2F8] rounded-full overflow-hidden">
-                                    <div class="h-full {{ $barColor }} rounded-full transition-all duration-300" style="width: {{ $percentage }}%"></div>
-                                </div>
-                            </div>
-
-                            @if(count($facilities) > 0)
-                                <div class="flex flex-wrap gap-1.5">
-                                    @foreach($facilities as $fac)
-                                        <span class="px-2 py-0.5 rounded-lg bg-white border border-[#C2CCDF] text-[10px] font-bold text-[#1F2C5D]">✓ {{ $fac }}</span>
-                                    @endforeach
-                                </div>
-                            @endif
-
-                            <div class="pt-2 border-t border-[#EEF2F8] flex flex-wrap items-center justify-between gap-2">
-                                <button type="button" onclick="document.getElementById('bpbd-edit-posko-{{ $post->id }}').classList.toggle('hidden')"
-                                        class="px-3 py-1.5 rounded-xl bg-white border border-[#C2CCDF] hover:border-[#3A539F] text-xs font-bold text-[#1F2C5D] transition-all cursor-pointer">
-                                    Edit Posko
-                                </button>
-                                <form method="POST" action="{{ route('bpbd.posko.destroy', $post) }}" onsubmit="return confirm('Hapus posko {{ addslashes($post->name) }}?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold transition-all cursor-pointer">
-                                        Hapus
-                                    </button>
-                                </form>
-                            </div>
-
-                            <form id="bpbd-edit-posko-{{ $post->id }}" method="POST" action="{{ route('bpbd.posko.update', $post) }}" class="hidden pt-3 border-t border-[#EEF2F8] space-y-2.5 bg-white p-3 rounded-2xl">
-                                @csrf
-                                @method('PATCH')
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-[#1F2C5D] mb-1">Nama Posko</label>
-                                        <input type="text" name="name" value="{{ $post->name }}" required class="w-full rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-[#1F2C5D] mb-1">No. Kontak</label>
-                                        <input type="text" name="phone" value="{{ $post->phone }}" class="w-full rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs">
-                                    </div>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-[#1F2C5D] mb-1">Alamat</label>
-                                    <input type="text" name="address" value="{{ $post->address }}" class="w-full rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs">
-                                </div>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-[#1F2C5D] mb-1">Lat</label>
-                                        <input type="text" name="latitude" value="{{ $post->latitude }}" required class="w-full rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs font-mono">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-[#1F2C5D] mb-1">Lng</label>
-                                        <input type="text" name="longitude" value="{{ $post->longitude }}" required class="w-full rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs font-mono">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-[#1F2C5D] mb-1">Kapasitas</label>
-                                        <input type="number" name="capacity" value="{{ $post->capacity }}" min="1" required class="w-full rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-[#1F2C5D] mb-1">Terisi</label>
-                                        <input type="number" name="occupancy" value="{{ $post->occupancy }}" min="0" required class="w-full rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs">
-                                    </div>
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-[#1F2C5D] mb-1">Status</label>
-                                        <select name="status" class="w-full rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs bg-white">
-                                            <option value="aktif" @selected($post->status === 'aktif')>Aktif</option>
-                                            <option value="penuh" @selected($post->status === 'penuh')>Penuh</option>
-                                            <option value="nonaktif" @selected($post->status === 'nonaktif')>Nonaktif</option>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-[#1F2C5D] mb-1">Fasilitas (koma)</label>
-                                        <input type="text" name="facilities" value="{{ implode(', ', $facilities) }}" class="w-full rounded-xl border border-[#C2CCDF] px-2.5 py-1.5 text-xs">
-                                    </div>
-                                </div>
-                                <button type="submit" class="px-4 py-2 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-bold cursor-pointer">
-                                    Simpan Perubahan
-                                </button>
-                            </form>
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 {{ $post->status === 'aktif' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : ($post->status === 'penuh' ? 'bg-red-100 text-red-800 border border-red-300' : 'bg-[#EEF2F8] text-[#829FB6] border border-[#C2CCDF]') }}">
+                                {{ $post->status }}
+                            </span>
                         </div>
-                    @empty
-                        <div class="p-8 text-center text-[#829FB6] text-xs">
-                            Belum ada posko evakuasi yang didaftarkan. Silakan gunakan form di sisi kanan.
+
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-[#829FB6]">Kapasitas Pengungsi:</span>
+                                <span class="font-extrabold text-[#1F2C5D]">{{ $post->occupancy }} / {{ $post->capacity }} Jiwa ({{ $percentage }}%)</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-[#EEF2F8] rounded-full overflow-hidden">
+                                <div class="h-full {{ $barColor }} rounded-full transition-all duration-300" style="width: {{ $percentage }}%"></div>
+                            </div>
                         </div>
-                    @endforelse
+
+                        @if(count($facilities) > 0)
+                            <div class="flex flex-wrap gap-1.5">
+                                @foreach($facilities as $fac)
+                                    <span class="px-2 py-0.5 rounded-lg bg-white border border-[#C2CCDF] text-[10px] font-bold text-[#1F2C5D]">✓ {{ $fac }}</span>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="pt-2.5 border-t border-[#EEF2F8] flex flex-wrap items-center justify-between gap-2">
+                        <button type="button" onclick="openBpbdPoskoModal('edit', {{ $post->id }})"
+                                class="px-3 py-1.5 rounded-xl bg-white border border-[#C2CCDF] hover:border-[#3A539F] text-xs font-bold text-[#1F2C5D] transition-all cursor-pointer">
+                            Edit &amp; Peta Posko
+                        </button>
+                        <form method="POST" action="{{ route('bpbd.posko.destroy', $post) }}" onsubmit="return confirm('Hapus posko {{ addslashes($post->name) }}?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold transition-all cursor-pointer">
+                                Hapus
+                            </button>
+                        </form>
+                    </div>
                 </div>
-            </div>
-        </div>
-
-        <!-- KOLOM KANAN: FORM TAMBAH POSKO OLEH ADMIN -->
-        <div class="lg:col-span-5 lg:sticky lg:top-4">
-            <div class="bg-white border border-[#C2CCDF] rounded-3xl p-5 md:p-6 shadow-xs space-y-4">
-                <div class="pb-2 border-b border-[#EEF2F8]">
-                    <h2 class="text-sm font-extrabold text-[#1F2C5D]">Tambah Titik Posko Evakuasi</h2>
-                    <p class="text-[11px] text-[#829FB6]">Daftarkan gedung fasilitas umum sebagai posko evakuasi kabupaten</p>
+            @empty
+                <div class="md:col-span-2 p-8 text-center text-[#829FB6] text-xs">
+                    Belum ada posko evakuasi yang didaftarkan. Klik <strong>+ Tambah Posko</strong> untuk mendaftarkan posko baru.
                 </div>
-
-                <form method="POST" action="{{ route('bpbd.posko.store') }}" class="space-y-3.5">
-                    @csrf
-                    <div>
-                        <label for="bpbd-posko-village_search" class="block text-xs font-bold text-[#1F2C5D] mb-1">Pilih Desa / Wilayah Penugasan (Kab. Sambas)</label>
-                        @include('components.village-search', [
-                            'id' => 'bpbd-posko-village',
-                            'name' => 'village_id',
-                            'districts' => $districts,
-                            'selected' => old('village_id'),
-                            'required' => true,
-                            'theme' => 'bpbd',
-                            'onSelect' => 'syncBpbdPoskoCoords',
-                            'placeholder' => 'Cari desa di Kabupaten Sambas...',
-                        ])
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Nama Posko Evakuasi</label>
-                        <input type="text" name="name" value="{{ old('name') }}" required placeholder="Contoh: Gedung Serbaguna Kantor Camat Sambas"
-                               class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] placeholder:text-[#829FB6] focus:ring-2 focus:ring-[#3A539F] outline-none">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Alamat Posko</label>
-                        <input type="text" name="address" value="{{ old('address') }}" placeholder="Contoh: Jl. Pembangunan No. 12, Sambas"
-                               class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] placeholder:text-[#829FB6] focus:ring-2 focus:ring-[#3A539F] outline-none">
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-[#1F2C5D] mb-1">No. Kontak Posko</label>
-                            <input type="text" name="phone" value="{{ old('phone') }}" placeholder="0562-xxxxxx / 0812xxxx"
-                                   class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Status Kesiapsiagaan</label>
-                            <select name="status" class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] bg-white focus:ring-2 focus:ring-[#3A539F] outline-none">
-                                <option value="aktif">Aktif (Siaga)</option>
-                                <option value="penuh">Penuh</option>
-                                <option value="nonaktif">Nonaktif</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Latitude GPS</label>
-                            <input type="text" id="bpbd-posko-lat" name="latitude" value="{{ old('latitude', '1.3620') }}" required
-                                   class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs font-mono text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Longitude GPS</label>
-                            <input type="text" id="bpbd-posko-lng" name="longitude" value="{{ old('longitude', '109.3050') }}" required
-                                   class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs font-mono text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Kapasitas Maksimal</label>
-                            <input type="number" name="capacity" value="{{ old('capacity', 200) }}" min="1" required
-                                   class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Jumlah Terisi</label>
-                            <input type="number" name="occupancy" value="{{ old('occupancy', 0) }}" min="0" required
-                                   class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Fasilitas Posko (pisahkan koma)</label>
-                        <input type="text" name="facilities" value="{{ old('facilities', 'Dapur Umum, Pos Kesehatan, MCK') }}"
-                               placeholder="Dapur Umum, Pos Kesehatan, MCK, Genset"
-                               class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
-                    </div>
-
-                    <button type="submit"
-                            class="w-full py-2.5 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-black shadow-sm transition-all cursor-pointer">
-                        Simpan Posko Evakuasi
-                    </button>
-                </form>
-            </div>
+            @endforelse
         </div>
-
+        <p id="bpbd-posko-empty-filter" class="hidden py-6 text-center text-xs text-[#829FB6]">
+            Tidak ada posko yang sesuai dengan filter pencarian.
+        </p>
     </div>
 
 </div>
 
+<!-- MODAL BERSAMA TAMBAH & EDIT POSKO + PETA PICKER -->
+<div id="bpbd-posko-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white border border-[#C2CCDF] rounded-3xl shadow-2xl w-full max-w-5xl max-h-[92vh] overflow-y-auto p-5 md:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#EEF2F8]">
+            <div>
+                <h2 id="bpbd-posko-modal-title" class="text-base font-extrabold text-[#1F2C5D]">Tambah Titik Posko Evakuasi</h2>
+                <p id="bpbd-posko-modal-subtitle" class="text-[11px] text-[#829FB6]">Lengkapi data posko dan klik peta atau geser pin untuk menentukan titik koordinat tepat</p>
+            </div>
+            <button type="button" onclick="closeBpbdPoskoModal()" aria-label="Tutup modal"
+                    class="w-8 h-8 rounded-xl bg-[#EEF2F8] hover:bg-[#C2CCDF]/60 text-[#1F2C5D] font-bold flex items-center justify-center cursor-pointer">
+                &times;
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- FORM POSKO -->
+            <form id="bpbd-posko-form" method="POST" action="{{ route('bpbd.posko.store') }}" class="lg:col-span-6 space-y-3">
+                @csrf
+                <input type="hidden" name="_method" id="bpbd-posko-method" value="PATCH" disabled>
+                <input type="hidden" name="_form_mode" id="bpbd-posko-mode-field" value="{{ old('_form_mode', 'create') }}">
+                <input type="hidden" name="_edit_post_id" id="bpbd-posko-edit-id-field" value="{{ old('_edit_post_id', '') }}">
+
+                <div>
+                    <label for="bpbd-posko-village_search" class="block text-xs font-bold text-[#1F2C5D] mb-1">Desa / Wilayah Posko (Kab. Sambas)</label>
+                    @include('components.village-search', [
+                        'id' => 'bpbd-posko-village',
+                        'name' => 'village_id',
+                        'districts' => $districts,
+                        'selected' => old('village_id'),
+                        'required' => true,
+                        'theme' => 'bpbd',
+                        'onSelect' => 'syncBpbdPoskoCoords',
+                        'placeholder' => 'Cari desa di Kabupaten Sambas...',
+                    ])
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Nama Posko Evakuasi</label>
+                    <input type="text" id="bpbd-posko-name" name="name" value="{{ old('name') }}" required placeholder="Contoh: Gedung Serbaguna Kantor Camat Sambas"
+                           class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] placeholder:text-[#829FB6] focus:ring-2 focus:ring-[#3A539F] outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Alamat Posko</label>
+                    <input type="text" id="bpbd-posko-address" name="address" value="{{ old('address') }}" placeholder="Contoh: Jl. Pembangunan No. 12, Sambas"
+                           class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] placeholder:text-[#829FB6] focus:ring-2 focus:ring-[#3A539F] outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#1F2C5D] mb-1">No. Kontak Posko</label>
+                        <input type="text" id="bpbd-posko-phone" name="phone" value="{{ old('phone') }}" placeholder="0562-xxxxxx / 0812xxxx"
+                               class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Status Kesiapsiagaan</label>
+                        <select id="bpbd-posko-status" name="status" class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] bg-white focus:ring-2 focus:ring-[#3A539F] outline-none">
+                            <option value="aktif" @selected(old('status', 'aktif') === 'aktif')>Aktif (Siaga)</option>
+                            <option value="penuh" @selected(old('status') === 'penuh')>Penuh</option>
+                            <option value="nonaktif" @selected(old('status') === 'nonaktif')>Nonaktif</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Latitude GPS</label>
+                        <input type="text" id="bpbd-posko-lat" name="latitude" value="{{ old('latitude', '1.3620') }}" required
+                               onchange="syncPoskoMarkerFromInputs()"
+                               class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs font-mono text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Longitude GPS</label>
+                        <input type="text" id="bpbd-posko-lng" name="longitude" value="{{ old('longitude', '109.3050') }}" required
+                               onchange="syncPoskoMarkerFromInputs()"
+                               class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs font-mono text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Kapasitas Maksimal</label>
+                        <input type="number" id="bpbd-posko-capacity" name="capacity" value="{{ old('capacity', 200) }}" min="1" required
+                               class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Jumlah Terisi</label>
+                        <input type="number" id="bpbd-posko-occupancy" name="occupancy" value="{{ old('occupancy', 0) }}" min="0" required
+                               class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-[#1F2C5D] mb-1">Fasilitas Posko (pisahkan koma)</label>
+                    <input type="text" id="bpbd-posko-facilities" name="facilities" value="{{ old('facilities', 'Dapur Umum, Pos Kesehatan, MCK') }}"
+                           placeholder="Dapur Umum, Pos Kesehatan, MCK, Genset"
+                           class="w-full rounded-xl border border-[#C2CCDF] px-3 py-2 text-xs text-[#1F2C5D] focus:ring-2 focus:ring-[#3A539F] outline-none">
+                </div>
+
+                <div class="pt-2 flex items-center gap-2">
+                    <button type="submit" id="bpbd-posko-submit-btn"
+                            class="flex-1 py-2.5 rounded-xl bg-[#3A539F] hover:bg-[#1F2C5D] text-white text-xs font-black shadow-sm transition-all cursor-pointer">
+                        Simpan Posko Evakuasi
+                    </button>
+                    <button type="button" onclick="closeBpbdPoskoModal()"
+                            class="px-4 py-2.5 rounded-xl border border-[#C2CCDF] text-xs font-bold text-[#1F2C5D] hover:bg-[#EEF2F8] cursor-pointer">
+                        Batal
+                    </button>
+                </div>
+            </form>
+
+            <!-- PETA PICKER BERSAMA -->
+            <div class="lg:col-span-6 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-[#1F2C5D]">Pilih Titik Lokasi Posko</span>
+                    <div class="inline-flex rounded-xl border border-[#C2CCDF] bg-[#F7F9FC] p-0.5 font-bold text-[11px]">
+                        <button type="button" data-posko-basemap="osm" onclick="setPoskoModalBasemap('osm')"
+                                class="posko-basemap-btn px-2.5 py-0.5 rounded-lg bg-[#1F2C5D] text-white cursor-pointer">
+                            Default
+                        </button>
+                        <button type="button" data-posko-basemap="satelit" onclick="setPoskoModalBasemap('satelit')"
+                                class="posko-basemap-btn px-2.5 py-0.5 rounded-lg text-[#1F2C5D] hover:bg-[#EEF2F8] cursor-pointer">
+                            Satelit
+                        </button>
+                    </div>
+                </div>
+                <div class="relative w-full h-[300px] lg:h-[420px] rounded-2xl overflow-hidden border border-[#C2CCDF] bg-[#F7F9FC]">
+                    <div id="bpbd-posko-modal-map" class="w-full h-full"></div>
+                </div>
+                <p class="text-[11px] text-[#64748B]">
+                    Klik di mana saja pada wilayah Kabupaten Sambas atau seret pin biru untuk memperbarui koordinat Latitude/Longitude secara otomatis.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
 @push('scripts')
 <script>
-    function syncBpbdPoskoCoords(village) {
-        if (!village) return;
+    const bpbdPoskoItems = @json($poskoJson);
+    const bpbdPoskoStoreUrl = @json(route('bpbd.posko.store'));
+    const bpbdPoskoUpdateBaseUrl = @json(url('/bpbd/posko'));
+
+    let poskoModalMap = null;
+    let poskoModalMarker = null;
+    let poskoLastValidCoords = [109.3050, 1.3620];
+
+    function filterBpbdPoskoList() {
+        const q = (document.getElementById('bpbd-posko-search')?.value || '').toLowerCase().trim();
+        const status = document.getElementById('bpbd-posko-status-filter')?.value || '';
+        const cards = document.querySelectorAll('#bpbd-posko-grid .bpbd-posko-card');
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            const matchText = !q || (card.dataset.search || '').includes(q);
+            const matchStatus = !status || card.dataset.status === status;
+            const show = matchText && matchStatus;
+            card.classList.toggle('hidden', !show);
+            if (show) visibleCount++;
+        });
+
+        const emptyEl = document.getElementById('bpbd-posko-empty-filter');
+        if (emptyEl) emptyEl.classList.toggle('hidden', cards.length === 0 || visibleCount > 0);
+    }
+
+    function updatePoskoCoordInputs(lat, lng) {
         const latInput = document.getElementById('bpbd-posko-lat');
         const lngInput = document.getElementById('bpbd-posko-lng');
-        if (latInput && village.lat !== null && village.lat !== undefined) {
-            latInput.value = Number(village.lat).toFixed(4);
-        }
-        if (lngInput && village.lng !== null && village.lng !== undefined) {
-            lngInput.value = Number(village.lng).toFixed(4);
+        if (latInput) latInput.value = Number(lat).toFixed(5);
+        if (lngInput) lngInput.value = Number(lng).toFixed(5);
+        poskoLastValidCoords = [Number(lng), Number(lat)];
+    }
+
+    function movePoskoMarker(lng, lat, fly = false) {
+        if (!poskoModalMap || !poskoModalMarker) return;
+        poskoModalMarker.setLngLat([lng, lat]);
+        poskoLastValidCoords = [lng, lat];
+        if (fly) {
+            poskoModalMap.flyTo({ center: [lng, lat], zoom: 14, speed: 1.3 });
         }
     }
+
+    function syncPoskoMarkerFromInputs() {
+        const lat = parseFloat(document.getElementById('bpbd-posko-lat')?.value);
+        const lng = parseFloat(document.getElementById('bpbd-posko-lng')?.value);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+        if (typeof SambasMapGuard !== 'undefined' && !SambasMapGuard.isPointInSambas(lng, lat)) {
+            SambasMapGuard.notifyOutsideSambas('Titik koordinat posko harus berada di wilayah Kabupaten Sambas.');
+            return;
+        }
+        movePoskoMarker(lng, lat, true);
+    }
+
+    function syncBpbdPoskoCoords(village) {
+        if (!village || village.lat === null || village.lat === undefined || village.lng === null || village.lng === undefined) return;
+        updatePoskoCoordInputs(village.lat, village.lng);
+        movePoskoMarker(Number(village.lng), Number(village.lat), true);
+    }
+
+    function setPoskoModalBasemap(mode) {
+        if (!poskoModalMap) return;
+        ['osm', 'satelit'].forEach(id => {
+            if (poskoModalMap.getLayer(id)) {
+                poskoModalMap.setLayoutProperty(id, 'visibility', id === mode ? 'visible' : 'none');
+            }
+        });
+        document.querySelectorAll('.posko-basemap-btn').forEach(btn => {
+            const active = btn.dataset.poskoBasemap === mode;
+            btn.classList.toggle('bg-[#1F2C5D]', active);
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('text-[#1F2C5D]', !active);
+        });
+    }
+
+    function ensurePoskoModalMap(lng, lat) {
+        if (poskoModalMap) {
+            poskoModalMap.resize();
+            movePoskoMarker(lng, lat, true);
+            return;
+        }
+
+        if (typeof SambasMapGuard !== 'undefined') {
+            SambasMapGuard.loadBoundary();
+        }
+
+        poskoModalMap = new maplibregl.Map(SambasMapGuard.getMapOptions({
+            container: 'bpbd-posko-modal-map',
+            style: {
+                version: 8,
+                sources: {
+                    osm: {
+                        type: 'raster',
+                        tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+                        tileSize: 256,
+                        maxzoom: 19,
+                        attribution: '&copy; OpenStreetMap contributors'
+                    },
+                    satelit: window.jageSatelliteSourceConfig()
+                },
+                layers: [
+                    { id: 'osm', type: 'raster', source: 'osm' },
+                    { id: 'satelit', type: 'raster', source: 'satelit', layout: { visibility: 'none' } }
+                ]
+            },
+            center: [lng, lat],
+            zoom: 12.5,
+            maxZoom: 20
+        }));
+
+        SambasMapGuard.applyMask(poskoModalMap);
+        poskoModalMap.addControl(new maplibregl.NavigationControl(), 'top-right');
+
+        poskoModalMarker = new maplibregl.Marker({ draggable: true, color: '#0284C7' })
+            .setLngLat([lng, lat])
+            .addTo(poskoModalMap);
+        poskoLastValidCoords = [lng, lat];
+
+        poskoModalMarker.on('dragend', () => {
+            const pos = poskoModalMarker.getLngLat();
+            if (typeof SambasMapGuard !== 'undefined' && !SambasMapGuard.isPointInSambas(pos.lng, pos.lat)) {
+                SambasMapGuard.notifyOutsideSambas('Titik posko harus berada di dalam wilayah Kabupaten Sambas.');
+                poskoModalMarker.setLngLat(poskoLastValidCoords);
+                return;
+            }
+            updatePoskoCoordInputs(pos.lat, pos.lng);
+        });
+
+        poskoModalMap.on('click', (e) => {
+            const clickLng = Number(e.lngLat.lng);
+            const clickLat = Number(e.lngLat.lat);
+            if (typeof SambasMapGuard !== 'undefined' && !SambasMapGuard.isPointInSambas(clickLng, clickLat)) {
+                SambasMapGuard.notifyOutsideSambas('Titik posko harus berada di dalam wilayah Kabupaten Sambas.');
+                return;
+            }
+            poskoModalMarker.setLngLat([clickLng, clickLat]);
+            updatePoskoCoordInputs(clickLat, clickLng);
+        });
+
+        poskoModalMap.on('load', () => {
+            poskoModalMap.resize();
+        });
+    }
+
+    function openBpbdPoskoModal(mode, postId = null, keepOldInputs = false) {
+        const modal = document.getElementById('bpbd-posko-modal');
+        const form = document.getElementById('bpbd-posko-form');
+        const methodInput = document.getElementById('bpbd-posko-method');
+        const modeField = document.getElementById('bpbd-posko-mode-field');
+        const editIdField = document.getElementById('bpbd-posko-edit-id-field');
+        const titleEl = document.getElementById('bpbd-posko-modal-title');
+        const submitBtn = document.getElementById('bpbd-posko-submit-btn');
+        const vsRoot = document.querySelector('#bpbd-posko-form .jage-village-search');
+
+        if (!modal || !form) return;
+
+        let targetLat = 1.3620;
+        let targetLng = 109.3050;
+
+        if (mode === 'edit' && postId && bpbdPoskoItems[postId]) {
+            const post = bpbdPoskoItems[postId];
+            form.action = `${bpbdPoskoUpdateBaseUrl}/${post.id}`;
+            if (methodInput) methodInput.disabled = false;
+            if (modeField) modeField.value = 'edit';
+            if (editIdField) editIdField.value = String(post.id);
+            if (titleEl) titleEl.textContent = `Edit Posko: ${post.name}`;
+            if (submitBtn) submitBtn.textContent = 'Simpan Perubahan Posko';
+
+            if (!keepOldInputs) {
+                document.getElementById('bpbd-posko-name').value = post.name || '';
+                document.getElementById('bpbd-posko-address').value = post.address || '';
+                document.getElementById('bpbd-posko-phone').value = post.phone || '';
+                document.getElementById('bpbd-posko-status').value = post.status || 'aktif';
+                document.getElementById('bpbd-posko-capacity').value = post.capacity ?? 200;
+                document.getElementById('bpbd-posko-occupancy').value = post.occupancy ?? 0;
+                document.getElementById('bpbd-posko-facilities').value = post.facilities || '';
+                updatePoskoCoordInputs(post.latitude, post.longitude);
+                if (vsRoot && typeof vsRoot._setVillageById === 'function' && post.village_id) {
+                    vsRoot._setVillageById(post.village_id);
+                }
+                targetLat = Number(post.latitude);
+                targetLng = Number(post.longitude);
+            } else {
+                targetLat = parseFloat(document.getElementById('bpbd-posko-lat').value) || Number(post.latitude);
+                targetLng = parseFloat(document.getElementById('bpbd-posko-lng').value) || Number(post.longitude);
+            }
+        } else {
+            form.action = bpbdPoskoStoreUrl;
+            if (methodInput) methodInput.disabled = true;
+            if (modeField) modeField.value = 'create';
+            if (editIdField) editIdField.value = '';
+            if (titleEl) titleEl.textContent = 'Tambah Titik Posko Evakuasi';
+            if (submitBtn) submitBtn.textContent = 'Simpan Posko Evakuasi';
+
+            if (!keepOldInputs) {
+                document.getElementById('bpbd-posko-name').value = '';
+                document.getElementById('bpbd-posko-address').value = '';
+                document.getElementById('bpbd-posko-phone').value = '';
+                document.getElementById('bpbd-posko-status').value = 'aktif';
+                document.getElementById('bpbd-posko-capacity').value = '200';
+                document.getElementById('bpbd-posko-occupancy').value = '0';
+                document.getElementById('bpbd-posko-facilities').value = 'Dapur Umum, Pos Kesehatan, MCK';
+                updatePoskoCoordInputs(1.3620, 109.3050);
+                if (vsRoot) {
+                    const vsInput = vsRoot.querySelector('.jage-vs-input');
+                    const vsHidden = vsRoot.querySelector('.jage-vs-hidden');
+                    const vsClear = vsRoot.querySelector('.jage-vs-clear');
+                    if (vsInput) vsInput.value = '';
+                    if (vsHidden) vsHidden.value = '';
+                    if (vsClear) vsClear.classList.add('hidden');
+                }
+            } else {
+                targetLat = parseFloat(document.getElementById('bpbd-posko-lat').value) || 1.3620;
+                targetLng = parseFloat(document.getElementById('bpbd-posko-lng').value) || 109.3050;
+            }
+        }
+
+        modal.classList.remove('hidden');
+        requestAnimationFrame(() => {
+            ensurePoskoModalMap(targetLng, targetLat);
+            setTimeout(() => poskoModalMap && poskoModalMap.resize(), 60);
+        });
+    }
+
+    function closeBpbdPoskoModal() {
+        const modal = document.getElementById('bpbd-posko-modal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeBpbdPoskoModal();
+    });
+
+    @if($errors->any())
+    document.addEventListener('DOMContentLoaded', () => {
+        const prevMode = @json(old('_form_mode', 'create'));
+        const prevEditId = @json(old('_edit_post_id'));
+        openBpbdPoskoModal(prevMode === 'edit' && prevEditId ? 'edit' : 'create', prevEditId ? Number(prevEditId) : null, true);
+    });
+    @endif
 </script>
 @endpush
 @endsection

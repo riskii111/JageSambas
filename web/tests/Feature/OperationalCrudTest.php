@@ -249,7 +249,7 @@ class OperationalCrudTest extends TestCase
             'phone' => '081277778888',
             'village_id' => $this->pemangkatKota->id,
             'password' => 'strongpass123',
-        ])->assertRedirect('/bpbd/operator');
+        ])->assertRedirect('/bpbd/operator/tambah');
 
         $newOperator = User::where('email', 'op.pemangkat@test.local')->firstOrFail();
         $this->assertSame(User::ROLE_OPERATOR_DESA, $newOperator->role);
@@ -262,7 +262,7 @@ class OperationalCrudTest extends TestCase
             'name' => 'Admin BPBD Kedua',
             'email' => 'bpbd2@test.local',
             'password' => 'strongpass123',
-        ])->assertRedirect('/bpbd/operator');
+        ])->assertRedirect('/bpbd/operator/tambah');
 
         $newAdmin = User::where('email', 'bpbd2@test.local')->firstOrFail();
         $this->assertSame(User::ROLE_ADMIN_BPBD, $newAdmin->role);

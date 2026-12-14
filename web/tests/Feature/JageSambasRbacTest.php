@@ -618,9 +618,9 @@ class JageSambasRbacTest extends TestCase
                 'action' => 'rotate',
             ])->assertForbidden();
 
-        // Halaman /bpbd/operator merender kartu kontrol kode undangan
+        // Halaman /bpbd/operator/tambah merender kartu kontrol kode undangan
         $this->actingAs($this->adminBpbd)
-            ->get('/bpbd/operator')
+            ->get('/bpbd/operator/tambah')
             ->assertOk()
             ->assertSee('Kode Undangan Registrasi Mandiri');
 
@@ -630,7 +630,7 @@ class JageSambasRbacTest extends TestCase
                 'role' => User::ROLE_OPERATOR_DESA,
                 'action' => 'save',
                 'code' => 'OPD-BARU-999',
-            ])->assertRedirect('/bpbd/operator')
+            ])->assertRedirect('/bpbd/operator/tambah')
             ->assertSessionHas('success');
 
         $this->post('/logout');
@@ -664,7 +664,7 @@ class JageSambasRbacTest extends TestCase
             ->patch('/bpbd/operator/registration-codes', [
                 'role' => User::ROLE_ADMIN_BPBD,
                 'action' => 'rotate',
-            ])->assertRedirect('/bpbd/operator')
+            ])->assertRedirect('/bpbd/operator/tambah')
             ->assertSessionHas('success');
 
         $rotatedBpbdCode = SystemSetting::registrationCodeForRole(User::ROLE_ADMIN_BPBD);
@@ -676,7 +676,7 @@ class JageSambasRbacTest extends TestCase
             ->patch('/bpbd/operator/registration-codes', [
                 'role' => User::ROLE_OPERATOR_DESA,
                 'action' => 'disable',
-            ])->assertRedirect('/bpbd/operator')
+            ])->assertRedirect('/bpbd/operator/tambah')
             ->assertSessionHas('success');
 
         $this->post('/logout');

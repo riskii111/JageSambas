@@ -103,7 +103,12 @@ nav a:active,
 }
 
 /* 4. Smooth Inner Scrolling + Overscroll Containment */
-.overflow-x-auto,
+.overflow-x-auto {
+    overscroll-behavior-x: contain;
+    overscroll-behavior-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
 .overflow-y-auto,
 .overflow-auto,
 .posko-scroll-pane,

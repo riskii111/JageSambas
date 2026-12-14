@@ -292,7 +292,7 @@ class BackendHardeningTest extends TestCase
                 'village_id' => $this->pemangkatKota->id,
                 'password' => 'password123',
             ])
-            ->assertRedirect('/bpbd/operator');
+            ->assertRedirect('/bpbd/operator/tambah');
 
         $this->assertDatabaseHas('users', [
             'email' => 'petugas.mixed@test.local',
