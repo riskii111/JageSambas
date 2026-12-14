@@ -91,10 +91,27 @@ class OperationalCrudTest extends TestCase
             ->assertDontSee('Aula Kantor Camat Tebas')
             ->assertDontSee('GOR Pemkab Sambas');
 
+        // Operator Desa cannot create new posko (only Admin BPBD may add posko)
         $this->actingAs($this->operatorTebas);
+        $this->get('/desa/posko')
+            ->assertOk()
+            ->assertDontSee('Tambah Posko');
+
+        $this->post('/desa/posko', [
+            'name' => 'Posko Ilegal Operator',
+            'latitude' => 1.225,
+            'longitude' => 109.175,
+            'capacity' => 120,
+            'occupancy' => 10,
+            'status' => 'aktif',
+        ])->assertForbidden();
+
+        // Admin BPBD creates posko with Sambas bounds & occupancy validation
+        $this->actingAs($this->adminBpbd);
 
         // Reject out-of-bounds Sambas coordinates
-        $this->post('/desa/posko', [
+        $this->post('/bpbd/posko', [
+            'village_id' => $this->tebasKuala->id,
             'name' => 'Posko Luar Sambas',
             'latitude' => -6.2,
             'longitude' => 106.8,
@@ -104,7 +121,8 @@ class OperationalCrudTest extends TestCase
         ])->assertSessionHasErrors(['latitude', 'longitude']);
 
         // Reject occupancy > capacity
-        $this->post('/desa/posko', [
+        $this->post('/bpbd/posko', [
+            'village_id' => $this->tebasKuala->id,
             'name' => 'Posko Penuh Salah',
             'latitude' => 1.22,
             'longitude' => 109.17,
@@ -113,8 +131,9 @@ class OperationalCrudTest extends TestCase
             'status' => 'aktif',
         ])->assertSessionHasErrors('occupancy');
 
-        // Operator creates valid posko
-        $this->post('/desa/posko', [
+        // Admin BPBD creates valid posko for Tebas Kuala
+        $this->post('/bpbd/posko', [
+            'village_id' => $this->tebasKuala->id,
             'name' => 'Posko SDN 01 Tebas',
             'address' => 'Jl. Raya Tebas No. 12',
             'phone' => '081255556666',
@@ -124,7 +143,7 @@ class OperationalCrudTest extends TestCase
             'occupancy' => 35,
             'status' => 'aktif',
             'facilities' => 'Dapur Umum, MCK, P3K',
-        ])->assertRedirect('/desa/posko');
+        ])->assertRedirect('/bpbd/posko');
 
         $ownPosko = EvacuationPost::where('name', 'Posko SDN 01 Tebas')->firstOrFail();
         $this->assertSame(['Dapur Umum', 'MCK', 'P3K'], $ownPosko->facilities_json);
@@ -136,7 +155,8 @@ class OperationalCrudTest extends TestCase
             ->assertSee('Jl. Raya Tebas No. 12')
             ->assertSee('Dapur Umum');
 
-        // Operator updates own posko
+        // Operator updates own village posko
+        $this->actingAs($this->operatorTebas);
         $this->patch("/desa/posko/{$ownPosko->id}", [
             'name' => 'Posko SDN 01 Tebas (Diperbarui)',
             'address' => 'Jl. Raya Tebas No. 14',

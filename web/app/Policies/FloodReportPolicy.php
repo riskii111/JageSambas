@@ -29,6 +29,13 @@ class FloodReportPolicy
             && $floodReport->status === FloodReport::STATUS_PERBAIKAN;
     }
 
+    public function delete(User $user, FloodReport $floodReport): bool
+    {
+        return $user->is_active
+            && (int) $user->id === (int) $floodReport->user_id
+            && $floodReport->status !== FloodReport::STATUS_SELESAI;
+    }
+
     public function verify(User $user, FloodReport $floodReport): bool
     {
         if (! $user->is_active) {

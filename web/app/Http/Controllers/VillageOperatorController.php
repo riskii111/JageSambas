@@ -6,9 +6,13 @@ use App\Models\AuditLog;
 use App\Models\EvacuationPost;
 use App\Models\FloodReport;
 use App\Models\Village;
+use App\Models\WeatherObservation;
 use App\Notifications\FloodReportStatusChangedNotification;
+use App\Services\BigTideService;
+use App\Services\BmkgWeatherService;
 use App\Services\MapCacheService;
 use App\Services\SpatialVillageService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +22,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class VillageOperatorController extends Controller
 {
-    public function __construct(private readonly MapCacheService $mapCache) {}
+    public function __construct(
+        private readonly MapCacheService $mapCache,
+        private readonly BmkgWeatherService $bmkg,
+        private readonly BigTideService $bigTide,
+    ) {}
 
     public function dashboard(Request $request): View
     {
@@ -35,6 +43,9 @@ class VillageOperatorController extends Controller
             'ditinjau' => (int) ($statusCounts[FloodReport::STATUS_DITINJAU] ?? 0),
             'terverifikasi' => (int) ($statusCounts[FloodReport::STATUS_TERVERIFIKASI] ?? 0),
             'posko_aktif' => EvacuationPost::where('village_id', $village->id)->where('status', 'aktif')->count(),
+            'posko_kecamatan' => EvacuationPost::where('status', 'aktif')
+                ->whereHas('village', fn ($q) => $q->where('district_id', $village->district_id))
+                ->count(),
         ];
 
         $recentReports = FloodReport::where('village_id', $village->id)
@@ -80,6 +91,39 @@ class VillageOperatorController extends Controller
         $rasterBounds = \App\Services\SpatialVillageService::rasterBounds();
         $publishedModel = $this->mapCache->getPublishedModel();
 
+        // Ramalan cuaca real-time BMKG khusus desa tugas operator
+        $districtWeatherMap = $this->bmkg->resolveCurrentDistrictWeatherMap();
+        $villageWeatherMap = $this->mapCache->getLatestWeatherByVillage();
+        $weatherMeta = $districtWeatherMap[$village->district_id] ?? ($villageWeatherMap[$village->id] ?? null);
+        $realtimeForecast = $this->bmkg->getRealtimeVillageForecast($village);
+
+        if (! empty($realtimeForecast['is_live']) && ! empty($realtimeForecast['current'])) {
+            $cur = $realtimeForecast['current'];
+            $village->setRelation('latestWeather', new WeatherObservation([
+                'weather_condition' => $cur['weather_condition'],
+                'rainfall_mm' => $cur['rainfall_mm'],
+                'temperature_c' => $cur['temperature_c'],
+                'humidity_pct' => $cur['humidity_pct'],
+                'source' => $realtimeForecast['source'],
+            ]));
+            $weatherMeta = [
+                'weather_condition' => $cur['weather_condition'],
+                'rainfall_mm' => $cur['rainfall_mm'],
+                'temperature_c' => $cur['temperature_c'],
+                'humidity_pct' => $cur['humidity_pct'],
+                'forecast_time_wib' => $cur['forecast_time_wib'],
+                'fetched_at_wib' => $realtimeForecast['fetched_at_wib'],
+                'source' => $realtimeForecast['source'],
+                'is_stale' => false,
+            ];
+        } else {
+            $wArr = $villageWeatherMap[$village->id] ?? ($districtWeatherMap[$village->district_id] ?? null);
+            $village->setRelation('latestWeather', $wArr ? new WeatherObservation($wArr) : null);
+        }
+
+        $kalbarNowcast = $this->bmkg->fetchKalbarNowcast();
+        $coastalTide = $village->is_coastal ? $this->bigTide->getCurrentSummary() : null;
+
         return view('desa.dashboard', compact(
             'village',
             'counts',
@@ -89,8 +133,46 @@ class VillageOperatorController extends Controller
             'waterLabels',
             'waterCounts',
             'rasterBounds',
-            'publishedModel'
+            'publishedModel',
+            'realtimeForecast',
+            'weatherMeta',
+            'kalbarNowcast',
+            'coastalTide'
         ));
+    }
+
+    /**
+     * Endpoint polling ringan untuk notifikasi laporan baru masuk khusus desa tugas operator.
+     */
+    public function pendingAlerts(Request $request): JsonResponse
+    {
+        $village = $this->operatorVillage($request);
+
+        $pendingQuery = FloodReport::where('village_id', $village->id)
+            ->where('status', FloodReport::STATUS_MENUNGGU);
+
+        $pendingCount = (clone $pendingQuery)->count();
+        $latestPending = (clone $pendingQuery)
+            ->with('reporter:id,name')
+            ->latest('id')
+            ->first();
+
+        $unreadNotifications = $request->user()->unreadNotifications()->count();
+
+        return response()->json([
+            'village_id' => $village->id,
+            'village_name' => $village->name,
+            'pending_count' => $pendingCount,
+            'unread_notifications' => $unreadNotifications,
+            'latest_pending' => $latestPending ? [
+                'id' => $latestPending->id,
+                'report_code' => $latestPending->report_code,
+                'water_level_label' => $latestPending->waterLevelLabel(),
+                'reporter_name' => $latestPending->reporter?->name ?? 'Warga Sambas',
+                'created_at_wib' => $latestPending->created_at?->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') . ' WIB',
+                'verify_url' => route('desa.verifikasi', ['report_id' => $latestPending->id]),
+            ] : null,
+        ]);
     }
 
     public function verifikasiIndex(Request $request): View
@@ -135,9 +217,6 @@ class VillageOperatorController extends Controller
 
         $data = $request->validate([
             'status' => ['required', 'in:' . implode(',', array_keys(FloodReport::statusLabels()))],
-            'water_level' => ['nullable', 'in:' . implode(',', array_keys(FloodReport::waterLevelLabels()))],
-            'dusun' => ['nullable', 'string', 'max:120'],
-            'rt_rw' => ['nullable', 'string', 'max:40'],
             'verifier_note' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -145,18 +224,8 @@ class VillageOperatorController extends Controller
         $newStatus = $data['status'];
 
         DB::transaction(function () use ($request, $floodReport, $village, $data, $newStatus): void {
-            $aiJson = $floodReport->ai_extracted_json ?? [];
-            if (array_key_exists('dusun', $data)) {
-                $aiJson['dusun'] = $data['dusun'] ?: 'Belum diketahui';
-            }
-            if (array_key_exists('rt_rw', $data)) {
-                $aiJson['rt_rw'] = $data['rt_rw'] ?: 'Belum diketahui';
-            }
-
             $payload = [
                 'status' => $newStatus,
-                'water_level' => $data['water_level'] ?? $floodReport->water_level,
-                'ai_extracted_json' => $aiJson,
                 'verifier_note' => $data['verifier_note'] ?? null,
                 'verified_by' => $request->user()->id,
             ];
@@ -194,7 +263,7 @@ class VillageOperatorController extends Controller
         FloodReport::flushPublicCaches($village->id);
 
         return redirect()
-            ->route('desa.verifikasi', ['report_id' => $floodReport->id])
+            ->route('desa.verifikasi')
             ->with('success', "Status laporan {$floodReport->report_code} berhasil diperbarui.");
     }
 
@@ -203,39 +272,22 @@ class VillageOperatorController extends Controller
         $village = $this->operatorVillage($request);
         $posts = EvacuationPost::where('village_id', $village->id)->latest()->get();
 
-        return view('desa.posko', compact('village', 'posts'));
+        $districtPosts = EvacuationPost::with('village.district')
+            ->where('status', '!=', 'nonaktif')
+            ->where('village_id', '!=', $village->id)
+            ->whereHas('village', fn ($q) => $q->where('district_id', $village->district_id))
+            ->orderByRaw('CASE WHEN source_note IS NOT NULL THEN 0 ELSE 1 END')
+            ->orderBy('name')
+            ->get();
+
+        $kabupatenPostsCount = EvacuationPost::where('status', '!=', 'nonaktif')->count();
+
+        return view('desa.posko', compact('village', 'posts', 'districtPosts', 'kabupatenPostsCount'));
     }
 
     public function poskoStore(Request $request): RedirectResponse
     {
-        $village = $this->operatorVillage($request);
-
-        $data = $this->validatePosko($request);
-
-        $post = EvacuationPost::create([
-            'village_id' => $village->id,
-            'name' => $data['name'],
-            'address' => $data['address'] ?? null,
-            'phone' => $data['phone'] ?? null,
-            'latitude' => $data['latitude'],
-            'longitude' => $data['longitude'],
-            'capacity' => $data['capacity'],
-            'occupancy' => $data['occupancy'],
-            'status' => $data['status'],
-            'facilities_json' => $this->parseFacilities($request->input('facilities')),
-            'updated_by' => $request->user()->id,
-        ]);
-
-        AuditLog::record(
-            $request->user()->id,
-            'create_evacuation_post',
-            "Menambah posko evakuasi {$post->name} di {$village->name}",
-            $post
-        );
-
-        $this->mapCache->flushPublicMapCache();
-
-        return redirect()->route('desa.posko')->with('success', "Posko {$post->name} berhasil disimpan.");
+        abort(403, 'Penambahan titik posko evakuasi hanya dapat dilakukan oleh Admin BPBD Kabupaten Sambas.');
     }
 
     public function poskoUpdate(Request $request, EvacuationPost $evacuationPost): RedirectResponse

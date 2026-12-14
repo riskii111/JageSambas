@@ -101,6 +101,7 @@
                 'description' => (string) $r->description,
                 'verifier_note' => (string) ($r->verifier_note ?? ''),
                 'photo_url' => $r->photo_path ? route('reports.photo', $r) : null,
+                'photo_download_url' => $r->photo_path ? route('reports.photo', [$r, 'download' => 1]) : null,
             ])->keyBy('id');
         @endphp
         <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
@@ -157,13 +158,21 @@
                             <span>{{ $r->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</span>
                         </div>
                         <p class="text-xs text-slate-700 line-clamp-2">{{ $r->description }}</p>
-                        <div class="flex flex-wrap items-center gap-3 text-[10px]">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
                             <span class="text-slate-600">Pelapor: <strong class="text-[#062540]">{{ $r->reporter?->name ?? 'Anonim' }}</strong></span>
                             @if($r->photo_path)
-                                <a href="{{ route('reports.photo', $r) }}" target="_blank" rel="noopener noreferrer"
-                                   class="font-bold text-[#216083] hover:underline">
-                                    Foto Lapangan ↗
-                                </a>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button"
+                                            onclick="openPhotoLightbox({{ json_encode(route('reports.photo', $r)) }}, {{ json_encode(route('reports.photo', [$r, 'download' => 1])) }}, {{ json_encode('Foto Laporan ' . $r->report_code . ' · Desa ' . ($r->village?->name ?? 'Sambas')) }})"
+                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#EAF1F6] hover:bg-[#154466] text-[#154466] hover:text-white text-[10px] font-bold transition cursor-pointer">
+                                        <span>Lihat Foto</span>
+                                    </button>
+                                    <a href="{{ route('reports.photo', [$r, 'download' => 1]) }}"
+                                       download
+                                       class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-[#D4E1EA] bg-white hover:bg-[#EAF1F6] text-[#062540] text-[10px] font-bold transition">
+                                        <span>Unduh</span>
+                                    </a>
+                                </div>
                             @endif
                         </div>
                     </div>
@@ -219,15 +228,21 @@
                                 <p class="font-medium text-slate-700">{{ $r->reporter?->name ?? 'Anonim' }}</p>
                                 <p class="text-[10px] text-[#587A91] font-mono">{{ $r->latitude }}, {{ $r->longitude }}</p>
                                 <p class="text-[11px] text-slate-600 truncate mt-0.5">{{ $r->description }}</p>
-                                <div class="flex flex-wrap items-center gap-2 mt-1">
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
                                     <button type="button" onclick="openBpbdReportDetail({{ $r->id }})"
                                             class="text-[10px] font-bold text-[#062540] bg-[#FEF6E7] hover:bg-[#EAF1F6] border border-[#F0A315]/40 px-2 py-0.5 rounded-lg cursor-pointer">
                                         Lihat Detail
                                     </button>
                                     @if($r->photo_path)
-                                        <a href="{{ route('reports.photo', $r) }}" target="_blank" rel="noopener noreferrer"
-                                           class="text-[10px] font-bold text-[#216083] hover:underline">
-                                            Foto ↗
+                                        <button type="button"
+                                                onclick="openPhotoLightbox({{ json_encode(route('reports.photo', $r)) }}, {{ json_encode(route('reports.photo', [$r, 'download' => 1])) }}, {{ json_encode('Foto Laporan ' . $r->report_code . ' · Desa ' . ($r->village?->name ?? 'Sambas')) }})"
+                                                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#EAF1F6] hover:bg-[#154466] text-[#154466] hover:text-white text-[10px] font-bold transition cursor-pointer">
+                                            <span>Lihat Foto</span>
+                                        </button>
+                                        <a href="{{ route('reports.photo', [$r, 'download' => 1]) }}"
+                                           download
+                                           class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-[#D4E1EA] bg-white hover:bg-[#EAF1F6] text-[#062540] text-[10px] font-bold transition">
+                                            <span>Unduh</span>
                                         </a>
                                     @endif
                                 </div>
@@ -347,12 +362,18 @@
         </div>
 
         <div id="detail-report-photo-wrap" class="hidden space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
                 <p class="text-[11px] font-bold text-[#587A91]">Foto Lapangan</p>
-                <a id="detail-report-photo-link" href="#" target="_blank" rel="noopener noreferrer"
-                   class="text-[11px] font-bold text-[#216083] hover:underline">
-                    Buka Ukuran Penuh ↗
-                </a>
+                <div class="flex items-center gap-2">
+                    <a id="detail-report-photo-download" href="#" download
+                       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#D4E1EA] bg-white hover:bg-[#EAF1F6] text-[#062540] text-[11px] font-bold transition">
+                        Unduh Foto
+                    </a>
+                    <a id="detail-report-photo-link" href="#" target="_blank" rel="noopener noreferrer"
+                       class="text-[11px] font-bold text-[#216083] hover:underline">
+                        Buka Ukuran Penuh ↗
+                    </a>
+                </div>
             </div>
             <img id="detail-report-photo-img" src="" alt="Foto laporan banjir"
                  class="w-full max-h-72 object-contain rounded-2xl border border-[#D4E1EA] bg-slate-50">
@@ -398,12 +419,19 @@ function openBpbdReportDetail(reportId) {
     const photoWrap = document.getElementById('detail-report-photo-wrap');
     const photoImg = document.getElementById('detail-report-photo-img');
     const photoLink = document.getElementById('detail-report-photo-link');
+    const photoDownload = document.getElementById('detail-report-photo-download');
     if (item.photo_url) {
         photoImg.src = item.photo_url;
         photoLink.href = item.photo_url;
+        if (photoDownload) {
+            photoDownload.href = item.photo_download_url || item.photo_url;
+        }
         photoWrap.classList.remove('hidden');
     } else {
         photoImg.removeAttribute('src');
+        if (photoDownload) {
+            photoDownload.href = '#';
+        }
         photoWrap.classList.add('hidden');
     }
 

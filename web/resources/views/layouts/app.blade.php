@@ -778,22 +778,38 @@
                     </div>
                 </a>
 
+                @php
+                    $operatorPendingCount = auth()->user()->village_id
+                        ? \App\Models\FloodReport::where('village_id', auth()->user()->village_id)
+                            ->where('status', \App\Models\FloodReport::STATUS_MENUNGGU)
+                            ->count()
+                        : 0;
+                @endphp
+
                 <!-- 2. Verifikasi Laporan Masuk -->
                 <a href="{{ route('desa.verifikasi') }}" 
                    class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.verifikasi') ? 'bg-gradient-to-r from-[#35ACBE] to-[#258B9B] text-white ring-1 ring-[#7DE2DF]/50 active-glow font-bold shadow-md' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
                    title="Verifikasi Laporan Masuk">
-                    <div class="sidebar-icon-box shrink-0 text-[#7DE2DF]">
+                    <div class="sidebar-icon-box relative shrink-0 text-[#7DE2DF]">
                         <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
+                        <span id="operator-pending-badge-icon"
+                              class="{{ $operatorPendingCount > 0 ? '' : 'hidden' }} absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-slate-950 text-[9px] font-black flex items-center justify-center ring-2 ring-[#1A1D2E]">
+                            {{ $operatorPendingCount > 99 ? '99+' : $operatorPendingCount }}
+                        </span>
                     </div>
-                    <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
+                    <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden flex items-center justify-between gap-2 flex-1">
                         <span>Verifikasi Laporan</span>
+                        <span id="operator-pending-badge-text"
+                              class="{{ $operatorPendingCount > 0 ? '' : 'hidden' }} px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[9px] font-black shrink-0">
+                            {{ $operatorPendingCount > 99 ? '99+' : $operatorPendingCount }}
+                        </span>
                     </div>
                     <div class="sidebar-popup">
                         <div class="bg-[#1A1D2E] text-[#F9FAFB] text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#7DE2DF]/40 relative">
                             <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#1A1D2E] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
-                            <span>Verifikasi Laporan</span>
+                            <span>Verifikasi Laporan @if($operatorPendingCount > 0) ({{ $operatorPendingCount }} baru) @endif</span>
                         </div>
                     </div>
                 </a>
@@ -954,54 +970,7 @@
 
             @php
                 $unreadNotifCount = auth()->user()->unreadNotifications()->count();
-                $navActiveClass = auth()->user()->isOperatorDesa()
-                    ? 'bg-gradient-to-r from-[#35ACBE] to-[#258B9B] text-white ring-1 ring-[#7DE2DF]/50 active-glow font-bold shadow-md'
-                    : (auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin'
-                        ? 'bg-[#DA6D09] text-white ring-1 ring-[#F0A315]/70 font-bold shadow-md'
-                        : 'bg-[#5A7A9A]/40 text-white ring-1 ring-[#69BFEF]/60 font-bold');
-                $navIdleClass = auth()->user()->isOperatorDesa()
-                    ? 'text-slate-300 hover:text-white hover:bg-white/10'
-                    : (auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin'
-                        ? 'text-[#D4E1EA] hover:text-white hover:bg-white/10'
-                        : 'text-[#EFF0F0]/75 hover:text-white hover:bg-white/10');
-                $popupBoxClass = auth()->user()->isOperatorDesa()
-                    ? 'bg-[#1A1D2E] text-[#F9FAFB] border-[#7DE2DF]/40'
-                    : (auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin'
-                        ? 'bg-[#062540] text-white border-[#F0A315]/45'
-                        : 'bg-[#151C4B] text-[#EFF0F0] border-[#69BFEF]/45');
-                $popupArrowClass = auth()->user()->isOperatorDesa()
-                    ? 'border-r-[#1A1D2E]'
-                    : (auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin'
-                        ? 'border-r-[#062540]'
-                        : 'border-r-[#151C4B]');
-                $dividerClass = auth()->user()->isOperatorDesa()
-                    ? 'bg-[#7DE2DF]/20'
-                    : (auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin'
-                        ? 'bg-[#D4E1EA]/20'
-                        : 'bg-[#69BFEF]/20');
             @endphp
-
-            <div class="w-full h-px {{ $dividerClass }} my-1"></div>
-
-            <!-- Profil & Kata Sandi -->
-            <a href="{{ route('profile.edit') }}"
-               class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('profile.*') ? $navActiveClass : $navIdleClass }}"
-               title="Profil & Sandi">
-                <div class="sidebar-icon-box shrink-0">
-                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                    </svg>
-                </div>
-                <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
-                    <span>Profil &amp; Sandi</span>
-                </div>
-                <div class="sidebar-popup">
-                    <div class="{{ $popupBoxClass }} text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border relative">
-                        <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid {{ $popupArrowClass }} border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
-                        <span>Profil &amp; Sandi</span>
-                    </div>
-                </div>
-            </a>
         </nav>
     </aside>
     <script>
@@ -1164,6 +1133,10 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
+                    <span id="operator-pending-badge-mobile"
+                          class="{{ ($operatorPendingCount ?? 0) > 0 ? '' : 'hidden' }} absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-slate-950 text-[9px] font-black flex items-center justify-center">
+                        {{ ($operatorPendingCount ?? 0) > 99 ? '99+' : ($operatorPendingCount ?? 0) }}
+                    </span>
                 </div>
                 <span class="text-[10px] mt-0.5">Verifikasi</span>
             </a>
@@ -1396,120 +1369,105 @@
         </div>
     </div>
 
-    <!-- MODAL PENGATURAN PROFIL & BEBAS GANTI PP (FOTO PROFIL / WARNA) -->
+    <!-- MODAL GANTI FOTO PROFIL -->
     @auth
     <div id="profile-modal" style="display: none;" class="native-sheet-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs transition-opacity duration-300" onclick="if (event.target === this) closeProfileModal()">
-        <div class="native-sheet-card bg-white border border-[#AEC3B0]/60 rounded-3xl p-6 shadow-2xl max-w-md w-full space-y-5 animate-in fade-in zoom-in-95">
+        <div class="native-sheet-card bg-white border border-slate-200 rounded-3xl p-6 shadow-2xl max-w-sm w-full space-y-5 animate-in fade-in zoom-in-95">
             <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-2 mb-1"></div>
             <!-- Header Modal -->
-            <div class="flex items-center justify-between pb-3 border-b border-[#AEC3B0]/30">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#7DE2DF]/20 text-[#35ACBE]' : (auth()->user()->isAdminBpbd() ? 'bg-[#FEF6E7] text-[#DA6D09]' : 'bg-[#69BFEF]/20 text-[#151C4B]') }} flex items-center justify-center font-bold">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
                     </div>
-                    <h3 class="text-base font-extrabold text-[#0F2A1D]">Pengaturan Profil &amp; Foto (PP)</h3>
+                    <h3 class="text-base font-extrabold text-[#0F2A1D]">Ganti Foto Profil</h3>
                 </div>
-                <button type="button" onclick="closeProfileModal()" class="w-8 h-8 rounded-xl bg-[#F8FAF9] hover:bg-slate-200 text-slate-500 flex items-center justify-center text-lg font-bold transition-colors cursor-pointer">
+                <button type="button" onclick="closeProfileModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-lg font-bold transition-colors cursor-pointer">
                     &times;
                 </button>
             </div>
 
-            <!-- Bagian 1: Preview Avatar & Upload PP -->
-            <div class="flex flex-col items-center gap-3 py-2 bg-[#F8FAF9] rounded-2xl p-4 border border-[#AEC3B0]/30">
-                <div id="modal-preview-avatar" 
-                     class="w-20 h-20 rounded-3xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#35ACBE] text-white' : (auth()->user()->isAdminBpbd() ? 'bg-[#154466] text-white' : 'bg-[#151C4B] text-white') }} flex items-center justify-center text-2xl font-black shadow-md overflow-hidden relative group border-2 border-white ring-2 ring-[#AEC3B0]/50 transition-all duration-300">
-                    <img id="modal-preview-img" class="w-full h-full object-cover hidden" src="" alt="Preview PP">
+            <!-- Preview Avatar & Upload Foto -->
+            <div class="flex flex-col items-center gap-3.5 py-4 bg-slate-50/80 rounded-2xl px-4 border border-slate-100">
+                <div id="modal-preview-avatar"
+                     class="w-24 h-24 rounded-3xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#35ACBE] text-white' : (auth()->user()->isAdminBpbd() ? 'bg-[#154466] text-white' : 'bg-[#151C4B] text-white') }} flex items-center justify-center text-2xl font-black shadow-md overflow-hidden relative border-2 border-white ring-2 ring-slate-200 transition-all duration-300">
+                    <img id="modal-preview-img" class="w-full h-full object-cover hidden" src="" alt="Preview Foto Profil">
                     <span id="modal-preview-initial">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-center gap-2">
-                    <!-- Tombol Unggah Foto Baru -->
-                    <label class="px-3.5 py-1.5 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#35ACBE] hover:bg-[#1A1D2E] text-white' : (auth()->user()->isAdminBpbd() ? 'bg-[#154466] hover:bg-[#062540] text-white' : 'bg-[#151C4B] hover:bg-[#5A7A9A] text-white') }} text-xs font-bold shadow-xs cursor-pointer transition-all flex items-center gap-1.5">
+                    <label class="px-3.5 py-2 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#35ACBE] hover:bg-[#1A1D2E] text-white' : (auth()->user()->isAdminBpbd() ? 'bg-[#154466] hover:bg-[#062540] text-white' : 'bg-[#151C4B] hover:bg-[#24306E] text-white') }} text-xs font-bold shadow-xs cursor-pointer transition-all flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
-                        <span>Ganti Foto (PP)</span>
+                        <span>Pilih Foto</span>
                         <input type="file" id="pp-file-input" accept="image/*" class="hidden" onchange="handlePpFileSelect(event)">
                     </label>
 
-                    <!-- Tombol Hapus Foto / Gunakan Inisial -->
-                    <button type="button" onclick="removePpPhoto()" class="px-3 py-1.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition-all cursor-pointer">
+                    <button type="button" id="btn-remove-pp" onclick="removePpPhoto()" class="hidden px-3.5 py-2 rounded-xl border border-red-200 bg-white text-red-600 hover:bg-red-50 text-xs font-semibold transition-all cursor-pointer">
                         Hapus Foto
                     </button>
                 </div>
-                <p class="text-[10px] text-slate-500 text-center">Bebas unggah foto profil (PNG/JPG/WEBP). Disimpan di browser Anda.</p>
-            </div>
-
-            <!-- Bagian 2: Pilihan Warna Bebas untuk Avatar -->
-            <div class="space-y-2">
-                <label class="block text-xs font-bold text-[#0F2A1D]">Pilihan Warna Bebas Avatar</label>
-                <div class="flex items-center gap-2 flex-wrap">
-                    <button type="button" onclick="setAvatarBgColor('#154466')" class="w-7 h-7 rounded-full bg-[#154466] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Deep Petrol Blue (Admin)"></button>
-                    <button type="button" onclick="setAvatarBgColor('#062540')" class="w-7 h-7 rounded-full bg-[#062540] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Midnight Navy (Admin)"></button>
-                    <button type="button" onclick="setAvatarBgColor('#216083')" class="w-7 h-7 rounded-full bg-[#216083] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Ocean Blue"></button>
-                    <button type="button" onclick="setAvatarBgColor('#DA6D09')" class="w-7 h-7 rounded-full bg-[#DA6D09] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Burnt Orange"></button>
-                    <button type="button" onclick="setAvatarBgColor('#35ACBE')" class="w-7 h-7 rounded-full bg-[#35ACBE] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Laguna"></button>
-                    <button type="button" onclick="setAvatarBgColor('#1A1D2E')" class="w-7 h-7 rounded-full bg-[#1A1D2E] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Dark Knight"></button>
-                    <button type="button" onclick="setAvatarBgColor('#7DE2DF')" class="w-7 h-7 rounded-full bg-[#7DE2DF] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Cold Blue"></button>
-                    <button type="button" onclick="setAvatarBgColor('#0F2A1D')" class="w-7 h-7 rounded-full bg-[#0F2A1D] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Hijau Gelap"></button>
-                    <button type="button" onclick="setAvatarBgColor('#375534')" class="w-7 h-7 rounded-full bg-[#375534] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Hijau Hutan"></button>
-                    <button type="button" onclick="setAvatarBgColor('#6B9071')" class="w-7 h-7 rounded-full bg-[#6B9071] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Sage Green"></button>
-                    <button type="button" onclick="setAvatarBgColor('#1E3A8A')" class="w-7 h-7 rounded-full bg-[#1E3A8A] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Navy Blue"></button>
-                    <button type="button" onclick="setAvatarBgColor('#D97706')" class="w-7 h-7 rounded-full bg-[#D97706] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Amber"></button>
-                    <button type="button" onclick="setAvatarBgColor('#BE123C')" class="w-7 h-7 rounded-full bg-[#BE123C] border-2 border-white shadow-xs hover:scale-110 transition-transform" title="Crimson"></button>
-                    
-                    <!-- Custom Color Picker Bebas -->
-                    <label class="relative flex items-center justify-center w-7 h-7 rounded-full bg-gradient-to-tr from-pink-500 via-amber-400 to-blue-500 cursor-pointer shadow-xs border-2 border-white hover:scale-110 transition-transform" title="Pilih Warna Custom">
-                        <input type="color" id="custom-avatar-color" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" onchange="setAvatarBgColor(this.value)">
-                        <span class="text-[9px] font-black text-white drop-shadow">+</span>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Bagian 3: Data Identitas Pengguna -->
-            <div class="space-y-2 pt-2 border-t border-[#AEC3B0]/30 text-xs">
-                <div class="flex justify-between items-center py-1">
-                    <span class="text-slate-500">Nama Pengguna:</span>
-                    <span class="font-bold text-[#0F2A1D]">{{ auth()->user()->name }}</span>
-                </div>
-                <div class="flex justify-between items-center py-1">
-                    <span class="text-slate-500">Alamat Email:</span>
-                    <span class="font-bold text-[#0F2A1D]">{{ auth()->user()->email }}</span>
-                </div>
-                @if(auth()->user()->phone)
-                <div class="flex justify-between items-center py-1">
-                    <span class="text-slate-500">No. WhatsApp / HP:</span>
-                    <span class="font-bold text-[#0F2A1D]">{{ auth()->user()->phone }}</span>
-                </div>
-                @endif
-                <div class="flex justify-between items-center py-1">
-                    <span class="text-slate-500">Peran Akun:</span>
-                    <span class="px-2 py-0.5 rounded-full {{ auth()->user()->isOperatorDesa() ? 'bg-[#7DE2DF]/20 text-[#35ACBE]' : 'bg-[#E3EED4] text-[#0F2A1D]' }} text-[10px] font-extrabold uppercase border border-slate-200">
-                        {{ strtoupper(auth()->user()->role) }}
-                    </span>
-                </div>
-                @if(auth()->user()->village)
-                <div class="flex justify-between items-center py-1">
-                    <span class="text-slate-500">Wilayah Tugas:</span>
-                    <span class="font-bold text-[#0F2A1D]">Desa {{ auth()->user()->village->name }}</span>
-                </div>
-                @endif
+                <p class="text-[11px] text-slate-500 text-center leading-relaxed">
+                    Format JPG, PNG, atau WEBP. Jika foto dihapus atau kosong, avatar bawaan tampil otomatis.
+                </p>
             </div>
 
             <!-- Tombol Aksi Simpan & Batal -->
-            <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[#AEC3B0]/30">
-                <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+            <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
                     Batal
                 </button>
-                <button type="button" onclick="saveProfileSettings()" class="px-4 py-2 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#35ACBE] text-white hover:bg-[#1A1D2E]' : (auth()->user()->isAdminBpbd() ? 'bg-[#154466] text-white hover:bg-[#062540]' : 'bg-[#0F2A1D] text-[#E3EED4] hover:bg-[#375534]') }} text-xs font-bold shadow-md transition-all cursor-pointer">
-                    Simpan Pengaturan
+                <button type="button" onclick="saveProfileSettings()" class="px-4 py-2 rounded-xl {{ auth()->user()->isOperatorDesa() ? 'bg-[#35ACBE] hover:bg-[#1A1D2E] text-white' : (auth()->user()->isAdminBpbd() ? 'bg-[#154466] hover:bg-[#062540] text-white' : 'bg-[#151C4B] hover:bg-[#24306E] text-white') }} text-xs font-bold shadow-sm transition-all cursor-pointer">
+                    Simpan Foto
                 </button>
             </div>
         </div>
     </div>
     @endauth
+
+    <!-- LIGHTBOX PREVIEW & UNDUH FOTO LAPORAN (REUSABLE SEMUA ROLE) -->
+    <div id="jage-photo-lightbox"
+         style="display: none;"
+         onclick="if (event.target === this) closePhotoLightbox()"
+         class="fixed inset-0 z-[95] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs">
+        <div class="relative w-full max-w-4xl flex flex-col items-center gap-3">
+            <div class="w-full flex items-center justify-between gap-3 text-white px-1">
+                <div class="min-w-0">
+                    <p id="jage-lightbox-caption" class="text-xs sm:text-sm font-extrabold truncate">Foto Bukti Lapangan</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a id="jage-lightbox-download"
+                       href="#"
+                       download
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
+                        </svg>
+                        <span>Unduh Foto</span>
+                    </a>
+                    <a id="jage-lightbox-open"
+                       href="#"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 transition">
+                        <span>Tab Baru ↗</span>
+                    </a>
+                    <button type="button"
+                            onclick="closePhotoLightbox()"
+                            aria-label="Tutup pratinjau foto"
+                            class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-lg font-bold transition cursor-pointer">
+                        &times;
+                    </button>
+                </div>
+            </div>
+            <div class="w-full rounded-2xl overflow-hidden bg-slate-900/90 border border-white/15 shadow-2xl flex items-center justify-center p-2">
+                <img id="jage-lightbox-img" src="" alt="Pratinjau Foto Laporan" class="max-h-[78vh] max-w-full object-contain rounded-xl">
+            </div>
+        </div>
+    </div>
 
     @unless(request()->routeIs('login', 'register', 'otp.show', 'password.request', 'password.reset'))
         @include('components.bpbd-assistant-widget')
@@ -1517,32 +1475,23 @@
 
     <!-- SCRIPT EXPANDABLE SIDEBAR, PROFIL & GUEST MODAL -->
     <script>
-        // State Avatar Foto Profil (PP) & Pilihan Warna Bebas Berdasarkan Akun User
+        // State Avatar Foto Profil (PP) Berdasarkan Akun User (otomatis memakai PP default jika kosong)
         @auth
         const currentUserId = '{{ auth()->id() }}';
         const userPpKey = 'jagesambas_pp_' + currentUserId;
-        const userColorKey = 'jagesambas_avatar_color_' + currentUserId;
-        const defaultRoleColor = '{{ auth()->user()->isOperatorDesa() ? "#35ACBE" : (auth()->user()->isAdminBpbd() ? "#154466" : "#151C4B") }}';
 
         let currentAvatarPhoto = localStorage.getItem(userPpKey) || '';
-        let currentAvatarColor = localStorage.getItem(userColorKey) || defaultRoleColor;
         let tempAvatarPhoto = currentAvatarPhoto;
-        let tempAvatarColor = currentAvatarColor;
         @else
         const currentUserId = null;
         const userPpKey = null;
-        const userColorKey = null;
-        const defaultRoleColor = '#0F2A1D';
         let currentAvatarPhoto = '';
-        let currentAvatarColor = '';
         let tempAvatarPhoto = '';
-        let tempAvatarColor = '';
         @endauth
 
         function refreshAllAvatars() {
             @auth
             document.querySelectorAll('.header-avatar-badge').forEach(badgeEl => {
-                badgeEl.style.backgroundColor = currentAvatarColor || defaultRoleColor;
                 const imgEl = badgeEl.querySelector('.header-avatar-img');
                 const initialEl = badgeEl.querySelector('.header-avatar-initial');
                 if (currentAvatarPhoto && currentAvatarPhoto.trim() !== '') {
@@ -1557,15 +1506,17 @@
             const modalBadge = document.getElementById('modal-preview-avatar');
             const modalImg = document.getElementById('modal-preview-img');
             const modalInitial = document.getElementById('modal-preview-initial');
+            const removeBtn = document.getElementById('btn-remove-pp');
             if (modalBadge) {
-                modalBadge.style.backgroundColor = tempAvatarColor || defaultRoleColor;
-                if (tempAvatarPhoto && tempAvatarPhoto.trim() !== '') {
+                const hasTempPhoto = Boolean(tempAvatarPhoto && tempAvatarPhoto.trim() !== '');
+                if (hasTempPhoto) {
                     if (modalImg) { modalImg.src = tempAvatarPhoto; modalImg.classList.remove('hidden'); }
                     if (modalInitial) modalInitial.classList.add('hidden');
                 } else {
                     if (modalImg) { modalImg.src = ''; modalImg.classList.add('hidden'); }
                     if (modalInitial) modalInitial.classList.remove('hidden');
                 }
+                if (removeBtn) removeBtn.classList.toggle('hidden', !hasTempPhoto);
             }
             @endauth
         }
@@ -1575,8 +1526,9 @@
             document.querySelectorAll('.profile-menu-dropdown').forEach(m => m.classList.add('hidden'));
             document.querySelectorAll('.profile-chevron-icon').forEach(c => c.style.transform = 'rotate(0deg)');
 
+            const fileInput = document.getElementById('pp-file-input');
+            if (fileInput) fileInput.value = '';
             tempAvatarPhoto = currentAvatarPhoto;
-            tempAvatarColor = currentAvatarColor;
             refreshAllAvatars();
 
             const modal = document.getElementById('profile-modal');
@@ -1603,46 +1555,60 @@
 
             const reader = new FileReader();
             reader.onload = function(event) {
-                tempAvatarPhoto = event.target.result;
-                const modalImg = document.getElementById('modal-preview-img');
-                const modalInitial = document.getElementById('modal-preview-initial');
-                if (modalImg) { modalImg.src = tempAvatarPhoto; modalImg.classList.remove('hidden'); }
-                if (modalInitial) modalInitial.classList.add('hidden');
+                const rawDataUrl = event.target.result;
+                const applyPreview = (dataUrl) => {
+                    tempAvatarPhoto = dataUrl;
+                    refreshAllAvatars();
+                };
+
+                const img = new Image();
+                img.onload = function() {
+                    try {
+                        const maxDim = 256;
+                        const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+                        const w = Math.max(1, Math.round(img.width * scale));
+                        const h = Math.max(1, Math.round(img.height * scale));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        applyPreview(canvas.toDataURL('image/jpeg', 0.85));
+                    } catch (_) {
+                        applyPreview(rawDataUrl);
+                    }
+                };
+                img.onerror = function() {
+                    applyPreview(rawDataUrl);
+                };
+                img.src = rawDataUrl;
             };
             reader.readAsDataURL(file);
         }
 
         function removePpPhoto() {
             tempAvatarPhoto = '';
-            const modalImg = document.getElementById('modal-preview-img');
-            const modalInitial = document.getElementById('modal-preview-initial');
-            if (modalImg) { modalImg.src = ''; modalImg.classList.add('hidden'); }
-            if (modalInitial) modalInitial.classList.remove('hidden');
-        }
-
-        function setAvatarBgColor(color) {
-            tempAvatarColor = color;
-            const modalBadge = document.getElementById('modal-preview-avatar');
-            if (modalBadge) modalBadge.style.backgroundColor = color;
+            const fileInput = document.getElementById('pp-file-input');
+            if (fileInput) fileInput.value = '';
+            refreshAllAvatars();
         }
 
         function saveProfileSettings() {
             @auth
+            try {
+                if (tempAvatarPhoto && tempAvatarPhoto.trim() !== '') {
+                    localStorage.setItem(userPpKey, tempAvatarPhoto);
+                } else {
+                    localStorage.removeItem(userPpKey);
+                }
+            } catch (err) {
+                alert('Gagal menyimpan foto ke browser (ukuran gambar terlalu besar). Silakan pilih gambar lain.');
+                return;
+            }
             currentAvatarPhoto = tempAvatarPhoto;
-            currentAvatarColor = tempAvatarColor;
-            if (currentAvatarPhoto && currentAvatarPhoto.trim() !== '') {
-                localStorage.setItem(userPpKey, currentAvatarPhoto);
-            } else {
-                localStorage.removeItem(userPpKey);
-            }
-            if (currentAvatarColor) {
-                localStorage.setItem(userColorKey, currentAvatarColor);
-            } else {
-                localStorage.removeItem(userColorKey);
-            }
             refreshAllAvatars();
             closeProfileModal();
-            alert('Pengaturan profil dan foto PP berhasil disimpan!');
+            alert('Foto profil berhasil diperbarui!');
             @endauth
         }
 
@@ -1740,9 +1706,31 @@
             }
         });
 
+        window.openPhotoLightbox = function(photoUrl, downloadUrl, caption) {
+            const box = document.getElementById('jage-photo-lightbox');
+            const img = document.getElementById('jage-lightbox-img');
+            const dl = document.getElementById('jage-lightbox-download');
+            const openBtn = document.getElementById('jage-lightbox-open');
+            const cap = document.getElementById('jage-lightbox-caption');
+            if (!box || !img || !photoUrl) return;
+            img.src = photoUrl;
+            if (dl) dl.href = downloadUrl || (photoUrl + (photoUrl.includes('?') ? '&' : '?') + 'download=1');
+            if (openBtn) openBtn.href = photoUrl;
+            if (cap) cap.textContent = caption || 'Foto Bukti Lapangan';
+            box.style.display = 'flex';
+        };
+
+        window.closePhotoLightbox = function() {
+            const box = document.getElementById('jage-photo-lightbox');
+            const img = document.getElementById('jage-lightbox-img');
+            if (box) box.style.display = 'none';
+            if (img) img.src = '';
+        };
+
         // Tutup semua modal, dropdown, & laci asisten dengan tombol Escape (Windows Fluent UX)
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape') return;
+            if (typeof closePhotoLightbox === 'function') closePhotoLightbox();
             tutupModalGuest();
             tutupPanduanBanjir();
             if (typeof closeProfileModal === 'function') closeProfileModal();
@@ -1757,6 +1745,161 @@
         });
     </script>
     @stack('modals')
+    @auth
+        @if(auth()->user()->isOperatorDesa())
+            <!-- Toast Pop-Up Notifikasi Laporan Baru Khusus Operator Desa -->
+            <div id="operator-new-report-toast"
+                 class="hidden fixed top-4 right-4 z-[95] w-[calc(100vw-2rem)] max-w-sm bg-white border border-[#35ACBE]/50 rounded-2xl shadow-2xl p-4 space-y-2.5 animate-fade-in"
+                 role="alert">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-start gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold text-[#1A1D2E]">Laporan Banjir Baru Masuk!</p>
+                            <p id="operator-toast-meta" class="text-[11px] text-slate-600 mt-0.5 leading-snug">-</p>
+                        </div>
+                    </div>
+                    <button type="button"
+                            onclick="document.getElementById('operator-new-report-toast')?.classList.add('hidden')"
+                            class="text-slate-400 hover:text-slate-700 font-bold text-xs cursor-pointer shrink-0"
+                            aria-label="Tutup notifikasi">✕</button>
+                </div>
+                <div class="flex items-center justify-end gap-2">
+                    <button type="button"
+                            onclick="document.getElementById('operator-new-report-toast')?.classList.add('hidden')"
+                            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition cursor-pointer">
+                        Nanti
+                    </button>
+                    <a id="operator-toast-link"
+                       href="{{ route('desa.verifikasi') }}"
+                       class="px-3.5 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-[11px] font-bold transition shadow-xs">
+                        Periksa Sekarang →
+                    </a>
+                </div>
+            </div>
+
+            <script>
+            (function () {
+                const PREF_KEY = 'jagesambas_operator_alerts_enabled';
+                const SEEN_KEY = 'jagesambas_operator_last_pending_id_{{ (int) (auth()->user()->village_id ?? 0) }}';
+                const POLL_URL = "{{ route('desa.pending-alerts') }}";
+
+                function isAlertEnabled() {
+                    const v = localStorage.getItem(PREF_KEY);
+                    return v === null ? true : v === '1';
+                }
+
+                function renderToggleUi() {
+                    const enabled = isAlertEnabled();
+                    const btn = document.getElementById('btn-operator-alert-toggle');
+                    const lbl = document.getElementById('operator-alert-toggle-label');
+                    if (lbl) lbl.textContent = enabled ? 'Notifikasi Masuk: Aktif' : 'Notifikasi Masuk: Nonaktif';
+                    if (btn) {
+                        btn.classList.toggle('bg-[#35ACBE]/10', enabled);
+                        btn.classList.toggle('border-[#35ACBE]/40', enabled);
+                        btn.classList.toggle('text-[#0F766E]', enabled);
+                        btn.classList.toggle('bg-slate-50', !enabled);
+                        btn.classList.toggle('border-slate-200', !enabled);
+                        btn.classList.toggle('text-slate-500', !enabled);
+                    }
+                }
+
+                function playGentleBeep() {
+                    try {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioCtx) return;
+                        const ctx = new AudioCtx();
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(784, ctx.currentTime);
+                        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start();
+                        osc.stop(ctx.currentTime + 0.36);
+                    } catch (_) {}
+                }
+
+                function updatePendingBadges(count) {
+                    const txt = count > 99 ? '99+' : String(count);
+                    ['operator-pending-badge-icon', 'operator-pending-badge-text', 'operator-pending-badge-mobile'].forEach((id) => {
+                        const el = document.getElementById(id);
+                        if (!el) return;
+                        el.textContent = txt;
+                        el.classList.toggle('hidden', count <= 0);
+                    });
+                }
+
+                function showIncomingToast(latest) {
+                    const toast = document.getElementById('operator-new-report-toast');
+                    const meta = document.getElementById('operator-toast-meta');
+                    const link = document.getElementById('operator-toast-link');
+                    if (!toast || !latest) return;
+                    if (meta) {
+                        meta.textContent = `${latest.report_code} · ${latest.water_level_label} dari ${latest.reporter_name} (${latest.created_at_wib})`;
+                    }
+                    if (link && latest.verify_url) link.href = latest.verify_url;
+                    toast.classList.remove('hidden');
+                    playGentleBeep();
+
+                    if ('Notification' in window && Notification.permission === 'granted') {
+                        try {
+                            new Notification('Laporan Banjir Baru Masuk — JageSambas', {
+                                body: `${latest.report_code} (${latest.water_level_label}) oleh ${latest.reporter_name}`,
+                            });
+                        } catch (_) {}
+                    }
+                }
+
+                window.toggleOperatorAlertPreference = function () {
+                    const next = !isAlertEnabled();
+                    localStorage.setItem(PREF_KEY, next ? '1' : '0');
+                    if (next && 'Notification' in window && Notification.permission === 'default') {
+                        Notification.requestPermission().catch(() => {});
+                    }
+                    renderToggleUi();
+                };
+
+                let initialized = false;
+                async function pollPendingAlerts() {
+                    if (document.hidden) return;
+                    try {
+                        const res = await fetch(POLL_URL, { headers: { 'Accept': 'application/json' } });
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        updatePendingBadges(Number(data.pending_count || 0));
+
+                        const latest = data.latest_pending;
+                        if (latest && latest.id) {
+                            const lastSeen = Number(sessionStorage.getItem(SEEN_KEY) || 0);
+                            if (!initialized && lastSeen === 0) {
+                                sessionStorage.setItem(SEEN_KEY, String(latest.id));
+                            } else if (Number(latest.id) > lastSeen) {
+                                sessionStorage.setItem(SEEN_KEY, String(latest.id));
+                                if (isAlertEnabled()) {
+                                    showIncomingToast(latest);
+                                }
+                            }
+                        }
+                        initialized = true;
+                    } catch (_) {}
+                }
+
+                document.addEventListener('DOMContentLoaded', () => {
+                    renderToggleUi();
+                    pollPendingAlerts();
+                    setInterval(pollPendingAlerts, 15000);
+                });
+            })();
+            </script>
+        @endif
+    @endauth
     @stack('scripts')
 </body>
 </html>

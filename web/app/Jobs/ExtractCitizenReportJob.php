@@ -44,6 +44,15 @@ class ExtractCitizenReportJob implements ShouldQueue
             if (array_key_exists('rt_rw', $existing)) {
                 $merged['rt_rw'] = $existing['rt_rw'];
             }
+        } else {
+            if (($existing['dusun_source'] ?? null) === 'citizen_input' && ! empty($existing['dusun'])) {
+                $merged['dusun'] = $existing['dusun'];
+                $merged['dusun_source'] = 'citizen_input';
+            }
+            if (($existing['rt_rw_source'] ?? null) === 'citizen_input' && ! empty($existing['rt_rw'])) {
+                $merged['rt_rw'] = $existing['rt_rw'];
+                $merged['rt_rw_source'] = 'citizen_input';
+            }
         }
 
         $report->update([

@@ -213,11 +213,33 @@
 
                             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-slate-400">
                                 <span>{{ $report->created_at?->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y · H:i') }} WIB</span>
-                                @if($report->verifier_note)
-                                    <span>·</span>
-                                    <span class="text-[#151C4B] font-medium line-clamp-1">Catatan petugas: {{ $report->verifier_note }}</span>
-                                @endif
                             </div>
+
+                            @if($report->verifier_note)
+                                @php
+                                    $noteBoxClass = match($report->status) {
+                                        'memerlukan_perbaikan' => 'bg-orange-50 border-orange-200/90 text-orange-950',
+                                        'ditolak' => 'bg-rose-50 border-rose-200/90 text-rose-950',
+                                        'terverifikasi' => 'bg-emerald-50/80 border-emerald-200/80 text-emerald-950',
+                                        default => 'bg-sky-50/85 border-sky-200/80 text-[#151C4B]',
+                                    };
+                                    $noteIconClass = match($report->status) {
+                                        'memerlukan_perbaikan' => 'text-orange-600',
+                                        'ditolak' => 'text-rose-600',
+                                        'terverifikasi' => 'text-emerald-600',
+                                        default => 'text-sky-600',
+                                    };
+                                @endphp
+                                <div class="mt-2 px-3 py-2 rounded-xl border {{ $noteBoxClass }} flex items-start gap-2 text-xs leading-snug">
+                                    <svg class="w-4 h-4 {{ $noteIconClass }} shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6m-8 8l4-4h9a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                    <div class="min-w-0">
+                                        <span class="font-extrabold">Catatan Petugas:</span>
+                                        <span class="font-semibold">{{ $report->verifier_note }}</span>
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     </div>
 
@@ -350,13 +372,52 @@
                 </a>
             </div>
 
+            <!-- Catatan Verifikator Desa (Ditampilkan Menonjol di Bagian Atas Modal) -->
+            <div id="detail-note-wrapper" class="hidden space-y-1.5">
+                <span class="text-xs font-extrabold text-[#151C4B] flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-orange-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6m-8 8l4-4h9a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    <span>Catatan Verifikator Desa</span>
+                </span>
+                <div id="detail-note-box" class="px-4 py-3 rounded-2xl bg-orange-50/90 border border-orange-200 text-[13px] font-semibold text-[#151C4B] leading-relaxed space-y-1">
+                    <p id="detail-note">-</p>
+                    <p id="detail-verified-at" class="text-[11px] text-slate-600 font-medium"></p>
+                </div>
+            </div>
+
             <!-- Foto Bukti Lapangan -->
-            <div id="detail-photo-wrapper" class="hidden rounded-2xl overflow-hidden border border-slate-200/80 shadow-2xs max-h-52 relative group">
-                <img id="detail-photo" src="" alt="Dokumentasi Lapangan" class="w-full h-52 object-cover group-hover:scale-[1.02] transition-transform duration-300">
-                <a id="detail-photo-link" href="#" target="_blank" rel="noopener noreferrer"
-                   class="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-full bg-[#151C4B]/80 hover:bg-[#151C4B] text-white text-[11px] font-bold backdrop-blur-xs transition">
-                    Buka Foto Penuh ↗
-                </a>
+            <div id="detail-photo-wrapper" class="hidden space-y-2">
+                <button type="button"
+                        id="detail-photo-preview-btn"
+                        onclick="openPhotoLightbox(this.dataset.photoUrl || '', this.dataset.downloadUrl || '', this.dataset.caption || 'Dokumentasi Lapangan')"
+                        class="w-full rounded-2xl overflow-hidden border border-slate-200/80 shadow-2xs max-h-52 relative group cursor-pointer text-left block">
+                    <img id="detail-photo" src="" alt="Dokumentasi Lapangan" class="w-full h-52 object-cover group-hover:scale-[1.02] transition-transform duration-300">
+                    <span class="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-full bg-[#151C4B]/80 text-white text-[11px] font-bold backdrop-blur-xs">
+                        Klik Perbesar
+                    </span>
+                </button>
+                <div class="flex items-center justify-end gap-2">
+                    <button type="button"
+                            id="detail-photo-view-btn"
+                            onclick="openPhotoLightbox(this.dataset.photoUrl || '', this.dataset.downloadUrl || '', this.dataset.caption || 'Dokumentasi Lapangan')"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#151C4B] text-[11px] font-bold transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        </svg>
+                        <span>Lihat Foto</span>
+                    </button>
+                    <a id="detail-photo-download"
+                       href="#"
+                       download
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#151C4B] hover:bg-[#24306E] text-white text-[11px] font-bold transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
+                        </svg>
+                        <span>Unduh Foto</span>
+                    </a>
+                </div>
             </div>
 
             <!-- Grid Informasi Ringkas -->
@@ -398,19 +459,44 @@
                     <p id="detail-description">-</p>
                 </div>
             </div>
+        </div>
 
-            <!-- Catatan Verifikator Desa -->
-            <div id="detail-note-wrapper" class="hidden space-y-1.5">
-                <span class="text-xs font-bold text-[#151C4B] block">Catatan Verifikator Desa</span>
-                <div class="px-4 py-3 rounded-2xl bg-[#69BFEF]/12 border border-[#69BFEF]/40 text-xs text-[#151C4B] leading-relaxed space-y-1">
-                    <p id="detail-note">-</p>
-                    <p id="detail-verified-at" class="text-[11px] text-[#5A7A9A] font-semibold"></p>
-                </div>
+        <!-- Konfirmasi Hapus Inline (Aman, 2 Langkah) -->
+        <div id="detail-delete-confirm" class="hidden px-5 py-3 sm:px-6 border-t border-rose-100 bg-rose-50/90 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+            <div class="min-w-0">
+                <p class="text-xs font-extrabold text-rose-800">Hapus laporan ini secara permanen?</p>
+                <p class="text-[11px] text-rose-700/90">Laporan dan fotonya akan dihapus serta tidak lagi tampil ke operator desa maupun peta.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button"
+                        onclick="cancelDeleteWargaReport()"
+                        class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-rose-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                    Batal
+                </button>
+                <form id="detail-delete-form" method="POST" action="#">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit"
+                            class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition cursor-pointer shadow-xs">
+                        Ya, Hapus Laporan
+                    </button>
+                </form>
             </div>
         </div>
 
         <!-- Footer Modal -->
-        <div class="px-5 py-3.5 sm:px-6 border-t border-slate-100 bg-slate-50/60 flex items-center justify-end gap-2 shrink-0">
+        <div class="px-5 py-3.5 sm:px-6 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between gap-2 shrink-0">
+            <div>
+                <button type="button"
+                        id="detail-delete-trigger"
+                        onclick="showDeleteWargaReportConfirm()"
+                        class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 hover:text-rose-700 text-xs font-bold transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                    <span>Hapus Laporan</span>
+                </button>
+            </div>
             <button type="button"
                     onclick="closeWargaReportModal()"
                     class="px-5 py-2 rounded-2xl bg-[#151C4B] hover:bg-[#24306E] text-white text-xs font-bold transition cursor-pointer shadow-2xs">
@@ -442,7 +528,9 @@ const reportsData = {
             lng: {!! json_encode((string) $r->longitude) !!},
             mapUrl: {!! json_encode($r->village_id ? route('public.map', ['village_id' => $r->village_id]) : route('public.map'), JSON_UNESCAPED_SLASHES) !!},
             photoUrl: {!! json_encode($r->photo_path ? route('reports.photo', $r) : '', JSON_UNESCAPED_SLASHES) !!},
-            editUrl: {!! json_encode($r->status === \App\Models\FloodReport::STATUS_PERBAIKAN ? route('warga.laporan.edit', $r) : '', JSON_UNESCAPED_SLASHES) !!}
+            photoDownloadUrl: {!! json_encode($r->photo_path ? route('reports.photo', [$r, 'download' => 1]) : '', JSON_UNESCAPED_SLASHES) !!},
+            editUrl: {!! json_encode($r->status === \App\Models\FloodReport::STATUS_PERBAIKAN ? route('warga.laporan.edit', $r) : '', JSON_UNESCAPED_SLASHES) !!},
+            deleteUrl: {!! json_encode($r->status !== \App\Models\FloodReport::STATUS_SELESAI ? route('warga.laporan.destroy', $r) : '', JSON_UNESCAPED_SLASHES) !!}
         },
     @endforeach
 };
@@ -475,10 +563,24 @@ function openWargaReportModal(id) {
 
     const photoWrapper = document.getElementById('detail-photo-wrapper');
     const photoImg = document.getElementById('detail-photo');
-    const photoLink = document.getElementById('detail-photo-link');
+    const photoPreviewBtn = document.getElementById('detail-photo-preview-btn');
+    const photoViewBtn = document.getElementById('detail-photo-view-btn');
+    const photoDownload = document.getElementById('detail-photo-download');
     if (data.photoUrl && data.photoUrl.trim() !== '') {
+        const dlUrl = data.photoDownloadUrl || (data.photoUrl + '?download=1');
+        const caption = 'Foto Laporan ' + data.code + ' · Desa ' + data.village;
         if (photoImg) photoImg.src = data.photoUrl;
-        if (photoLink) photoLink.href = data.photoUrl;
+        if (photoPreviewBtn) {
+            photoPreviewBtn.dataset.photoUrl = data.photoUrl;
+            photoPreviewBtn.dataset.downloadUrl = dlUrl;
+            photoPreviewBtn.dataset.caption = caption;
+        }
+        if (photoViewBtn) {
+            photoViewBtn.dataset.photoUrl = data.photoUrl;
+            photoViewBtn.dataset.downloadUrl = dlUrl;
+            photoViewBtn.dataset.caption = caption;
+        }
+        if (photoDownload) photoDownload.href = dlUrl;
         if (photoWrapper) photoWrapper.classList.remove('hidden');
     } else if (photoWrapper) {
         photoWrapper.classList.add('hidden');
@@ -491,6 +593,18 @@ function openWargaReportModal(id) {
         if (reviseWrapper) reviseWrapper.classList.remove('hidden');
     } else if (reviseWrapper) {
         reviseWrapper.classList.add('hidden');
+    }
+
+    const deleteTrigger = document.getElementById('detail-delete-trigger');
+    const deleteConfirm = document.getElementById('detail-delete-confirm');
+    const deleteForm = document.getElementById('detail-delete-form');
+    if (deleteConfirm) deleteConfirm.classList.add('hidden');
+    if (data.deleteUrl) {
+        if (deleteForm) deleteForm.action = data.deleteUrl;
+        if (deleteTrigger) deleteTrigger.classList.remove('hidden');
+    } else {
+        if (deleteForm) deleteForm.action = '#';
+        if (deleteTrigger) deleteTrigger.classList.add('hidden');
     }
 
     const badge = document.getElementById('detail-badge');
@@ -570,11 +684,23 @@ function openWargaReportModal(id) {
     }
 
     const noteWrapper = document.getElementById('detail-note-wrapper');
+    const noteBox = document.getElementById('detail-note-box');
     const noteEl = document.getElementById('detail-note');
     const verifiedAtEl = document.getElementById('detail-verified-at');
     if (data.note && data.note.trim() !== '') {
         if (noteEl) noteEl.textContent = data.note;
         if (verifiedAtEl) verifiedAtEl.textContent = data.verifiedAt ? `Ditinjau pada: ${data.verifiedAt} WIB` : '';
+        if (noteBox) {
+            noteBox.className = 'px-4 py-3 rounded-2xl border text-[13px] font-semibold leading-relaxed space-y-1 ' + (
+                data.status === 'memerlukan_perbaikan'
+                    ? 'bg-orange-50 border-orange-200 text-orange-950'
+                    : data.status === 'ditolak'
+                        ? 'bg-rose-50 border-rose-200 text-rose-950'
+                        : data.status === 'terverifikasi'
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                            : 'bg-sky-50 border-sky-200 text-[#151C4B]'
+            );
+        }
         if (noteWrapper) noteWrapper.classList.remove('hidden');
     } else if (noteWrapper) {
         noteWrapper.classList.add('hidden');
@@ -591,7 +717,18 @@ function openWargaReportModal(id) {
     });
 }
 
+function showDeleteWargaReportConfirm() {
+    const confirmBox = document.getElementById('detail-delete-confirm');
+    if (confirmBox) confirmBox.classList.remove('hidden');
+}
+
+function cancelDeleteWargaReport() {
+    const confirmBox = document.getElementById('detail-delete-confirm');
+    if (confirmBox) confirmBox.classList.add('hidden');
+}
+
 function closeWargaReportModal() {
+    cancelDeleteWargaReport();
     const modal = document.getElementById('warga-report-modal');
     const backdrop = document.getElementById('warga-modal-backdrop');
     const panel = document.getElementById('warga-modal-panel');

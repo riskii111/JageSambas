@@ -59,6 +59,7 @@
                 'water_badge_class' => $waterBadgeClass($r->water_level),
                 'description' => (string) $r->description,
                 'photo_url' => $r->photo_path ? route('reports.photo', $r) : null,
+                'photo_download_url' => $r->photo_path ? route('reports.photo', [$r, 'download' => 1]) : null,
                 'latitude' => (string) $r->latitude,
                 'longitude' => (string) $r->longitude,
                 'dusun' => (string) ($r->ai_extracted_json['dusun'] ?? 'Belum diketahui'),
@@ -103,12 +104,24 @@
                     Verifikasi Laporan Masuk · Desa {{ $village->name }}
                 </h1>
                 <p class="text-[11px] text-slate-500 font-medium leading-snug mt-0.5 truncate">
-                    Kec. {{ $village->district?->name ?? 'Sambas' }} · Klik salah satu laporan untuk melihat rincian &amp; melakukan verifikasi
+                    Kec. {{ $village->district?->name ?? 'Sambas' }} · Menampilkan khusus laporan wilayah Desa {{ $village->name }} (laporan desa lain ditangani operator desa terkait / Admin BPBD)
                 </p>
             </div>
         </div>
 
-        @include('components.profile-badge')
+        <div class="flex items-center gap-2 shrink-0">
+            <button type="button"
+                    id="btn-operator-alert-toggle"
+                    onclick="toggleOperatorAlertPreference()"
+                    title="Aktifkan/matikan notifikasi pop-up & suara saat laporan baru masuk"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-[#35ACBE]/10 text-[#1A1D2E] text-[11px] font-bold transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-[#35ACBE]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
+                <span id="operator-alert-toggle-label" class="hidden sm:inline">Notifikasi Masuk: Aktif</span>
+            </button>
+            @include('components.profile-badge')
+        </div>
     </header>
 
     <!-- FILTER STATUS FULL-WIDTH -->
@@ -202,7 +215,7 @@
                     </div>
 
                     <!-- Status & Tombol Periksa -->
-                    <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-15 sm:pl-0">
+                    <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-16 sm:pl-0">
                         <span class="px-2.5 py-1 rounded-full text-[11px] font-bold {{ $statusBadgeClass($report->status) }}">
                             {{ $statusLabels[$report->status] ?? $report->status }}
                         </span>
@@ -294,13 +307,38 @@
                             </svg>
                             <span>Foto Bukti Lapangan</span>
                         </span>
-                        <a id="drawer-photo-link" href="#" target="_blank" rel="noopener noreferrer"
-                           class="hidden group relative w-full h-40 rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-100 shadow-2xs">
-                            <img id="drawer-photo-img" src="" alt="Foto bukti banjir" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
-                            <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[10px] font-semibold backdrop-blur-xs">
-                                Buka Foto
-                            </span>
-                        </a>
+                        <div id="drawer-photo-container" class="hidden flex flex-col gap-2">
+                            <button type="button"
+                                    id="drawer-photo-preview-btn"
+                                    onclick="openPhotoLightbox(this.dataset.photoUrl || '', this.dataset.downloadUrl || '', this.dataset.caption || 'Foto Bukti Lapangan')"
+                                    class="group relative w-full h-40 rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-100 shadow-2xs cursor-pointer text-left">
+                                <img id="drawer-photo-img" src="" alt="Foto bukti banjir" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
+                                <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[10px] font-semibold backdrop-blur-xs">
+                                    Klik Perbesar
+                                </span>
+                            </button>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button"
+                                        id="drawer-photo-view-btn"
+                                        onclick="openPhotoLightbox(this.dataset.photoUrl || '', this.dataset.downloadUrl || '', this.dataset.caption || 'Foto Bukti Lapangan')"
+                                        class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#1A1D2E] text-[11px] font-bold transition cursor-pointer">
+                                    <svg class="w-3.5 h-3.5 text-[#0F766E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                    <span>Lihat Foto</span>
+                                </button>
+                                <a id="drawer-photo-download-link"
+                                   href="#"
+                                   download
+                                   class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-[11px] font-bold transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
+                                    </svg>
+                                    <span>Unduh Foto</span>
+                                </a>
+                            </div>
+                        </div>
                         <div id="drawer-photo-empty"
                              class="w-full min-h-[132px] flex-1 rounded-2xl bg-slate-50/90 border border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400 px-3 py-4 text-center gap-1.5">
                             <div class="w-9 h-9 rounded-full bg-white shadow-2xs flex items-center justify-center text-slate-300">
@@ -357,32 +395,25 @@
 
                 <div class="border-t border-slate-100"></div>
 
-                <!-- 2. Koreksi Wilayah & Ringkasan AI -->
+                <!-- 2. Data Wilayah & Ringkasan AI (Hanya Baca — Diisi Pelapor) -->
                 <div class="space-y-3.5">
                     <div class="flex items-center justify-between gap-2">
                         <h3 class="text-xs font-extrabold text-[#1A1D2E]">Data Wilayah &amp; Tinggi Air</h3>
-                        <span class="text-[11px] text-slate-400">Sesuaikan bila perlu sebelum disimpan</span>
+                        <span class="text-[11px] text-slate-400">Data isian pelapor (hanya baca)</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label for="drawer-input-dusun" class="block text-xs font-semibold text-slate-600 mb-1">Dusun</label>
-                            <input type="text" id="drawer-input-dusun" name="dusun" value=""
-                                   class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs bg-slate-50/75 text-slate-800 focus:bg-white focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 outline-none transition">
+                        <div class="rounded-2xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-2.5">
+                            <span class="block text-[11px] font-semibold text-slate-500">Dusun</span>
+                            <p id="drawer-view-dusun" class="text-xs font-bold text-[#1A1D2E] mt-0.5 break-words">-</p>
                         </div>
-                        <div>
-                            <label for="drawer-input-rtrw" class="block text-xs font-semibold text-slate-600 mb-1">RT / RW</label>
-                            <input type="text" id="drawer-input-rtrw" name="rt_rw" value=""
-                                   class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs bg-slate-50/75 text-slate-800 focus:bg-white focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 outline-none transition">
+                        <div class="rounded-2xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-2.5">
+                            <span class="block text-[11px] font-semibold text-slate-500">RT / RW</span>
+                            <p id="drawer-view-rtrw" class="text-xs font-bold text-[#1A1D2E] mt-0.5 break-words">-</p>
                         </div>
-                        <div>
-                            <label for="drawer-select-water" class="block text-xs font-semibold text-slate-600 mb-1">Ketinggian Air</label>
-                            <select id="drawer-select-water" name="water_level"
-                                    class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs bg-slate-50/75 text-slate-800 focus:bg-white focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 outline-none transition">
-                                @foreach($waterLevels as $k => $lbl)
-                                    <option value="{{ $k }}">{{ $lbl }}</option>
-                                @endforeach
-                            </select>
+                        <div class="rounded-2xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-2.5">
+                            <span class="block text-[11px] font-semibold text-slate-500">Ketinggian Air</span>
+                            <p id="drawer-view-water" class="text-xs font-bold text-[#1A1D2E] mt-0.5 break-words">-</p>
                         </div>
                     </div>
 
@@ -418,36 +449,39 @@
                         <label class="block text-xs font-extrabold text-[#1A1D2E]">Keputusan Verifikasi</label>
                         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                             <label class="cursor-pointer">
-                                <input type="radio" name="status" value="sedang_ditinjau" class="peer sr-only drawer-status-radio">
+                                <input type="radio" name="status" value="sedang_ditinjau" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
                                 <div class="px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-center text-xs font-bold text-slate-700 hover:bg-white hover:border-sky-300 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 peer-checked:shadow-sm transition-all">
                                     Ditinjau
                                 </div>
                             </label>
                             <label class="cursor-pointer">
-                                <input type="radio" name="status" value="memerlukan_perbaikan" class="peer sr-only drawer-status-radio">
+                                <input type="radio" name="status" value="memerlukan_perbaikan" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
                                 <div class="px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-center text-xs font-bold text-orange-700 hover:bg-white hover:border-orange-300 peer-checked:bg-orange-600 peer-checked:text-white peer-checked:border-orange-600 peer-checked:shadow-sm transition-all">
                                     Perbaikan
                                 </div>
                             </label>
                             <label class="cursor-pointer">
-                                <input type="radio" name="status" value="terverifikasi" class="peer sr-only drawer-status-radio">
+                                <input type="radio" name="status" value="terverifikasi" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
                                 <div class="px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-center text-xs font-bold text-emerald-700 hover:bg-white hover:border-emerald-400 peer-checked:bg-[#0F766E] peer-checked:text-white peer-checked:border-[#0F766E] peer-checked:shadow-sm transition-all">
                                     Terverifikasi
                                 </div>
                             </label>
                             <label class="cursor-pointer">
-                                <input type="radio" name="status" value="selesai" class="peer sr-only drawer-status-radio">
+                                <input type="radio" name="status" value="selesai" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
                                 <div class="px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-center text-xs font-bold text-slate-700 hover:bg-white hover:border-slate-400 peer-checked:bg-slate-700 peer-checked:text-white peer-checked:border-slate-700 peer-checked:shadow-sm transition-all">
                                     Selesai
                                 </div>
                             </label>
                             <label class="cursor-pointer col-span-2 sm:col-span-1">
-                                <input type="radio" name="status" value="ditolak" class="peer sr-only drawer-status-radio">
+                                <input type="radio" name="status" value="ditolak" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
                                 <div class="px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-center text-xs font-bold text-rose-700 hover:bg-white hover:border-rose-300 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 peer-checked:shadow-sm transition-all">
                                     Ditolak
                                 </div>
                             </label>
                         </div>
+                        <p id="drawer-status-hint" class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2 leading-relaxed">
+                            Pilih status keputusan untuk melihat efeknya pada peta publik &amp; arsip desa.
+                        </p>
                     </div>
 
                     <div class="space-y-1.5">
@@ -518,18 +552,33 @@
         statusBadge.textContent = data.status_label;
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + data.status_badge_class;
 
-        const photoLink = document.getElementById('drawer-photo-link');
+        const photoContainer = document.getElementById('drawer-photo-container');
+        const photoPreviewBtn = document.getElementById('drawer-photo-preview-btn');
+        const photoViewBtn = document.getElementById('drawer-photo-view-btn');
+        const photoDownloadLink = document.getElementById('drawer-photo-download-link');
         const photoImg = document.getElementById('drawer-photo-img');
         const photoEmpty = document.getElementById('drawer-photo-empty');
         if (data.photo_url) {
-            photoLink.href = data.photo_url;
+            const caption = 'Foto Laporan ' + data.report_code + ' · ' + data.reporter_name;
+            const dlUrl = data.photo_download_url || (data.photo_url + '?download=1');
             photoImg.src = data.photo_url;
-            photoLink.classList.remove('hidden');
+            if (photoPreviewBtn) {
+                photoPreviewBtn.dataset.photoUrl = data.photo_url;
+                photoPreviewBtn.dataset.downloadUrl = dlUrl;
+                photoPreviewBtn.dataset.caption = caption;
+            }
+            if (photoViewBtn) {
+                photoViewBtn.dataset.photoUrl = data.photo_url;
+                photoViewBtn.dataset.downloadUrl = dlUrl;
+                photoViewBtn.dataset.caption = caption;
+            }
+            if (photoDownloadLink) photoDownloadLink.href = dlUrl;
+            photoContainer.classList.remove('hidden');
             photoEmpty.classList.add('hidden');
         } else {
-            photoLink.href = '#';
             photoImg.src = '';
-            photoLink.classList.add('hidden');
+            if (photoDownloadLink) photoDownloadLink.href = '#';
+            photoContainer.classList.add('hidden');
             photoEmpty.classList.remove('hidden');
         }
 
@@ -540,15 +589,16 @@
         document.getElementById('drawer-gmaps-link').href = 'https://www.google.com/maps?q=' + encodeURIComponent(data.latitude + ',' + data.longitude);
 
         const applyOld = Boolean(useOldInputs && jageOldInputs && String(jageOldInputs.report_id) === String(data.id));
-        document.getElementById('drawer-input-dusun').value = applyOld && jageOldInputs.dusun !== null ? jageOldInputs.dusun : data.dusun;
-        document.getElementById('drawer-input-rtrw').value = applyOld && jageOldInputs.rt_rw !== null ? jageOldInputs.rt_rw : data.rt_rw;
-        document.getElementById('drawer-select-water').value = applyOld && jageOldInputs.water_level ? jageOldInputs.water_level : data.water_level;
+        document.getElementById('drawer-view-dusun').textContent = data.dusun || 'Belum diketahui';
+        document.getElementById('drawer-view-rtrw').textContent = data.rt_rw || 'Belum diketahui';
+        document.getElementById('drawer-view-water').textContent = data.water_label || '-';
         document.getElementById('drawer-verifier-note').value = applyOld && jageOldInputs.verifier_note !== null ? jageOldInputs.verifier_note : data.verifier_note;
 
         const targetStatus = applyOld && jageOldInputs.status ? jageOldInputs.status : data.status;
         document.querySelectorAll('.drawer-status-radio').forEach(function (radio) {
             radio.checked = radio.value === targetStatus;
         });
+        updateStatusHint(targetStatus);
 
         document.getElementById('drawer-ai-dampak').textContent = data.dampak_utama;
         document.getElementById('drawer-ai-catatan').textContent = data.catatan_ai;
@@ -587,6 +637,19 @@
         jageDrawerCloseTimer = setTimeout(function () {
             drawer.classList.add('hidden');
         }, 180);
+    }
+
+    function updateStatusHint(status) {
+        const hintEl = document.getElementById('drawer-status-hint');
+        if (!hintEl) return;
+        const map = {
+            sedang_ditinjau: 'Ditinjau: Laporan sedang diperiksa lapangan oleh operator desa dan belum tayang di peta publik.',
+            memerlukan_perbaikan: 'Perbaikan: Pelapor diminta melengkapi/memperbaiki data atau foto sebelum diverifikasi ulang.',
+            terverifikasi: 'Terverifikasi: Banjir valid & masih berlangsung — titik banjir langsung TAYANG AKTIF di peta publik sebagai peringatan warga.',
+            selesai: 'Selesai: Banjir sudah surut / penanganan tuntas — titik banjir ditarik dari peta aktif dan masuk arsip riwayat desa.',
+            ditolak: 'Ditolak: Laporan tidak valid, duplikat, atau bukan kejadian banjir — tidak ditayangkan ke peta publik.'
+        };
+        hintEl.textContent = map[status] || 'Pilih status keputusan untuk melihat efeknya pada peta publik & arsip desa.';
     }
 
     function copyReportCoords(text, btn) {
