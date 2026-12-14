@@ -530,7 +530,7 @@ const reportsData = {
             photoUrl: {!! json_encode($r->photo_path ? route('reports.photo', $r) : '', JSON_UNESCAPED_SLASHES) !!},
             photoDownloadUrl: {!! json_encode($r->photo_path ? route('reports.photo', [$r, 'download' => 1]) : '', JSON_UNESCAPED_SLASHES) !!},
             editUrl: {!! json_encode($r->status === \App\Models\FloodReport::STATUS_PERBAIKAN ? route('warga.laporan.edit', $r) : '', JSON_UNESCAPED_SLASHES) !!},
-            deleteUrl: {!! json_encode($r->status !== \App\Models\FloodReport::STATUS_SELESAI ? route('warga.laporan.destroy', $r) : '', JSON_UNESCAPED_SLASHES) !!}
+            deleteUrl: {!! json_encode(auth()->user()?->can('delete', $r) ? route('warga.laporan.destroy', $r) : '', JSON_UNESCAPED_SLASHES) !!}
         },
     @endforeach
 };

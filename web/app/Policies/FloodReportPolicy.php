@@ -33,7 +33,11 @@ class FloodReportPolicy
     {
         return $user->is_active
             && (int) $user->id === (int) $floodReport->user_id
-            && $floodReport->status !== FloodReport::STATUS_SELESAI;
+            && in_array($floodReport->status, [
+                FloodReport::STATUS_MENUNGGU,
+                FloodReport::STATUS_PERBAIKAN,
+                FloodReport::STATUS_DITOLAK,
+            ], true);
     }
 
     public function verify(User $user, FloodReport $floodReport): bool

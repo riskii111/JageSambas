@@ -65,9 +65,10 @@ class PublicMapController extends Controller
         $weatherReferenceVillage = $selectedVillage
             ?? ($allVillages->first(fn (Village $v) => strcasecmp((string) $v->name, 'Dalam Kaum') === 0)
                 ?? $allVillages->first(fn (Village $v) => ! empty($v->code_adm4)));
-        $weatherMeta = $selectedVillage
-            ? ($districtWeatherMap[$selectedVillage->district_id] ?? ($villageWeatherMap[$selectedVillage->id] ?? null))
-            : ($weatherReferenceVillage ? ($districtWeatherMap[$weatherReferenceVillage->district_id] ?? ($villageWeatherMap[$weatherReferenceVillage->id] ?? null)) : null);
+        $targetWeatherVillage = $selectedVillage ?? $weatherReferenceVillage;
+        $weatherMeta = $targetWeatherVillage
+            ? ($villageWeatherMap[$targetWeatherVillage->id] ?? ($districtWeatherMap[$targetWeatherVillage->district_id] ?? null))
+            : null;
         $realtimeForecast = $weatherReferenceVillage ? $this->bmkg->getRealtimeVillageForecast($weatherReferenceVillage) : null;
 
         if (! empty($realtimeForecast['is_live']) && ! empty($realtimeForecast['current'])) {
@@ -158,7 +159,7 @@ class PublicMapController extends Controller
             'active_reports_count' => FloodReport::activeOnMap()->count(),
             'active_posts_count' => EvacuationPost::where('status', '!=', 'nonaktif')->count(),
             'latest_weather' => (! empty($realtimeForecast['is_live']) ? $weatherMeta : null)
-                ?? (collect($districtWeatherMap)->first(fn ($w) => ! empty($w)) ?: null),
+                ?? ($weatherMeta ?? (collect($districtWeatherMap)->first(fn ($w) => ! empty($w)) ?: null)),
         ];
 
         $rasterBounds = SpatialVillageService::rasterBounds();
@@ -202,159 +203,173 @@ class PublicMapController extends Controller
      */
     public function mapData(Request $request): JsonResponse
     {
-        $villageId = $request->integer('village_id');
+        $villageId = max(0, $request->integer('village_id'));
+        $ver = $this->mapCache->cacheVersion();
 
-        $allDistricts = $this->mapCache->getDistrictsWithVillages();
-        $villageCollection = $allDistricts->flatMap(function (District $d) {
-            return $d->villages->each(fn (Village $v) => $v->setRelation('district', $d));
-        });
+        $payload = Cache::remember("public_map_data_v{$ver}", 60, function (): array {
+            $allDistricts = $this->mapCache->getDistrictsWithVillages();
+            $villageCollection = $allDistricts->flatMap(function (District $d) {
+                return $d->villages->each(fn (Village $v) => $v->setRelation('district', $d));
+            });
 
-        if ($villageId > 0) {
-            $villageCollection = $villageCollection->where('id', $villageId);
-        }
+            $districtWeather = $this->bmkg->resolveCurrentDistrictWeatherMap();
+            $villageWeather = $this->mapCache->getLatestWeatherByVillage();
+            $liveYearsByVillage = $this->mapCache->getVerifiedFloodYearsByVillage();
+            $upstreamHeavySummary = $this->mapCache->resolveUpstreamHeavySummary($allDistricts, $districtWeather);
+            $coastalTide = $this->bigTide->getCurrentSummary();
+            $bwskHydrology = $this->bwsk->publicPayload();
 
-        $districtWeather = $this->bmkg->resolveCurrentDistrictWeatherMap();
-        $villageWeather = $this->mapCache->getLatestWeatherByVillage();
-        $liveYearsByVillage = $this->mapCache->getVerifiedFloodYearsByVillage();
-        $upstreamHeavySummary = $this->mapCache->resolveUpstreamHeavySummary($allDistricts, $districtWeather);
-        $coastalTide = $this->bigTide->getCurrentSummary();
-        $bwskHydrology = $this->bwsk->publicPayload();
+            $activeReports = FloodReport::with('village.district')
+                ->activeOnMap()
+                ->latest('verified_at')
+                ->get();
 
-        $activeReports = FloodReport::with('village.district')
-            ->activeOnMap()
-            ->when($villageId > 0, fn ($q) => $q->where('village_id', $villageId))
-            ->latest('verified_at')
-            ->get();
+            $reportsByVillage = $activeReports->groupBy('village_id');
 
-        $reportsByVillage = $activeReports->groupBy('village_id');
+            $villages = $villageCollection->values()->map(function (Village $v) use ($villageWeather, $districtWeather, $upstreamHeavySummary, $reportsByVillage, $coastalTide, $liveYearsByVillage) {
+                $wArr = $villageWeather[$v->id] ?? ($districtWeather[$v->district_id] ?? null);
+                $weather = $wArr ? (object) $wArr : null;
 
-        $villages = $villageCollection->values()->map(function (Village $v) use ($villageWeather, $districtWeather, $upstreamHeavySummary, $reportsByVillage, $coastalTide, $liveYearsByVillage) {
-            $wArr = $villageWeather[$v->id] ?? ($districtWeather[$v->district_id] ?? null);
-            $weather = $wArr ? (object) $wArr : null;
+                $villageReports = $reportsByVillage->get($v->id, collect());
+                $activeCount = $villageReports->count();
+                $maxWaterLevel = $activeCount > 0
+                    ? FloodReport::maxWaterLevel($villageReports->pluck('water_level'))
+                    : null;
 
-            $villageReports = $reportsByVillage->get($v->id, collect());
-            $activeCount = $villageReports->count();
-            $maxWaterLevel = $activeCount > 0
-                ? FloodReport::maxWaterLevel($villageReports->pluck('water_level'))
-                : null;
+                $sysAlert = Village::evaluateAlertMatrix(
+                    $v,
+                    $weather,
+                    $activeCount,
+                    $upstreamHeavySummary,
+                    $maxWaterLevel,
+                    $v->is_coastal ? $coastalTide : null
+                );
 
-            $sysAlert = Village::evaluateAlertMatrix(
-                $v,
-                $weather,
-                $activeCount,
-                $upstreamHeavySummary,
-                $maxWaterLevel,
-                $v->is_coastal ? $coastalTide : null
-            );
+                $hist = $v->combinedFloodHistory($liveYearsByVillage[$v->id] ?? []);
 
-            $hist = $v->combinedFloodHistory($liveYearsByVillage[$v->id] ?? []);
+                return [
+                    'id' => $v->id,
+                    'code_adm4' => $v->code_adm4,
+                    'name' => $v->name,
+                    'district' => $v->district?->name,
+                    'is_coastal' => $v->is_coastal,
+                    'elevasi_m' => $v->elevasi_m,
+                    'jarak_sungai_m' => $v->jarak_sungai_m,
+                    'susceptibility_score' => $v->susceptibility_score,
+                    'high_risk_area_pct' => $v->high_risk_area_pct,
+                    'susceptibility_level' => $v->susceptibility_level, // null = Belum dianalisis
+                    'bpbd_flood_years_count' => $hist['count'],
+                    'bpbd_flood_years' => $hist['years'],
+                    'flood_history_live_years' => $hist['live_years'],
+                    'flood_history_latest_year' => $hist['latest_year'],
+                    'flood_history_category' => $hist['category_label'],
+                    'flood_history_source' => $hist['source_label'],
+                    'bpbd_flood_types' => $v->bpbd_flood_types,
+                    'official_alert_status' => $v->official_alert_status,
+                    'system_alert' => $sysAlert,
+                    'weather' => $wArr ? [
+                        'condition' => $wArr['weather_condition'],
+                        'rainfall_mm' => $wArr['rainfall_mm'],
+                        'forecast_time' => $wArr['forecast_time'],
+                        'forecast_time_wib' => $wArr['forecast_time_wib'] ?? null,
+                        'source' => $wArr['source'],
+                        'fetched_at' => $wArr['fetched_at'],
+                        'fetched_at_wib' => $wArr['fetched_at_wib'] ?? null,
+                        'is_stale' => $wArr['is_stale'] ?? false,
+                    ] : null,
+                    'latitude' => $v->latitude,
+                    'longitude' => $v->longitude,
+                ];
+            })->all();
+
+            $verifiedReports = $activeReports->map(fn (FloodReport $r) => [
+                'id' => $r->id,
+                'report_code' => $r->report_code,
+                'village_id' => $r->village_id,
+                'village_name' => $r->village?->name,
+                'district_name' => $r->village?->district?->name,
+                // Koordinat dibulatkan ~1.1 km untuk publik agar lokasi persis rumah pelapor tidak terungkap
+                'latitude' => $this->spatial->roundForPublic((float) $r->latitude),
+                'longitude' => $this->spatial->roundForPublic((float) $r->longitude),
+                'water_level' => $r->water_level,
+                'water_level_label' => $r->waterLevelLabel(),
+                'photo_url' => $r->photo_path ? route('reports.photo', $r) : null,
+                'verified_at' => $r->verified_at?->toIso8601String(),
+            ])->values()->all();
+
+            $evacuationPosts = EvacuationPost::with('village')
+                ->where('status', '!=', 'nonaktif')
+                ->get()
+                ->map(fn (EvacuationPost $p) => [
+                    'id' => $p->id,
+                    'village_id' => $p->village_id,
+                    'village_name' => $p->village?->name,
+                    'name' => $p->name,
+                    'is_official' => ! empty($p->source_note),
+                    'post_category' => $p->post_category ?: 'Posko Desa / Kandidat OSM',
+                    'access_mode' => $p->access_mode ?: 'Jalur darat',
+                    'address' => $p->address,
+                    'phone' => $p->phone,
+                    'facilities' => is_array($p->facilities_json) ? $p->facilities_json : [],
+                    'latitude' => $p->latitude,
+                    'longitude' => $p->longitude,
+                    'capacity' => $p->capacity,
+                    'occupancy' => $p->occupancy,
+                    'status' => $p->status,
+                ])->values()->all();
+
+            $districtSummaries = Cache::remember('public_map_district_centroids_v2', 300, function () {
+                return District::with(['villages' => fn ($q) => $q->select(['id', 'district_id', 'name', 'latitude', 'longitude'])->orderBy('name')])
+                    ->orderBy('name')
+                    ->get()
+                    ->map(function (District $d): ?array {
+                        $firstVillage = $d->villages->first(fn (Village $v) => $v->latitude !== null && $v->longitude !== null);
+                        $lat = $d->latitude !== null ? (float) $d->latitude : ($firstVillage?->latitude !== null ? (float) $firstVillage->latitude : null);
+                        $lng = $d->longitude !== null ? (float) $d->longitude : ($firstVillage?->longitude !== null ? (float) $firstVillage->longitude : null);
+                        if ($lat === null || $lng === null) {
+                            return null;
+                        }
+
+                        return [
+                            'id' => $d->id,
+                            'name' => $d->name,
+                            'capital_name' => $d->capital_name,
+                            'villages_count' => $d->villages->count(),
+                            'latitude' => $lat,
+                            'longitude' => $lng,
+                        ];
+                    })
+                    ->filter()
+                    ->values()
+                    ->all();
+            });
 
             return [
-                'id' => $v->id,
-                'code_adm4' => $v->code_adm4,
-                'name' => $v->name,
-                'district' => $v->district?->name,
-                'is_coastal' => $v->is_coastal,
-                'elevasi_m' => $v->elevasi_m,
-                'jarak_sungai_m' => $v->jarak_sungai_m,
-                'susceptibility_score' => $v->susceptibility_score,
-                'high_risk_area_pct' => $v->high_risk_area_pct,
-                'susceptibility_level' => $v->susceptibility_level, // null = Belum dianalisis
-                'bpbd_flood_years_count' => $hist['count'],
-                'bpbd_flood_years' => $hist['years'],
-                'flood_history_live_years' => $hist['live_years'],
-                'flood_history_latest_year' => $hist['latest_year'],
-                'flood_history_category' => $hist['category_label'],
-                'flood_history_source' => $hist['source_label'],
-                'bpbd_flood_types' => $v->bpbd_flood_types,
-                'official_alert_status' => $v->official_alert_status,
-                'system_alert' => $sysAlert,
-                'weather' => $wArr ? [
-                    'condition' => $wArr['weather_condition'],
-                    'rainfall_mm' => $wArr['rainfall_mm'],
-                    'forecast_time' => $wArr['forecast_time'],
-                    'forecast_time_wib' => $wArr['forecast_time_wib'] ?? null,
-                    'source' => $wArr['source'],
-                    'fetched_at' => $wArr['fetched_at'],
-                    'fetched_at_wib' => $wArr['fetched_at_wib'] ?? null,
-                    'is_stale' => $wArr['is_stale'] ?? false,
-                ] : null,
-                'latitude' => $v->latitude,
-                'longitude' => $v->longitude,
+                'districts' => $districtSummaries,
+                'villages' => $villages,
+                'verified_reports' => $verifiedReports,
+                'evacuation_posts' => $evacuationPosts,
+                'coastal_tide' => $coastalTide,
+                'bwsk_pda' => $bwskHydrology,
             ];
         });
 
-        $verifiedReports = $activeReports->map(fn (FloodReport $r) => [
-            'id' => $r->id,
-            'report_code' => $r->report_code,
-            'village_id' => $r->village_id,
-            'village_name' => $r->village?->name,
-            'district_name' => $r->village?->district?->name,
-            // Koordinat dibulatkan ~1.1 km untuk publik agar lokasi persis rumah pelapor tidak terungkap
-            'latitude' => $this->spatial->roundForPublic((float) $r->latitude),
-            'longitude' => $this->spatial->roundForPublic((float) $r->longitude),
-            'water_level' => $r->water_level,
-            'water_level_label' => $r->waterLevelLabel(),
-            'photo_url' => $r->photo_path ? route('reports.photo', $r) : null,
-            'verified_at' => $r->verified_at?->toIso8601String(),
-        ])->values();
+        if ($villageId > 0) {
+            $payload['villages'] = array_values(array_filter(
+                $payload['villages'],
+                static fn (array $v): bool => (int) ($v['id'] ?? 0) === $villageId
+            ));
+            $payload['verified_reports'] = array_values(array_filter(
+                $payload['verified_reports'],
+                static fn (array $r): bool => (int) ($r['village_id'] ?? 0) === $villageId
+            ));
+            $payload['evacuation_posts'] = array_values(array_filter(
+                $payload['evacuation_posts'],
+                static fn (array $p): bool => (int) ($p['village_id'] ?? 0) === $villageId
+            ));
+        }
 
-        $evacuationPosts = EvacuationPost::with('village')
-            ->when($villageId > 0, fn ($q) => $q->where('village_id', $villageId))
-            ->where('status', '!=', 'nonaktif')
-            ->get()
-            ->map(fn (EvacuationPost $p) => [
-                'id' => $p->id,
-                'village_id' => $p->village_id,
-                'village_name' => $p->village?->name,
-                'name' => $p->name,
-                'is_official' => ! empty($p->source_note),
-                'post_category' => $p->post_category ?: 'Posko Desa / Kandidat OSM',
-                'access_mode' => $p->access_mode ?: 'Jalur darat',
-                'address' => $p->address,
-                'phone' => $p->phone,
-                'facilities' => is_array($p->facilities_json) ? $p->facilities_json : [],
-                'latitude' => $p->latitude,
-                'longitude' => $p->longitude,
-                'capacity' => $p->capacity,
-                'occupancy' => $p->occupancy,
-                'status' => $p->status,
-            ]);
-
-        $districtSummaries = Cache::remember('public_map_district_centroids_v2', 300, function () {
-            return District::with(['villages' => fn ($q) => $q->select(['id', 'district_id', 'name', 'latitude', 'longitude'])->orderBy('name')])
-                ->orderBy('name')
-                ->get()
-                ->map(function (District $d): ?array {
-                    $firstVillage = $d->villages->first(fn (Village $v) => $v->latitude !== null && $v->longitude !== null);
-                    $lat = $d->latitude !== null ? (float) $d->latitude : ($firstVillage?->latitude !== null ? (float) $firstVillage->latitude : null);
-                    $lng = $d->longitude !== null ? (float) $d->longitude : ($firstVillage?->longitude !== null ? (float) $firstVillage->longitude : null);
-                    if ($lat === null || $lng === null) {
-                        return null;
-                    }
-
-                    return [
-                        'id' => $d->id,
-                        'name' => $d->name,
-                        'capital_name' => $d->capital_name,
-                        'villages_count' => $d->villages->count(),
-                        'latitude' => $lat,
-                        'longitude' => $lng,
-                    ];
-                })
-                ->filter()
-                ->values()
-                ->all();
-        });
-
-        return response()->json([
-            'districts' => $districtSummaries,
-            'villages' => $villages,
-            'verified_reports' => $verifiedReports,
-            'evacuation_posts' => $evacuationPosts,
-            'coastal_tide' => $coastalTide,
-            'bwsk_pda' => $bwskHydrology,
-        ]);
+        return response()->json($payload);
     }
 
     /**

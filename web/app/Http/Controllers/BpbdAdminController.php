@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ManagesEvacuationPosts;
 use App\Jobs\SyncBmkgWeatherJob;
 use App\Models\AuditLog;
 use App\Models\District;
@@ -32,6 +33,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BpbdAdminController extends Controller
 {
+    use ManagesEvacuationPosts;
+
     public function __construct(private readonly MapCacheService $mapCache) {}
 
     public function dashboard(
@@ -477,6 +480,8 @@ class BpbdAdminController extends Controller
             'officer_id' => ['nullable', 'string', 'max:60', Rule::unique('users', 'officer_id')->ignore($user->id)],
         ]);
 
+        $previousRole = $user->role;
+        $previousVillageId = $user->village_id;
         $finalRole = $data['role'] ?? $user->role;
         if ((int) $user->id === (int) $request->user()->id && $finalRole !== User::ROLE_ADMIN_BPBD) {
             return back()->with('error', 'Anda tidak dapat menurunkan peran akun Anda sendiri.');
@@ -495,6 +500,12 @@ class BpbdAdminController extends Controller
             'village_id' => $villageId,
             'officer_id' => $officerId,
         ]);
+
+        $roleChanged = $previousRole !== $finalRole;
+        $villageChanged = ($previousVillageId !== null ? (int) $previousVillageId : null) !== ($villageId !== null ? (int) $villageId : null);
+        if ($roleChanged || $villageChanged) {
+            $user->revokeActiveSessions();
+        }
 
         AuditLog::record(
             $request->user()->id,
@@ -669,11 +680,11 @@ class BpbdAdminController extends Controller
             ->get();
 
         $verifiedReportMarkers = FloodReport::with(['village' => fn ($q) => $q->select(['id', 'district_id', 'name'])->with('district:id,name')])
-            ->where('status', FloodReport::STATUS_TERVERIFIKASI)
+            ->activeOnMap()
             ->latest('verified_at')
             ->get();
 
-        $rasterBounds = \App\Services\SpatialVillageService::rasterBounds();
+        $rasterBounds = SpatialVillageService::rasterBounds();
         $bwskHydrology = $bwsk->publicPayload();
         $liveYearsByVillage = $this->mapCache->getVerifiedFloodYearsByVillage();
         $historyEndYear = Village::floodHistoryEndYear();
@@ -799,59 +810,5 @@ class BpbdAdminController extends Controller
         if (! in_array($user->role, [User::ROLE_OPERATOR_DESA, User::ROLE_ADMIN_BPBD], true)) {
             abort(404);
         }
-    }
-
-    private function validatePosko(Request $request, bool $requireVillage = true, bool $isUpdate = false): array
-    {
-        $coordRules = SpatialVillageService::coordinateRules();
-        $nameRule = ['required', 'string', 'max:150'];
-
-        if ($isUpdate) {
-            array_unshift($nameRule, 'sometimes');
-            if (isset($coordRules['latitude']) && is_array($coordRules['latitude'])) {
-                array_unshift($coordRules['latitude'], 'sometimes');
-            }
-            if (isset($coordRules['longitude']) && is_array($coordRules['longitude'])) {
-                array_unshift($coordRules['longitude'], 'sometimes');
-            }
-        }
-
-        return $request->validate(array_merge([
-            'village_id' => [$requireVillage ? 'required' : 'nullable', 'exists:villages,id'],
-            'name' => $nameRule,
-            'address' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:40'],
-            'capacity' => ['required', 'integer', 'min:1'],
-            'occupancy' => ['required', 'integer', 'min:0', 'lte:capacity'],
-            'status' => ['required', 'in:aktif,penuh,nonaktif'],
-            'facilities' => ['nullable'],
-        ], $coordRules), [
-            'latitude.between' => 'Koordinat lintang posko harus berada di wilayah Kabupaten Sambas.',
-            'longitude.between' => 'Koordinat bujur posko harus berada di wilayah Kabupaten Sambas.',
-            'occupancy.lte' => 'Jumlah pengungsi terisi tidak boleh melebihi kapasitas posko.',
-        ]);
-    }
-
-    private function parseFacilities(mixed $raw): array
-    {
-        if (is_array($raw)) {
-            return array_values(array_filter(array_map(fn ($v) => trim((string) $v), $raw), fn ($v) => $v !== ''));
-        }
-
-        if (is_string($raw)) {
-            return array_values(array_filter(array_map('trim', explode(',', $raw)), fn ($v) => $v !== ''));
-        }
-
-        return [];
-    }
-
-    private function sanitizeCsvCell(?string $value): string
-    {
-        $str = (string) ($value ?? '');
-        if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
-            return "'" . $str;
-        }
-
-        return $str;
     }
 }
