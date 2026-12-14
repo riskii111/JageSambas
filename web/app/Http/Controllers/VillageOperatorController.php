@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\EvacuationPost;
 use App\Models\FloodReport;
+use App\Models\User;
 use App\Models\Village;
 use App\Models\WeatherObservation;
 use App\Notifications\FloodReportStatusChangedNotification;
@@ -17,6 +18,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -258,6 +260,16 @@ class VillageOperatorController extends Controller
         $floodReport->load('reporter');
         if ($floodReport->reporter && $previousStatus !== $newStatus) {
             $floodReport->reporter->notify(new FloodReportStatusChangedNotification($floodReport, $previousStatus, $newStatus));
+        }
+
+        if ($previousStatus !== $newStatus && $newStatus === FloodReport::STATUS_TERVERIFIKASI) {
+            $bpbdAdmins = User::where('role', User::ROLE_ADMIN_BPBD)
+                ->where('is_active', true)
+                ->get();
+
+            if ($bpbdAdmins->isNotEmpty()) {
+                Notification::send($bpbdAdmins, new FloodReportStatusChangedNotification($floodReport, $previousStatus, $newStatus));
+            }
         }
 
         FloodReport::flushPublicCaches($village->id);
