@@ -434,4 +434,165 @@ class FloodReportLifecycleTest extends TestCase
             ->assertSee('openPhotoLightbox')
             ->assertSee('download=1');
     }
+
+    public function test_warga_can_delete_own_report_and_operator_only_sees_own_village_reports(): void
+    {
+        Storage::fake('local');
+        config()->set('filesystems.reports_disk', 'local');
+        Storage::disk('local')->put('reports/delete-me.jpg', 'fake-jpeg-binary');
+
+        $otherVillage = Village::create([
+            'district_id' => $this->tebasKuala->district_id,
+            'code_adm4' => '61.01.04.2099',
+            'name' => 'Matang Labung',
+            'susceptibility_score' => 0.45,
+            'susceptibility_level' => 'sedang',
+            'latitude' => 1.24,
+            'longitude' => 109.19,
+        ]);
+
+        $ownReport = FloodReport::create([
+            'report_code' => 'JS-DEL-001',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.221,
+            'longitude' => 109.171,
+            'water_level' => 'selutut',
+            'description' => 'Salah pin lokasi, harus dihapus oleh pelapor.',
+            'photo_path' => 'reports/delete-me.jpg',
+            'status' => FloodReport::STATUS_MENUNGGU,
+        ]);
+
+        $otherVillageReport = FloodReport::create([
+            'report_code' => 'JS-OTHER-VILLAGE-99',
+            'user_id' => $this->warga->id,
+            'village_id' => $otherVillage->id,
+            'latitude' => 1.241,
+            'longitude' => 109.191,
+            'water_level' => 'sepinggang',
+            'description' => 'Laporan khusus Matang Labung.',
+            'status' => FloodReport::STATUS_MENUNGGU,
+        ]);
+
+        $archivedReport = FloodReport::create([
+            'report_code' => 'JS-ARCHIVED-01',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.222,
+            'longitude' => 109.172,
+            'water_level' => 'semata_kaki',
+            'description' => 'Laporan arsip selesai.',
+            'status' => FloodReport::STATUS_SELESAI,
+        ]);
+
+        // Operator Tebas Kuala hanya melihat laporan desanya sendiri (tidak melihat Matang Labung)
+        $this->actingAs($this->operatorTebas)
+            ->get('/desa/verifikasi')
+            ->assertOk()
+            ->assertSee('JS-DEL-001')
+            ->assertDontSee('JS-OTHER-VILLAGE-99');
+
+        $this->actingAs($this->operatorTebas)
+            ->get('/desa/dashboard')
+            ->assertOk()
+            ->assertSee('JS-DEL-001')
+            ->assertDontSee('JS-OTHER-VILLAGE-99')
+            ->assertSee('Number(r.village_id) === operatorVillageId', false);
+
+        // Warga lain tidak boleh menghapus laporan milik pelapor
+        $this->actingAs($this->otherWarga)
+            ->delete(route('warga.laporan.destroy', $ownReport))
+            ->assertForbidden();
+
+        // Laporan arsip (selesai) tidak boleh dihapus
+        $this->actingAs($this->warga)
+            ->delete(route('warga.laporan.destroy', $archivedReport))
+            ->assertForbidden();
+
+        // Halaman Laporan Saya memuat tombol Hapus Laporan
+        $this->actingAs($this->warga)
+            ->get('/laporan-saya')
+            ->assertOk()
+            ->assertSee('Hapus Laporan')
+            ->assertSee(route('warga.laporan.destroy', $ownReport), false);
+
+        // Pemilik laporan dapat menghapus laporannya beserta file foto & tercatat di audit log
+        $this->actingAs($this->warga)
+            ->delete(route('warga.laporan.destroy', $ownReport))
+            ->assertRedirect(route('warga.laporan-saya'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('flood_reports', ['id' => $ownReport->id]);
+        Storage::disk('local')->assertMissing('reports/delete-me.jpg');
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $this->warga->id,
+            'action' => 'delete_report',
+        ]);
+    }
+
+    public function test_warga_dusun_rtrw_saved_and_operator_pending_alerts_scoped_to_own_village(): void
+    {
+        Queue::fake();
+
+        $otherVillage = Village::create([
+            'district_id' => $this->tebasKuala->district_id,
+            'code_adm4' => '61.01.04.2098',
+            'name' => 'Bekut',
+            'susceptibility_score' => 0.40,
+            'susceptibility_level' => 'sedang',
+            'latitude' => 1.25,
+            'longitude' => 109.20,
+        ]);
+
+        // 1. Warga mengisi Dusun & RT/RW di /lapor
+        $this->actingAs($this->warga)
+            ->post('/lapor', [
+                'village_id' => $this->tebasKuala->id,
+                'dusun' => 'Dusun Mekar Jaya',
+                'rt_rw' => 'RT 03 / RW 02',
+                'latitude' => 1.221,
+                'longitude' => 109.171,
+                'water_level' => 'selutut',
+                'description' => 'Air sudah menggenangi jalan utama depan rumah warga.',
+            ])
+            ->assertRedirect(route('warga.laporan-saya'));
+
+        $report = FloodReport::latest('id')->firstOrFail();
+        $this->assertSame('Dusun Mekar Jaya', $report->ai_extracted_json['dusun'] ?? null);
+        $this->assertSame('RT 03 / RW 02', $report->ai_extracted_json['rt_rw'] ?? null);
+        $this->assertSame('citizen_input', $report->ai_extracted_json['dusun_source'] ?? null);
+
+        // Laporan desa lain tidak boleh muncul di pending-alerts operator Tebas Kuala
+        FloodReport::create([
+            'report_code' => 'JS-BEKUT-01',
+            'user_id' => $this->otherWarga->id,
+            'village_id' => $otherVillage->id,
+            'latitude' => 1.251,
+            'longitude' => 109.201,
+            'water_level' => 'sepinggang',
+            'description' => 'Genangan di Desa Bekut.',
+            'status' => FloodReport::STATUS_MENUNGGU,
+        ]);
+
+        // 2. Endpoint notifikasi masuk operator hanya menghitung laporan desanya sendiri
+        $this->actingAs($this->operatorTebas)
+            ->getJson(route('desa.pending-alerts'))
+            ->assertOk()
+            ->assertJsonPath('village_id', $this->tebasKuala->id)
+            ->assertJsonPath('pending_count', 1)
+            ->assertJsonPath('latest_pending.report_code', $report->report_code);
+
+        // 3. UI Operator memuat opsi notifikasi masuk & penjelasan status Terverifikasi vs Selesai
+        $this->actingAs($this->operatorTebas)
+            ->get('/desa/dashboard')
+            ->assertOk()
+            ->assertSee('btn-operator-alert-toggle')
+            ->assertSee('operator-pending-badge-icon');
+
+        $this->actingAs($this->operatorTebas)
+            ->get('/desa/verifikasi')
+            ->assertOk()
+            ->assertSee('btn-operator-alert-toggle')
+            ->assertSee('drawer-status-hint');
+    }
 }

@@ -266,9 +266,8 @@ class JageSambasRbacTest extends TestCase
             ->getContent();
 
         $this->assertStringContainsString('Desa Sebayan', $html);
-        $this->assertStringContainsString('Dekat perbatasan desa', $html);
         $this->assertStringContainsString('Batas resmi: BIG Skala 1:10.000 (Edisi 2026', $html);
-        $this->assertStringContainsString('Desa Tanjung Mekar', $html);
+        $this->assertStringNotContainsString('Dekat perbatasan desa', $html);
     }
 
     public function test_operator_desa_is_locked_to_own_village_and_blocked_from_bpbd(): void

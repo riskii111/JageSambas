@@ -81,11 +81,13 @@ Route::middleware(['auth', 'role:warga'])->group(function () {
     Route::get('/laporan-saya', [CitizenReportController::class, 'myReports'])->name('warga.laporan-saya');
     Route::get('/laporan-saya/{floodReport}/edit', [CitizenReportController::class, 'edit'])->name('warga.laporan.edit');
     Route::patch('/laporan-saya/{floodReport}', [CitizenReportController::class, 'update'])->name('warga.laporan.update');
+    Route::delete('/laporan-saya/{floodReport}', [CitizenReportController::class, 'destroy'])->name('warga.laporan.destroy');
 });
 
 // 3. Role Operator Desa (Terkunci 1 Desa)
 Route::prefix('desa')->name('desa.')->middleware(['auth', 'role:operator_desa'])->group(function () {
     Route::get('/dashboard', [VillageOperatorController::class, 'dashboard'])->name('dashboard');
+    Route::get('/api/pending-alerts', [VillageOperatorController::class, 'pendingAlerts'])->name('pending-alerts');
     Route::get('/verifikasi', [VillageOperatorController::class, 'verifikasiIndex'])->name('verifikasi');
     Route::patch('/verifikasi/{floodReport}', [VillageOperatorController::class, 'verifikasiUpdate'])->name('verifikasi.update');
     Route::get('/posko', [VillageOperatorController::class, 'poskoIndex'])->name('posko');

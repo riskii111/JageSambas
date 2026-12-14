@@ -109,7 +109,19 @@
             </div>
         </div>
 
-        @include('components.profile-badge')
+        <div class="flex items-center gap-2 shrink-0">
+            <button type="button"
+                    id="btn-operator-alert-toggle"
+                    onclick="toggleOperatorAlertPreference()"
+                    title="Aktifkan/matikan notifikasi pop-up & suara saat laporan baru masuk"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-[#35ACBE]/10 text-[#1A1D2E] text-[11px] font-bold transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-[#35ACBE]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
+                <span id="operator-alert-toggle-label" class="hidden sm:inline">Notifikasi Masuk: Aktif</span>
+            </button>
+            @include('components.profile-badge')
+        </div>
     </header>
 
     <!-- FILTER STATUS FULL-WIDTH -->
@@ -444,36 +456,39 @@
                         <label class="block text-xs font-extrabold text-[#1A1D2E]">Keputusan Verifikasi</label>
                         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                             <label class="cursor-pointer">
-                                <input type="radio" name="status" value="sedang_ditinjau" class="peer sr-only drawer-status-radio">
+                                <input type="radio" name="status" value="sedang_ditinjau" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
                                 <div class="px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-center text-xs font-bold text-slate-700 hover:bg-white hover:border-sky-300 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 peer-checked:shadow-sm transition-all">
                                     Ditinjau
                                 </div>
                             </label>
                             <label class="cursor-pointer">
-                                <input type="radio" name="status" value="memerlukan_perbaikan" class="peer sr-only drawer-status-radio">
+                                <input type="radio" name="status" value="memerlukan_perbaikan" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
                                 <div class="px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-center text-xs font-bold text-orange-700 hover:bg-white hover:border-orange-300 peer-checked:bg-orange-600 peer-checked:text-white peer-checked:border-orange-600 peer-checked:shadow-sm transition-all">
                                     Perbaikan
                                 </div>
                             </label>
                             <label class="cursor-pointer">
-                                <input type="radio" name="status" value="terverifikasi" class="peer sr-only drawer-status-radio">
+                                <input type="radio" name="status" value="terverifikasi" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
                                 <div class="px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-center text-xs font-bold text-emerald-700 hover:bg-white hover:border-emerald-400 peer-checked:bg-[#0F766E] peer-checked:text-white peer-checked:border-[#0F766E] peer-checked:shadow-sm transition-all">
                                     Terverifikasi
                                 </div>
                             </label>
                             <label class="cursor-pointer">
-                                <input type="radio" name="status" value="selesai" class="peer sr-only drawer-status-radio">
+                                <input type="radio" name="status" value="selesai" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
                                 <div class="px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-center text-xs font-bold text-slate-700 hover:bg-white hover:border-slate-400 peer-checked:bg-slate-700 peer-checked:text-white peer-checked:border-slate-700 peer-checked:shadow-sm transition-all">
                                     Selesai
                                 </div>
                             </label>
                             <label class="cursor-pointer col-span-2 sm:col-span-1">
-                                <input type="radio" name="status" value="ditolak" class="peer sr-only drawer-status-radio">
+                                <input type="radio" name="status" value="ditolak" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
                                 <div class="px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-center text-xs font-bold text-rose-700 hover:bg-white hover:border-rose-300 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 peer-checked:shadow-sm transition-all">
                                     Ditolak
                                 </div>
                             </label>
                         </div>
+                        <p id="drawer-status-hint" class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2 leading-relaxed">
+                            Pilih status keputusan untuk melihat efeknya pada peta publik &amp; arsip desa.
+                        </p>
                     </div>
 
                     <div class="space-y-1.5">
@@ -590,6 +605,7 @@
         document.querySelectorAll('.drawer-status-radio').forEach(function (radio) {
             radio.checked = radio.value === targetStatus;
         });
+        updateStatusHint(targetStatus);
 
         document.getElementById('drawer-ai-dampak').textContent = data.dampak_utama;
         document.getElementById('drawer-ai-catatan').textContent = data.catatan_ai;
@@ -628,6 +644,19 @@
         jageDrawerCloseTimer = setTimeout(function () {
             drawer.classList.add('hidden');
         }, 180);
+    }
+
+    function updateStatusHint(status) {
+        const hintEl = document.getElementById('drawer-status-hint');
+        if (!hintEl) return;
+        const map = {
+            sedang_ditinjau: 'Ditinjau: Laporan sedang diperiksa lapangan oleh operator desa dan belum tayang di peta publik.',
+            memerlukan_perbaikan: 'Perbaikan: Pelapor diminta melengkapi/memperbaiki data atau foto sebelum diverifikasi ulang.',
+            terverifikasi: 'Terverifikasi: Banjir valid & masih berlangsung — titik banjir langsung TAYANG AKTIF di peta publik sebagai peringatan warga.',
+            selesai: 'Selesai: Banjir sudah surut / penanganan tuntas — titik banjir ditarik dari peta aktif dan masuk arsip riwayat desa.',
+            ditolak: 'Ditolak: Laporan tidak valid, duplikat, atau bukan kejadian banjir — tidak ditayangkan ke peta publik.'
+        };
+        hintEl.textContent = map[status] || 'Pilih status keputusan untuk melihat efeknya pada peta publik & arsip desa.';
     }
 
     function copyReportCoords(text, btn) {

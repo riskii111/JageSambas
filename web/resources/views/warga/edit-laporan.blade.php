@@ -77,6 +77,37 @@
                 ])
             </div>
 
+            @php
+                $curDusun = $report->ai_extracted_json['dusun'] ?? '';
+                $curRtRw = $report->ai_extracted_json['rt_rw'] ?? '';
+                if (strtolower(trim((string) $curDusun)) === 'belum diketahui') {
+                    $curDusun = '';
+                }
+                if (strtolower(trim((string) $curRtRw)) === 'belum diketahui') {
+                    $curRtRw = '';
+                }
+            @endphp
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="dusun-edit-input" class="block text-xs font-bold text-[#151C4B] mb-1.5 flex items-center justify-between">
+                        <span>Dusun</span>
+                        <span class="text-[10px] text-[#5A7A9A] font-medium">Opsional</span>
+                    </label>
+                    <input id="dusun-edit-input" type="text" name="dusun" maxlength="120" value="{{ old('dusun', $curDusun) }}"
+                           placeholder="Contoh: Dusun Mekar Jaya"
+                           class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs text-[#151C4B] bg-[#EFF0F0]/60 focus:bg-white focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 outline-none">
+                </div>
+                <div>
+                    <label for="rtrw-edit-input" class="block text-xs font-bold text-[#151C4B] mb-1.5 flex items-center justify-between">
+                        <span>RT / RW</span>
+                        <span class="text-[10px] text-[#5A7A9A] font-medium">Opsional</span>
+                    </label>
+                    <input id="rtrw-edit-input" type="text" name="rt_rw" maxlength="40" value="{{ old('rt_rw', $curRtRw) }}"
+                           placeholder="Contoh: RT 02 / RW 01"
+                           class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs text-[#151C4B] bg-[#EFF0F0]/60 focus:bg-white focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 outline-none">
+                </div>
+            </div>
+
             <div class="bg-[#EFF0F0]/70 border border-[#5A7A9A]/25 rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-[#151C4B]">Koordinat Titik Kejadian (GPS)</span>

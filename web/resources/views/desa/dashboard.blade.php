@@ -41,7 +41,19 @@
             </div>
         </div>
 
-        @include('components.profile-badge')
+        <div class="flex items-center gap-2 shrink-0">
+            <button type="button"
+                    id="btn-operator-alert-toggle"
+                    onclick="toggleOperatorAlertPreference()"
+                    title="Aktifkan/matikan notifikasi pop-up & suara saat laporan baru masuk"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-[#35ACBE]/10 text-[#1A1D2E] text-[11px] font-bold transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-[#35ACBE]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
+                <span id="operator-alert-toggle-label" class="hidden sm:inline">Notifikasi Masuk: Aktif</span>
+            </button>
+            @include('components.profile-badge')
+        </div>
     </header>
 
     <!-- 2. 4 KARTU KPI RINGKAS SEJAJAR (KLIKABLE LANGSUNG KE ANTREAN / POSKO) -->
@@ -105,8 +117,10 @@
         </a>
     </div>
 
-    <!-- 3. PETA PANTAUAN DESA FULL-WIDTH (HEADER & TOOLBAR RAPI 2 LAPIS) -->
-    <section class="bg-white border border-slate-200/90 rounded-2xl p-4 md:p-5 shadow-2xs space-y-3 w-full">
+    <!-- 3. PETA PANTAUAN DESA (3/4 KIRI) + RAMALAN CUACA REAL-TIME DESA (1/4 KANAN) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch w-full">
+        <!-- Kiri (3/4): Peta Spasial Pantauan Desa -->
+        <div class="lg:col-span-8 xl:col-span-9 bg-white border border-slate-200/90 rounded-2xl p-4 md:p-5 shadow-2xs flex flex-col justify-between gap-3 w-full">
         <!-- Baris Judul Peta + Koordinat + Peta Publik -->
         <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -209,8 +223,8 @@
             </div>
         </div>
 
-        <!-- Kontainer Peta Responsif -->
-        <div class="relative w-full h-[46dvh] min-h-[320px] md:h-[420px] rounded-2xl overflow-hidden border border-slate-200/90 shadow-inner bg-slate-50">
+        <!-- Kontainer Peta Responsif (3/4 Lebar Desktop) -->
+        <div class="relative w-full h-[46dvh] min-h-[320px] md:h-[400px] lg:flex-1 lg:min-h-[380px] rounded-2xl overflow-hidden border border-slate-200/90 shadow-inner bg-slate-50">
             <div id="desa-map" class="w-full h-full"></div>
             <!-- Tombol GPS Lokasi Saya (Real-Time) -->
             <div class="absolute top-3 right-3 z-10 flex flex-col items-end pointer-events-auto">
@@ -243,7 +257,7 @@
                     <span>Fokus Wilayah: Desa {{ $village->name }} (Kec. {{ $village->district?->name ?? 'Sambas' }})</span>
                 </span>
                 <span id="desa-legend-note" class="text-[10px] font-normal text-slate-500">
-                    Geser atau zoom keluar untuk melihat pantauan banjir &amp; posko kecamatan sekitar.
+                    Banjir terverifikasi &amp; antrean difokuskan khusus wilayah Desa {{ $village->name }}.
                 </span>
             </div>
             <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
@@ -281,6 +295,222 @@
                 </span>
             </div>
         </div>
+        </div>
+
+        <!-- Kanan (1/4): Panel Ramalan Cuaca Real-Time BMKG + Profil Kerawanan Desa -->
+        @php
+            $lw = $village->latestWeather;
+            $isLiveWeather = ! empty($realtimeForecast['is_live']);
+            $isWeatherStale = ! $isLiveWeather && ! empty($weatherMeta['is_stale']);
+            $forecastWib = $weatherMeta['forecast_time_wib'] ?? null;
+            $fetchedWib = $weatherMeta['fetched_at_wib'] ?? null;
+            $nowcastStatus = $kalbarNowcast['status'] ?? 'kondusif';
+            $displayWeatherText = \App\Services\BmkgWeatherService::friendlyConditionLabel($lw->weather_condition ?? null);
+            $tempC = $lw && $lw->temperature_c !== null ? round((float) $lw->temperature_c) : null;
+            $humPct = $lw && $lw->humidity_pct !== null ? (int) $lw->humidity_pct : null;
+            $todaySlots = $realtimeForecast['today_slots'] ?? [];
+            $desaRiskLevel = strtolower((string) ($village->susceptibility_level ?? 'rendah'));
+            $desaRiskBadge = match ($desaRiskLevel) {
+                'tinggi' => 'bg-red-50 text-red-700 border-red-200',
+                'sedang' => 'bg-amber-50 text-amber-800 border-amber-200',
+                default => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            };
+            $desaHist = $village->combinedFloodHistory();
+            $desaHistCount = (int) ($desaHist['count'] ?? 0);
+            $desaHistYears = is_array($desaHist['years'] ?? null) ? $desaHist['years'] : [];
+            $desaOfficialStatus = strtolower((string) ($village->official_alert_status ?? 'normal'));
+            $desaOfficialBadge = match ($desaOfficialStatus) {
+                'awas' => 'bg-red-50 text-red-700 border-red-200',
+                'siaga' => 'bg-orange-50 text-orange-700 border-orange-200',
+                'waspada' => 'bg-amber-50 text-amber-800 border-amber-200',
+                default => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            };
+        @endphp
+        <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-3">
+            <!-- Kartu Cuaca Real-Time & Profil Risiko Desa (BMKG) -->
+            <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs flex-1 flex flex-col justify-between gap-2.5">
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="w-2 h-2 rounded-full bg-[#35ACBE] shrink-0"></span>
+                            <h2 class="text-xs font-extrabold text-[#1A1D2E] truncate">Ramalan Cuaca Real-Time</h2>
+                        </div>
+                        @if($isLiveWeather)
+                            <span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span>Live BMKG</span>
+                            </span>
+                        @else
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 {{ $isWeatherStale ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-50 text-slate-700 border-slate-200' }}">
+                                {{ $isWeatherStale ? 'Arsip Lokal' : 'BMKG' }}
+                            </span>
+                        @endif
+                    </div>
+
+                    <div class="rounded-xl bg-slate-50/90 border border-slate-200/80 p-3 space-y-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-semibold text-slate-500 block truncate">Desa {{ $village->name }}</span>
+                                <p class="text-sm font-extrabold text-[#1A1D2E] mt-0.5 leading-snug">
+                                    @if($lw)
+                                        {{ $displayWeatherText }}
+                                    @else
+                                        Data cuaca belum tersedia
+                                    @endif
+                                </p>
+                            </div>
+                            @if($tempC !== null)
+                                <span class="text-xl font-black text-[#1A1D2E] leading-none shrink-0">{{ $tempC }}°C</span>
+                            @endif
+                        </div>
+                        @if($lw)
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] font-semibold text-slate-600">
+                                <span>Hujan: <strong class="text-[#1A1D2E]">{{ number_format((float) $lw->rainfall_mm, 1) }} mm</strong></span>
+                                @if($humPct !== null)
+                                    <span>Kelembapan: <strong class="text-[#1A1D2E]">{{ $humPct }}%</strong></span>
+                                @endif
+                            </div>
+                        @endif
+                        @if($fetchedWib || $forecastWib)
+                            <p class="text-[10px] text-slate-400">
+                                {{ $fetchedWib ? 'Diperbarui ' . $fetchedWib : 'Slot ' . $forecastWib }}
+                            </p>
+                        @endif
+                    </div>
+
+                    @if(!empty($todaySlots))
+                        <div class="space-y-1.5">
+                            <span class="text-[10px] font-bold text-slate-500 block px-0.5">Prakiraan Hari Ini (Per 3 Jam)</span>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                @foreach($todaySlots as $slot)
+                                    <div class="rounded-xl px-2 py-1.5 border text-center {{ !empty($slot['is_current']) ? 'bg-[#35ACBE]/10 border-[#35ACBE]/40' : 'bg-slate-50/80 border-slate-200/70' }}">
+                                        <span class="block text-[10.5px] font-extrabold {{ !empty($slot['is_current']) ? 'text-[#0F766E]' : 'text-[#1A1D2E]' }}">
+                                            {{ $slot['time_wib'] }}
+                                        </span>
+                                        <span class="block text-[10px] font-semibold text-slate-700 truncate mt-0.5" title="{{ $slot['friendly_condition'] }}">
+                                            {{ $slot['friendly_condition'] }}
+                                        </span>
+                                        <span class="block text-[9.5px] text-slate-500 font-medium">
+                                            {{ $slot['temperature_c'] !== null ? round((float) $slot['temperature_c']) . '°' : '-' }} · {{ number_format((float) $slot['rainfall_mm'], 1) }}mm
+                                        </span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    @if($village->is_coastal && !empty($coastalTide))
+                        @php
+                            $tideBadgeCls = match($coastalTide['status_code'] ?? 'normal') {
+                                'tinggi' => 'bg-red-50 text-red-700 border-red-200',
+                                'menengah' => 'bg-sky-50 text-sky-700 border-sky-200',
+                                default => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                            };
+                        @endphp
+                        <div class="rounded-xl bg-slate-50/90 border border-slate-200/80 p-2.5 space-y-1">
+                            <div class="flex items-center justify-between gap-1.5 text-[10px]">
+                                <span class="font-bold text-[#1A1D2E] truncate">Pasang Surut · Ina-Tide BIG ({{ $coastalTide['station_code'] }})</span>
+                                <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold border shrink-0 {{ $tideBadgeCls }}">
+                                    {{ $coastalTide['status_label'] }}
+                                </span>
+                            </div>
+                            <p class="text-[10.5px] text-slate-600">
+                                Air: <strong class="text-[#1A1D2E]">{{ number_format((float) $coastalTide['current_height_m'], 2, ',', '.') }} m</strong>
+                                @if(!empty($coastalTide['peak_high']['time_wib']))
+                                    · Puncak {{ $coastalTide['peak_high']['time_wib'] }}
+                                @endif
+                            </p>
+                        </div>
+                    @else
+                        <p class="text-[10.5px] text-slate-500 px-0.5 leading-snug">
+                            {{ $village->is_coastal ? 'Wilayah pesisir — pantau pasang surut laut saat hujan lebat.' : 'Wilayah pedalaman — tidak terdampak pasang surut laut langsung.' }}
+                        </p>
+                    @endif
+
+                    <!-- Ringkasan Kerawanan Spasial Desa Tugas -->
+                    <div class="rounded-xl bg-slate-50/90 border border-slate-200/80 p-2.5 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10.5px] font-bold text-slate-600">Kerawanan Spasial (ML)</span>
+                            <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border uppercase {{ $desaRiskBadge }}">
+                                {{ $village->susceptibility_level ?? 'Rendah' }}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+                            <div>
+                                <span class="text-slate-400 block">Skor ML · Zona Merah</span>
+                                <span class="font-extrabold text-[#1A1D2E]">
+                                    {{ $village->susceptibility_score !== null ? number_format((float) $village->susceptibility_score, 3) : '-' }}
+                                    ({{ $village->high_risk_area_pct !== null ? number_format((float) $village->high_risk_area_pct, 1) . '%' : '-' }})
+                                </span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block">Elevasi · Sungai</span>
+                                <span class="font-extrabold text-[#1A1D2E]">
+                                    {{ $village->elevasi_m !== null ? number_format((float) $village->elevasi_m, 1) . ' m' : '-' }}
+                                    · {{ $village->jarak_sungai_m !== null ? number_format((float) $village->jarak_sungai_m, 0) . ' m' : '-' }}
+                                </span>
+                            </div>
+                        </div>
+                        @if($village->krb_bahaya_kelas)
+                            <p class="text-[9.5px] text-slate-500 pt-1 border-t border-slate-200/70">
+                                KRB BPBD: <strong class="text-[#1A1D2E] uppercase">Bahaya {{ $village->krb_bahaya_kelas }} · Risiko {{ $village->krb_risiko_kelas ?? '-' }}</strong>
+                            </p>
+                        @endif
+                    </div>
+
+                    <!-- Riwayat Banjir & Status Resmi BPBD Desa -->
+                    <div class="rounded-xl bg-slate-50/90 border border-slate-200/80 p-2.5 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10.5px] font-bold text-slate-600">Status Resmi BPBD</span>
+                            <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border uppercase {{ $desaOfficialBadge }}">
+                                {{ $village->official_alert_status ?? 'NORMAL' }}
+                            </span>
+                        </div>
+                        <div class="pt-1 border-t border-slate-200/70 space-y-0.5">
+                            <div class="flex items-center justify-between gap-1.5 text-[10px]">
+                                <span class="font-bold text-slate-600">Riwayat Banjir (2017–Kini)</span>
+                                <span class="font-extrabold text-[#1A1D2E]">
+                                    {{ $desaHistCount > 0 ? $desaHistCount . ' Tahun' : 'Belum tercatat' }}
+                                </span>
+                            </div>
+                            <p class="text-[9.5px] text-slate-500 leading-snug">
+                                @if($desaHistCount > 0)
+                                    Tahun terdampak: <strong class="text-[#1A1D2E]">{{ implode(', ', $desaHistYears) }}</strong>
+                                @else
+                                    Belum tercatat pada arsip BPBD 2017–2025 maupun kejadian terverifikasi.
+                                @endif
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Peringatan Dini & Citra Satelit BMKG (Langsung Terlihat) -->
+                <div class="pt-2.5 border-t border-slate-100 space-y-2">
+                    <div class="flex items-center justify-between gap-2 text-[10.5px]">
+                        <span class="text-slate-500 font-bold">Peringatan Dini Kalbar</span>
+                        <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border shrink-0 {{ $nowcastStatus === 'peringatan' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200' }}">
+                            {{ $nowcastStatus === 'peringatan' ? 'Peringatan Dini' : ($nowcastStatus === 'offline' ? 'Rujuk BMKG' : 'Kondusif') }}
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-[10.5px]">
+                        <a href="https://stamet-singkawang.bmkg.go.id/#prakiraan-cuaca"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="w-full min-h-[40px] px-2.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold shadow-xs hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 transition-all inline-flex items-center justify-center gap-1 text-center leading-tight">
+                            <span>Stamet BMKG</span>
+                            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                            </svg>
+                        </a>
+                        <button type="button"
+                                onclick="openDesaHimawariModal()"
+                                class="w-full min-h-[40px] px-2.5 py-2 rounded-xl bg-[#1A1D2E] hover:bg-[#35ACBE] text-white font-bold shadow-xs hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 transition-all cursor-pointer inline-flex items-center justify-center gap-1 text-center leading-tight">
+                            <span>Satelit Himawari</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
     </section>
 
     <!-- 4. LAPORAN WARGA TERBARU (LANGSUNG DI BAWAH PETA UNTUK TINDAK CEPAT) -->
@@ -458,6 +688,71 @@
                 <span class="font-bold text-[#1A1D2E]">4 Kategori Kedalaman</span>
             </div>
         </section>
+    </div>
+
+    <!-- Modal Citra Satelit Awan Himawari-9 BMKG (Operator Desa) -->
+    <div id="desa-himawari-modal"
+         class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3 sm:p-5"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="desa-himawari-modal-title"
+         onclick="if (event.target === this) closeDesaHimawariModal()">
+        <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-slate-100 bg-slate-50">
+                <div class="min-w-0">
+                    <h3 id="desa-himawari-modal-title" class="text-sm font-extrabold text-[#1A1D2E] truncate">
+                        Citra Satelit Awan Himawari-9 · Kalbar
+                    </h3>
+                    <p class="text-[11px] text-slate-500 truncate">Sumber resmi BMKG (inderaja.bmkg.go.id)</p>
+                </div>
+                <button type="button"
+                        onclick="closeDesaHimawariModal()"
+                        class="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-[#1A1D2E] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                        aria-label="Tutup citra satelit">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-4 sm:p-5 space-y-3 overflow-y-auto">
+                <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 flex items-center justify-center min-h-[260px]">
+                    <img id="desa-himawari-modal-img"
+                         src="https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_EH_Kalbar.png"
+                         alt="Citra Satelit Awan Himawari-9 Kalimantan Barat (BMKG)"
+                         loading="lazy"
+                         onload="document.getElementById('desa-himawari-modal-error')?.classList.add('hidden')"
+                         onerror="document.getElementById('desa-himawari-modal-error')?.classList.remove('hidden')"
+                         class="w-full max-h-[60vh] object-contain">
+                    <div id="desa-himawari-modal-error" class="hidden absolute inset-0 bg-slate-950/90 text-slate-200 p-6 flex flex-col items-center justify-center text-center gap-2">
+                        <p class="text-xs font-bold">Citra satelit BMKG sedang tidak dapat dimuat.</p>
+                        <p class="text-[11px] text-slate-400">Silakan muat ulang atau buka langsung melalui tautan BMKG di bawah.</p>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">
+                    Warna <strong class="text-orange-600">oranye hingga merah</strong> menandakan puncak awan konvektif tebal yang berpotensi memicu hujan sedang–lebat di wilayah Kalimantan Barat &amp; Kabupaten Sambas.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-t border-slate-100 bg-slate-50">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button"
+                            onclick="refreshDesaHimawariModal()"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[#1A1D2E] text-xs font-bold transition-colors cursor-pointer">
+                        <span>Muat Ulang</span>
+                    </button>
+                    <a href="https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_EH_Kalbar.png"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold transition-colors">
+                        <span>Buka Sumber BMKG ↗</span>
+                    </a>
+                </div>
+                <button type="button"
+                        onclick="closeDesaHimawariModal()"
+                        class="px-4 py-1.5 rounded-xl bg-[#1A1D2E] hover:bg-[#35ACBE] text-white text-xs font-bold transition-colors cursor-pointer">
+                    Tutup
+                </button>
+            </div>
+        </div>
     </div>
 
 </div>
@@ -1030,8 +1325,9 @@
                     map.moveLayer('desa-village-points-circle');
                 }
 
-                // Marker Banjir Terverifikasi (#9333EA) se-Kabupaten Sambas
-                const verifiedReports = data.verified_reports || [];
+                // Marker Banjir Terverifikasi (#9333EA) khusus wilayah desa tugas operator
+                const operatorVillageId = Number({{ (int) $village->id }});
+                const verifiedReports = (data.verified_reports || []).filter(r => Number(r.village_id) === operatorVillageId);
                 const floodCntEl = document.getElementById('desa-legend-flood-count');
                 if (floodCntEl) floodCntEl.textContent = String(verifiedReports.length);
                 verifiedReports.forEach(r => {
@@ -1208,6 +1504,34 @@
                 }
             }
         });
+    });
+
+    const DESA_HIMAWARI_URL = 'https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_EH_Kalbar.png';
+    function openDesaHimawariModal() {
+        const modal = document.getElementById('desa-himawari-modal');
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeDesaHimawariModal() {
+        const modal = document.getElementById('desa-himawari-modal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+    }
+    function refreshDesaHimawariModal() {
+        const img = document.getElementById('desa-himawari-modal-img');
+        const err = document.getElementById('desa-himawari-modal-error');
+        if (err) err.classList.add('hidden');
+        if (img) img.src = `${DESA_HIMAWARI_URL}?t=${Date.now()}`;
+    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            const modal = document.getElementById('desa-himawari-modal');
+            if (modal && !modal.classList.contains('hidden')) closeDesaHimawariModal();
+        }
     });
 </script>
 @endpush

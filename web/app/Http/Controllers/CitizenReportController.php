@@ -53,6 +53,8 @@ class CitizenReportController extends Controller
     {
         $data = $request->validate(array_merge([
             'village_id' => ['required', 'exists:villages,id'],
+            'dusun' => ['nullable', 'string', 'max:120'],
+            'rt_rw' => ['nullable', 'string', 'max:40'],
             'water_level' => ['required', 'in:' . implode(',', array_keys(FloodReport::waterLevelLabels()))],
             'description' => ['required', 'string', 'min:8', 'max:1500'],
             'photo' => ['nullable', 'image', 'max:4096'],
@@ -88,6 +90,16 @@ class CitizenReportController extends Controller
             : null;
 
         $deterministicExtraction = $this->extractor->extractDeterministic($data['description'], $data['water_level']);
+        $inputDusun = trim((string) ($data['dusun'] ?? ''));
+        $inputRtRw = trim((string) ($data['rt_rw'] ?? ''));
+        if ($inputDusun !== '') {
+            $deterministicExtraction['dusun'] = $inputDusun;
+            $deterministicExtraction['dusun_source'] = 'citizen_input';
+        }
+        if ($inputRtRw !== '') {
+            $deterministicExtraction['rt_rw'] = $inputRtRw;
+            $deterministicExtraction['rt_rw_source'] = 'citizen_input';
+        }
 
         $report = DB::transaction(function () use ($request, $selectedVillage, $lat, $lng, $data, $photoPath, $deterministicExtraction) {
             // Deteksi awal potensi duplikat (~250m & 3 jam terakhir di desa yang sama)
@@ -181,6 +193,8 @@ class CitizenReportController extends Controller
 
         $data = $request->validate(array_merge([
             'village_id' => ['required', 'exists:villages,id'],
+            'dusun' => ['nullable', 'string', 'max:120'],
+            'rt_rw' => ['nullable', 'string', 'max:40'],
             'water_level' => ['required', 'in:' . implode(',', array_keys(FloodReport::waterLevelLabels()))],
             'description' => ['required', 'string', 'min:8', 'max:1500'],
             'photo' => ['nullable', 'image', 'max:4096'],
@@ -222,6 +236,16 @@ class CitizenReportController extends Controller
         }
 
         $deterministicExtraction = $this->extractor->extractDeterministic($data['description'], $data['water_level']);
+        $inputDusun = trim((string) ($data['dusun'] ?? ''));
+        $inputRtRw = trim((string) ($data['rt_rw'] ?? ''));
+        if ($inputDusun !== '') {
+            $deterministicExtraction['dusun'] = $inputDusun;
+            $deterministicExtraction['dusun_source'] = 'citizen_input';
+        }
+        if ($inputRtRw !== '') {
+            $deterministicExtraction['rt_rw'] = $inputRtRw;
+            $deterministicExtraction['rt_rw_source'] = 'citizen_input';
+        }
         if (! empty($floodReport->verifier_note)) {
             $deterministicExtraction['previous_verifier_note'] = $floodReport->verifier_note;
         }
@@ -265,6 +289,54 @@ class CitizenReportController extends Controller
         return redirect()
             ->route('warga.laporan-saya')
             ->with('success', "Revisi laporan {$floodReport->report_code} berhasil dikirim dan menunggu verifikasi ulang.");
+    }
+
+    /**
+     * Hapus laporan milik warga sendiri (misalnya salah input lokasi atau data).
+     */
+    public function destroy(Request $request, FloodReport $floodReport): RedirectResponse
+    {
+        Gate::forUser($request->user())->authorize('delete', $floodReport);
+
+        $reportId = (int) $floodReport->id;
+        $reportCode = (string) $floodReport->report_code;
+        $villageId = (int) $floodReport->village_id;
+        $previousStatus = (string) $floodReport->status;
+        $photoPath = $floodReport->photo_path;
+
+        DB::transaction(function () use ($request, $floodReport, $reportId, $reportCode, $villageId, $previousStatus): void {
+            $floodReport->delete();
+
+            // Bersihkan notifikasi terkait laporan yang sudah dihapus agar operator tidak membuka tautan kosong
+            DB::table('notifications')
+                ->where('data', 'like', '%"report_code":"' . $reportCode . '"%')
+                ->delete();
+
+            AuditLog::record(
+                $request->user()->id,
+                'delete_report',
+                "Menghapus laporan banjir {$reportCode}",
+                null,
+                [
+                    'report_id' => $reportId,
+                    'report_code' => $reportCode,
+                    'village_id' => $villageId,
+                    'previous_status' => $previousStatus,
+                ]
+            );
+        });
+
+        $disk = config('filesystems.reports_disk', 'local');
+        if ($photoPath && Storage::disk($disk)->exists($photoPath)) {
+            Storage::disk($disk)->delete($photoPath);
+        }
+
+        $this->mapCache->flushPublicMapCache();
+        FloodReport::flushPublicCaches($villageId);
+
+        return redirect()
+            ->route('warga.laporan-saya')
+            ->with('success', "Laporan {$reportCode} berhasil dihapus.");
     }
 
     /**

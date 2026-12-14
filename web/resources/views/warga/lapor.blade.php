@@ -33,7 +33,7 @@
 @endpush
 
 @section('content')
-<div class="space-y-4 w-full">
+<div class="space-y-4 w-full pb-16">
 
     <!-- 1. TOP HEADER BAR: SEJAJAR DENGAN PUNCAK SIDEBAR -->
     <header class="bg-white border border-[#5A7A9A]/25 rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
@@ -54,8 +54,8 @@
         @include('components.profile-badge')
     </header>
 
-    <!-- 2. LAYOUT GRID 2 KOLOM (Desktop lg:grid-cols-12, gap-6) -->
-    <form method="POST" action="{{ route('warga.lapor.store') }}" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- 2. LAYOUT GRID 2 KOLOM SEJAJAR PENUH (Desktop lg:grid-cols-12, items-stretch tanpa celah bawah) -->
+    <form method="POST" action="{{ route('warga.lapor.store') }}" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         @csrf
 
         <!-- ========================================== -->
@@ -79,6 +79,36 @@
                     'onSelect' => 'onLaporVillageSelected',
                     'placeholder' => 'Cari nama desa di Kabupaten Sambas...',
                 ])
+            </div>
+
+            <!-- Dusun & RT/RW (Opsional, Mempermudah Operator Desa Menemukan Lokasi) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="dusun-input" class="block text-xs font-bold text-[#151C4B] mb-1.5 flex items-center justify-between">
+                        <span>Dusun</span>
+                        <span class="text-[10px] text-[#5A7A9A] font-medium">Opsional</span>
+                    </label>
+                    <input id="dusun-input"
+                           type="text"
+                           name="dusun"
+                           maxlength="120"
+                           value="{{ old('dusun') }}"
+                           placeholder="Contoh: Dusun Mekar Jaya"
+                           class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs text-[#151C4B] bg-[#EFF0F0]/60 focus:bg-white hover:border-[#69BFEF] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 transition-all outline-none">
+                </div>
+                <div>
+                    <label for="rtrw-input" class="block text-xs font-bold text-[#151C4B] mb-1.5 flex items-center justify-between">
+                        <span>RT / RW</span>
+                        <span class="text-[10px] text-[#5A7A9A] font-medium">Opsional</span>
+                    </label>
+                    <input id="rtrw-input"
+                           type="text"
+                           name="rt_rw"
+                           maxlength="40"
+                           value="{{ old('rt_rw') }}"
+                           placeholder="Contoh: RT 02 / RW 01"
+                           class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs text-[#151C4B] bg-[#EFF0F0]/60 focus:bg-white hover:border-[#69BFEF] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 transition-all outline-none">
+                </div>
             </div>
 
             <!-- Blok Lokasi Ringkas: Input Koordinat GPS & Tombol Otomatis -->
@@ -246,12 +276,11 @@
         </div>
 
         <!-- ============================================== -->
-        <!-- KOLOM KANAN (lg:col-span-5): PANEL PENDAMPING  -->
+        <!-- KOLOM KANAN (lg:col-span-5): PETA PRATINJAU SEJAJAR FORM -->
         <!-- ============================================== -->
-        <div id="desktop-map-slot" class="lg:col-span-5 space-y-4 lg:sticky lg:top-4">
-            
-            <!-- Kartu 1: Pratinjau Titik Koordinat -->
-            <div id="card-pratinjau-map" class="bg-white border border-[#5A7A9A]/25 rounded-3xl p-4 shadow-sm space-y-3">
+        <div id="desktop-map-slot" class="lg:col-span-5 flex flex-col">
+            <!-- Kartu 1: Pratinjau Titik Koordinat (Tinggi Sejajar Penuh dengan Form Kiri) -->
+            <div id="card-pratinjau-map" class="bg-white border border-[#5A7A9A]/25 rounded-3xl p-4 sm:p-5 shadow-sm flex-1 flex flex-col justify-between gap-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                         <div class="w-8 h-8 rounded-xl bg-[#151C4B] text-[#69BFEF] flex items-center justify-center shrink-0">
@@ -297,8 +326,8 @@
                     </button>
                 </div>
 
-                <!-- Kotak Peta Mini (Bersih Tanpa Overlay Teks di Dalam Peta) -->
-                <div class="rounded-2xl overflow-hidden border border-[#5A7A9A]/25 shadow-inner relative h-[260px]">
+                <!-- Kotak Peta (Otomatis Mengisi Tinggi Sejajar Form di Desktop) -->
+                <div class="rounded-2xl overflow-hidden border border-[#5A7A9A]/25 shadow-inner relative h-[280px] lg:h-auto lg:flex-1 lg:min-h-[380px]">
                     <div id="mini-map" class="w-full h-full"></div>
                 </div>
 
@@ -309,19 +338,19 @@
                 </div>
 
                 <!-- Aksi Cek Lokasi Terpilih (Google Maps & 360° + Rute Google Maps) -->
-                <div class="flex flex-wrap items-center gap-1.5">
+                <div class="grid grid-cols-2 gap-2">
                     <a id="lapor-place-link"
                        href="https://www.google.com/maps/search/?api=1&query={{ old('latitude', $defaultLatStr) }},{{ old('longitude', $defaultLngStr) }}"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="flex-1 text-center px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold transition-colors">
+                       class="w-full text-center px-2.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold transition-all shadow-xs hover:shadow-md">
                         📍 Cek Lokasi &amp; 360° ↗
                     </a>
                     <a id="lapor-gmaps-link"
                        href="https://www.google.com/maps/dir/?api=1&destination={{ old('latitude', $defaultLatStr) }},{{ old('longitude', $defaultLngStr) }}&travelmode=driving"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors">
+                       class="w-full text-center px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-all shadow-xs hover:shadow-md">
                         🗺️ Rute Google Maps ↗
                     </a>
                 </div>
@@ -365,78 +394,80 @@
                     &middot; Batas Desa: BIG Skala 1:10.000 (Edisi 2026)
                 </p>
             </div>
+        </div>
+    </form>
 
-            <!-- Kartu 2: Alur Verifikasi & Panduan Singkat -->
-            <div class="bg-white border border-[#5A7A9A]/25 rounded-3xl p-5 shadow-sm space-y-3.5">
-                <div class="flex items-center gap-2.5 pb-2.5 border-b border-[#5A7A9A]/20">
-                    <div class="w-8 h-8 rounded-xl bg-[#151C4B] text-[#69BFEF] flex items-center justify-center shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 class="text-xs font-extrabold text-[#151C4B]">Alur Verifikasi Laporan</h3>
-                        <p class="text-[10px] text-[#5A7A9A]">3 Tahap Validasi Siaga Bencana</p>
-                    </div>
+    <!-- 3. ALUR VERIFIKASI & PANDUAN SINGKAT FOTO (FULL-WIDTH HORIZONTAL RAPI TANPA SPACE KOSONG) -->
+    <section class="bg-white border border-[#5A7A9A]/25 rounded-3xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#5A7A9A]/15">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-[#151C4B] text-[#69BFEF] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
+                    </svg>
                 </div>
-
-                <!-- 3 Tahap Status Laporan -->
-                <div class="space-y-2.5 text-xs">
-                    <div class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-[#EFF0F0]/70 border border-[#5A7A9A]/20">
-                        <div class="w-6 h-6 rounded-full bg-[#151C4B] text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                            1
-                        </div>
-                        <div>
-                            <h4 class="font-extrabold text-[#151C4B]">Laporan Dikirim</h4>
-                            <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
-                                Laporan tersimpan di database sistem dengan status <strong>Menunggu</strong> verifikasi.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-[#69BFEF]/10 border border-[#69BFEF]/35">
-                        <div class="w-6 h-6 rounded-full bg-[#5A7A9A] text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                            2
-                        </div>
-                        <div>
-                            <h4 class="font-extrabold text-[#151C4B]">Pemeriksaan Operator Desa</h4>
-                            <p class="text-[11px] text-[#5A7A9A] mt-0.5 leading-relaxed">
-                                Perangkat desa setempat mengecek kebenaran data dan foto lapangan untuk mencegah laporan palsu.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/70">
-                        <div class="w-6 h-6 rounded-full bg-emerald-600 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                            3
-                        </div>
-                        <div>
-                            <h4 class="font-extrabold text-emerald-900">Tayang di Peta Publik</h4>
-                            <p class="text-[11px] text-emerald-800 mt-0.5 leading-relaxed">
-                                Titik banjir diverifikasi dan langsung tampil di peta kewaspadaan kabupaten &amp; diteruskan ke BPBD.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Tips Foto Lapangan yang Jelas -->
-                <div class="p-3.5 rounded-2xl bg-[#151C4B]/[0.04] border border-[#5A7A9A]/25 space-y-1.5 text-xs text-[#151C4B]">
-                    <h4 class="font-extrabold text-[#151C4B] flex items-center gap-1.5">
-                        <svg class="w-4 h-4 text-[#5A7A9A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                            <circle cx="12" cy="13" r="3"/>
-                        </svg>
-                        <span>Panduan Singkat Foto Lapangan</span>
-                    </h4>
-                    <ul class="text-[11px] text-[#5A7A9A] space-y-1 list-disc pl-4 leading-relaxed font-medium">
-                        <li>Sertakan patokan tinggi air (misal: pagar rumah, tiang listrik, atau ban kendaraan).</li>
-                        <li>Hindari memotret melawan cahaya matahari langsung atau tanpa senter di malam hari.</li>
-                        <li><strong class="text-[#151C4B]">Utamakan keselamatan</strong>, jangan membahayakan diri di arus banjir deras.</li>
-                    </ul>
+                <div>
+                    <h3 class="text-xs sm:text-sm font-extrabold text-[#151C4B]">Alur Verifikasi Laporan &amp; Panduan Foto Lapangan</h3>
+                    <p class="text-[10.5px] text-[#5A7A9A]">3 Tahap Validasi Siaga Bencana sebelum informasi ditayangkan ke peta publik</p>
                 </div>
             </div>
         </div>
-    </form>
+
+        <!-- 3 Tahap Status Laporan Sejajar Horizontal -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-[#EFF0F0]/70 border border-[#5A7A9A]/20">
+                <div class="w-6 h-6 rounded-full bg-[#151C4B] text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                    1
+                </div>
+                <div>
+                    <h4 class="font-extrabold text-[#151C4B]">Laporan Dikirim</h4>
+                    <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                        Laporan tersimpan di database sistem dengan status <strong>Menunggu</strong> verifikasi.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-[#69BFEF]/10 border border-[#69BFEF]/35">
+                <div class="w-6 h-6 rounded-full bg-[#5A7A9A] text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                    2
+                </div>
+                <div>
+                    <h4 class="font-extrabold text-[#151C4B]">Pemeriksaan Operator Desa</h4>
+                    <p class="text-[11px] text-[#5A7A9A] mt-0.5 leading-relaxed">
+                        Perangkat desa setempat mengecek kebenaran data dan foto lapangan untuk mencegah laporan palsu.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/70">
+                <div class="w-6 h-6 rounded-full bg-emerald-600 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                    3
+                </div>
+                <div>
+                    <h4 class="font-extrabold text-emerald-900">Tayang di Peta Publik</h4>
+                    <p class="text-[11px] text-emerald-800 mt-0.5 leading-relaxed">
+                        Titik banjir diverifikasi dan langsung tampil di peta kewaspadaan kabupaten &amp; diteruskan ke BPBD.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tips Foto Lapangan yang Jelas (3 Kolom Horizontal) -->
+        <div class="p-3.5 rounded-2xl bg-[#151C4B]/[0.04] border border-[#5A7A9A]/20 space-y-2 text-xs text-[#151C4B]">
+            <h4 class="font-extrabold text-[#151C4B] flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-[#5A7A9A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                    <circle cx="12" cy="13" r="3"/>
+                </svg>
+                <span>Panduan Singkat Foto Lapangan</span>
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px] text-[#5A7A9A] leading-relaxed font-medium">
+                <p>• Sertakan patokan tinggi air (misal: pagar rumah, tiang listrik, atau ban kendaraan).</p>
+                <p>• Hindari memotret melawan cahaya matahari langsung atau tanpa senter di malam hari.</p>
+                <p>• <strong class="text-[#151C4B]">Utamakan keselamatan</strong>, jangan membahayakan diri di arus banjir deras.</p>
+            </div>
+        </div>
+    </section>
 </div>
 @endsection
 
