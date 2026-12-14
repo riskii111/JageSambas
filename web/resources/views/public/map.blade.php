@@ -984,84 +984,13 @@
         </section>
     @endif
 
-    <!-- Modal Citra Satelit Awan Himawari-9 Kalbar (Agar Kartu Cuaca Tidak Melar) -->
-    <div id="himawari-modal"
-         class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3 sm:p-5"
-         role="dialog"
-         aria-modal="true"
-         aria-labelledby="himawari-modal-title"
-         onclick="if (event.target === this) closeHimawariModal()">
-        <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-[#AEC3B0]/50 overflow-hidden flex flex-col max-h-[92vh]">
-            <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-[#AEC3B0]/30 bg-[#F8FAF9]">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-[#0F2A1D] text-[#E3EED4] flex items-center justify-center shrink-0">
-                        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <h3 id="himawari-modal-title" class="text-sm font-extrabold text-[#0F2A1D] truncate">
-                            Citra Satelit Awan Himawari-9 · Kalbar
-                        </h3>
-                        <p class="text-[11px] text-[#6B9071] truncate">
-                            Sumber resmi BMKG (inderaja.bmkg.go.id)
-                        </p>
-                    </div>
-                </div>
-                <button type="button"
-                        onclick="closeHimawariModal()"
-                        class="w-8 h-8 rounded-xl border border-[#AEC3B0]/50 bg-white hover:bg-slate-100 text-[#0F2A1D] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                        aria-label="Tutup citra satelit">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-
-            <div class="p-4 sm:p-5 space-y-3 overflow-y-auto">
-                <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 flex items-center justify-center min-h-[260px]">
-                    <img id="himawari-modal-img"
-                         src="https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_EH_Kalbar.png"
-                         alt="Citra Satelit Awan Himawari-9 Kalimantan Barat (BMKG)"
-                         loading="lazy"
-                         onload="document.getElementById('himawari-modal-error')?.classList.add('hidden')"
-                         onerror="document.getElementById('himawari-modal-error')?.classList.remove('hidden')"
-                         class="w-full max-h-[60vh] object-contain">
-                    <div id="himawari-modal-error" class="hidden absolute inset-0 bg-slate-950/90 text-slate-200 p-6 flex flex-col items-center justify-center text-center gap-2">
-                        <p class="text-xs font-bold">Citra satelit BMKG sedang tidak dapat dimuat.</p>
-                        <p class="text-[11px] text-slate-400">Silakan muat ulang atau buka langsung melalui tautan BMKG di bawah.</p>
-                    </div>
-                </div>
-                <p class="text-[11px] text-[#6B9071] leading-relaxed">
-                    Warna <strong class="text-orange-600">oranye hingga merah</strong> menandakan puncak awan konvektif tebal yang berpotensi memicu hujan sedang–lebat di wilayah Kalimantan Barat &amp; Kabupaten Sambas.
-                </p>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-t border-[#AEC3B0]/30 bg-[#F8FAF9]">
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button"
-                            onclick="refreshHimawariModal()"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#E3EED4] border border-[#AEC3B0]/50 text-[#0F2A1D] text-xs font-bold transition-colors cursor-pointer">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                        </svg>
-                        <span>Muat Ulang</span>
-                    </button>
-                    <a href="https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_EH_Kalbar.png"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold transition-colors">
-                        <span>Buka Sumber BMKG ↗</span>
-                    </a>
-                </div>
-                <button type="button"
-                        onclick="closeHimawariModal()"
-                        class="px-4 py-1.5 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-white text-xs font-bold transition-colors cursor-pointer">
-                    Tutup
-                </button>
-            </div>
-        </div>
-    </div>
+    <!-- Modal Pantauan Angin, Radar & Satelit Khusus Kab. Sambas -->
+    <x-himawari-weather-modal
+        prefix="himawari"
+        theme="public"
+        open-fn="openHimawariModal"
+        close-fn="closeHimawariModal"
+        refresh-fn="refreshHimawariModal" />
 </div>
 @endsection
 
@@ -2604,43 +2533,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     } catch (e) {
         console.warn('Gagal memuat data peta publik:', e);
-    }
-});
-
-// Modal Citra Satelit Awan Himawari-9 BMKG
-const HIMAWARI_BASE_URL = 'https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_EH_Kalbar.png';
-
-function openHimawariModal() {
-    const modal = document.getElementById('himawari-modal');
-    if (!modal) return;
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    document.body.style.overflow = 'hidden';
-}
-
-function closeHimawariModal() {
-    const modal = document.getElementById('himawari-modal');
-    if (!modal) return;
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-    document.body.style.overflow = '';
-}
-
-function refreshHimawariModal() {
-    const img = document.getElementById('himawari-modal-img');
-    const err = document.getElementById('himawari-modal-error');
-    if (err) err.classList.add('hidden');
-    if (img) {
-        img.src = `${HIMAWARI_BASE_URL}?t=${Date.now()}`;
-    }
-}
-
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-        const modal = document.getElementById('himawari-modal');
-        if (modal && !modal.classList.contains('hidden')) {
-            closeHimawariModal();
-        }
     }
 });
 </script>

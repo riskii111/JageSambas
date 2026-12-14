@@ -1228,6 +1228,14 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('google.com/maps/dir', $publicHtml);
         $this->assertStringContainsString('stamet-singkawang.bmkg.go.id', $publicHtml);
         $this->assertStringContainsString('H08_EH_Kalbar.png', $publicHtml);
+        $this->assertStringContainsString('embed.windy.com/embed2.html', $publicHtml);
+        $this->assertStringContainsString('zoom=7', $publicHtml);
+        $this->assertStringContainsString('lat=-0.250&lon=110.900', html_entity_decode($publicHtml, ENT_QUOTES, 'UTF-8'));
+        $this->assertStringContainsString('himawari-refresh-status', $publicHtml);
+        $this->assertStringContainsString('https://satellite.bmkg.go.id/#7.2/1.40/109.32', $publicHtml);
+        $this->assertStringContainsString('himawari-tab-windy', $publicHtml);
+        $this->assertStringContainsString('himawari-tab-bmkg', $publicHtml);
+        $this->assertStringNotContainsString('cartocdn.com', $publicHtml);
 
         // 2. Halaman Posko: maxzoom + tombol Google Maps
         $poskoHtml = $this->get('/posko-evakuasi')->assertOk()->getContent();
@@ -1245,6 +1253,15 @@ class JageSambasRbacTest extends TestCase
 
         $desaDashHtml = $this->actingAs($this->operatorTebas)->get('/desa/dashboard')->assertOk()->getContent();
         $this->assertStringContainsString('maxzoom: 19', $desaDashHtml);
+        $this->assertStringContainsString('H08_EH_Kalbar.png', $desaDashHtml);
+        $this->assertStringContainsString('embed.windy.com/embed2.html', $desaDashHtml);
+        $this->assertStringContainsString('zoom=7', $desaDashHtml);
+        $this->assertStringContainsString('lat=-0.250&lon=110.900', html_entity_decode($desaDashHtml, ENT_QUOTES, 'UTF-8'));
+        $this->assertStringContainsString('desa-himawari-refresh-status', $desaDashHtml);
+        $this->assertStringContainsString('https://satellite.bmkg.go.id/#7.2/1.40/109.32', $desaDashHtml);
+        $this->assertStringContainsString('desa-himawari-tab-windy', $desaDashHtml);
+        $this->assertStringContainsString('desa-himawari-tab-bmkg', $desaDashHtml);
+        $this->assertStringNotContainsString('cartocdn.com', $desaDashHtml);
     }
 
     public function test_maps_render_193_village_points_empty_initial_search_and_gps_auto_zoom(): void
