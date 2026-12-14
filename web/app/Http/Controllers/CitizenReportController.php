@@ -375,13 +375,18 @@ class CitizenReportController extends Controller
 
     private function notifyVillageOperators(FloodReport $report, bool $isRevision = false): void
     {
-        $operators = User::where('role', User::ROLE_OPERATOR_DESA)
-            ->where('village_id', $report->village_id)
-            ->where('is_active', true)
+        $recipients = User::where('is_active', true)
+            ->where(function ($query) use ($report) {
+                $query->where('role', User::ROLE_ADMIN_BPBD)
+                    ->orWhere(function ($sub) use ($report) {
+                        $sub->where('role', User::ROLE_OPERATOR_DESA)
+                            ->where('village_id', $report->village_id);
+                    });
+            })
             ->get();
 
-        if ($operators->isNotEmpty()) {
-            Notification::send($operators, new FloodReportSubmittedNotification($report, $isRevision));
+        if ($recipients->isNotEmpty()) {
+            Notification::send($recipients, new FloodReportSubmittedNotification($report, $isRevision));
         }
     }
 
