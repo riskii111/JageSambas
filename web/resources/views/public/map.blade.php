@@ -685,37 +685,85 @@
                         'latest_weather' => null,
                     ];
                     $genWeather = $kabSummary['latest_weather'] ?? null;
+                    $isKabLiveWeather = ! empty($realtimeForecast['is_live']);
+                    $kabTodaySlots = $realtimeForecast['today_slots'] ?? [];
+                    $kabConditionText = \App\Services\BmkgWeatherService::friendlyConditionLabel($genWeather['weather_condition'] ?? null);
+                    $kabTempC = isset($genWeather['temperature_c']) && $genWeather['temperature_c'] !== null ? round((float) $genWeather['temperature_c']) : null;
+                    $kabHumPct = isset($genWeather['humidity_pct']) && $genWeather['humidity_pct'] !== null ? (int) $genWeather['humidity_pct'] : null;
+                    $kabFetchedWib = $genWeather['fetched_at_wib'] ?? null;
+                    $kabForecastWib = $genWeather['forecast_time_wib'] ?? null;
                 @endphp
 
-                <!-- Panel Kanan 1 (Overview Kab. Sambas): Ramalan Cuaca Sambas -->
+                <!-- Panel Kanan 1 (Overview Kab. Sambas): Ramalan Cuaca Real-Time (BMKG) -->
                 <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-3.5 shadow-sm space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
-                            <h2 class="text-xs font-extrabold text-[#0F2A1D] truncate">Ramalan Cuaca Sambas</h2>
+                            <h2 class="text-xs font-extrabold text-[#0F2A1D] truncate">Ramalan Cuaca Real-Time</h2>
                         </div>
-                        <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border shrink-0 {{ $nowcastStatus === 'peringatan' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200' }}">
-                            {{ $nowcastStatus === 'peringatan' ? 'Peringatan Dini' : ($nowcastStatus === 'offline' ? 'Rujuk BMKG' : 'Kondusif') }}
-                        </span>
+                        @if($isKabLiveWeather)
+                            <span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span>Live BMKG</span>
+                            </span>
+                        @else
+                            <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border shrink-0 {{ $nowcastStatus === 'peringatan' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200' }}">
+                                {{ $nowcastStatus === 'peringatan' ? 'Peringatan Dini' : ($nowcastStatus === 'offline' ? 'Rujuk BMKG' : 'Kondusif') }}
+                            </span>
+                        @endif
                     </div>
 
                     <div class="rounded-2xl bg-[#F8FAF9] border border-[#AEC3B0]/30 p-2.5 space-y-1">
-                        <span class="text-[10px] font-semibold text-[#6B9071] block">Cuaca BMKG · Kab. Sambas</span>
-                        <p class="text-sm font-extrabold text-[#0F2A1D] leading-snug">
-                            @if(!empty($genWeather))
-                                {{ $genWeather['weather_condition'] ?? 'Berawan' }}
-                                <span class="text-xs font-bold text-[#375534]">({{ number_format((float) ($genWeather['rainfall_mm'] ?? 0), 1) }} mm)</span>
-                            @else
-                                Pemantauan regional aktif
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-semibold text-[#6B9071] block truncate">Pusat Kab. Sambas</span>
+                                <p class="text-sm font-extrabold text-[#0F2A1D] leading-snug">
+                                    @if(!empty($genWeather))
+                                        {{ $kabConditionText }}
+                                    @else
+                                        Pemantauan regional aktif
+                                    @endif
+                                </p>
+                            </div>
+                            @if($kabTempC !== null)
+                                <span class="text-xl font-black text-[#0F2A1D] leading-none shrink-0">{{ $kabTempC }}°C</span>
                             @endif
-                        </p>
-                        @if(!empty($genWeather['forecast_time_wib']))
+                        </div>
+                        @if(!empty($genWeather))
+                            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] font-semibold text-[#375534]">
+                                <span>Hujan: <strong class="text-[#0F2A1D]">{{ number_format((float) ($genWeather['rainfall_mm'] ?? 0), 1) }} mm</strong></span>
+                                @if($kabHumPct !== null)
+                                    <span>Kelembapan: <strong class="text-[#0F2A1D]">{{ $kabHumPct }}%</strong></span>
+                                @endif
+                            </div>
+                        @endif
+                        @if($kabFetchedWib || $kabForecastWib)
                             <p class="text-[9.5px] text-[#6B9071]">
-                                Slot: <strong>{{ $genWeather['forecast_time_wib'] }}</strong>
-                                @if(!empty($genWeather['fetched_at_wib'])) · Update: {{ $genWeather['fetched_at_wib'] }} @endif
+                                {{ $kabFetchedWib ? 'Diperbarui ' . $kabFetchedWib : 'Slot ' . $kabForecastWib }}
                             </p>
                         @endif
                     </div>
+
+                    @if(!empty($kabTodaySlots))
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-bold text-[#6B9071] block px-0.5">Prakiraan Hari Ini (Per 3 Jam)</span>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                @foreach($kabTodaySlots as $slot)
+                                    <div class="rounded-xl px-2 py-1.5 border text-center {{ !empty($slot['is_current']) ? 'bg-sky-50/80 border-sky-200' : 'bg-[#F8FAF9] border-[#AEC3B0]/30' }}">
+                                        <span class="block text-[10px] font-extrabold {{ !empty($slot['is_current']) ? 'text-sky-700' : 'text-[#0F2A1D]' }}">
+                                            {{ $slot['time_wib'] }}
+                                        </span>
+                                        <span class="block text-[10px] font-semibold text-[#0F2A1D]/85 truncate" title="{{ $slot['friendly_condition'] }}">
+                                            {{ $slot['friendly_condition'] }}
+                                        </span>
+                                        <span class="block text-[9.5px] text-[#6B9071] font-medium">
+                                            {{ $slot['temperature_c'] !== null ? round((float) $slot['temperature_c']) . '°' : '-' }} · {{ number_format((float) $slot['rainfall_mm'], 1) }}mm
+                                        </span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
 
                     @if(!empty($coastalTide))
                         <div class="rounded-2xl bg-[#F8FAF9] border border-[#AEC3B0]/30 p-2.5 space-y-0.5">
@@ -727,65 +775,68 @@
                         </div>
                     @endif
 
-                    <div class="grid grid-cols-2 gap-2 text-[10.5px] pt-1.5 border-t border-[#AEC3B0]/25">
-                        <a href="https://stamet-singkawang.bmkg.go.id/#prakiraan-cuaca"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="w-full min-h-[38px] px-2.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold shadow-xs hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 transition-all inline-flex items-center justify-center gap-1 text-center leading-tight">
-                            <span>Stamet BMKG</span>
-                            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                            </svg>
-                        </a>
-                        <button type="button"
-                                onclick="openHimawariModal()"
-                                class="w-full min-h-[38px] px-2.5 py-2 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-white font-bold shadow-xs hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 transition-all cursor-pointer inline-flex items-center justify-center gap-1 text-center leading-tight">
-                            <span>Satelit Himawari</span>
-                        </button>
+                    <div class="pt-2 border-t border-[#AEC3B0]/25 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2 text-[10px]">
+                            <span class="text-[#6B9071] font-bold">Peringatan Dini Kalbar</span>
+                            <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border shrink-0 {{ $nowcastStatus === 'peringatan' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200' }}">
+                                {{ $nowcastStatus === 'peringatan' ? 'Peringatan Dini' : ($nowcastStatus === 'offline' ? 'Rujuk BMKG' : 'Kondusif') }}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[10.5px]">
+                            <a href="https://stamet-singkawang.bmkg.go.id/#prakiraan-cuaca"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="w-full min-h-[38px] px-2.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold shadow-xs hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 transition-all inline-flex items-center justify-center gap-1 text-center leading-tight">
+                                <span>Stamet BMKG</span>
+                                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                </svg>
+                            </a>
+                            <button type="button"
+                                    onclick="openHimawariModal()"
+                                    class="w-full min-h-[38px] px-2.5 py-2 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-white font-bold shadow-xs hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 transition-all cursor-pointer inline-flex items-center justify-center gap-1 text-center leading-tight">
+                                <span>Satelit Himawari</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Panel Kanan 2 (Overview Kab. Sambas): Ringkasan Siaga Kabupaten -->
-                <div class="bg-[#0F2A1D] text-[#E3EED4] rounded-3xl p-3.5 shadow-md flex-1 flex flex-col justify-between gap-2.5">
+                <!-- Panel Kanan 2 (Overview Kab. Sambas): Ringkasan Siaga Kabupaten (Kartu Putih Seragam) -->
+                <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-3.5 shadow-sm flex-1 flex flex-col justify-between gap-2.5">
                     <div class="space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] uppercase font-bold tracking-wider text-[#AEC3B0]">Siaga Kab. Sambas</span>
-                            <span class="text-[10px] text-[#E3EED4]/85 font-semibold">{{ $kabSummary['districts_count'] }} Kec · {{ $kabSummary['villages_count'] }} Desa</span>
+                            <span class="text-[11px] font-extrabold text-[#0F2A1D]">Siaga Kab. Sambas</span>
+                            <span class="text-[10px] text-[#6B9071] font-semibold">{{ $kabSummary['districts_count'] }} Kec · {{ $kabSummary['villages_count'] }} Desa</span>
                         </div>
                         <div class="grid grid-cols-2 gap-1.5">
-                            <div class="rounded-xl bg-white/10 p-2 border border-white/10">
-                                <span class="text-[9.5px] text-[#AEC3B0] block">Pernah Banjir</span>
-                                <span class="text-sm font-extrabold text-white">{{ $kabSummary['flooded_villages_count'] }} Desa</span>
+                            <div class="rounded-xl bg-[#F8FAF9] p-2 border border-[#AEC3B0]/30">
+                                <span class="text-[9.5px] text-[#6B9071] block">Pernah Banjir</span>
+                                <span class="text-sm font-extrabold text-[#0F2A1D]">{{ $kabSummary['flooded_villages_count'] }} Desa</span>
                             </div>
-                            <div class="rounded-xl bg-white/10 p-2 border border-white/10">
-                                <span class="text-[9.5px] text-[#AEC3B0] block">ML Tinggi</span>
-                                <span class="text-sm font-extrabold text-amber-300">{{ $kabSummary['high_risk_villages_count'] }} Desa</span>
+                            <div class="rounded-xl bg-red-50/70 p-2 border border-red-200/70">
+                                <span class="text-[9.5px] text-red-700 block">ML Tinggi</span>
+                                <span class="text-sm font-extrabold text-red-700">{{ $kabSummary['high_risk_villages_count'] }} Desa</span>
                             </div>
-                            <div class="rounded-xl bg-white/10 p-2 border border-white/10">
-                                <span class="text-[9.5px] text-[#AEC3B0] block">Laporan Aktif</span>
-                                <span class="text-sm font-extrabold text-white">{{ $kabSummary['active_reports_count'] }} Laporan</span>
+                            <div class="rounded-xl bg-[#F8FAF9] p-2 border border-[#AEC3B0]/30">
+                                <span class="text-[9.5px] text-[#6B9071] block">Laporan Aktif</span>
+                                <span class="text-sm font-extrabold text-red-600">{{ $kabSummary['active_reports_count'] }} Laporan</span>
                             </div>
-                            <div class="rounded-xl bg-white/10 p-2 border border-white/10">
-                                <span class="text-[9.5px] text-[#AEC3B0] block">Posko Aktif</span>
-                                <span class="text-sm font-extrabold text-sky-300">{{ $kabSummary['active_posts_count'] }} Posko</span>
+                            <div class="rounded-xl bg-sky-50/70 p-2 border border-sky-200/70">
+                                <span class="text-[9.5px] text-sky-700 block">Posko Aktif</span>
+                                <span class="text-sm font-extrabold text-sky-700">{{ $kabSummary['active_posts_count'] }} Posko</span>
                             </div>
                         </div>
-                        <button type="button"
-                                onclick="geolocateMe()"
-                                class="w-full py-1.5 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5">
-                            <span>📍 Deteksi Lokasi Saya (GPS)</span>
-                        </button>
                     </div>
-                    <div class="pt-2 border-t border-[#AEC3B0]/20 text-[10.5px] text-[#AEC3B0] space-y-1.5">
+                    <div class="pt-2 border-t border-[#AEC3B0]/25 text-[10.5px] text-[#6B9071] space-y-2">
                         <div>
-                            <p class="font-bold text-white">Pusdalops BPBD Kab. Sambas</p>
-                            <p>WA/Telp: <span class="font-mono text-[#E3EED4]">0821-4930-0028</span> · VHF <span class="font-mono text-[#E3EED4]">145,100</span></p>
+                            <p class="font-bold text-[#0F2A1D]">Pusdalops BPBD Kab. Sambas</p>
+                            <p>WA/Telp: <span class="font-mono font-bold text-[#0F2A1D]">0821-4930-0028</span> · VHF <span class="font-mono font-semibold text-[#0F2A1D]">145,100</span></p>
                         </div>
                         <div class="grid grid-cols-2 gap-1.5 text-[10.5px]">
-                            <a href="{{ route('panduan.index') }}" class="inline-flex items-center justify-center px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#E3EED4] font-bold transition-colors">
+                            <a href="{{ route('panduan.index') }}" class="inline-flex items-center justify-center px-2 py-1.5 rounded-xl bg-[#F8FAF9] hover:bg-[#E3EED4] text-[#0F2A1D] border border-[#AEC3B0]/50 font-bold transition-colors">
                                 Panduan Siaga →
                             </a>
-                            <a href="{{ route('posko.index') }}" class="inline-flex items-center justify-center px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#E3EED4] font-bold transition-colors">
+                            <a href="{{ route('posko.index') }}" class="inline-flex items-center justify-center px-2 py-1.5 rounded-xl bg-[#F8FAF9] hover:bg-sky-50 text-sky-700 border border-sky-200/80 font-bold transition-colors">
                                 Semua Posko →
                             </a>
                         </div>

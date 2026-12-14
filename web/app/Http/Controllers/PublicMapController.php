@@ -62,12 +62,29 @@ class PublicMapController extends Controller
 
         $districtWeatherMap = $this->bmkg->resolveCurrentDistrictWeatherMap();
         $villageWeatherMap = $this->mapCache->getLatestWeatherByVillage();
-        $weatherMeta = $selectedVillage ? ($districtWeatherMap[$selectedVillage->district_id] ?? ($villageWeatherMap[$selectedVillage->id] ?? null)) : null;
-        $realtimeForecast = $selectedVillage ? $this->bmkg->getRealtimeVillageForecast($selectedVillage) : null;
+        $weatherReferenceVillage = $selectedVillage
+            ?? ($allVillages->first(fn (Village $v) => strcasecmp((string) $v->name, 'Dalam Kaum') === 0)
+                ?? $allVillages->first(fn (Village $v) => ! empty($v->code_adm4)));
+        $weatherMeta = $selectedVillage
+            ? ($districtWeatherMap[$selectedVillage->district_id] ?? ($villageWeatherMap[$selectedVillage->id] ?? null))
+            : ($weatherReferenceVillage ? ($districtWeatherMap[$weatherReferenceVillage->district_id] ?? ($villageWeatherMap[$weatherReferenceVillage->id] ?? null)) : null);
+        $realtimeForecast = $weatherReferenceVillage ? $this->bmkg->getRealtimeVillageForecast($weatherReferenceVillage) : null;
 
-        if ($selectedVillage) {
-            if (! empty($realtimeForecast['is_live']) && ! empty($realtimeForecast['current'])) {
-                $cur = $realtimeForecast['current'];
+        if (! empty($realtimeForecast['is_live']) && ! empty($realtimeForecast['current'])) {
+            $cur = $realtimeForecast['current'];
+            $liveWeatherMeta = [
+                'weather_condition' => $cur['weather_condition'],
+                'rainfall_mm' => $cur['rainfall_mm'],
+                'temperature_c' => $cur['temperature_c'],
+                'humidity_pct' => $cur['humidity_pct'],
+                'forecast_time_wib' => $cur['forecast_time_wib'],
+                'fetched_at_wib' => $realtimeForecast['fetched_at_wib'],
+                'source' => $realtimeForecast['source'],
+                'is_stale' => false,
+            ];
+            $weatherMeta = $liveWeatherMeta;
+
+            if ($selectedVillage) {
                 $selectedVillage->setRelation('latestWeather', new WeatherObservation([
                     'weather_condition' => $cur['weather_condition'],
                     'rainfall_mm' => $cur['rainfall_mm'],
@@ -75,20 +92,10 @@ class PublicMapController extends Controller
                     'humidity_pct' => $cur['humidity_pct'],
                     'source' => $realtimeForecast['source'],
                 ]));
-                $weatherMeta = [
-                    'weather_condition' => $cur['weather_condition'],
-                    'rainfall_mm' => $cur['rainfall_mm'],
-                    'temperature_c' => $cur['temperature_c'],
-                    'humidity_pct' => $cur['humidity_pct'],
-                    'forecast_time_wib' => $cur['forecast_time_wib'],
-                    'fetched_at_wib' => $realtimeForecast['fetched_at_wib'],
-                    'source' => $realtimeForecast['source'],
-                    'is_stale' => false,
-                ];
-            } else {
-                $wArr = $villageWeatherMap[$selectedVillage->id] ?? ($districtWeatherMap[$selectedVillage->district_id] ?? null);
-                $selectedVillage->setRelation('latestWeather', $wArr ? new WeatherObservation($wArr) : null);
             }
+        } elseif ($selectedVillage) {
+            $wArr = $villageWeatherMap[$selectedVillage->id] ?? ($districtWeatherMap[$selectedVillage->district_id] ?? null);
+            $selectedVillage->setRelation('latestWeather', $wArr ? new WeatherObservation($wArr) : null);
         }
 
         $upstreamHeavySummary = $this->mapCache->resolveUpstreamHeavySummary($districts, $districtWeatherMap);
@@ -150,7 +157,8 @@ class PublicMapController extends Controller
             'high_risk_villages_count' => $highRiskVillagesCount,
             'active_reports_count' => FloodReport::activeOnMap()->count(),
             'active_posts_count' => EvacuationPost::where('status', '!=', 'nonaktif')->count(),
-            'latest_weather' => collect($districtWeatherMap)->first(fn ($w) => ! empty($w)) ?: null,
+            'latest_weather' => (! empty($realtimeForecast['is_live']) ? $weatherMeta : null)
+                ?? (collect($districtWeatherMap)->first(fn ($w) => ! empty($w)) ?: null),
         ];
 
         $rasterBounds = SpatialVillageService::rasterBounds();
