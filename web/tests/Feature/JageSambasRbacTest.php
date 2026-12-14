@@ -1487,31 +1487,130 @@ class JageSambasRbacTest extends TestCase
 
     public function test_bmkg_paloh_and_staklim_simulated_modules_render_clear_banners_and_respect_disable_flag(): void
     {
+        $staklimPath = public_path(\App\Services\ClimatologyDataService::STAKLIM_OFFICIAL_REL);
+        $this->assertFileExists($staklimPath);
+        $staklimRaw = json_decode((string) file_get_contents($staklimPath), true);
+        $this->assertIsArray($staklimRaw);
+        $this->assertFalse($staklimRaw['is_simulated'] ?? true);
+        $this->assertSame('e.T/KL.00.01/024/KKBR/XII/2026', $staklimRaw['official_letter_no'] ?? null);
+        $this->assertCount(3, $staklimRaw['stations'] ?? []);
+        $recordCount = 0;
+        foreach (['subah', 'tebas', 'selakau'] as $sk) {
+            foreach (['2021', '2022', '2023', '2024', '2025'] as $yr) {
+                $rows = $staklimRaw['yearly_monthly'][$sk][$yr] ?? [];
+                $this->assertCount(12, $rows);
+                $recordCount += count($rows);
+            }
+        }
+        $this->assertSame(180, $recordCount);
+        $this->assertSame(714, $staklimRaw['yearly_monthly']['subah']['2025'][0]['mm'] ?? null);
+        $this->assertSame('AN', $staklimRaw['yearly_monthly']['subah']['2025'][0]['sifat'] ?? null);
+        $this->assertSame(668, $staklimRaw['yearly_monthly']['subah']['2024'][10]['mm'] ?? null);
+        $this->assertSame(463, $staklimRaw['yearly_monthly']['tebas']['2025'][0]['mm'] ?? null);
+        $this->assertSame(581, $staklimRaw['yearly_monthly']['selakau']['2025'][0]['mm'] ?? null);
+        $this->assertSame(590, $staklimRaw['yearly_monthly']['selakau']['2024'][11]['mm'] ?? null);
+
+        $palohPath = public_path(\App\Services\ClimatologyDataService::PALOH_OFFICIAL_REL);
+        $this->assertFileExists($palohPath);
+        $palohRaw = json_decode((string) file_get_contents($palohPath), true);
+        $this->assertIsArray($palohRaw);
+        $this->assertFalse($palohRaw['is_simulated'] ?? true);
+        $this->assertSame('e.B/ME.02.04/027/KSKJ/XII/2026', $palohRaw['official_letter_no'] ?? null);
+        $this->assertSame('WIOH / WMO 96535', $palohRaw['station']['code'] ?? null);
+        $this->assertSame('WIOH', $palohRaw['station']['icao'] ?? null);
+        $this->assertSame('96535', $palohRaw['station']['wmo_id'] ?? null);
+        $this->assertSame(1.737531, $palohRaw['station']['latitude'] ?? null);
+        $this->assertSame(109.322032, $palohRaw['station']['longitude'] ?? null);
+        $this->assertCount(10, $palohRaw['annual_extremes'] ?? []);
+        $this->assertSame(3653, $palohRaw['data_coverage']['daily_records'] ?? null);
+        $this->assertSame(29224, $palohRaw['data_coverage']['hourly3_slots'] ?? null);
+        $this->assertSame(327.5, $palohRaw['extreme_summary']['rx1day_max_mm'] ?? null);
+        $this->assertSame(616.8, $palohRaw['extreme_summary']['rx3day_max_mm'] ?? null);
+        $this->assertSame(143, $palohRaw['extreme_summary']['total_days_ge_50'] ?? null);
+        $this->assertSame(34, $palohRaw['extreme_summary']['total_days_gt_100'] ?? null);
+        $this->assertSame(10, $palohRaw['extreme_summary']['total_days_gt_150'] ?? null);
+        $this->assertSame(5.1, $palohRaw['extreme_summary']['wet_3h_p75_mm'] ?? null);
+        $this->assertSame(15.5, $palohRaw['extreme_summary']['wet_3h_p90_mm'] ?? null);
+        $paloh2025 = collect($palohRaw['annual_extremes'])->firstWhere('year', 2025);
+        $this->assertSame(3548.2, $paloh2025['annual_total_mm'] ?? null);
+
+        $climatology = app(\App\Services\ClimatologyDataService::class);
+
+        foreach ([true, false] as $allowSimFlag) {
+            config(['services.jagesambas.allow_simulated_climatology' => $allowSimFlag]);
+            $bundle = $climatology->getDashboardBundle();
+            $this->assertTrue($bundle['has_any']);
+            $this->assertFalse($bundle['any_simulated']);
+            $this->assertSame('official', $bundle['paloh']['resolved_mode'] ?? null);
+            $this->assertSame('official', $bundle['staklim']['resolved_mode'] ?? null);
+        }
+
         config(['services.jagesambas.allow_simulated_climatology' => true]);
 
         $dashboardHtml = $this->actingAs($this->adminBpbd)->get('/bpbd/dashboard')->assertOk()->getContent();
         $this->assertStringContainsString('2C. Analitik Curah Hujan', $dashboardHtml);
-        $this->assertStringContainsString('DATA SIMULASI PENGEMBANGAN', $dashboardHtml);
+        $this->assertStringContainsString('DATA RESMI BMKG', $dashboardHtml);
+        $this->assertStringContainsString('RESMI', $dashboardHtml);
+        $this->assertStringContainsString('RESMI BLENDING', $dashboardHtml);
+        $this->assertStringContainsString('e.B/ME.02.04/027/KSKJ/XII/2026', $dashboardHtml);
+        $this->assertStringContainsString('e.T/KL.00.01/024/KKBR/XII/2026', $dashboardHtml);
         $this->assertStringContainsString('Pos Meteorologi Paloh', $dashboardHtml);
-        $this->assertStringContainsString('Stasiun Klimatologi', $dashboardHtml);
+        $this->assertStringContainsString('WIOH / WMO 96535', $dashboardHtml);
+        $this->assertStringContainsString("1° 44' LU, 109° 19' BT", html_entity_decode($dashboardHtml, ENT_QUOTES, 'UTF-8'));
+        $this->assertStringContainsString('Stasiun Klimatologi Kelas I Kalimantan Barat', $dashboardHtml);
+        $this->assertStringContainsString('327,5 mm', $dashboardHtml);
+        $this->assertStringContainsString('616,8 mm', $dashboardHtml);
         $this->assertStringContainsString('Subah', $dashboardHtml);
         $this->assertStringContainsString('Tebas', $dashboardHtml);
         $this->assertStringContainsString('Selakau', $dashboardHtml);
+        $this->assertStringNotContainsString('DATA SIMULASI PENGEMBANGAN', $dashboardHtml);
 
         // Peta publik warga TIDAK boleh menampilkan modul simulasi pengembangan
         auth()->logout();
         $publicHtml = $this->get('/')->assertOk()->getContent();
         $this->assertStringNotContainsString('DATA SIMULASI PENGEMBANGAN', $publicHtml);
 
-        // Saat flag simulasi dimatikan (mis. untuk build produksi sebelum data turun), panel simulasi tersembunyi rapi
-        config(['services.jagesambas.allow_simulated_climatology' => false]);
-        $climatology = app(\App\Services\ClimatologyDataService::class);
-        $disabledBundle = $climatology->getDashboardBundle();
-        $this->assertFalse($disabledBundle['has_any']);
+        // Pada direktori terisolasi yang hanya berisi file simulasi, verifikasi toggle allow_simulated_climatology
+        $simDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'jage_sim_clim_' . uniqid();
+        $simSubDir = $simDir . DIRECTORY_SEPARATOR . 'simulated';
+        @mkdir($simSubDir, 0777, true);
+        @copy(
+            public_path(\App\Services\ClimatologyDataService::PALOH_SIMULATED_REL),
+            $simSubDir . DIRECTORY_SEPARATOR . 'bmkg_paloh_simulated.json'
+        );
+        @copy(
+            public_path(\App\Services\ClimatologyDataService::STAKLIM_SIMULATED_REL),
+            $simSubDir . DIRECTORY_SEPARATOR . 'bmkg_staklim_simulated.json'
+        );
+        try {
+            config(['services.jagesambas.allow_simulated_climatology' => true]);
+            $simBundle = $climatology->getDashboardBundle($simDir);
+            $this->assertTrue($simBundle['has_any']);
+            $this->assertTrue($simBundle['any_simulated']);
+            $this->assertSame('simulated', $simBundle['paloh']['resolved_mode'] ?? null);
+            $this->assertSame('simulated', $simBundle['staklim']['resolved_mode'] ?? null);
 
-        $disabledHtml = $this->actingAs($this->adminBpbd)->get('/bpbd/dashboard')->assertOk()->getContent();
-        $this->assertStringNotContainsString('DATA SIMULASI PENGEMBANGAN', $disabledHtml);
-        $this->assertStringNotContainsString('2C. Analitik Curah Hujan', $disabledHtml);
+            config(['services.jagesambas.allow_simulated_climatology' => false]);
+            $disabledBundle = $climatology->getDashboardBundle($simDir);
+            $this->assertFalse($disabledBundle['has_any']);
+            $this->assertNull($disabledBundle['paloh']);
+            $this->assertNull($disabledBundle['staklim']);
+        } finally {
+            @unlink($simSubDir . DIRECTORY_SEPARATOR . 'bmkg_paloh_simulated.json');
+            @unlink($simSubDir . DIRECTORY_SEPARATOR . 'bmkg_staklim_simulated.json');
+            @rmdir($simSubDir);
+            @rmdir($simDir);
+        }
+
+        // Pada direktori kosong tanpa file resmi dan allow_simulated = false, bundle harus kosong
+        $emptyDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'jage_empty_clim_' . uniqid();
+        @mkdir($emptyDir, 0777, true);
+        try {
+            $emptyBundle = $climatology->getDashboardBundle($emptyDir);
+            $this->assertFalse($emptyBundle['has_any']);
+        } finally {
+            @rmdir($emptyDir);
+        }
 
         // Saat file resmi disediakan, data resmi harus memprioritaskan diri di atas simulasi meski flag aktif
         config(['services.jagesambas.allow_simulated_climatology' => true]);
@@ -1531,6 +1630,18 @@ class JageSambasRbacTest extends TestCase
         } finally {
             @unlink($tmpOfficial);
         }
+
+        // Uji fallback Asisten AI BPBD memuat data resmi Paloh 2016–2025 & nomor suratnya
+        config(['services.gemini.key' => '']);
+        Cache::flush();
+        $resAssistant = $this->postJson('/api/assistant/ask', [
+            'question' => 'kalibrasi 3 jam paloh rx1day',
+        ])->assertOk();
+        $resAssistant->assertJsonPath('mode', 'fallback_grounded');
+        $palohAssistantAnswer = (string) $resAssistant->json('answer');
+        $this->assertStringContainsString('WIOH / WMO 96535', $palohAssistantAnswer);
+        $this->assertStringContainsString('327,5', $palohAssistantAnswer);
+        $this->assertStringContainsString('e.B/ME.02.04/027/KSKJ/XII/2026', $palohAssistantAnswer);
     }
 
     public function test_bwsk_pda_feature_flag_hides_empty_layer_and_activates_when_official_data_provided(): void

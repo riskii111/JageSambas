@@ -1,6 +1,13 @@
 @php
-    $assistantTheme = match (true) {
-        auth()->check() && auth()->user()->isOperatorDesa() => [
+    $assistantRole = match (true) {
+        auth()->check() && auth()->user()->isOperatorDesa() => 'operator_desa',
+        auth()->check() && (auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin') => 'admin_bpbd',
+        auth()->check() => 'warga',
+        default => 'public',
+    };
+
+    $assistantTheme = match ($assistantRole) {
+        'operator_desa' => [
             'grad' => 'from-[#162A45] via-[#1D3557] to-[#23416B]',
             'solid' => 'bg-[#162A45] hover:bg-[#1E3A5F]',
             'userBubble' => 'bg-[#162A45] text-white',
@@ -9,16 +16,16 @@
             'ring' => 'focus-within:border-[#F26513] focus-within:ring-[#F26513]/20',
             'dot' => 'bg-[#F26513]',
         ],
-        auth()->check() && (auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin') => [
-            'grad' => 'from-[#0F1E33] via-[#162A45] to-[#1D3557]',
-            'solid' => 'bg-[#162A45] hover:bg-[#1E3A5F]',
-            'userBubble' => 'bg-[#162A45] text-white',
-            'accentText' => 'text-[#EA580C]',
-            'accentSoft' => 'bg-[#FFF3E8] text-[#162A45] border-[#FDBA74]/70',
-            'ring' => 'focus-within:border-[#F26513] focus-within:ring-[#F26513]/20',
-            'dot' => 'bg-[#F26513]',
+        'admin_bpbd' => [
+            'grad' => 'from-[#062540] via-[#154466] to-[#216083]',
+            'solid' => 'bg-[#DA6D09] hover:bg-[#B85A07]',
+            'userBubble' => 'bg-[#154466] text-white',
+            'accentText' => 'text-[#154466]',
+            'accentSoft' => 'bg-[#FEF6E7] text-[#062540] border-[#F0A315]/50',
+            'ring' => 'focus-within:border-[#216083] focus-within:ring-[#216083]/20',
+            'dot' => 'bg-[#F0A315]',
         ],
-        auth()->check() => [
+        'warga' => [
             'grad' => 'from-[#162A45] via-[#1D3557] to-[#23416B]',
             'solid' => 'bg-[#F26513] hover:bg-[#D9530A]',
             'userBubble' => 'bg-[#162A45] text-white',
@@ -35,6 +42,57 @@
             'accentSoft' => 'bg-[#FFF3E8] text-[#162A45] border-[#FDBA74]/70',
             'ring' => 'focus-within:border-[#F26513] focus-within:ring-[#F26513]/20',
             'dot' => 'bg-[#F26513]',
+        ],
+    };
+
+    $assistantUserVillage = auth()->check() && auth()->user()->village_id
+        ? \App\Models\Village::with('district:id,name')->select(['id', 'name', 'district_id'])->find(auth()->user()->village_id)
+        : null;
+
+    $assistantDefaultContextLabel = $assistantUserVillage
+        ? ('Desa ' . $assistantUserVillage->name . ($assistantUserVillage->district ? ', Kec. ' . $assistantUserVillage->district->name : ''))
+        : 'Kab. Sambas (193 Desa · 14 Posko Resmi)';
+
+    $assistantStorageKey = 'jagesambas_assistant_v2_' . $assistantRole . '_' . (auth()->id() ?? 'guest');
+
+    $assistantSubtitle = match ($assistantRole) {
+        'operator_desa' => 'Asisten Operasional Desa · Verifikasi & Posko',
+        'admin_bpbd' => 'Asisten Pusdalops · Monitoring Kabupaten',
+        'warga' => 'Tanya siaga banjir · Posko & Panduan Warga',
+        default => 'Tanya siaga banjir · KRB & Renkon Sambas',
+    };
+
+    $assistantWelcomeHtml = match ($assistantRole) {
+        'operator_desa' => 'Halo <strong>Operator Desa</strong>! Saya siap bantu cek kondisi desa Anda, antrean verifikasi laporan, okupansi posko, atau SOP eskalasi ke Pusdalops.',
+        'admin_bpbd' => 'Halo <strong>Admin BPBD</strong>! Tanyakan ringkasan desa Siaga/Awas, kecamatan hujan lebat, antrean verifikasi kabupaten, atau data resmi BMKG/ML.',
+        'warga' => 'Halo! Saya <strong>Asisten Siaga BPBD Sambas</strong>. Tanyakan kondisi banjir di desa Anda, posko terdekat, cara melapor, atau langkah penyelamatan keluarga.',
+        default => 'Halo! Saya <strong>Asisten Siaga BPBD Sambas</strong>. Tanyakan seputar <strong>cuaca &amp; status desa</strong>, <strong>banjir kiriman DAS</strong>, <strong>posko evakuasi resmi</strong>, atau <strong>panduan keselamatan warga</strong>.',
+    };
+
+    $assistantQuickChips = match ($assistantRole) {
+        'operator_desa' => [
+            ['label' => 'Status desa & antrean?', 'q' => 'Bagaimana status desa saya dan antrean verifikasi saat ini?'],
+            ['label' => 'SOP eskalasi air >60 cm', 'q' => 'Bagaimana SOP eskalasi ke Pusdalops jika tinggi air lebih dari 60 cm?'],
+            ['label' => 'Cek posko desa saya', 'q' => 'Bagaimana kondisi posko evakuasi di desa saya saat ini?'],
+            ['label' => 'Ambang hujan & kiriman DAS', 'q' => 'Apa ambang hujan Renkon dan potensi banjir kiriman DAS?'],
+        ],
+        'admin_bpbd' => [
+            ['label' => 'Desa Siaga/Awas sekarang?', 'q' => 'Desa mana saja yang berstatus Siaga atau Awas saat ini?'],
+            ['label' => 'Kecamatan hujan lebat?', 'q' => 'Kecamatan mana yang sedang hujan lebat sekarang?'],
+            ['label' => 'Antrean laporan & BMKG', 'q' => 'Berapa antrean laporan menunggu verifikasi dan status sinkronisasi BMKG?'],
+            ['label' => 'Validasi ML & data Paloh', 'q' => 'Jelaskan validasi model random forest dan data PosMet Paloh'],
+        ],
+        'warga' => [
+            ['label' => 'Kecamatan hujan lebat?', 'q' => 'Kecamatan mana yang sedang hujan lebat sekarang?'],
+            ['label' => 'Laporan banjir terbaru?', 'q' => 'Desa mana yang ada laporan banjir terverifikasi terbaru?'],
+            ['label' => 'Posko Tebas & Sejangkung', 'q' => 'Posko resmi BPBD di Tebas & Sejangkung'],
+            ['label' => 'Tas Siaga & aturan air naik', 'q' => 'Apa isi Tas Siaga dan aturan Para-Para saat air naik?'],
+        ],
+        default => [
+            ['label' => 'Kecamatan hujan lebat?', 'q' => 'Kecamatan mana yang sedang hujan lebat sekarang?'],
+            ['label' => 'Ambang hujan Waspada–Awas?', 'q' => 'Ambang hujan Waspada, Siaga, Awas?'],
+            ['label' => 'Posko Tebas & Sejangkung', 'q' => 'Posko resmi BPBD di Tebas & Sejangkung'],
+            ['label' => 'Evakuasi lansia & disabilitas', 'q' => 'Panduan evakuasi lansia, anak, dan disabilitas saat banjir'],
         ],
     };
 @endphp
@@ -67,7 +125,7 @@
     <div id="bpbd-assistant-panel"
          role="dialog"
          aria-label="Asisten Siaga BPBD Kabupaten Sambas"
-         class="fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-20 sm:right-5 z-[65] w-full sm:w-[392px] h-[82dvh] sm:h-[530px] max-h-[82dvh] sm:max-h-[76vh] hidden flex-col bg-white border border-slate-200/90 rounded-t-3xl sm:rounded-3xl shadow-[0_24px_56px_-12px_rgba(15,23,42,0.34)] overflow-hidden">
+         class="fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-20 sm:right-5 z-[65] w-full sm:w-[400px] h-[82dvh] sm:h-[550px] max-h-[82dvh] sm:max-h-[78vh] hidden flex-col bg-white border border-slate-200/90 rounded-t-3xl sm:rounded-3xl shadow-[0_24px_56px_-12px_rgba(15,23,42,0.34)] overflow-hidden">
 
         <!-- Header Panel -->
         <div class="bg-gradient-to-r {{ $assistantTheme['grad'] }} text-white px-4 pt-2.5 pb-3 sm:py-3 shrink-0">
@@ -83,7 +141,7 @@
                     </div>
                     <div class="min-w-0">
                         <h3 class="text-xs sm:text-[13px] font-extrabold tracking-tight truncate leading-tight">Asisten Siaga BPBD</h3>
-                        <p class="text-[10px] text-white/75 font-medium truncate mt-0.5">Tanya siaga banjir · KRB &amp; Renkon Sambas</p>
+                        <p class="text-[10px] text-white/75 font-medium truncate mt-0.5">{{ $assistantSubtitle }}</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
@@ -114,7 +172,7 @@
             </svg>
             <span class="text-slate-500 font-semibold shrink-0">Wilayah:</span>
             <span id="bpbd-assistant-context-label" class="font-bold text-slate-800 truncate">
-                Kab. Sambas (193 Desa · 14 Posko Resmi)
+                {{ $assistantDefaultContextLabel }}
             </span>
         </div>
 
@@ -129,36 +187,27 @@
                 </div>
                 <div class="max-w-[85%] bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-2xs space-y-1.5">
                     <p class="text-xs text-slate-800 leading-relaxed">
-                        Halo! Saya <strong>Asisten Siaga BPBD Sambas</strong>. Tanyakan seputar <strong>ambang hujan</strong>, <strong>banjir kiriman DAS</strong>, <strong>posko evakuasi resmi</strong>, atau <strong>panduan keselamatan warga</strong>.
+                        {!! $assistantWelcomeHtml !!}
                     </p>
                 </div>
             </div>
 
-            <!-- Pilihan Pertanyaan Cepat (Di Luar Bubble agar Rapi) -->
+            <!-- Pilihan Pertanyaan Cepat Adaptif per Role -->
             <div id="bpbd-assistant-quick-chips" class="pl-9 space-y-1.5">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pertanyaan Cepat</p>
                 <div class="flex flex-wrap gap-1.5">
-                    <button type="button" onclick="openBpbdAssistant('Ambang hujan Waspada, Siaga, Awas?')"
-                            class="text-left px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-semibold shadow-2xs transition-colors cursor-pointer">
-                        Ambang hujan Waspada–Awas?
-                    </button>
-                    <button type="button" onclick="openBpbdAssistant('Apa itu Banjir Kiriman DAS Sambas?')"
-                            class="text-left px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-semibold shadow-2xs transition-colors cursor-pointer">
-                        Apa itu Banjir Kiriman DAS?
-                    </button>
-                    <button type="button" onclick="openBpbdAssistant('Posko resmi BPBD di Tebas & Sejangkung')"
-                            class="text-left px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-semibold shadow-2xs transition-colors cursor-pointer">
-                        Posko resmi Tebas &amp; Sejangkung
-                    </button>
-                    <button type="button" onclick="openBpbdAssistant('Panduan evakuasi lansia, anak, dan disabilitas saat banjir')"
-                            class="text-left px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-semibold shadow-2xs transition-colors cursor-pointer">
-                        Evakuasi lansia &amp; disabilitas
-                    </button>
+                    @foreach($assistantQuickChips as $chip)
+                        <button type="button"
+                                onclick="openBpbdAssistant(@js($chip['q']))"
+                                class="text-left px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-semibold shadow-2xs transition-colors cursor-pointer">
+                            {{ $chip['label'] }}
+                        </button>
+                    @endforeach
                 </div>
             </div>
         </div>
 
-        <!-- Indikator Mengetik (Typing Indicator Halus) -->
+        <!-- Indikator Mengetik -->
         <div id="bpbd-assistant-loading" class="hidden px-4 py-2 bg-slate-50 border-t border-slate-200/70 items-center gap-2 text-[11px] font-semibold text-slate-600 shrink-0">
             <span class="inline-flex items-center gap-1">
                 <span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse" style="animation-delay:0ms;"></span>
@@ -198,11 +247,18 @@
 <script>
 (function () {
     const endpointUrl = @json(route('public.assistant.ask'));
+    const storageKey = @json($assistantStorageKey);
+    const defaultContextLabel = @json($assistantDefaultContextLabel);
     const userBubbleCls = @json($assistantTheme['userBubble']);
     const avatarGradCls = @json($assistantTheme['grad']);
     const badgeSoftCls = @json($assistantTheme['accentSoft']);
+
     let isSubmitting = false;
     let initialMessagesHtml = '';
+    let chatHistory = [];
+    let storedMessages = [];
+    let lastVillageId = null;
+    let lastDistrictId = null;
 
     function escapeHtml(str) {
         return String(str ?? '')
@@ -213,14 +269,65 @@
             .replace(/'/g, '&#039;');
     }
 
+    function isSafeActionUrl(url) {
+        return /^(\/(?!\/)|https:\/\/|tel:)/i.test(String(url ?? '').trim());
+    }
+
     function formatAnswerHtml(str) {
         const escaped = escapeHtml(str);
         return escaped
             .replace(/^\s*[\*\-]\s+/gm, '• ')
+            .replace(/`([^`\n]+?)`/g, '<code class="px-1 py-0.5 rounded bg-slate-100 text-[11px] font-mono text-slate-800">$1</code>')
             .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
             .replace(/(^|[^*])\*([^\s*][^*]*?)\*(?!\*)/g, '$1<em>$2</em>')
             .replace(/(^|\s)_([^_\n]+?)_(?=\s|$|[.,!?:;])/g, '$1<em>$2</em>')
+            .replace(/\b0821-4930-0028\b/g, '<a href="tel:082149300028" class="underline font-semibold text-slate-900">0821-4930-0028</a>')
             .replace(/\n/g, '<br>');
+    }
+
+    function saveSessionState() {
+        try {
+            sessionStorage.setItem(storageKey, JSON.stringify({
+                messages: storedMessages.slice(-20),
+                history: chatHistory.slice(-6),
+                lastVillageId: lastVillageId,
+                lastDistrictId: lastDistrictId,
+            }));
+        } catch (e) {
+            // Abaikan bila sessionStorage dibatasi browser
+        }
+    }
+
+    function clearSessionState() {
+        try {
+            sessionStorage.removeItem(storageKey);
+        } catch (e) {
+            // Abaikan
+        }
+    }
+
+    function rollbackLastStoredUserMessage() {
+        if (storedMessages.length > 0 && storedMessages[storedMessages.length - 1]?.kind === 'user') {
+            storedMessages.pop();
+            saveSessionState();
+        }
+    }
+
+    function loadSessionState() {
+        try {
+            const raw = sessionStorage.getItem(storageKey);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') return null;
+            return {
+                messages: Array.isArray(parsed.messages) ? parsed.messages.slice(-20) : [],
+                history: Array.isArray(parsed.history) ? parsed.history.slice(-6) : [],
+                lastVillageId: Number.isInteger(parsed.lastVillageId) ? parsed.lastVillageId : null,
+                lastDistrictId: Number.isInteger(parsed.lastDistrictId) ? parsed.lastDistrictId : null,
+            };
+        } catch (e) {
+            return null;
+        }
     }
 
     function resolveActiveVillageContext() {
@@ -255,7 +362,7 @@
 
         return {
             villageId: null,
-            label: 'Kab. Sambas (193 Desa · 14 Posko Resmi)',
+            label: defaultContextLabel,
         };
     }
 
@@ -277,33 +384,91 @@
         if (chips) chips.classList.add('hidden');
     }
 
-    function appendUserBubble(text) {
+    function clearFollowUpChips() {
+        const box = document.getElementById('bpbd-assistant-messages');
+        if (!box) return;
+        box.querySelectorAll('.bpbd-assistant-followups').forEach(el => el.remove());
+    }
+
+    function appendUserBubble(text, shouldPersist = true) {
         const box = document.getElementById('bpbd-assistant-messages');
         if (!box) return;
         hideQuickChips();
+        clearFollowUpChips();
         const wrap = document.createElement('div');
         wrap.className = 'flex justify-end';
         wrap.innerHTML = `<div class="max-w-[84%] px-3.5 py-2.5 rounded-2xl rounded-tr-sm ${userBubbleCls} text-xs font-medium leading-relaxed shadow-xs">${escapeHtml(text)}</div>`;
         box.appendChild(wrap);
         scrollMessagesToBottom();
+
+        if (shouldPersist) {
+            storedMessages.push({ kind: 'user', text: String(text) });
+            saveSessionState();
+        }
     }
 
-    function appendAssistantBubble(data) {
+    function renderActionsHtml(actions) {
+        if (!Array.isArray(actions) || actions.length === 0) return '';
+        const safeItems = actions.filter(a => a && a.label && isSafeActionUrl(a.url)).slice(0, 4);
+        if (safeItems.length === 0) return '';
+
+        const buttons = safeItems.map(a => {
+            const targetAttr = a.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+            const cls = a.type === 'whatsapp'
+                ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
+                : a.type === 'phone'
+                    ? 'bg-rose-50 hover:bg-rose-100 text-rose-800 border-rose-200'
+                    : a.type === 'maps'
+                        ? 'bg-sky-50 hover:bg-sky-100 text-sky-800 border-sky-200'
+                        : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200';
+
+            return `<a href="${escapeHtml(a.url)}"${targetAttr} class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[10.5px] font-bold transition-colors ${cls}">${escapeHtml(a.label)}</a>`;
+        }).join('');
+
+        return `<div class="flex flex-wrap gap-1.5 pt-1">${buttons}</div>`;
+    }
+
+    function appendAssistantBubble(data, options = {}) {
         const box = document.getElementById('bpbd-assistant-messages');
         if (!box) return;
 
-        const isGemini = data && data.mode === 'gemini_grounded';
-        const modeBadge = isGemini
-            ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9.5px] font-bold">Gemini AI</span>`
-            : `<span class="px-2 py-0.5 rounded-full border text-[9.5px] font-bold ${badgeSoftCls}">Panduan Lokal BPBD</span>`;
+        const shouldPersist = options.persist !== false;
+        const showFollowUps = options.showFollowUps !== false;
+        clearFollowUpChips();
 
-        const locationsHtml = Array.isArray(data?.matched_locations) && data.matched_locations.length > 0
-            ? `<span class="text-[9.5px] font-semibold text-slate-400 truncate">${escapeHtml(data.matched_locations.join(' · '))}</span>`
+        const mode = data?.mode || 'fallback_grounded';
+        const modeMeta = mode === 'gemini_grounded'
+            ? { label: 'Gemini AI', dotCls: 'bg-emerald-500' }
+            : mode === 'openrouter_grounded'
+                ? { label: 'OpenRouter AI', dotCls: 'bg-emerald-500' }
+                : mode === 'off_topic_guard'
+                    ? { label: 'Filter Topik', dotCls: 'bg-amber-500' }
+                    : { label: 'Panduan Lokal', dotCls: 'bg-slate-400' };
+
+        const locationsText = Array.isArray(data?.matched_locations) && data.matched_locations.length > 0
+            ? data.matched_locations.join(' · ')
             : '';
 
-        const sourcesHtml = Array.isArray(data?.sources) && data.sources.length > 0
-            ? `<div class="flex flex-wrap gap-1 pt-2 border-t border-slate-100">${data.sources.map(s => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-[9.5px] font-semibold text-slate-600">${escapeHtml(s)}</span>`).join('')}</div>`
+        const sources = Array.isArray(data?.sources) ? data.sources : [];
+        const sourcesListHtml = sources.length > 0
+            ? `<div class="flex flex-wrap gap-1 pt-1.5">${sources.map(s => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-[9.5px] font-semibold text-slate-600">${escapeHtml(s)}</span>`).join('')}</div>`
             : '';
+
+        const footerHtml = `
+            <details class="pt-1.5 border-t border-slate-100 text-[10px] text-slate-500 group">
+                <summary class="flex items-center justify-between gap-2 cursor-pointer select-none list-none hover:text-slate-700">
+                    <span class="inline-flex items-center gap-1.5 min-w-0">
+                        <span class="w-1.5 h-1.5 rounded-full ${modeMeta.dotCls} shrink-0"></span>
+                        <span class="font-bold text-slate-600 shrink-0">${escapeHtml(modeMeta.label)}</span>
+                        ${locationsText ? `<span class="truncate text-slate-400">· ${escapeHtml(locationsText)}</span>` : ''}
+                    </span>
+                    ${sources.length > 0 ? `<span class="font-semibold text-slate-400 shrink-0">Sumber (${sources.length}) &#9662;</span>` : ''}
+                </summary>
+                ${sourcesListHtml}
+            </details>
+        `;
+
+        const actionsHtml = renderActionsHtml(data?.actions);
 
         const row = document.createElement('div');
         row.className = 'flex items-start gap-2';
@@ -314,19 +479,36 @@
                 </svg>
             </div>
             <div class="max-w-[85%] bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-2xs space-y-2">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                    ${modeBadge}
-                    ${locationsHtml}
-                </div>
                 <div class="text-xs text-slate-800 leading-relaxed">${formatAnswerHtml(data?.answer || 'Tidak ada respons.')}</div>
-                ${sourcesHtml}
+                ${actionsHtml}
+                ${footerHtml}
             </div>
         `;
         box.appendChild(row);
+
+        if (showFollowUps && Array.isArray(data?.suggested_questions) && data.suggested_questions.length > 0) {
+            const followWrap = document.createElement('div');
+            followWrap.className = 'bpbd-assistant-followups pl-9 flex flex-wrap gap-1.5';
+            data.suggested_questions.slice(0, 3).forEach(sq => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `text-left px-2.5 py-1 rounded-xl border text-[10.5px] font-semibold transition-colors cursor-pointer hover:opacity-90 ${badgeSoftCls}`;
+                btn.textContent = sq;
+                btn.addEventListener('click', () => submitQuestion(sq));
+                followWrap.appendChild(btn);
+            });
+            box.appendChild(followWrap);
+        }
+
         scrollMessagesToBottom();
+
+        if (shouldPersist) {
+            storedMessages.push({ kind: 'assistant', data: data });
+            saveSessionState();
+        }
     }
 
-    function appendErrorBubble(message) {
+    function appendErrorBubble(message, shouldPersist = false) {
         const box = document.getElementById('bpbd-assistant-messages');
         if (!box) return;
         const card = document.createElement('div');
@@ -334,6 +516,11 @@
         card.textContent = message;
         box.appendChild(card);
         scrollMessagesToBottom();
+
+        if (shouldPersist) {
+            storedMessages.push({ kind: 'error', text: String(message) });
+            saveSessionState();
+        }
     }
 
     function setLoading(loading) {
@@ -373,7 +560,11 @@
         const question = String(rawQuestion || '').trim();
         if (question.length < 3 || isSubmitting) return;
 
-        appendUserBubble(question);
+        const historySnapshot = chatHistory.slice(-6);
+        const lastVillageSnapshot = lastVillageId;
+        const lastDistrictSnapshot = lastDistrictId;
+
+        appendUserBubble(question, true);
         setLoading(true);
 
         const ctx = resolveActiveVillageContext();
@@ -390,28 +581,52 @@
                 body: JSON.stringify({
                     question: question,
                     village_id: ctx.villageId,
+                    last_village_id: lastVillageSnapshot,
+                    last_district_id: lastDistrictSnapshot,
+                    history: historySnapshot,
                 }),
             });
 
             if (res.status === 429) {
+                rollbackLastStoredUserMessage();
                 appendErrorBubble('Terlalu banyak permintaan dalam 1 menit. Tunggu sebentar ya sebelum bertanya lagi.');
                 return;
             }
 
             if (res.status === 419) {
+                rollbackLastStoredUserMessage();
                 appendErrorBubble('Sesi halaman kedaluwarsa. Muat ulang halaman lalu coba kembali.');
                 return;
             }
 
             const payload = await res.json().catch(() => null);
             if (!res.ok) {
+                rollbackLastStoredUserMessage();
                 const msg = payload?.errors?.question?.[0] || payload?.message || 'Gagal memproses pertanyaan ke Asisten BPBD.';
                 appendErrorBubble(msg);
                 return;
             }
 
-            appendAssistantBubble(payload);
+            if (payload && Object.prototype.hasOwnProperty.call(payload, 'resolved_village_id')) {
+                lastVillageId = Number.isInteger(payload.resolved_village_id) ? payload.resolved_village_id : null;
+            } else if (ctx.villageId) {
+                lastVillageId = ctx.villageId;
+            }
+
+            if (payload && Object.prototype.hasOwnProperty.call(payload, 'resolved_district_id')) {
+                lastDistrictId = Number.isInteger(payload.resolved_district_id) ? payload.resolved_district_id : null;
+            }
+
+            const conciseAnswer = String(payload?.answer || '').slice(0, 380);
+            chatHistory.push({ role: 'user', text: question.slice(0, 380) });
+            if (conciseAnswer !== '') {
+                chatHistory.push({ role: 'assistant', text: conciseAnswer });
+            }
+            chatHistory = chatHistory.slice(-6);
+
+            appendAssistantBubble(payload, { persist: true, showFollowUps: true });
         } catch (err) {
+            rollbackLastStoredUserMessage();
             appendErrorBubble('Koneksi terputus saat menghubungi Asisten Siaga BPBD. Untuk darurat hubungi Pusdalops 0821-4930-0028.');
         } finally {
             setLoading(false);
@@ -429,6 +644,11 @@
 
     window.resetBpbdAssistantChat = function () {
         const box = document.getElementById('bpbd-assistant-messages');
+        chatHistory = [];
+        storedMessages = [];
+        lastVillageId = null;
+        lastDistrictId = null;
+        clearSessionState();
         if (box && initialMessagesHtml) {
             box.innerHTML = initialMessagesHtml;
             scrollMessagesToBottom();
@@ -451,6 +671,25 @@
         const box = document.getElementById('bpbd-assistant-messages');
         if (box) initialMessagesHtml = box.innerHTML;
         syncContextLabel();
+
+        const restored = loadSessionState();
+        if (restored && restored.messages.length > 0) {
+            chatHistory = restored.history;
+            storedMessages = restored.messages;
+            lastVillageId = restored.lastVillageId;
+            lastDistrictId = restored.lastDistrictId;
+            hideQuickChips();
+            restored.messages.forEach((entry, idx) => {
+                const isLast = idx === restored.messages.length - 1;
+                if (entry.kind === 'user' && entry.text) {
+                    appendUserBubble(entry.text, false);
+                } else if (entry.kind === 'assistant' && entry.data) {
+                    appendAssistantBubble(entry.data, { persist: false, showFollowUps: isLast });
+                } else if (entry.kind === 'error' && entry.text) {
+                    appendErrorBubble(entry.text, false);
+                }
+            });
+        }
 
         const form = document.getElementById('bpbd-assistant-form');
         const inputEl = document.getElementById('bpbd-assistant-input');

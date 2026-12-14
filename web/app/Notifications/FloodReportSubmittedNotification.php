@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\FloodReport;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -23,6 +24,14 @@ class FloodReportSubmittedNotification extends Notification implements ShouldQue
         return ['database', 'mail'];
     }
 
+    public function viaConnections(): array
+    {
+        return [
+            'database' => 'sync',
+            'mail' => (string) config('queue.default', 'database'),
+        ];
+    }
+
     public function toMail(object $notifiable): MailMessage
     {
         $this->report->loadMissing('village.district');
@@ -39,7 +48,7 @@ class FloodReportSubmittedNotification extends Notification implements ShouldQue
                 : "Laporan banjir baru {$this->report->report_code} telah masuk untuk Desa {$villageName}.")
             ->line('Perkiraan tinggi air: ' . $this->report->waterLevelLabel())
             ->line('Deskripsi: ' . str($this->report->description)->limit(180))
-            ->action('Periksa & Verifikasi Laporan', route('desa.verifikasi', ['report_id' => $this->report->id]));
+            ->action('Periksa & Verifikasi Laporan', $this->targetUrl($notifiable, true));
     }
 
     public function toArray(object $notifiable): array
@@ -56,7 +65,16 @@ class FloodReportSubmittedNotification extends Notification implements ShouldQue
             'report_id' => $this->report->id,
             'report_code' => $this->report->report_code,
             'village_id' => $this->report->village_id,
-            'url' => route('desa.verifikasi', ['report_id' => $this->report->id], false),
+            'url' => $this->targetUrl($notifiable, false),
         ];
+    }
+
+    private function targetUrl(object $notifiable, bool $absolute): string
+    {
+        if ($notifiable instanceof User && $notifiable->isAdminBpbd()) {
+            return route('bpbd.laporan', ['q' => $this->report->report_code], $absolute);
+        }
+
+        return route('desa.verifikasi', ['report_id' => $this->report->id], $absolute);
     }
 }

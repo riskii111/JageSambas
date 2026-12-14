@@ -1,0 +1,1589 @@
+{
+  "is_simulated": false,
+  "data_status": "official_bmkg_staklim",
+  "badge_label": "DATA RESMI BMKG STAKLIM KALBAR (2021–2025)",
+  "agency": "BMKG Stasiun Klimatologi Kelas I Kalimantan Barat",
+  "data_type": "Data Curah Hujan Bulanan (mm) & Sifat Hujan (BN/N/AN)",
+  "request_ref": "Surat No. 937/PL37/MIF/LL/2026",
+  "official_letter_no": "e.T/KL.00.01/024/KKBR/XII/2026",
+  "official_letter_date": "2026-12-14",
+  "signed_by": "Hery Kurniawan, S.Tr — Kepala Unit PTSP Stasiun Klimatologi Kalimantan Barat (BSrE BSSN)",
+  "period": "2021-2025",
+  "role_note": "Data resmi BMKG Staklim Kalbar 2021–2025 untuk profil klimatologi 3 zona DAS (Hulu Subah, Tengah–Hilir Tebas, Pesisir Selatan Selakau) & validasi anomali Atas Normal (AN) terhadap puncak banjir besar. BUKAN interpolasi pengganti raster curah hujan ML.",
+  "sifat_hujan_definitions": {
+    "BN": "Bawah Normal (< 85% normal 30 tahun BMKG)",
+    "N": "Normal (85%–115% normal 30 tahun BMKG)",
+    "AN": "Atas Normal (> 115% normal 30 tahun BMKG)"
+  },
+  "stations": [
+    {
+      "key": "subah",
+      "code": "61011001a",
+      "name": "Pos Hujan Subah",
+      "zone_label": "Hulu DAS",
+      "dms": "01° 12' 25.1\" LU, 109° 33' 47.8\" BT",
+      "latitude": 1.206972,
+      "longitude": 109.563278
+    },
+    {
+      "key": "tebas",
+      "code": "61010401a",
+      "name": "Pos Hujan Tebas",
+      "zone_label": "Tengah–Hilir DAS",
+      "dms": "01° 12' 04.9\" LU, 109° 09' 59.1\" BT",
+      "latitude": 1.201361,
+      "longitude": 109.166417
+    },
+    {
+      "key": "selakau",
+      "code": "61010701a",
+      "name": "Pos Hujan Selakau",
+      "zone_label": "Pesisir Selatan / Zona Rob",
+      "dms": "01° 04' 37.7\" LU, 108° 58' 09.8\" BT",
+      "latitude": 1.077139,
+      "longitude": 108.969389
+    }
+  ],
+  "monthly_profile": {
+    "subah": [
+      {
+        "month": "Jan",
+        "month_num": 1,
+        "mm": 553.8,
+        "sifat": "AN",
+        "an_count": 4,
+        "n_count": 1,
+        "bn_count": 0,
+        "max_mm": 714,
+        "max_year": 2025
+      },
+      {
+        "month": "Feb",
+        "month_num": 2,
+        "mm": 337.6,
+        "sifat": "AN",
+        "an_count": 3,
+        "n_count": 1,
+        "bn_count": 1,
+        "max_mm": 492,
+        "max_year": 2023
+      },
+      {
+        "month": "Mar",
+        "month_num": 3,
+        "mm": 337.8,
+        "sifat": "AN",
+        "an_count": 4,
+        "n_count": 0,
+        "bn_count": 1,
+        "max_mm": 528,
+        "max_year": 2023
+      },
+      {
+        "month": "Apr",
+        "month_num": 4,
+        "mm": 389.4,
+        "sifat": "AN",
+        "an_count": 4,
+        "n_count": 1,
+        "bn_count": 0,
+        "max_mm": 480,
+        "max_year": 2024
+      },
+      {
+        "month": "Mei",
+        "month_num": 5,
+        "mm": 325.6,
+        "sifat": "AN",
+        "an_count": 3,
+        "n_count": 0,
+        "bn_count": 2,
+        "max_mm": 457,
+        "max_year": 2022
+      },
+      {
+        "month": "Jun",
+        "month_num": 6,
+        "mm": 215.2,
+        "sifat": "N",
+        "an_count": 2,
+        "n_count": 2,
+        "bn_count": 1,
+        "max_mm": 292,
+        "max_year": 2022
+      },
+      {
+        "month": "Jul",
+        "month_num": 7,
+        "mm": 165.0,
+        "sifat": "BN",
+        "an_count": 1,
+        "n_count": 1,
+        "bn_count": 3,
+        "max_mm": 292,
+        "max_year": 2023
+      },
+      {
+        "month": "Agu",
+        "month_num": 8,
+        "mm": 310.8,
+        "sifat": "AN",
+        "an_count": 4,
+        "n_count": 0,
+        "bn_count": 1,
+        "max_mm": 472,
+        "max_year": 2022
+      },
+      {
+        "month": "Sep",
+        "month_num": 9,
+        "mm": 303.0,
+        "sifat": "AN",
+        "an_count": 3,
+        "n_count": 1,
+        "bn_count": 1,
+        "max_mm": 403,
+        "max_year": 2025
+      },
+      {
+        "month": "Okt",
+        "month_num": 10,
+        "mm": 343.4,
+        "sifat": "N",
+        "an_count": 1,
+        "n_count": 2,
+        "bn_count": 2,
+        "max_mm": 520,
+        "max_year": 2022
+      },
+      {
+        "month": "Nov",
+        "month_num": 11,
+        "mm": 446.6,
+        "sifat": "AN",
+        "an_count": 3,
+        "n_count": 0,
+        "bn_count": 2,
+        "max_mm": 668,
+        "max_year": 2024
+      },
+      {
+        "month": "Des",
+        "month_num": 12,
+        "mm": 502.2,
+        "sifat": "AN",
+        "an_count": 3,
+        "n_count": 2,
+        "bn_count": 0,
+        "max_mm": 637,
+        "max_year": 2025
+      }
+    ],
+    "tebas": [
+      {
+        "month": "Jan",
+        "month_num": 1,
+        "mm": 303.8,
+        "sifat": "N",
+        "an_count": 2,
+        "n_count": 1,
+        "bn_count": 2,
+        "max_mm": 463,
+        "max_year": 2025
+      },
+      {
+        "month": "Feb",
+        "month_num": 2,
+        "mm": 197.8,
+        "sifat": "N",
+        "an_count": 1,
+        "n_count": 3,
+        "bn_count": 1,
+        "max_mm": 276,
+        "max_year": 2021
+      },
+      {
+        "month": "Mar",
+        "month_num": 3,
+        "mm": 224.8,
+        "sifat": "N",
+        "an_count": 2,
+        "n_count": 1,
+        "bn_count": 2,
+        "max_mm": 406,
+        "max_year": 2023
+      },
+      {
+        "month": "Apr",
+        "month_num": 4,
+        "mm": 160.2,
+        "sifat": "BN",
+        "an_count": 1,
+        "n_count": 1,
+        "bn_count": 3,
+        "max_mm": 239,
+        "max_year": 2024
+      },
+      {
+        "month": "Mei",
+        "month_num": 5,
+        "mm": 156.4,
+        "sifat": "BN",
+        "an_count": 0,
+        "n_count": 2,
+        "bn_count": 3,
+        "max_mm": 224,
+        "max_year": 2024
+      },
+      {
+        "month": "Jun",
+        "month_num": 6,
+        "mm": 154.4,
+        "sifat": "BN",
+        "an_count": 0,
+        "n_count": 2,
+        "bn_count": 3,
+        "max_mm": 202,
+        "max_year": 2024
+      },
+      {
+        "month": "Jul",
+        "month_num": 7,
+        "mm": 126.0,
+        "sifat": "BN",
+        "an_count": 0,
+        "n_count": 1,
+        "bn_count": 4,
+        "max_mm": 182,
+        "max_year": 2023
+      },
+      {
+        "month": "Agu",
+        "month_num": 8,
+        "mm": 274.6,
+        "sifat": "AN",
+        "an_count": 4,
+        "n_count": 0,
+        "bn_count": 1,
+        "max_mm": 394,
+        "max_year": 2021
+      },
+      {
+        "month": "Sep",
+        "month_num": 9,
+        "mm": 170.2,
+        "sifat": "BN",
+        "an_count": 0,
+        "n_count": 2,
+        "bn_count": 3,
+        "max_mm": 237,
+        "max_year": 2025
+      },
+      {
+        "month": "Okt",
+        "month_num": 10,
+        "mm": 191.0,
+        "sifat": "BN",
+        "an_count": 0,
+        "n_count": 0,
+        "bn_count": 5,
+        "max_mm": 261,
+        "max_year": 2022
+      },
+      {
+        "month": "Nov",
+        "month_num": 11,
+        "mm": 294.6,
+        "sifat": "BN",
+        "an_count": 0,
+        "n_count": 2,
+        "bn_count": 3,
+        "max_mm": 364,
+        "max_year": 2022
+      },
+      {
+        "month": "Des",
+        "month_num": 12,
+        "mm": 292.6,
+        "sifat": "BN",
+        "an_count": 0,
+        "n_count": 1,
+        "bn_count": 4,
+        "max_mm": 369,
+        "max_year": 2025
+      }
+    ],
+    "selakau": [
+      {
+        "month": "Jan",
+        "month_num": 1,
+        "mm": 394.6,
+        "sifat": "AN",
+        "an_count": 4,
+        "n_count": 0,
+        "bn_count": 1,
+        "max_mm": 581,
+        "max_year": 2025
+      },
+      {
+        "month": "Feb",
+        "month_num": 2,
+        "mm": 206.4,
+        "sifat": "AN",
+        "an_count": 3,
+        "n_count": 2,
+        "bn_count": 0,
+        "max_mm": 259,
+        "max_year": 2021
+      },
+      {
+        "month": "Mar",
+        "month_num": 3,
+        "mm": 210.4,
+        "sifat": "N",
+        "an_count": 2,
+        "n_count": 1,
+        "bn_count": 2,
+        "max_mm": 495,
+        "max_year": 2023
+      },
+      {
+        "month": "Apr",
+        "month_num": 4,
+        "mm": 118.2,
+        "sifat": "BN",
+        "an_count": 0,
+        "n_count": 2,
+        "bn_count": 3,
+        "max_mm": 172,
+        "max_year": 2023
+      },
+      {
+        "month": "Mei",
+        "month_num": 5,
+        "mm": 130.2,
+        "sifat": "BN",
+        "an_count": 1,
+        "n_count": 0,
+        "bn_count": 4,
+        "max_mm": 247,
+        "max_year": 2021
+      },
+      {
+        "month": "Jun",
+        "month_num": 6,
+        "mm": 158.8,
+        "sifat": "BN",
+        "an_count": 2,
+        "n_count": 0,
+        "bn_count": 3,
+        "max_mm": 231,
+        "max_year": 2021
+      },
+      {
+        "month": "Jul",
+        "month_num": 7,
+        "mm": 124.6,
+        "sifat": "BN",
+        "an_count": 0,
+        "n_count": 2,
+        "bn_count": 3,
+        "max_mm": 166,
+        "max_year": 2023
+      },
+      {
+        "month": "Agu",
+        "month_num": 8,
+        "mm": 306.8,
+        "sifat": "AN",
+        "an_count": 3,
+        "n_count": 1,
+        "bn_count": 1,
+        "max_mm": 542,
+        "max_year": 2021
+      },
+      {
+        "month": "Sep",
+        "month_num": 9,
+        "mm": 191.2,
+        "sifat": "N",
+        "an_count": 1,
+        "n_count": 2,
+        "bn_count": 2,
+        "max_mm": 367,
+        "max_year": 2025
+      },
+      {
+        "month": "Okt",
+        "month_num": 10,
+        "mm": 268.4,
+        "sifat": "BN",
+        "an_count": 2,
+        "n_count": 0,
+        "bn_count": 3,
+        "max_mm": 476,
+        "max_year": 2022
+      },
+      {
+        "month": "Nov",
+        "month_num": 11,
+        "mm": 315.4,
+        "sifat": "N",
+        "an_count": 0,
+        "n_count": 3,
+        "bn_count": 2,
+        "max_mm": 374,
+        "max_year": 2024
+      },
+      {
+        "month": "Des",
+        "month_num": 12,
+        "mm": 395.2,
+        "sifat": "N",
+        "an_count": 2,
+        "n_count": 1,
+        "bn_count": 2,
+        "max_mm": 590,
+        "max_year": 2024
+      }
+    ]
+  },
+  "yearly_monthly": {
+    "subah": {
+      "2021": [
+        {
+          "month": "Jan",
+          "month_num": 1,
+          "mm": 587,
+          "sifat": "AN"
+        },
+        {
+          "month": "Feb",
+          "month_num": 2,
+          "mm": 225,
+          "sifat": "BN"
+        },
+        {
+          "month": "Mar",
+          "month_num": 3,
+          "mm": 358,
+          "sifat": "AN"
+        },
+        {
+          "month": "Apr",
+          "month_num": 4,
+          "mm": 420,
+          "sifat": "AN"
+        },
+        {
+          "month": "Mei",
+          "month_num": 5,
+          "mm": 419,
+          "sifat": "AN"
+        },
+        {
+          "month": "Jun",
+          "month_num": 6,
+          "mm": 239,
+          "sifat": "AN"
+        },
+        {
+          "month": "Jul",
+          "month_num": 7,
+          "mm": 108,
+          "sifat": "BN"
+        },
+        {
+          "month": "Agu",
+          "month_num": 8,
+          "mm": 293,
+          "sifat": "AN"
+        },
+        {
+          "month": "Sep",
+          "month_num": 9,
+          "mm": 354,
+          "sifat": "AN"
+        },
+        {
+          "month": "Okt",
+          "month_num": 10,
+          "mm": 305,
+          "sifat": "N"
+        },
+        {
+          "month": "Nov",
+          "month_num": 11,
+          "mm": 475,
+          "sifat": "AN"
+        },
+        {
+          "month": "Des",
+          "month_num": 12,
+          "mm": 355,
+          "sifat": "N"
+        }
+      ],
+      "2022": [
+        {
+          "month": "Jan",
+          "month_num": 1,
+          "mm": 360,
+          "sifat": "N"
+        },
+        {
+          "month": "Feb",
+          "month_num": 2,
+          "mm": 308,
+          "sifat": "AN"
+        },
+        {
+          "month": "Mar",
+          "month_num": 3,
+          "mm": 287,
+          "sifat": "AN"
+        },
+        {
+          "month": "Apr",
+          "month_num": 4,
+          "mm": 452,
+          "sifat": "AN"
+        },
+        {
+          "month": "Mei",
+          "month_num": 5,
+          "mm": 457,
+          "sifat": "AN"
+        },
+        {
+          "month": "Jun",
+          "month_num": 6,
+          "mm": 292,
+          "sifat": "AN"
+        },
+        {
+          "month": "Jul",
+          "month_num": 7,
+          "mm": 116,
+          "sifat": "BN"
+        },
+        {
+          "month": "Agu",
+          "month_num": 8,
+          "mm": 472,
+          "sifat": "AN"
+        },
+        {
+          "month": "Sep",
+          "month_num": 9,
+          "mm": 303,
+          "sifat": "AN"
+        },
+        {
+          "month": "Okt",
+          "month_num": 10,
+          "mm": 520,
+          "sifat": "AN"
+        },
+        {
+          "month": "Nov",
+          "month_num": 11,
+          "mm": 635,
+          "sifat": "AN"
+        },
+        {
+          "month": "Des",
+          "month_num": 12,
+          "mm": 583,
+          "sifat": "AN"
+        }
+      ],
+      "2023": [
+        {
+          "month": "Jan",
+          "month_num": 1,
+          "mm": 603,
+          "sifat": "AN"
+        },
+        {
+          "month": "Feb",
+          "month_num": 2,
+          "mm": 492,
+          "sifat": "AN"
+        },
+        {
+          "month": "Mar",
+          "month_num": 3,
+          "mm": 528,
+          "sifat": "AN"
+        },
+        {
+          "month": "Apr",
+          "month_num": 4,
+          "mm": 237,
+          "sifat": "N"
+        },
+        {
+          "month": "Mei",
+          "month_num": 5,
+          "mm": 145,
+          "sifat": "BN"
+        },
+        {
+          "month": "Jun",
+          "month_num": 6,
+          "mm": 223,
+          "sifat": "N"
+        },
+        {
+          "month": "Jul",
+          "month_num": 7,
+          "mm": 292,
+          "sifat": "AN"
+        },
+        {
+          "month": "Agu",
+          "month_num": 8,
+          "mm": 141,
+          "sifat": "BN"
+        },
+        {
+          "month": "Sep",
+          "month_num": 9,
+          "mm": 282,
+          "sifat": "N"
+        },
+        {
+          "month": "Okt",
+          "month_num": 10,
+          "mm": 346,
+          "sifat": "N"
+        },
+        {
+          "month": "Nov",
+          "month_num": 11,
+          "mm": 249,
+          "sifat": "BN"
+        },
+        {
+          "month": "Des",
+          "month_num": 12,
+          "mm": 426,
+          "sifat": "N"
+        }
+      ],
+      "2024": [
+        {
+          "month": "Jan",
+          "month_num": 1,
+          "mm": 505,
+          "sifat": "AN"
+        },
+        {
+          "month": "Feb",
+          "month_num": 2,
+          "mm": 390,
+          "sifat": "AN"
+        },
+        {
+          "month": "Mar",
+          "month_num": 3,
+          "mm": 197,
+          "sifat": "BN"
+        },
+        {
+          "month": "Apr",
+          "month_num": 4,
+          "mm": 480,
+          "sifat": "AN"
+        },
+        {
+          "month": "Mei",
+          "month_num": 5,
+          "mm": 417,
+          "sifat": "AN"
+        },
+        {
+          "month": "Jun",
+          "month_num": 6,
+          "mm": 208,
+          "sifat": "N"
+        },
+        {
+          "month": "Jul",
+          "month_num": 7,
+          "mm": 166,
+          "sifat": "N"
+        },
+        {
+          "month": "Agu",
+          "month_num": 8,
+          "mm": 384,
+          "sifat": "AN"
+        },
+        {
+          "month": "Sep",
+          "month_num": 9,
+          "mm": 173,
+          "sifat": "BN"
+        },
+        {
+          "month": "Okt",
+          "month_num": 10,
+          "mm": 268,
+          "sifat": "BN"
+        },
+        {
+          "month": "Nov",
+          "month_num": 11,
+          "mm": 668,
+          "sifat": "AN"
+        },
+        {
+          "month": "Des",
+          "month_num": 12,
+          "mm": 510,
+          "sifat": "AN"
+        }
+      ],
+      "2025": [
+        {
+          "month": "Jan",
+          "month_num": 1,
+          "mm": 714,
+          "sifat": "AN"
+        },
+        {
+          "month": "Feb",
+          "month_num": 2,
+          "mm": 273,
+          "sifat": "N"
+        },
+        {
+          "month": "Mar",
+          "month_num": 3,
+          "mm": 319,
+          "sifat": "AN"
+        },
+        {
+          "month": "Apr",
+          "month_num": 4,
+          "mm": 358,
+          "sifat": "AN"
+        },
+        {
+          "month": "Mei",
+          "month_num": 5,
+          "mm": 190,
+          "sifat": "BN"
+        },
+        {
+          "month": "Jun",
+          "month_num": 6,
+          "mm": 114,
+          "sifat": "BN"
+        },
+        {
+          "month": "Jul",
+          "month_num": 7,
+          "mm": 143,
+          "sifat": "BN"
+        },
+        {
+          "month": "Agu",
+          "month_num": 8,
+          "mm": 264,
+          "sifat": "AN"
+        },
+        {
+          "month": "Sep",
+          "month_num": 9,
+          "mm": 403,
+          "sifat": "AN"
+        },
+        {
+          "month": "Okt",
+          "month_num": 10,
+          "mm": 278,
+          "sifat": "BN"
+        },
+        {
+          "month": "Nov",
+          "month_num": 11,
+          "mm": 206,
+          "sifat": "BN"
+        },
+        {
+          "month": "Des",
+          "month_num": 12,
+          "mm": 637,
+          "sifat": "AN"
+        }
+      ]
+    },
+    "tebas": {
+      "2021": [
+        {
+          "month": "Jan",
+          "month_num": 1,
+          "mm": 179,
+          "sifat": "BN"
+        },
+        {
+          "month": "Feb",
+          "month_num": 2,
+          "mm": 276,
+          "sifat": "AN"
+        },
+        {
+          "month": "Mar",
+          "month_num": 3,
+          "mm": 297,
+          "sifat": "AN"
+        },
+        {
+          "month": "Apr",
+          "month_num": 4,
+          "mm": 110,
+          "sifat": "BN"
+        },
+        {
+          "month": "Mei",
+          "month_num": 5,
+          "mm": 189,
+          "sifat": "N"
+        },
+        {
+          "month": "Jun",
+          "month_num": 6,
+          "mm": 126,
+          "sifat": "BN"
+        },
+        {
+          "month": "Jul",
+          "month_num": 7,
+          "mm": 161,
+          "sifat": "BN"
+        },
+        {
+          "month": "Agu",
+          "month_num": 8,
+          "mm": 394,
+          "sifat": "AN"
+        },
+        {
+          "month": "Sep",
+          "month_num": 9,
+          "mm": 111,
+          "sifat": "BN"
+        },
+        {
+          "month": "Okt",
+          "month_num": 10,
+          "mm": 153,
+          "sifat": "BN"
+        },
+        {
+          "month": "Nov",
+          "month_num": 11,
+          "mm": 288,
+          "sifat": "BN"
+        },
+        {
+          "month": "Des",
+          "month_num": 12,
+          "mm": 260,
+          "sifat": "BN"
+        }
+      ],
+      "2022": [
+        {
+          "month": "Jan",
+          "month_num": 1,
+          "mm": 191,
+          "sifat": "BN"
+        },
+        {
+          "month": "Feb",
+          "month_num": 2,
+          "mm": 209,
+          "sifat": "N"
+        },
+        {
+          "month": "Mar",
+          "month_num": 3,
+          "mm": 69,
+          "sifat": "BN"
+        },
+        {
+          "month": "Apr",
+          "month_num": 4,
+          "mm": 137,
+          "sifat": "BN"
+        },
+        {
+          "month": "Mei",
+          "month_num": 5,
+          "mm": 127,
+          "sifat": "BN"
+        },
+        {
+          "month": "Jun",
+          "month_num": 6,
+          "mm": 181,
+          "sifat": "N"
+        },
+        {
+          "month": "Jul",
+          "month_num": 7,
+          "mm": 155,
+          "sifat": "BN"
+        },
+        {
+          "month": "Agu",
+          "month_num": 8,
+          "mm": 374,
+          "sifat": "AN"
+        },
+        {
+          "month": "Sep",
+          "month_num": 9,
+          "mm": 205,
+          "sifat": "N"
+        },
+        {
+          "month": "Okt",
+          "month_num": 10,
+          "mm": 261,
+          "sifat": "BN"
+        },
+        {
+          "month": "Nov",
+          "month_num": 11,
+          "mm": 364,
+          "sifat": "N"
+        },
+        {
+          "month": "Des",
+          "month_num": 12,
+          "mm": 300,
+          "sifat": "BN"
+        }
+      ],
+      "2023": [
+        {
+          "month": "Jan",
+          "month_num": 1,
+          "mm": 308,
+          "sifat": "N"
+        },
+        {
+          "month": "Feb",
+          "month_num": 2,
+          "mm": 184,
+          "sifat": "N"
+        },
+        {
+          "month": "Mar",
+          "month_num": 3,
+          "mm": 406,
+          "sifat": "AN"
+        },
+        {
+          "month": "Apr",
+          "month_num": 4,
+          "mm": 174,
+          "sifat": "N"
+        },
+        {
+          "month": "Mei",
+          "month_num": 5,
+          "mm": 108,
+          "sifat": "BN"
+        },
+        {
+          "month": "Jun",
+          "month_num": 6,
+          "mm": 133,
+          "sifat": "BN"
+        },
+        {
+          "month": "Jul",
+          "month_num": 7,
+          "mm": 182,
+          "sifat": "N"
+        },
+        {
+          "month": "Agu",
+          "month_num": 8,
+          "mm": 63,
+          "sifat": "BN"
+        },
+        {
+          "month": "Sep",
+          "month_num": 9,
+          "mm": 168,
+          "sifat": "BN"
+        },
+        {
+          "month": "Okt",
+          "month_num": 10,
+          "mm": 241,
+          "sifat": "BN"
+        },
+        {
+          "month": "Nov",
+          "month_num": 11,
+          "mm": 286,
+          "sifat": "BN"
+        },
+        {
+          "month": "Des",
+          "month_num": 12,
+          "mm": 258,
+          "sifat": "BN"
+        }
+      ],
+      "2024": [
+        {
+          "month": "Jan",
+          "month_num": 1,
+          "mm": 378,
+          "sifat": "AN"
+        },
+        {
+          "month": "Feb",
+          "month_num": 2,
+          "mm": 173,
+          "sifat": "N"
+        },
+        {
+          "month": "Mar",
+          "month_num": 3,
+          "mm": 206,
+          "sifat": "N"
+        },
+        {
+          "month": "Apr",
+          "month_num": 4,
+          "mm": 239,
+          "sifat": "AN"
+        },
+        {
+          "month": "Mei",
+          "month_num": 5,
+          "mm": 224,
+          "sifat": "N"
+        },
+        {
+          "month": "Jun",
+          "month_num": 6,
+          "mm": 202,
+          "sifat": "N"
+        },
+        {
+          "month": "Jul",
+          "month_num": 7,
+          "mm": 97,
+          "sifat": "BN"
+        },
+        {
+          "month": "Agu",
+          "month_num": 8,
+          "mm": 367,
+          "sifat": "AN"
+        },
+        {
+          "month": "Sep",
+          "month_num": 9,
+          "mm": 130,
+          "sifat": "BN"
+        },
+        {
+          "month": "Okt",
+          "month_num": 10,
+          "mm": 122,
+          "sifat": "BN"
+        },
+        {
+          "month": "Nov",
+          "month_num": 11,
+          "mm": 356,
+          "sifat": "N"
+        },
+        {
+          "month": "Des",
+          "month_num": 12,
+          "mm": 276,
+          "sifat": "BN"
+        }
+      ],
+      "2025": [
+        {
+          "month": "Jan",
+          "month_num": 1,
+          "mm": 463,
+          "sifat": "AN"
+        },
+        {
+          "month": "Feb",
+          "month_num": 2,
+          "mm": 147,
+          "sifat": "BN"
+        },
+        {
+          "month": "Mar",
+          "month_num": 3,
+          "mm": 146,
+          "sifat": "BN"
+        },
+        {
+          "month": "Apr",
+          "month_num": 4,
+          "mm": 141,
+          "sifat": "BN"
+        },
+        {
+          "month": "Mei",
+          "month_num": 5,
+          "mm": 134,
+          "sifat": "BN"
+        },
+        {
+          "month": "Jun",
+          "month_num": 6,
+          "mm": 130,
+          "sifat": "BN"
+        },
+        {
+          "month": "Jul",
+          "month_num": 7,
+          "mm": 35,
+          "sifat": "BN"
+        },
+        {
+          "month": "Agu",
+          "month_num": 8,
+          "mm": 175,
+          "sifat": "AN"
+        },
+        {
+          "month": "Sep",
+          "month_num": 9,
+          "mm": 237,
+          "sifat": "N"
+        },
+        {
+          "month": "Okt",
+          "month_num": 10,
+          "mm": 178,
+          "sifat": "BN"
+        },
+        {
+          "month": "Nov",
+          "month_num": 11,
+          "mm": 179,
+          "sifat": "BN"
+        },
+        {
+          "month": "Des",
+          "month_num": 12,
+          "mm": 369,
+          "sifat": "N"
+        }
+      ]
+    },
+    "selakau": {
+      "2021": [
+        {
+          "month": "Jan",
+          "month_num": 1,
+          "mm": 340,
+          "sifat": "AN"
+        },
+        {
+          "month": "Feb",
+          "month_num": 2,
+          "mm": 259,
+          "sifat": "AN"
+        },
+        {
+          "month": "Mar",
+          "month_num": 3,
+          "mm": 91,
+          "sifat": "BN"
+        },
+        {
+          "month": "Apr",
+          "month_num": 4,
+          "mm": 66,
+          "sifat": "BN"
+        },
+        {
+          "month": "Mei",
+          "month_num": 5,
+          "mm": 247,
+          "sifat": "AN"
+        },
+        {
+          "month": "Jun",
+          "month_num": 6,
+          "mm": 231,
+          "sifat": "AN"
+        },
+        {
+          "month": "Jul",
+          "month_num": 7,
+          "mm": 128,
+          "sifat": "BN"
+        },
+        {
+          "month": "Agu",
+          "month_num": 8,
+          "mm": 542,
+          "sifat": "AN"
+        },
+        {
+          "month": "Sep",
+          "month_num": 9,
+          "mm": 175,
+          "sifat": "N"
+        },
+        {
+          "month": "Okt",
+          "month_num": 10,
+          "mm": 221,
+          "sifat": "BN"
+        },
+        {
+          "month": "Nov",
+          "month_num": 11,
+          "mm": 293,
+          "sifat": "N"
+        },
+        {
+          "month": "Des",
+          "month_num": 12,
+          "mm": 169,
+          "sifat": "BN"
+        }
+      ],
+      "2022": [
+        {
+          "month": "Jan",
+          "month_num": 1,
+          "mm": 231,
+          "sifat": "BN"
+        },
+        {
+          "month": "Feb",
+          "month_num": 2,
+          "mm": 209,
+          "sifat": "AN"
+        },
+        {
+          "month": "Mar",
+          "month_num": 3,
+          "mm": 86,
+          "sifat": "BN"
+        },
+        {
+          "month": "Apr",
+          "month_num": 4,
+          "mm": 108,
+          "sifat": "BN"
+        },
+        {
+          "month": "Mei",
+          "month_num": 5,
+          "mm": 106,
+          "sifat": "BN"
+        },
+        {
+          "month": "Jun",
+          "month_num": 6,
+          "mm": 231,
+          "sifat": "AN"
+        },
+        {
+          "month": "Jul",
+          "month_num": 7,
+          "mm": 157,
+          "sifat": "N"
+        },
+        {
+          "month": "Agu",
+          "month_num": 8,
+          "mm": 455,
+          "sifat": "AN"
+        },
+        {
+          "month": "Sep",
+          "month_num": 9,
+          "mm": 173,
+          "sifat": "N"
+        },
+        {
+          "month": "Okt",
+          "month_num": 10,
+          "mm": 476,
+          "sifat": "AN"
+        },
+        {
+          "month": "Nov",
+          "month_num": 11,
+          "mm": 356,
+          "sifat": "N"
+        },
+        {
+          "month": "Des",
+          "month_num": 12,
+          "mm": 572,
+          "sifat": "AN"
+        }
+      ],
+      "2023": [
+        {
+          "month": "Jan",
+          "month_num": 1,
+          "mm": 390,
+          "sifat": "AN"
+        },
+        {
+          "month": "Feb",
+          "month_num": 2,
+          "mm": 180,
+          "sifat": "N"
+        },
+        {
+          "month": "Mar",
+          "month_num": 3,
+          "mm": 495,
+          "sifat": "AN"
+        },
+        {
+          "month": "Apr",
+          "month_num": 4,
+          "mm": 172,
+          "sifat": "N"
+        },
+        {
+          "month": "Mei",
+          "month_num": 5,
+          "mm": 81,
+          "sifat": "BN"
+        },
+        {
+          "month": "Jun",
+          "month_num": 6,
+          "mm": 112,
+          "sifat": "BN"
+        },
+        {
+          "month": "Jul",
+          "month_num": 7,
+          "mm": 166,
+          "sifat": "N"
+        },
+        {
+          "month": "Agu",
+          "month_num": 8,
+          "mm": 66,
+          "sifat": "BN"
+        },
+        {
+          "month": "Sep",
+          "month_num": 9,
+          "mm": 80,
+          "sifat": "BN"
+        },
+        {
+          "month": "Okt",
+          "month_num": 10,
+          "mm": 154,
+          "sifat": "BN"
+        },
+        {
+          "month": "Nov",
+          "month_num": 11,
+          "mm": 281,
+          "sifat": "BN"
+        },
+        {
+          "month": "Des",
+          "month_num": 12,
+          "mm": 366,
+          "sifat": "N"
+        }
+      ],
+      "2024": [
+        {
+          "month": "Jan",
+          "month_num": 1,
+          "mm": 431,
+          "sifat": "AN"
+        },
+        {
+          "month": "Feb",
+          "month_num": 2,
+          "mm": 159,
+          "sifat": "N"
+        },
+        {
+          "month": "Mar",
+          "month_num": 3,
+          "mm": 160,
+          "sifat": "N"
+        },
+        {
+          "month": "Apr",
+          "month_num": 4,
+          "mm": 146,
+          "sifat": "N"
+        },
+        {
+          "month": "Mei",
+          "month_num": 5,
+          "mm": 111,
+          "sifat": "BN"
+        },
+        {
+          "month": "Jun",
+          "month_num": 6,
+          "mm": 114,
+          "sifat": "BN"
+        },
+        {
+          "month": "Jul",
+          "month_num": 7,
+          "mm": 121,
+          "sifat": "BN"
+        },
+        {
+          "month": "Agu",
+          "month_num": 8,
+          "mm": 341,
+          "sifat": "AN"
+        },
+        {
+          "month": "Sep",
+          "month_num": 9,
+          "mm": 161,
+          "sifat": "BN"
+        },
+        {
+          "month": "Okt",
+          "month_num": 10,
+          "mm": 188,
+          "sifat": "BN"
+        },
+        {
+          "month": "Nov",
+          "month_num": 11,
+          "mm": 374,
+          "sifat": "N"
+        },
+        {
+          "month": "Des",
+          "month_num": 12,
+          "mm": 590,
+          "sifat": "AN"
+        }
+      ],
+      "2025": [
+        {
+          "month": "Jan",
+          "month_num": 1,
+          "mm": 581,
+          "sifat": "AN"
+        },
+        {
+          "month": "Feb",
+          "month_num": 2,
+          "mm": 225,
+          "sifat": "AN"
+        },
+        {
+          "month": "Mar",
+          "month_num": 3,
+          "mm": 220,
+          "sifat": "AN"
+        },
+        {
+          "month": "Apr",
+          "month_num": 4,
+          "mm": 99,
+          "sifat": "BN"
+        },
+        {
+          "month": "Mei",
+          "month_num": 5,
+          "mm": 106,
+          "sifat": "BN"
+        },
+        {
+          "month": "Jun",
+          "month_num": 6,
+          "mm": 106,
+          "sifat": "BN"
+        },
+        {
+          "month": "Jul",
+          "month_num": 7,
+          "mm": 51,
+          "sifat": "BN"
+        },
+        {
+          "month": "Agu",
+          "month_num": 8,
+          "mm": 130,
+          "sifat": "N"
+        },
+        {
+          "month": "Sep",
+          "month_num": 9,
+          "mm": 367,
+          "sifat": "AN"
+        },
+        {
+          "month": "Okt",
+          "month_num": 10,
+          "mm": 303,
+          "sifat": "AN"
+        },
+        {
+          "month": "Nov",
+          "month_num": 11,
+          "mm": 273,
+          "sifat": "BN"
+        },
+        {
+          "month": "Des",
+          "month_num": 12,
+          "mm": 279,
+          "sifat": "BN"
+        }
+      ]
+    }
+  },
+  "flood_month_overlay": [
+    {
+      "period_label": "Jan–Mar 2023",
+      "trigger_zone": "Hulu (Subah) & Hilir/Pesisir",
+      "official_sifat": "AN",
+      "note": "Hulu Subah Atas Normal (AN) 5 bulan beruntun Nov 2022–Mar 2023 (635, 583, 603, 492, 528 mm); Tebas Mar 406 mm (AN) & Selakau Mar 495 mm (AN) — selaras dengan puncak 26.163 rumah terendam BPBD 2023."
+    },
+    {
+      "period_label": "Nov–Des 2024",
+      "trigger_zone": "Hulu (Subah) & Pesisir Selatan (Selakau)",
+      "official_sifat": "AN",
+      "note": "Penjenuhan tanah hulu Subah Nov–Des 2024 (668 mm & 510 mm, AN) dan hujan tinggi pesisir Selakau Des 2024 (590 mm, AN)."
+    },
+    {
+      "period_label": "Jan 2025",
+      "trigger_zone": "Seluruh 3 Zona DAS",
+      "official_sifat": "AN",
+      "note": "Serentak Atas Normal (AN): Subah 714 mm, Selakau 581 mm, dan Tebas 463 mm — mendukung puncak banjir besar Kab. Sambas 2025."
+    }
+  ]
+}

@@ -509,18 +509,27 @@ class PublicMapController extends Controller
     }
 
     /**
-     * Endpoint Asisten Siaga BPBD (Gemini Grounded KRB 2024–2028, Renkon 2026–2028, & Data Live Non-PII).
+     * Endpoint Asisten Siaga BPBD (Gemini Grounded KRB 2024–2028, Renkon 2026–2028, Multi-Turn & Role-Aware Non-PII).
      */
     public function askAssistant(Request $request, BpbdKnowledgeAssistantService $assistant): JsonResponse
     {
         $validated = $request->validate([
             'question' => ['required', 'string', 'min:3', 'max:400'],
             'village_id' => ['nullable', 'integer', 'exists:villages,id'],
+            'last_village_id' => ['nullable', 'integer', 'min:1'],
+            'last_district_id' => ['nullable', 'integer', 'min:1'],
+            'history' => ['nullable', 'array', 'max:6'],
+            'history.*.role' => ['required_with:history', 'string', 'in:user,assistant'],
+            'history.*.text' => ['required_with:history', 'string', 'min:1', 'max:400'],
         ]);
 
         $result = $assistant->ask(
             trim($validated['question']),
-            isset($validated['village_id']) ? (int) $validated['village_id'] : null
+            isset($validated['village_id']) ? (int) $validated['village_id'] : null,
+            $request->user(),
+            $validated['history'] ?? [],
+            isset($validated['last_village_id']) ? (int) $validated['last_village_id'] : null,
+            isset($validated['last_district_id']) ? (int) $validated['last_district_id'] : null,
         );
 
         return response()->json($result);

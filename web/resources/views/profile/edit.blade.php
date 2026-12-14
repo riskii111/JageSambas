@@ -97,6 +97,7 @@
                     </svg>
                     <span>{{ $user->isWarga() ? 'Kembali ke Peta' : 'Kembali ke Dashboard' }}</span>
                 </a>
+                @include('components.profile-badge')
             </div>
         </div>
     </section>

@@ -76,8 +76,10 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::patch('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifikasi/{id}/buka', [NotificationController::class, 'open'])->name('notifications.open');
     Route::patch('/notifikasi/{id}/baca', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+    Route::get('/api/notifikasi/ringkasan', [NotificationController::class, 'summary'])->name('notifications.summary');
 });
 
 // 2. Role Warga Pelapor

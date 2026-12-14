@@ -480,4 +480,87 @@ class OperationalCrudTest extends TestCase
             ->assertRedirect();
         $this->assertSame(0, $this->warga->fresh()->unreadNotifications()->count());
     }
+
+    public function test_notifications_work_across_all_three_dashboards_with_sync_database_channel(): void
+    {
+        config(['queue.default' => 'database']);
+
+        // 1. Warga submits flood report -> database notifications written immediately (even with queue=database)
+        // for BOTH Operator Desa and Admin BPBD with role-appropriate URLs.
+        $this->actingAs($this->warga)
+            ->post('/lapor', [
+                'village_id' => $this->tebasKuala->id,
+                'latitude' => 1.221,
+                'longitude' => 109.171,
+                'water_level' => 'selutut',
+                'description' => 'Air meluap ke jalan utama RT 03.',
+            ])
+            ->assertRedirect('/laporan-saya');
+
+        $report = FloodReport::latest('id')->firstOrFail();
+
+        $operatorNotif = $this->operatorTebas->fresh()->unreadNotifications()->first();
+        $this->assertNotNull($operatorNotif);
+        $this->assertStringContainsString($report->report_code, (string) ($operatorNotif->data['title'] ?? ''));
+        $this->assertSame("/desa/verifikasi?report_id={$report->id}", $operatorNotif->data['url'] ?? null);
+
+        $bpbdSubmitNotif = $this->adminBpbd->fresh()->unreadNotifications()->first();
+        $this->assertNotNull($bpbdSubmitNotif);
+        $this->assertStringContainsString($report->report_code, (string) ($bpbdSubmitNotif->data['title'] ?? ''));
+        $this->assertSame("/bpbd/laporan?q={$report->report_code}", $bpbdSubmitNotif->data['url'] ?? null);
+
+        // 2. Operator Desa verifies the report -> Warga and Admin BPBD both receive database notifications immediately.
+        $this->actingAs($this->operatorTebas)
+            ->patch("/desa/verifikasi/{$report->id}", [
+                'status' => FloodReport::STATUS_TERVERIFIKASI,
+                'verifier_note' => 'Sudah dicek tim desa.',
+            ])
+            ->assertRedirect();
+
+        $wargaNotif = $this->warga->fresh()->unreadNotifications()->first();
+        $this->assertNotNull($wargaNotif);
+        $this->assertSame('/laporan-saya', $wargaNotif->data['url'] ?? null);
+
+        $bpbdVerifyNotif = $this->adminBpbd->fresh()->unreadNotifications()->latest()->first();
+        $this->assertNotNull($bpbdVerifyNotif);
+        $this->assertSame("/bpbd/laporan?q={$report->report_code}", $bpbdVerifyNotif->data['url'] ?? null);
+        $this->assertSame(2, $this->adminBpbd->fresh()->unreadNotifications()->count());
+
+        // 3. Summary API reflects unread count per user, and /notifikasi/{id}/buka marks read & redirects.
+        $this->actingAs($this->adminBpbd)
+            ->getJson('/api/notifikasi/ringkasan')
+            ->assertOk()
+            ->assertJson(['unread_count' => 2]);
+
+        // Cross-user open is forbidden/not found
+        $this->actingAs($this->warga)
+            ->get("/notifikasi/{$bpbdSubmitNotif->id}/buka")
+            ->assertNotFound();
+
+        $this->actingAs($this->adminBpbd)
+            ->get("/notifikasi/{$bpbdSubmitNotif->id}/buka")
+            ->assertRedirect("/bpbd/laporan?q={$report->report_code}");
+        $this->assertNotNull($bpbdSubmitNotif->fresh()->read_at);
+
+        $this->actingAs($this->adminBpbd)
+            ->getJson('/api/notifikasi/ringkasan')
+            ->assertOk()
+            ->assertJson(['unread_count' => 1]);
+
+        $this->actingAs($this->warga)
+            ->get("/notifikasi/{$wargaNotif->id}/buka")
+            ->assertRedirect('/laporan-saya');
+        $this->assertSame(0, $this->warga->fresh()->unreadNotifications()->count());
+
+        $this->actingAs($this->operatorTebas)
+            ->get("/notifikasi/{$operatorNotif->id}/buka")
+            ->assertRedirect("/desa/verifikasi?report_id={$report->id}");
+        $this->assertSame(0, $this->operatorTebas->fresh()->unreadNotifications()->count());
+
+        // 4. /profil includes the notification bell link for logged-in users
+        $this->actingAs($this->adminBpbd)
+            ->get('/profil')
+            ->assertOk()
+            ->assertSee(route('notifications.index'), false);
+    }
 }

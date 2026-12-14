@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @php
         $nativeThemeColor = auth()->check()
-            ? (auth()->user()->isAdminBpbd() ? '#0F1E33' : '#162A45')
+            ? (auth()->user()->isAdminBpbd() ? '#062540' : '#162A45')
             : '#FFFFFF';
     @endphp
     <meta name="theme-color" content="{{ $nativeThemeColor }}">
@@ -396,18 +396,15 @@
             border: 1px solid rgba(203, 213, 225, 0.9) !important;
         }
         /* ======================================================== */
-        /* PALET TERPADU 60% PUTIH · 30% DEEP NAVY #162A45 · 10% WARM ORANGE #F26513 */
-        /* WARGA · OPERATOR DESA · ADMIN BPBD (SATU IDENTITAS, BEDA KARAKTER PER ROLE) */
+        /* PALET TERPADU 60% PUTIH · 30% DEEP NAVY #162A45 · 10% WARM ORANGE #F26513 (WARGA & OPERATOR DESA) */
         /* ======================================================== */
         body.warga-mode,
-        body.operator-mode,
-        body.admin-mode {
+        body.operator-mode {
             background-color: #F8F9FB !important;
             color: #162A45 !important;
         }
         body.warga-mode .bg-white,
-        body.operator-mode .bg-white,
-        body.admin-mode .bg-white {
+        body.operator-mode .bg-white {
             background-color: #FFFFFF !important;
             border-color: #E5E9F0 !important;
         }
@@ -425,84 +422,143 @@
         body.operator-mode .border-\[\#AEC3B0\]\/60,
         body.operator-mode .border-\[\#AEC3B0\]\/30,
         body.operator-mode .border-\[\#AEC3B0\]\/20,
-        body.operator-mode .border-\[\#AEC3B0\],
+        body.operator-mode .border-\[\#AEC3B0\] {
+            border-color: #E5E9F0 !important;
+        }
+        body.warga-mode .text-\[\#0F2A1D\],
+        body.operator-mode .text-\[\#0F2A1D\] {
+            color: #162A45 !important;
+        }
+        body.warga-mode .text-\[\#375534\],
+        body.operator-mode .text-\[\#375534\] {
+            color: #1D3557 !important;
+        }
+        body.warga-mode .text-\[\#6B9071\],
+        body.operator-mode .text-\[\#6B9071\] {
+            color: #5A6B82 !important;
+        }
+        body.warga-mode .bg-\[\#E3EED4\],
+        body.operator-mode .bg-\[\#E3EED4\] {
+            background-color: #FFF3E8 !important;
+            color: #C2410C !important;
+        }
+        body.warga-mode .hover\:bg-\[\#E3EED4\]:hover,
+        body.operator-mode .hover\:bg-\[\#E3EED4\]:hover {
+            background-color: #FFF3E8 !important;
+            color: #C2410C !important;
+        }
+        body.warga-mode .bg-\[\#F8FAF9\],
+        body.operator-mode .bg-\[\#F8FAF9\] {
+            background-color: #F5F7FA !important;
+        }
+        body.warga-mode .bg-\[\#0F2A1D\],
+        body.operator-mode .bg-\[\#0F2A1D\] {
+            background-color: #162A45 !important;
+            color: #FFFFFF !important;
+        }
+        body.warga-mode .bg-\[\#375534\],
+        body.operator-mode .bg-\[\#375534\] {
+            background-color: #1D3557 !important;
+            color: #FFFFFF !important;
+        }
+        body.warga-mode .hover\:bg-\[\#375534\]:hover,
+        body.operator-mode .hover\:bg-\[\#375534\]:hover {
+            background-color: #1E3A5F !important;
+        }
+        body.warga-mode .text-\[\#E3EED4\],
+        body.operator-mode .text-\[\#E3EED4\] {
+            color: #FFFFFF !important;
+        }
+        body.warga-mode .from-\[\#0F2A1D\],
+        body.operator-mode .from-\[\#0F2A1D\] {
+            --tw-gradient-from: #162A45 var(--tw-gradient-from-position) !important;
+        }
+        body.warga-mode .to-\[\#375534\],
+        body.operator-mode .to-\[\#375534\] {
+            --tw-gradient-to: #1D3557 var(--tw-gradient-to-position) !important;
+        }
+        body.warga-mode .maplibregl-popup-content,
+        body.operator-mode .maplibregl-popup-content {
+            border: 1px solid #E5E9F0 !important;
+            box-shadow: 0 12px 28px -6px rgba(22, 42, 69, 0.14) !important;
+        }
+
+        /* ======================================================== */
+        /* PALET WARNA KHUSUS ADMIN BPBD (MIDNIGHT PETROL & WARM AMBER — VERSI HANAN) */
+        /* ======================================================== */
+        body.admin-mode {
+            background-color: #FAFBFD !important;
+            background-image: linear-gradient(180deg, #FFFFFF 0%, #F7F9FB 100%) !important;
+            background-attachment: fixed !important;
+            color: #062540 !important;
+        }
+        body.admin-mode .bg-white {
+            background-color: #FFFFFF !important;
+            border-color: #D4E1EA !important;
+        }
         body.admin-mode .border-\[\#AEC3B0\]\/40,
+        body.admin-mode .border-\[\#AEC3B0\]\/50,
         body.admin-mode .border-\[\#AEC3B0\]\/60,
         body.admin-mode .border-\[\#AEC3B0\]\/30,
         body.admin-mode .border-\[\#AEC3B0\]\/20,
         body.admin-mode .border-\[\#AEC3B0\],
         body.admin-mode .border-\[\#C6B7A2\] {
-            border-color: #E5E9F0 !important;
+            border-color: #D4E1EA !important;
         }
-        body.warga-mode .text-\[\#0F2A1D\],
-        body.operator-mode .text-\[\#0F2A1D\],
         body.admin-mode .text-\[\#0F2A1D\] {
-            color: #162A45 !important;
+            color: #062540 !important;
         }
-        body.warga-mode .text-\[\#375534\],
-        body.operator-mode .text-\[\#375534\],
+        body.admin-mode .hover\:text-\[\#0F2A1D\]:hover {
+            color: #062540 !important;
+        }
         body.admin-mode .text-\[\#375534\] {
-            color: #1D3557 !important;
+            color: #154466 !important;
         }
-        body.warga-mode .text-\[\#6B9071\],
-        body.operator-mode .text-\[\#6B9071\],
         body.admin-mode .text-\[\#6B9071\] {
-            color: #5A6B82 !important;
+            color: #587A91 !important;
         }
-        body.warga-mode .bg-\[\#E3EED4\],
-        body.operator-mode .bg-\[\#E3EED4\],
         body.admin-mode .bg-\[\#E3EED4\] {
-            background-color: #FFF3E8 !important;
-            color: #C2410C !important;
+            background: #FEF6E7 !important;
+            color: #062540 !important;
         }
-        body.warga-mode .hover\:bg-\[\#E3EED4\]:hover,
-        body.operator-mode .hover\:bg-\[\#E3EED4\]:hover,
+        body.admin-mode .bg-\[\#E3EED4\]\/45 {
+            background-color: #FEF6E7 !important;
+        }
+        body.admin-mode .border-\[\#6B9071\]\/50 {
+            border-color: rgba(240, 163, 21, 0.45) !important;
+        }
         body.admin-mode .hover\:bg-\[\#E3EED4\]:hover {
-            background-color: #FFF3E8 !important;
-            color: #C2410C !important;
+            background-color: #EAF1F6 !important;
         }
-        body.warga-mode .bg-\[\#F8FAF9\],
-        body.operator-mode .bg-\[\#F8FAF9\],
         body.admin-mode .bg-\[\#F8FAF9\] {
-            background-color: #F5F7FA !important;
+            background-color: #F4F7FA !important;
         }
-        body.warga-mode .bg-\[\#0F2A1D\],
-        body.operator-mode .bg-\[\#0F2A1D\],
+        body.admin-mode .hover\:bg-\[\#F8FAF9\]:hover {
+            background-color: #F4F7FA !important;
+        }
         body.admin-mode .bg-\[\#0F2A1D\] {
-            background-color: #162A45 !important;
+            background: #154466 !important;
             color: #FFFFFF !important;
         }
-        body.warga-mode .bg-\[\#375534\],
-        body.operator-mode .bg-\[\#375534\],
         body.admin-mode .bg-\[\#375534\] {
-            background-color: #1D3557 !important;
+            background-color: #216083 !important;
             color: #FFFFFF !important;
         }
-        body.warga-mode .hover\:bg-\[\#375534\]:hover,
-        body.operator-mode .hover\:bg-\[\#375534\]:hover,
         body.admin-mode .hover\:bg-\[\#375534\]:hover {
-            background-color: #1E3A5F !important;
+            background: #062540 !important;
         }
-        body.warga-mode .text-\[\#E3EED4\],
-        body.operator-mode .text-\[\#E3EED4\],
         body.admin-mode .text-\[\#E3EED4\] {
             color: #FFFFFF !important;
         }
-        body.warga-mode .from-\[\#0F2A1D\],
-        body.operator-mode .from-\[\#0F2A1D\],
-        body.admin-mode .from-\[\#0F2A1D\] {
-            --tw-gradient-from: #162A45 var(--tw-gradient-from-position) !important;
+        body.admin-mode .focus\:border-\[\#375534\]:focus {
+            border-color: #154466 !important;
         }
-        body.warga-mode .to-\[\#375534\],
-        body.operator-mode .to-\[\#375534\],
-        body.admin-mode .to-\[\#375534\] {
-            --tw-gradient-to: #1D3557 var(--tw-gradient-to-position) !important;
+        body.admin-mode .focus\:ring-\[\#6B9071\]\/25:focus {
+            --tw-ring-color: rgba(33, 96, 131, 0.25) !important;
         }
-        body.warga-mode .maplibregl-popup-content,
-        body.operator-mode .maplibregl-popup-content,
         body.admin-mode .maplibregl-popup-content {
-            border: 1px solid #E5E9F0 !important;
-            box-shadow: 0 12px 28px -6px rgba(22, 42, 69, 0.14) !important;
+            border: 1px solid #D4E1EA !important;
+            box-shadow: 0 12px 28px -6px rgba(6, 37, 64, 0.14) !important;
         }
         @media print {
             #main-sidebar, nav, header:not(.print-header), button, .no-print {
@@ -523,7 +579,7 @@
     </style>
     @stack('head')
 </head>
-<body class="{{ auth()->check() ? (auth()->user()->isOperatorDesa() ? 'operator-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3' : (auth()->user()->isAdminBpbd() ? 'admin-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3' : 'warga-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3')) : 'guest-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col' }}">
+<body class="{{ auth()->check() ? (auth()->user()->isOperatorDesa() ? 'operator-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3' : (auth()->user()->isAdminBpbd() ? 'admin-mode bg-[#FAFBFD] text-[#062540] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3' : 'warga-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3')) : 'guest-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col' }}">
 
     @guest
     <!-- ======================================================== -->
@@ -604,11 +660,11 @@
     @endguest
 
     @auth
-    <!-- SIDEBAR MENGAMBANG PRESISI DESKTOP (DEEP NAVY #162A45 TERPADU · BEDA AKSEN AKTIF TIAP ROLE) -->
+    <!-- SIDEBAR MENGAMBANG PRESISI DESKTOP -->
     <aside id="main-sidebar" 
            class="relative is-collapsed hidden md:flex flex-col text-white py-4 px-2.5 shadow-xl shrink-0 sticky top-3 z-40 select-none overflow-visible no-print"
            @if(auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin')
-               style="background: linear-gradient(180deg, #0F1E33 0%, #162A45 100%); border: 1px solid rgba(253, 186, 116, 0.22);"
+               style="background: linear-gradient(180deg, #062540 0%, #154466 100%); border: 1px solid rgba(212, 225, 234, 0.2);"
            @else
                style="background: linear-gradient(180deg, #162A45 0%, #0F1E33 100%); border: 1px solid rgba(255, 255, 255, 0.12);"
            @endif>
@@ -616,7 +672,7 @@
         <!-- Tombol Toggle Collapse (< / >) Menempel Tepat di Garis Tepi Kanan Sidebar (-right-3.5 top-6, Ukuran 28px x 28px) -->
         <button type="button" 
                 onclick="toggleSidebar()"
-                class="absolute -right-3.5 top-6 w-7 h-7 rounded-full bg-[#162A45] hover:bg-[#F26513] border border-white/25 text-white flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-md z-50 cursor-pointer outline-none no-print"
+                class="absolute -right-3.5 top-6 w-7 h-7 rounded-full {{ auth()->user()->isAdminBpbd() ? 'bg-[#062540] hover:bg-[#DA6D09] border border-[#F0A315]/55 text-white' : 'bg-[#162A45] hover:bg-[#F26513] border border-white/25 text-white' }} flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-md z-50 cursor-pointer outline-none no-print"
                 title="Buka / Tutup Sidebar">
             <svg id="toggle-icon" class="w-3.5 h-3.5 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
@@ -628,20 +684,20 @@
             <div class="flex items-center gap-2.5 px-1 overflow-hidden">
                 <a href="{{ route('public.map') }}" class="flex items-center gap-2.5 overflow-hidden shrink-0 group outline-none">
                     <!-- Logo dengan Background Putih Bersih -->
-                    <div class="w-10 h-10 rounded-xl bg-white border {{ auth()->user()->isAdminBpbd() ? 'border-[#F26513]/70' : (auth()->user()->isOperatorDesa() ? 'border-white/70' : 'border-[#FDBA74]/70') }} shadow-md p-1.5 flex items-center justify-center transition-all duration-300 group-hover:scale-105 shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-white border {{ auth()->user()->isAdminBpbd() ? 'border-[#F0A315]/45' : (auth()->user()->isOperatorDesa() ? 'border-white/70' : 'border-[#FDBA74]/70') }} shadow-md p-1.5 flex items-center justify-center transition-all duration-300 group-hover:scale-105 shrink-0">
                         <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
                     </div>
                     <!-- Teks Judul (Muncul Saat Melebar) -->
                     <div class="sidebar-text whitespace-nowrap overflow-hidden">
                         <h2 class="font-extrabold text-sm text-white leading-tight tracking-tight">JageSambas</h2>
-                        <p class="text-[10px] {{ auth()->user()->isAdminBpbd() ? 'text-[#FDBA74] font-bold' : 'text-slate-300 font-medium' }}">
-                            {{ auth()->user()->isAdminBpbd() ? 'Pusdalops BPBD' : (auth()->user()->isOperatorDesa() ? 'Operator Desa' : 'Siaga Banjir Sambas') }}
+                        <p class="text-[10px] {{ auth()->user()->isAdminBpbd() ? 'text-[#FEF6E7]/80 font-medium' : 'text-slate-300 font-medium' }}">
+                            {{ auth()->user()->isAdminBpbd() ? 'Siaga Banjir Sambas' : (auth()->user()->isOperatorDesa() ? 'Operator Desa' : 'Siaga Banjir Sambas') }}
                         </p>
                     </div>
                 </a>
             </div>
 
-            <div class="w-full h-px bg-white/15 my-1"></div>
+            <div class="w-full h-px {{ auth()->user()->isAdminBpbd() ? 'bg-[#D4E1EA]/20' : 'bg-white/15' }} my-1"></div>
         </div>
 
         <!-- BAGIAN FITUR/NAVIGASI BERDASARKAN ROLE PENGGUNA -->
@@ -856,13 +912,13 @@
                     $bpbdPendingReportsCount = \App\Models\FloodReport::where('status', \App\Models\FloodReport::STATUS_MENUNGGU)->count();
                 @endphp
                 <!-- ======================================================== -->
-                <!-- 3. MENU ADMIN BPBD (DEEP NAVY COMMAND · AKTIF PUTIH + RING ORANYE) -->
+                <!-- 3. SUSUNAN MENU KHUSUS ADMIN KABUPATEN (MIDNIGHT PETROL — VERSI HANAN) -->
                 <!-- ======================================================== -->
                 <!-- 1. Dashboard Kabupaten -->
                 <a href="{{ route('bpbd.dashboard') }}" 
-                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('bpbd.dashboard') ? 'bg-white text-[#162A45] ring-1 ring-[#FDBA74]/50 font-extrabold shadow-md' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
+                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('bpbd.dashboard') ? 'bg-[#DA6D09] text-white ring-1 ring-[#F0A315]/70 font-bold shadow-md' : 'text-[#D4E1EA] hover:text-white hover:bg-white/10' }}"
                    title="Dashboard Kabupaten">
-                    <div class="sidebar-icon-box shrink-0 {{ request()->routeIs('bpbd.dashboard') ? 'text-[#F26513]' : '' }}">
+                    <div class="sidebar-icon-box shrink-0">
                         <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                         </svg>
@@ -871,8 +927,8 @@
                         <span>Dashboard Kabupaten</span>
                     </div>
                     <div class="sidebar-popup">
-                        <div class="bg-[#0F1E33] text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#FDBA74]/40 relative">
-                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F1E33] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                        <div class="bg-[#062540] text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#F0A315]/45 relative">
+                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#062540] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
                             <span>Dashboard Kabupaten</span>
                         </div>
                     </div>
@@ -880,9 +936,9 @@
 
                 <!-- 2. Peta Sebaran Kabupaten -->
                 <a href="{{ route('bpbd.peta') }}" 
-                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('bpbd.peta') ? 'bg-white text-[#162A45] ring-1 ring-[#FDBA74]/50 font-extrabold shadow-md' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
+                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('bpbd.peta') ? 'bg-[#DA6D09] text-white ring-1 ring-[#F0A315]/70 font-bold shadow-md' : 'text-[#D4E1EA] hover:text-white hover:bg-white/10' }}"
                    title="Peta Sebaran Kabupaten">
-                    <div class="sidebar-icon-box shrink-0 {{ request()->routeIs('bpbd.peta') ? 'text-[#F26513]' : '' }}">
+                    <div class="sidebar-icon-box shrink-0">
                         <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                         </svg>
@@ -891,8 +947,8 @@
                         <span>Peta Sebaran</span>
                     </div>
                     <div class="sidebar-popup">
-                        <div class="bg-[#0F1E33] text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#FDBA74]/40 relative">
-                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F1E33] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                        <div class="bg-[#062540] text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#F0A315]/45 relative">
+                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#062540] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
                             <span>Peta Sebaran</span>
                         </div>
                     </div>
@@ -900,25 +956,25 @@
 
                 <!-- 3. Semua Laporan Banjir -->
                 <a href="{{ route('bpbd.laporan') }}" 
-                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('bpbd.laporan') ? 'bg-white text-[#162A45] ring-1 ring-[#FDBA74]/50 font-extrabold shadow-md' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
+                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('bpbd.laporan') ? 'bg-[#DA6D09] text-white ring-1 ring-[#F0A315]/70 font-bold shadow-md' : 'text-[#D4E1EA] hover:text-white hover:bg-white/10' }}"
                    title="Semua Laporan Banjir">
-                    <div class="sidebar-icon-box relative shrink-0 {{ request()->routeIs('bpbd.laporan') ? 'text-[#F26513]' : '' }}">
+                    <div class="sidebar-icon-box relative shrink-0">
                         <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                         </svg>
                         @if($bpbdPendingReportsCount > 0)
-                            <span class="sidebar-icon-badge absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#F26513] text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $bpbdPendingReportsCount > 99 ? '99+' : $bpbdPendingReportsCount }}</span>
+                            <span class="sidebar-icon-badge absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $bpbdPendingReportsCount > 99 ? '99+' : $bpbdPendingReportsCount }}</span>
                         @endif
                     </div>
                     <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden flex items-center gap-1.5">
                         <span>Semua Laporan</span>
                         @if($bpbdPendingReportsCount > 0)
-                            <span class="px-1.5 py-0.5 rounded-full bg-[#F26513] text-white text-[10px] font-black leading-none">{{ $bpbdPendingReportsCount > 99 ? '99+' : $bpbdPendingReportsCount }}</span>
+                            <span class="px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-black leading-none">{{ $bpbdPendingReportsCount > 99 ? '99+' : $bpbdPendingReportsCount }}</span>
                         @endif
                     </div>
                     <div class="sidebar-popup">
-                        <div class="bg-[#0F1E33] text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#FDBA74]/40 relative">
-                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F1E33] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                        <div class="bg-[#062540] text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#F0A315]/45 relative">
+                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#062540] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
                             <span>Semua Laporan{{ $bpbdPendingReportsCount > 0 ? " ({$bpbdPendingReportsCount} Menunggu)" : '' }}</span>
                         </div>
                     </div>
@@ -926,9 +982,9 @@
 
                 <!-- 4. Data Posko & Wilayah -->
                 <a href="{{ route('bpbd.posko') }}" 
-                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('bpbd.posko') ? 'bg-white text-[#162A45] ring-1 ring-[#FDBA74]/50 font-extrabold shadow-md' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
+                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('bpbd.posko') ? 'bg-[#DA6D09] text-white ring-1 ring-[#F0A315]/70 font-bold shadow-md' : 'text-[#D4E1EA] hover:text-white hover:bg-white/10' }}"
                    title="Data Posko & Wilayah">
-                    <div class="sidebar-icon-box shrink-0 {{ request()->routeIs('bpbd.posko') ? 'text-[#F26513]' : '' }}">
+                    <div class="sidebar-icon-box shrink-0">
                         <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                         </svg>
@@ -937,8 +993,8 @@
                         <span>Data Posko</span>
                     </div>
                     <div class="sidebar-popup">
-                        <div class="bg-[#0F1E33] text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#FDBA74]/40 relative">
-                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F1E33] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                        <div class="bg-[#062540] text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#F0A315]/45 relative">
+                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#062540] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
                             <span>Data Posko</span>
                         </div>
                     </div>
@@ -946,9 +1002,9 @@
 
                 <!-- 5. Manajemen Akun & Operator -->
                 <a href="{{ route('bpbd.operator') }}" 
-                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('bpbd.operator*') ? 'bg-white text-[#162A45] ring-1 ring-[#FDBA74]/50 font-extrabold shadow-md' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
+                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('bpbd.operator*') ? 'bg-[#DA6D09] text-white ring-1 ring-[#F0A315]/70 font-bold shadow-md' : 'text-[#D4E1EA] hover:text-white hover:bg-white/10' }}"
                    title="Manajemen Akun & Operator">
-                    <div class="sidebar-icon-box shrink-0 {{ request()->routeIs('bpbd.operator*') ? 'text-[#F26513]' : '' }}">
+                    <div class="sidebar-icon-box shrink-0">
                         <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
                         </svg>
@@ -957,8 +1013,8 @@
                         <span>Manajemen Operator</span>
                     </div>
                     <div class="sidebar-popup">
-                        <div class="bg-[#0F1E33] text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#FDBA74]/40 relative">
-                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F1E33] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                        <div class="bg-[#062540] text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#F0A315]/45 relative">
+                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#062540] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
                             <span>Manajemen Operator</span>
                         </div>
                     </div>
@@ -967,48 +1023,7 @@
 
             @php
                 $unreadNotifCount = auth()->user()->unreadNotifications()->count();
-                $navActiveClass = auth()->user()->isOperatorDesa()
-                    ? 'bg-white text-[#162A45] font-extrabold shadow-md'
-                    : (auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin'
-                        ? 'bg-white text-[#162A45] ring-1 ring-[#FDBA74]/50 font-extrabold shadow-md'
-                        : 'bg-[#F26513]/20 text-white ring-1 ring-[#F26513]/55 font-bold shadow-xs');
-                $navIdleClass = 'text-slate-300 hover:text-white hover:bg-white/10';
-                $popupBoxClass = auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin'
-                    ? 'bg-[#0F1E33] text-white border-[#FDBA74]/40'
-                    : 'bg-[#162A45] text-white border-white/25';
-                $popupArrowClass = auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin'
-                    ? 'border-r-[#0F1E33]'
-                    : 'border-r-[#162A45]';
-                $dividerClass = 'bg-white/15';
             @endphp
-
-            <div class="w-full h-px {{ $dividerClass }} my-1"></div>
-
-            <!-- Notifikasi -->
-            <a href="{{ route('notifications.index') }}"
-               class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('notifications.*') ? $navActiveClass : $navIdleClass }}"
-               title="Notifikasi">
-                <div class="sidebar-icon-box relative shrink-0">
-                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                    </svg>
-                    @if($unreadNotifCount > 0)
-                        <span class="sidebar-icon-badge absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
-                    @endif
-                </div>
-                <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden flex items-center gap-1.5">
-                    <span>Notifikasi</span>
-                    @if($unreadNotifCount > 0)
-                        <span class="px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-black leading-none">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
-                    @endif
-                </div>
-                <div class="sidebar-popup">
-                    <div class="{{ $popupBoxClass }} text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border relative">
-                        <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid {{ $popupArrowClass }} border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
-                        <span>Notifikasi{{ $unreadNotifCount > 0 ? " ({$unreadNotifCount})" : '' }}</span>
-                    </div>
-                </div>
-            </a>
         </nav>
     </aside>
     <script>
@@ -1027,9 +1042,13 @@
         } catch (e) {}
     </script>
 
-    <!-- HEADER MOBILE KHUSUS PENGGUNA LOGIN (DEEP NAVY TERPADU) -->
+    <!-- HEADER MOBILE KHUSUS PENGGUNA LOGIN -->
     <header class="native-safe-top md:hidden w-full rounded-2xl px-3.5 py-2.5 text-white shadow-md flex items-center justify-between gap-3 no-print"
-            style="background: linear-gradient(135deg, #162A45 0%, #0F1E33 100%); border: 1px solid rgba(255, 255, 255, 0.14);">
+            @if(auth()->user()->isAdminBpbd())
+                style="background: linear-gradient(135deg, #062540 0%, #154466 100%); border: 1px solid rgba(240, 163, 21, 0.25);"
+            @else
+                style="background: linear-gradient(135deg, #162A45 0%, #0F1E33 100%); border: 1px solid rgba(255, 255, 255, 0.14);"
+            @endif>
         <a href="{{ route('public.map') }}" class="flex items-center gap-2 min-w-0">
             <div class="w-8 h-8 rounded-lg bg-white p-1 flex items-center justify-center shrink-0">
                 <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
@@ -1041,16 +1060,16 @@
         </a>
         <div class="flex items-center gap-2 shrink-0">
             <a href="{{ route('notifications.index') }}"
+               data-notif-link
                class="relative w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors {{ request()->routeIs('notifications.*') ? 'ring-1 ring-white/70 bg-white/20' : '' }}"
-               title="Notifikasi">
+               title="Notifikasi{{ $unreadNotifCount > 0 ? " ({$unreadNotifCount})" : '' }}"
+               aria-label="Notifikasi">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                 </svg>
-                @if($unreadNotifCount > 0)
-                    <span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
-                @endif
+                <span data-notif-badge class="{{ $unreadNotifCount > 0 ? '' : 'hidden ' }}absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
             </a>
-            @include('components.profile-badge')
+            @include('components.profile-badge', ['mobileHeader' => true])
         </div>
     </header>
     @endauth
@@ -1192,12 +1211,12 @@
             </a>
         </nav>
         @elseif(auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin')
-        <!-- MODE ADMIN BPBD (DEEP NAVY COMMAND + AKSEN ORANYE) -->
-        <nav class="native-bottom-nav md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#FDBA74]/25 shadow-2xl z-50 flex items-center justify-around px-2 select-none"
-             style="background: linear-gradient(180deg, #0F1E33 0%, #162A45 100%);">
+        <!-- MODE ADMIN BPBD (MIDNIGHT PETROL & WARM AMBER — VERSI HANAN) -->
+        <nav class="native-bottom-nav md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#F0A315]/25 shadow-2xl z-50 flex items-center justify-around px-2 select-none"
+             style="background: linear-gradient(180deg, #062540 0%, #0D3352 100%);">
             <!-- 1. Komando -->
             <a href="{{ route('bpbd.dashboard') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.dashboard') ? 'text-[#FDBA74] font-extrabold' : 'text-slate-300 hover:text-white' }}">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.dashboard') ? 'text-[#F0A315] font-bold' : 'text-[#D4E1EA]/80 hover:text-white' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                 </svg>
@@ -1206,7 +1225,7 @@
 
             <!-- 2. Peta Sebaran -->
             <a href="{{ route('bpbd.peta') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.peta') ? 'text-[#FDBA74] font-extrabold' : 'text-slate-300 hover:text-white' }}">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.peta') ? 'text-[#F0A315] font-bold' : 'text-[#D4E1EA]/80 hover:text-white' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                 </svg>
@@ -1215,13 +1234,13 @@
 
             <!-- 3. Laporan -->
             <a href="{{ route('bpbd.laporan') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.laporan') ? 'text-[#FDBA74] font-extrabold' : 'text-slate-300 hover:text-white' }}">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.laporan') ? 'text-[#F0A315] font-bold' : 'text-[#D4E1EA]/80 hover:text-white' }}">
                 <div class="relative">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                     </svg>
                     @if(($bpbdPendingReportsCount ?? 0) > 0)
-                        <span class="absolute -top-1 -right-2 min-w-[15px] h-3.5 px-1 rounded-full bg-[#F26513] text-white text-[8px] font-black flex items-center justify-center leading-none">{{ $bpbdPendingReportsCount > 99 ? '99+' : $bpbdPendingReportsCount }}</span>
+                        <span class="absolute -top-1 -right-2 min-w-[15px] h-3.5 px-1 rounded-full bg-red-500 text-white text-[8px] font-black flex items-center justify-center leading-none">{{ $bpbdPendingReportsCount > 99 ? '99+' : $bpbdPendingReportsCount }}</span>
                     @endif
                 </div>
                 <span class="text-[10px] mt-0.5">Laporan</span>
@@ -1229,7 +1248,7 @@
 
             <!-- 4. Posko -->
             <a href="{{ route('bpbd.posko') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.posko') ? 'text-[#FDBA74] font-extrabold' : 'text-slate-300 hover:text-white' }}">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.posko') ? 'text-[#F0A315] font-bold' : 'text-[#D4E1EA]/80 hover:text-white' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
@@ -1238,7 +1257,7 @@
 
             <!-- 5. Operator -->
             <a href="{{ route('bpbd.operator') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.operator*') ? 'text-[#FDBA74] font-extrabold' : 'text-slate-300 hover:text-white' }}">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.operator*') ? 'text-[#F0A315] font-bold' : 'text-[#D4E1EA]/80 hover:text-white' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
                 </svg>
@@ -1407,7 +1426,7 @@
             <!-- Header Modal -->
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center font-bold">
+                    <div class="w-8 h-8 rounded-xl {{ auth()->user()->isAdminBpbd() ? 'bg-[#FEF6E7] text-[#DA6D09]' : 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60' }} flex items-center justify-center font-bold">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
@@ -1422,13 +1441,13 @@
             <!-- Preview Avatar & Upload Foto -->
             <div class="flex flex-col items-center gap-3.5 py-4 bg-slate-50/80 rounded-2xl px-4 border border-slate-100">
                 <div id="modal-preview-avatar"
-                     class="w-24 h-24 rounded-3xl {{ auth()->user()->isAdminBpbd() ? 'bg-[#162A45] text-white' : (auth()->user()->isOperatorDesa() ? 'bg-[#1D3557] text-white' : 'bg-[#F26513] text-white') }} flex items-center justify-center text-2xl font-black shadow-md overflow-hidden relative border-2 border-white ring-2 ring-slate-200 transition-all duration-300">
+                     class="w-24 h-24 rounded-3xl {{ auth()->user()->isAdminBpbd() ? 'bg-[#154466] text-white' : (auth()->user()->isOperatorDesa() ? 'bg-[#1D3557] text-white' : 'bg-[#F26513] text-white') }} flex items-center justify-center text-2xl font-black shadow-md overflow-hidden relative border-2 border-white ring-2 ring-slate-200 transition-all duration-300">
                     <img id="modal-preview-img" class="w-full h-full object-cover hidden" src="" alt="Preview Foto Profil">
                     <span id="modal-preview-initial">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-center gap-2">
-                    <label class="px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold shadow-xs cursor-pointer transition-all flex items-center gap-1.5">
+                    <label class="px-3.5 py-2 rounded-xl {{ auth()->user()->isAdminBpbd() ? 'bg-[#154466] hover:bg-[#062540]' : 'bg-[#162A45] hover:bg-[#1E3A5F]' }} text-white text-xs font-bold shadow-xs cursor-pointer transition-all flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
@@ -1450,7 +1469,7 @@
                 <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
                     Batal
                 </button>
-                <button type="button" onclick="saveProfileSettings()" class="px-4 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold shadow-sm transition-all cursor-pointer">
+                <button type="button" onclick="saveProfileSettings()" class="px-4 py-2 rounded-xl {{ auth()->user()->isAdminBpbd() ? 'bg-[#154466] hover:bg-[#062540]' : 'bg-[#162A45] hover:bg-[#1E3A5F]' }} text-white text-xs font-bold shadow-sm transition-all cursor-pointer">
                     Simpan Foto
                 </button>
             </div>
@@ -1803,6 +1822,7 @@
             }
         });
     </script>
+    @stack('modals')
     @auth
         @if(auth()->user()->isOperatorDesa())
             <!-- Toast Pop-Up Notifikasi Laporan Baru Khusus Operator Desa -->
@@ -1957,6 +1977,39 @@
             })();
             </script>
         @endif
+
+        <script>
+        (function () {
+            const SUMMARY_URL = "{{ route('notifications.summary') }}";
+
+            function syncNotificationBadges(count) {
+                const txt = count > 99 ? '99+' : String(count);
+                document.querySelectorAll('[data-notif-badge]').forEach((el) => {
+                    el.textContent = txt;
+                    el.classList.toggle('hidden', count <= 0);
+                });
+                document.querySelectorAll('[data-notif-link]').forEach((el) => {
+                    el.title = count > 0 ? `Notifikasi (${count})` : 'Notifikasi';
+                });
+            }
+
+            async function pollNotificationSummary() {
+                if (document.hidden) return;
+                try {
+                    const res = await fetch(SUMMARY_URL, { headers: { 'Accept': 'application/json' } });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (typeof data.unread_count === 'number') {
+                        syncNotificationBadges(data.unread_count);
+                    }
+                } catch (_) {}
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                setInterval(pollNotificationSummary, 30000);
+            });
+        })();
+        </script>
     @endauth
 
     <!-- Sinkronisasi Otomatis Token CSRF agar Sesi Tab Lama Tidak Memunculkan 419 -->

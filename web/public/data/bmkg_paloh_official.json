@@ -1,0 +1,402 @@
+{
+  "is_simulated": false,
+  "data_status": "official_bmkg_stamet_paloh",
+  "badge_label": "DATA RESMI BMKG STAMET SINGKAWANG — POS METEOROLOGI PALOH (2016–2025)",
+  "agency": "BMKG Stasiun Meteorologi Kelas III Singkawang",
+  "data_type": "Data Curah Hujan Harian & 3-Jaman (10 Tahun)",
+  "request_ref": "Surat Poltesa No. 936/PL37/MIF/LL/2026 (09 Des 2026)",
+  "official_letter_no": "e.B/ME.02.04/027/KSKJ/XII/2026",
+  "official_letter_date": "2026-12-14",
+  "signed_by": "Supriandi, SP, M.Si — Kepala Stasiun Meteorologi Kelas III Singkawang (BSrE BSSN) · Pembuat Laporan: Dedi Mulyana, S.Tr.Met",
+  "period": "2016-2025",
+  "station": {
+    "code": "WIOH / WMO 96535",
+    "icao": "WIOH",
+    "wmo_id": "96535",
+    "name": "Pos Meteorologi Paloh",
+    "agency": "BMKG Stamet Kelas III Singkawang",
+    "latitude": 1.737531,
+    "longitude": 109.322032,
+    "dms": "1° 44' LU, 109° 19' BT",
+    "location_note": "Terkonfirmasi resmi oleh operator BMKG Stasiun Meteorologi Kelas III Singkawang: Pos Meteorologi Paloh (WIOH / WMO 96535; 1,737531° LU, 109,322032° BT)."
+  },
+  "data_coverage": {
+    "daily_records": 3653,
+    "missing_days": 0,
+    "hourly3_slots": 29224,
+    "missing_slots": 0,
+    "synop_match_pct": 99.81,
+    "wet_3h_slots": 5507,
+    "daily_ttu_days": 150,
+    "hourly3_ttu_slots": 769
+  },
+  "role_note": "Data resmi BMKG Stamet Kelas III Singkawang — Pos Meteorologi Paloh (2016–2025; 3.653 hari & 29.224 slot 3-jaman) untuk kalibrasi empiris ambang hujan 3-jaman Village.php & uji mundur banjir 10 tahun. BUKAN pengganti raster CURAHHUJAN_SAMBAS.tif pada model ML 193 desa.",
+  "extreme_summary": {
+    "rx1day_max_mm": 327.5,
+    "rx1day_max_year": 2019,
+    "rx1day_max_date": "2019-12-07",
+    "rx1day_max_date_label": "7 Des 2019",
+    "rx3day_max_mm": 616.8,
+    "rx3day_max_year": 2019,
+    "rx3day_max_end_date": "2019-12-08",
+    "rx3day_max_date_label": "6–8 Des 2019",
+    "max_3h_mm": 142.0,
+    "max_3h_timestamp": "2019-12-06 15:00 UTC (22:00 WIB)",
+    "mean_annual_mm": 3086.7,
+    "wettest_year": 2025,
+    "wettest_year_mm": 3548.2,
+    "total_days_ge_50": 143,
+    "total_days_gt_50": 143,
+    "total_days_50_100": 109,
+    "total_days_101_150": 24,
+    "total_days_gt_100": 34,
+    "total_days_gt_150": 10,
+    "wet_3h_p50_mm": 1.5,
+    "wet_3h_p75_mm": 5.1,
+    "wet_3h_p90_mm": 15.5,
+    "wet_3h_p95_mm": 26.9,
+    "wet_3h_p99_mm": 59.5,
+    "recommended_3h_moderate_mm": 5.0,
+    "recommended_3h_heavy_mm": 15.0,
+    "recall_ge_50_at_15mm_pct": 100.0,
+    "calibration_note": "P75=5,1 mm (selaras >=5,0 mm sedang) & P90=15,5 mm (selaras >=15,0 mm lebat; tangkap 143/143 = 100% hari >=50 mm)."
+  },
+  "annual_extremes": [
+    {
+      "year": 2016,
+      "rx1day_mm": 162.5,
+      "rx1day_date": "2016-02-09",
+      "rx3day_mm": 217.4,
+      "rx3day_end_date": "2016-02-09",
+      "max_3h_mm": 91.4,
+      "days_gt_50": 12,
+      "days_50_100": 8,
+      "days_101_150": 3,
+      "days_gt_100": 4,
+      "days_gt_150": 1,
+      "annual_total_mm": 3094.6,
+      "wet_days": 199,
+      "ttu_days": 18
+    },
+    {
+      "year": 2017,
+      "rx1day_mm": 116.2,
+      "rx1day_date": "2017-02-13",
+      "rx3day_mm": 153.0,
+      "rx3day_end_date": "2017-01-25",
+      "max_3h_mm": 84.5,
+      "days_gt_50": 18,
+      "days_50_100": 17,
+      "days_101_150": 1,
+      "days_gt_100": 1,
+      "days_gt_150": 0,
+      "annual_total_mm": 2990.5,
+      "wet_days": 202,
+      "ttu_days": 20
+    },
+    {
+      "year": 2018,
+      "rx1day_mm": 212.0,
+      "rx1day_date": "2018-01-12",
+      "rx3day_mm": 308.8,
+      "rx3day_end_date": "2018-01-12",
+      "max_3h_mm": 108.0,
+      "days_gt_50": 10,
+      "days_50_100": 7,
+      "days_101_150": 2,
+      "days_gt_100": 3,
+      "days_gt_150": 1,
+      "annual_total_mm": 2578.1,
+      "wet_days": 197,
+      "ttu_days": 17
+    },
+    {
+      "year": 2019,
+      "rx1day_mm": 327.5,
+      "rx1day_date": "2019-12-07",
+      "rx3day_mm": 616.8,
+      "rx3day_end_date": "2019-12-08",
+      "max_3h_mm": 142.0,
+      "days_gt_50": 9,
+      "days_50_100": 5,
+      "days_101_150": 1,
+      "days_gt_100": 4,
+      "days_gt_150": 3,
+      "annual_total_mm": 2726.3,
+      "wet_days": 177,
+      "ttu_days": 12
+    },
+    {
+      "year": 2020,
+      "rx1day_mm": 154.5,
+      "rx1day_date": "2020-07-10",
+      "rx3day_mm": 234.6,
+      "rx3day_end_date": "2020-07-10",
+      "max_3h_mm": 81.5,
+      "days_gt_50": 14,
+      "days_50_100": 11,
+      "days_101_150": 2,
+      "days_gt_100": 3,
+      "days_gt_150": 1,
+      "annual_total_mm": 3400.1,
+      "wet_days": 231,
+      "ttu_days": 13
+    },
+    {
+      "year": 2021,
+      "rx1day_mm": 207.4,
+      "rx1day_date": "2021-07-14",
+      "rx3day_mm": 288.2,
+      "rx3day_end_date": "2021-07-14",
+      "max_3h_mm": 99.5,
+      "days_gt_50": 17,
+      "days_50_100": 13,
+      "days_101_150": 2,
+      "days_gt_100": 4,
+      "days_gt_150": 2,
+      "annual_total_mm": 3281.1,
+      "wet_days": 202,
+      "ttu_days": 20
+    },
+    {
+      "year": 2022,
+      "rx1day_mm": 143.7,
+      "rx1day_date": "2022-08-28",
+      "rx3day_mm": 203.7,
+      "rx3day_end_date": "2022-11-16",
+      "max_3h_mm": 111.2,
+      "days_gt_50": 13,
+      "days_50_100": 10,
+      "days_101_150": 3,
+      "days_gt_100": 3,
+      "days_gt_150": 0,
+      "annual_total_mm": 3090.6,
+      "wet_days": 221,
+      "ttu_days": 15
+    },
+    {
+      "year": 2023,
+      "rx1day_mm": 247.2,
+      "rx1day_date": "2023-01-26",
+      "rx3day_mm": 288.6,
+      "rx3day_end_date": "2023-01-31",
+      "max_3h_mm": 104.0,
+      "days_gt_50": 12,
+      "days_50_100": 8,
+      "days_101_150": 3,
+      "days_gt_100": 4,
+      "days_gt_150": 1,
+      "annual_total_mm": 3094.6,
+      "wet_days": 212,
+      "ttu_days": 18
+    },
+    {
+      "year": 2024,
+      "rx1day_mm": 141.5,
+      "rx1day_date": "2024-12-19",
+      "rx3day_mm": 373.4,
+      "rx3day_end_date": "2024-12-21",
+      "max_3h_mm": 80.2,
+      "days_gt_50": 18,
+      "days_50_100": 14,
+      "days_101_150": 4,
+      "days_gt_100": 4,
+      "days_gt_150": 0,
+      "annual_total_mm": 3063.0,
+      "wet_days": 218,
+      "ttu_days": 14
+    },
+    {
+      "year": 2025,
+      "rx1day_mm": 183.8,
+      "rx1day_date": "2025-01-19",
+      "rx3day_mm": 244.7,
+      "rx3day_end_date": "2025-01-21",
+      "max_3h_mm": 127.8,
+      "days_gt_50": 20,
+      "days_50_100": 16,
+      "days_101_150": 3,
+      "days_gt_100": 4,
+      "days_gt_150": 1,
+      "annual_total_mm": 3548.2,
+      "wet_days": 210,
+      "ttu_days": 3
+    }
+  ],
+  "monthly_climatology": [
+    {
+      "month": "Jan",
+      "month_num": 1,
+      "mean_mm": 472.8,
+      "min_mm": 203.3,
+      "max_mm": 886.6
+    },
+    {
+      "month": "Feb",
+      "month_num": 2,
+      "mean_mm": 305.2,
+      "min_mm": 142.1,
+      "max_mm": 600.5
+    },
+    {
+      "month": "Mar",
+      "month_num": 3,
+      "mean_mm": 170.4,
+      "min_mm": 46.8,
+      "max_mm": 459.3
+    },
+    {
+      "month": "Apr",
+      "month_num": 4,
+      "mean_mm": 183.1,
+      "min_mm": 71.5,
+      "max_mm": 332.2
+    },
+    {
+      "month": "Mei",
+      "month_num": 5,
+      "mean_mm": 168.9,
+      "min_mm": 101.8,
+      "max_mm": 285.6
+    },
+    {
+      "month": "Jun",
+      "month_num": 6,
+      "mean_mm": 195.2,
+      "min_mm": 83.9,
+      "max_mm": 293.6
+    },
+    {
+      "month": "Jul",
+      "month_num": 7,
+      "mean_mm": 198.2,
+      "min_mm": 48.5,
+      "max_mm": 570.8
+    },
+    {
+      "month": "Ags",
+      "month_num": 8,
+      "mean_mm": 161.8,
+      "min_mm": 29.7,
+      "max_mm": 358.1
+    },
+    {
+      "month": "Sep",
+      "month_num": 9,
+      "mean_mm": 190.8,
+      "min_mm": 22.5,
+      "max_mm": 403.2
+    },
+    {
+      "month": "Okt",
+      "month_num": 10,
+      "mean_mm": 276.9,
+      "min_mm": 162.5,
+      "max_mm": 409.8
+    },
+    {
+      "month": "Nov",
+      "month_num": 11,
+      "mean_mm": 322.0,
+      "min_mm": 204.0,
+      "max_mm": 546.1
+    },
+    {
+      "month": "Des",
+      "month_num": 12,
+      "mean_mm": 441.3,
+      "min_mm": 191.5,
+      "max_mm": 867.5
+    }
+  ],
+  "top_daily_events": [
+    {
+      "date": "2019-12-07",
+      "mm": 327.5,
+      "peak_3h_mm": 142.0
+    },
+    {
+      "date": "2019-12-08",
+      "mm": 271.6,
+      "peak_3h_mm": 119.9
+    },
+    {
+      "date": "2023-01-26",
+      "mm": 247.2,
+      "peak_3h_mm": 81.5
+    },
+    {
+      "date": "2018-01-12",
+      "mm": 212.0,
+      "peak_3h_mm": 108.0
+    },
+    {
+      "date": "2021-07-14",
+      "mm": 207.4,
+      "peak_3h_mm": 99.5
+    },
+    {
+      "date": "2025-01-19",
+      "mm": 183.8,
+      "peak_3h_mm": 70.0
+    },
+    {
+      "date": "2016-02-09",
+      "mm": 162.5,
+      "peak_3h_mm": 41.1
+    },
+    {
+      "date": "2020-07-10",
+      "mm": 154.5,
+      "peak_3h_mm": 81.5
+    },
+    {
+      "date": "2021-01-08",
+      "mm": 150.7,
+      "peak_3h_mm": 37.5
+    },
+    {
+      "date": "2019-02-13",
+      "mm": 150.3,
+      "peak_3h_mm": 78.0
+    }
+  ],
+  "threshold_calibration": [
+    {
+      "short_label": "Waspada (50–100 mm)",
+      "tier": "Siaga 1 / Waspada Harian (Renkon BPBD)",
+      "daily_threshold_mm": "50–100 mm/hari",
+      "official_hits_10y": 109,
+      "peak_3h_min_mm": 15.0,
+      "peak_3h_p25_mm": 34.3,
+      "peak_3h_median_mm": 43.5,
+      "peak_3h_max_mm": 99.0,
+      "calibrated_3h_trigger_mm": "Puncak 3-jam: min 15,0 · med 43,5 mm",
+      "note": "100% (109/109) tertangkap ambang >=15,0 mm/3 jam Village.php."
+    },
+    {
+      "short_label": "Siaga (101–150 mm)",
+      "tier": "Siaga 2 / Siaga Harian (Renkon BPBD)",
+      "daily_threshold_mm": "101–150 mm/hari",
+      "official_hits_10y": 24,
+      "peak_3h_min_mm": 40.2,
+      "peak_3h_p25_mm": 51.1,
+      "peak_3h_median_mm": 64.6,
+      "peak_3h_max_mm": 127.8,
+      "calibrated_3h_trigger_mm": "Puncak 3-jam: min 40,2 · med 64,6 mm",
+      "note": "Seluruh hari Siaga memiliki semburan >=40,2 mm/3 jam."
+    },
+    {
+      "short_label": "Awas (>150 mm)",
+      "tier": "Siaga 3 / Awas Ekstrem (Renkon BPBD)",
+      "daily_threshold_mm": "> 150 mm/hari",
+      "official_hits_10y": 10,
+      "peak_3h_min_mm": 37.5,
+      "peak_3h_p25_mm": 72.0,
+      "peak_3h_median_mm": 81.5,
+      "peak_3h_max_mm": 142.0,
+      "calibrated_3h_trigger_mm": "Puncak 3-jam: med 81,5 · maks 142,0 mm",
+      "note": "Termasuk rekor 327,5 mm (7 Des 2019), 247,2 mm (26 Jan 2023), & 183,8 mm (19 Jan 2025)."
+    }
+  ]
+}
