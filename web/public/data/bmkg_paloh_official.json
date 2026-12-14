@@ -10,10 +10,15 @@
   "signed_by": "Supriandi, SP, M.Si — Kepala Stasiun Meteorologi Kelas III Singkawang (BSrE BSSN) · Pembuat Laporan: Dedi Mulyana, S.Tr.Met",
   "period": "2016-2025",
   "station": {
-    "code": "Stamet SKW · PosMet Paloh",
+    "code": "WIOH / WMO 96535",
+    "icao": "WIOH",
+    "wmo_id": "96535",
     "name": "Pos Meteorologi Paloh",
     "agency": "BMKG Stamet Kelas III Singkawang",
-    "location_note": "Sumber file resmi CH_harian_dan_3_jam_PosMet_Paloh.xlsx (metadata pembuat: stamet paloh); konfirmasi kode WMO & koordinat resmi diajukan ke operator Stamet Singkawang."
+    "latitude": 1.737531,
+    "longitude": 109.322032,
+    "dms": "1° 44' LU, 109° 19' BT",
+    "location_note": "Terkonfirmasi resmi oleh operator BMKG Stasiun Meteorologi Kelas III Singkawang: Pos Meteorologi Paloh (WIOH / WMO 96535; 1,737531° LU, 109,322032° BT)."
   },
   "data_coverage": {
     "daily_records": 3653,

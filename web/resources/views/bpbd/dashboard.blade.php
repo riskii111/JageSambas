@@ -263,7 +263,7 @@
                                     {{ $palohData['station']['name'] ?? 'Pos Meteorologi Paloh' }} ({{ $palohData['station']['code'] ?? 'Stamet SKW' }})
                                 </p>
                                 <p class="text-[10px] text-[#64748B]">
-                                    {{ $palohData['station']['agency'] ?? 'BMKG Stamet Kelas III Singkawang' }} · {{ $palohData['period'] ?? '2016-2025' }}@if(!empty($palohData['official_letter_no'])) · Surat {{ $palohData['official_letter_no'] }}@endif
+                                    {{ $palohData['station']['agency'] ?? 'BMKG Stamet Kelas III Singkawang' }}@if(!empty($palohData['station']['dms'])) · {{ $palohData['station']['dms'] }}@endif · {{ $palohData['period'] ?? '2016-2025' }}@if(!empty($palohData['official_letter_no'])) · Surat {{ $palohData['official_letter_no'] }}@endif
                                 </p>
                             </div>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ !empty($palohData['is_simulated']) ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-emerald-100 text-emerald-800 border border-emerald-200' }}">

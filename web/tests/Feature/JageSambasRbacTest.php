@@ -1516,6 +1516,11 @@ class JageSambasRbacTest extends TestCase
         $this->assertIsArray($palohRaw);
         $this->assertFalse($palohRaw['is_simulated'] ?? true);
         $this->assertSame('e.B/ME.02.04/027/KSKJ/XII/2026', $palohRaw['official_letter_no'] ?? null);
+        $this->assertSame('WIOH / WMO 96535', $palohRaw['station']['code'] ?? null);
+        $this->assertSame('WIOH', $palohRaw['station']['icao'] ?? null);
+        $this->assertSame('96535', $palohRaw['station']['wmo_id'] ?? null);
+        $this->assertSame(1.737531, $palohRaw['station']['latitude'] ?? null);
+        $this->assertSame(109.322032, $palohRaw['station']['longitude'] ?? null);
         $this->assertCount(10, $palohRaw['annual_extremes'] ?? []);
         $this->assertSame(3653, $palohRaw['data_coverage']['daily_records'] ?? null);
         $this->assertSame(29224, $palohRaw['data_coverage']['hourly3_slots'] ?? null);
@@ -1550,6 +1555,8 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('e.B/ME.02.04/027/KSKJ/XII/2026', $dashboardHtml);
         $this->assertStringContainsString('e.T/KL.00.01/024/KKBR/XII/2026', $dashboardHtml);
         $this->assertStringContainsString('Pos Meteorologi Paloh', $dashboardHtml);
+        $this->assertStringContainsString('WIOH / WMO 96535', $dashboardHtml);
+        $this->assertStringContainsString("1° 44' LU, 109° 19' BT", html_entity_decode($dashboardHtml, ENT_QUOTES, 'UTF-8'));
         $this->assertStringContainsString('Stasiun Klimatologi Kelas I Kalimantan Barat', $dashboardHtml);
         $this->assertStringContainsString('327,5 mm', $dashboardHtml);
         $this->assertStringContainsString('616,8 mm', $dashboardHtml);
@@ -1632,6 +1639,7 @@ class JageSambasRbacTest extends TestCase
         ])->assertOk();
         $resAssistant->assertJsonPath('mode', 'fallback_grounded');
         $palohAssistantAnswer = (string) $resAssistant->json('answer');
+        $this->assertStringContainsString('WIOH / WMO 96535', $palohAssistantAnswer);
         $this->assertStringContainsString('327,5', $palohAssistantAnswer);
         $this->assertStringContainsString('e.B/ME.02.04/027/KSKJ/XII/2026', $palohAssistantAnswer);
     }

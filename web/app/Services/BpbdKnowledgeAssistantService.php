@@ -501,7 +501,7 @@ class BpbdKnowledgeAssistantService
         if (preg_match('/\b(staklim|sifat hujan|blending|curah hujan|atas normal|bawah normal|subah|tebas|selakau|2021|2022|2023|2024|2025)\b/i', $q)) {
             $sources[] = 'BMKG Stasiun Klimatologi Kelas I Kalbar (2021–2025)';
         }
-        if (preg_match('/\b(paloh|stamet|singkawang|rx1day|rx3day|3.?jam|kalibrasi|ekstrem|curah hujan|2016|2019|2023|2024|2025)\b/i', $q)) {
+        if (preg_match('/\b(paloh|stamet|singkawang|rx1day|rx3day|3.?jam|kalibrasi|ekstrem|curah hujan|wioh|96535|2016|2019|2023|2024|2025)\b/i', $q)) {
             $sources[] = 'BMKG Stamet Kelas III Singkawang — PosMet Paloh (2016–2025)';
         }
 
@@ -568,8 +568,8 @@ class BpbdKnowledgeAssistantService
             . "- Sumber resmi: Surat BMKG Stasiun Klimatologi Kelas I Kalbar No. e.T/KL.00.01/024/KKBR/XII/2026 tanggal 14 Desember 2026 (bertanda tangan elektronik BSrE BSSN), mencakup 3 pos hujan (2021–2025): Pos Hujan Subah (Hulu DAS, 01°12'25.1\" LU 109°33'47.8\" BT), Pos Hujan Tebas (Tengah–Hilir DAS, 01°12'04.9\" LU 109°09'59.1\" BT), dan Pos Hujan Selakau (Pesisir Selatan, 01°04'37.7\" LU 108°58'09.8\" BT).\n"
             . '- Fakta klimatologi utama: Sifat Hujan Atas Normal (AN = >115% normal BMKG) di hulu Subah selaras dengan puncak banjir Sambas — Jan 2025 ketiga zona serentak AN (Subah 714 mm, Selakau 581 mm, Tebas 463 mm); Nov–Des 2024 hulu Subah 668 mm & 510 mm AN + Selakau Des 2024 590 mm AN; serta Nov 2022–Mar 2023 Subah 5 bulan beruntun AN (635, 583, 603, 492, 528 mm) dan Tebas Mar 2023 406 mm AN.',
 
-            "12. DATA RESMI CURAH HUJAN HARIAN & 3-JAMAN BMKG STAMET SINGKAWANG — POS METEOROLOGI PALOH (2016–2025):\n"
-            . "- Sumber resmi: Surat BMKG Stasiun Meteorologi Kelas III Singkawang No. e.B/ME.02.04/027/KSKJ/XII/2026 tanggal 14 Desember 2026 (BSrE BSSN), mencakup 3.653 hari lengkap & 29.224 slot 3-jaman tanpa data kosong (rata-rata 3.086,7 mm/tahun; tahun terbasah 2025 sebesar 3.548,2 mm).\n"
+            "12. DATA RESMI CURAH HUJAN HARIAN & 3-JAMAN BMKG STAMET SINGKAWANG — POS METEOROLOGI PALOH (WIOH / WMO 96535, 2016–2025):\n"
+            . "- Sumber resmi: Surat BMKG Stasiun Meteorologi Kelas III Singkawang No. e.B/ME.02.04/027/KSKJ/XII/2026 tanggal 14 Desember 2026 (BSrE BSSN) untuk Pos Meteorologi Paloh (kode WIOH / WMO 96535; koordinat 1,737531° LU, 109,322032° BT / 1° 44' LU, 109° 19' BT), mencakup 3.653 hari lengkap & 29.224 slot 3-jaman tanpa data kosong (rata-rata 3.086,7 mm/tahun; tahun terbasah 2025 sebesar 3.548,2 mm).\n"
             . "- Rekor ekstrem 10 tahun: Rx1day tertinggi 327,5 mm/hari (7 Des 2019; puncak 3-jam 142,0 mm), Rx3day 616,8 mm (6–8 Des 2019), serta kejadian banjir besar 26 Jan 2023 (247,2 mm), 19–21 Des 2024 (373,4 mm/3 hari), dan 19 Jan 2025 (183,8 mm).\n"
             . '- Frekuensi Renkon & kalibrasi empiris 3-jaman Village.php: tercatat 143 hari >=50 mm (109 Waspada 50–100 mm, 24 Siaga 101–150 mm, 10 Awas >150 mm); dari 5.507 slot hujan 3-jaman basah diperoleh P75 = 5,1 mm (selaras >=5,0 mm sedang) & P90 = 15,5 mm (selaras >=15,0 mm lebat yang menangkap 143/143 atau 100% hari >=50 mm).',
         ]);
@@ -696,10 +696,10 @@ class BpbdKnowledgeAssistantService
                 . "• **Temuan Kunci Puncak Banjir:** Pada **Jan 2025**, ketiganya serentak berstatus **Atas Normal (AN)** — **Subah 714 mm**, **Selakau 581 mm**, dan **Tebas 463 mm**; periode puncak **2023** juga didahului hulu Subah **5 bulan berturut-turut AN** (**Nov 2022–Mar 2023: 635, 583, 603, 492, 528 mm**).";
         }
 
-        if (preg_match('/\b(paloh|rx1day|rx3day|3.?jam|kalibrasi|ekstrem)\b/i', $q)) {
+        if (preg_match('/\b(paloh|rx1day|rx3day|3.?jam|kalibrasi|ekstrem|wioh|96535)\b/i', $q)) {
             $topicMatched = true;
-            $parts[] = "**Data Resmi BMKG Stamet Singkawang — PosMet Paloh (2016–2025):**\n"
-                . "• **Sumber & Cakupan Resmi:** Surat `e.B/ME.02.04/027/KSKJ/XII/2026` (14 Des 2026) berisi **3.653 hari** & **29.224 slot 3-jaman** (0 data kosong; rata-rata **3.086,7 mm/thn**; tahun terbasah **2025: 3.548,2 mm**).\n"
+            $parts[] = "**Data Resmi BMKG Stamet Singkawang — PosMet Paloh (WIOH / WMO 96535, 2016–2025):**\n"
+                . "• **Sumber & Stasiun Resmi:** Surat `e.B/ME.02.04/027/KSKJ/XII/2026` (14 Des 2026) dari Pos Meteorologi Paloh (**WIOH / WMO 96535**, koordinat **1,737531° LU, 109,322032° BT** / **1° 44' LU, 109° 19' BT**), mencakup **3.653 hari** & **29.224 slot 3-jaman** (0 data kosong; rata-rata **3.086,7 mm/thn**; tahun terbasah **2025: 3.548,2 mm**).\n"
                 . "• **Rekor Ekstrem 10 Tahun:** **Rx1day 327,5 mm/hari** (**7 Des 2019**), **Rx3day 616,8 mm** (**6–8 Des 2019**), serta **143 hari >=50 mm** (**109** Waspada, **24** Siaga, **10** Awas >150 mm).\n"
                 . '• **Kalibrasi Empiris 3-Jaman (`Village.php`):** Persentil **P75 = 5,1 mm** (selaras sedang >=5,0 mm) dan **P90 = 15,5 mm** (selaras lebat >=15,0 mm; menangkap **143/143 = 100%** hari hujan >=50 mm).';
         }
