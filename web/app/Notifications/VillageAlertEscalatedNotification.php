@@ -24,6 +24,14 @@ class VillageAlertEscalatedNotification extends Notification implements ShouldQu
         return ['database', 'mail'];
     }
 
+    public function viaConnections(): array
+    {
+        return [
+            'database' => 'sync',
+            'mail' => (string) config('queue.default', 'database'),
+        ];
+    }
+
     public function toMail(object $notifiable): MailMessage
     {
         $this->village->loadMissing('district');

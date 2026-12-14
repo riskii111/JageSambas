@@ -54,7 +54,7 @@
 
                 <div class="flex items-center gap-2 shrink-0">
                     @if(! empty($data['url']))
-                        <a href="{{ $data['url'] }}" class="px-3 py-1.5 rounded-xl border border-[#AEC3B0]/60 bg-white hover:bg-[#E3EED4] text-[#0F2A1D] text-xs font-bold transition-all">
+                        <a href="{{ route('notifications.open', $notification->id) }}" class="px-3 py-1.5 rounded-xl border border-[#AEC3B0]/60 bg-white hover:bg-[#E3EED4] text-[#0F2A1D] text-xs font-bold transition-all">
                             Buka
                         </a>
                     @endif
