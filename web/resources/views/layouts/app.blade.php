@@ -1773,18 +1773,92 @@
                     try {
                         const iw = img.naturalWidth || img.width || 1;
                         const ih = img.naturalHeight || img.height || 1;
-                        const side = Math.min(iw, ih);
-                        const sx = Math.max(0, Math.round((iw - side) / 2));
-                        const sy = Math.max(0, Math.round((ih - side) / 2));
-                        const size = Math.min(256, side);
+
+                        // Deteksi margin kosong/putih/transparan berlebih di tepi foto agar subjek langsung fit ke lingkaran avatar
+                        let cropX = 0;
+                        let cropY = 0;
+                        let cropW = iw;
+                        let cropH = ih;
+
+                        const probeScale = Math.min(1, 160 / Math.max(iw, ih));
+                        const pw = Math.max(1, Math.round(iw * probeScale));
+                        const ph = Math.max(1, Math.round(ih * probeScale));
+                        const probeCanvas = document.createElement('canvas');
+                        probeCanvas.width = pw;
+                        probeCanvas.height = ph;
+                        const pctx = probeCanvas.getContext('2d', { willReadFrequently: true });
+                        pctx.drawImage(img, 0, 0, pw, ph);
+                        const pixels = pctx.getImageData(0, 0, pw, ph).data;
+
+                        const readPx = (x, y) => {
+                            const idx = (y * pw + x) * 4;
+                            return [pixels[idx], pixels[idx + 1], pixels[idx + 2], pixels[idx + 3]];
+                        };
+                        const corners = [
+                            readPx(0, 0),
+                            readPx(pw - 1, 0),
+                            readPx(0, ph - 1),
+                            readPx(pw - 1, ph - 1),
+                        ];
+                        const isTransparentBg = corners.filter(c => c[3] < 24).length >= 3;
+                        const ref = corners[0];
+                        const colorDist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+                        const isUniformBorder = !isTransparentBg
+                            && ref[3] >= 240
+                            && corners.filter(c => c[3] >= 240 && colorDist(c, ref) <= 36).length >= 3;
+
+                        if (isTransparentBg || isUniformBorder) {
+                            let minX = pw, minY = ph, maxX = -1, maxY = -1;
+                            for (let y = 0; y < ph; y++) {
+                                for (let x = 0; x < pw; x++) {
+                                    const px = readPx(x, y);
+                                    const isBg = isTransparentBg
+                                        ? px[3] < 24
+                                        : (px[3] >= 230 && colorDist(px, ref) <= 42);
+                                    if (!isBg) {
+                                        if (x < minX) minX = x;
+                                        if (x > maxX) maxX = x;
+                                        if (y < minY) minY = y;
+                                        if (y > maxY) maxY = y;
+                                    }
+                                }
+                            }
+                            if (maxX > minX && maxY > minY) {
+                                const bw = maxX - minX + 1;
+                                const bh = maxY - minY + 1;
+                                // Hanya trim jika subjek valid (>= 12% ukuran) dan benar-benar ada margin kosong signifikan (< 92%)
+                                if (bw >= pw * 0.12 && bh >= ph * 0.12 && (bw < pw * 0.92 || bh < ph * 0.92)) {
+                                    const padX = Math.round(bw * 0.04);
+                                    const padY = Math.round(bh * 0.04);
+                                    const tx0 = Math.max(0, minX - padX);
+                                    const ty0 = Math.max(0, minY - padY);
+                                    const tx1 = Math.min(pw - 1, maxX + padX);
+                                    const ty1 = Math.min(ph - 1, maxY + padY);
+                                    cropX = Math.round(tx0 / probeScale);
+                                    cropY = Math.round(ty0 / probeScale);
+                                    cropW = Math.max(1, Math.min(iw - cropX, Math.round((tx1 - tx0 + 1) / probeScale)));
+                                    cropH = Math.max(1, Math.min(ih - cropY, Math.round((ty1 - ty0 + 1) / probeScale)));
+                                }
+                            }
+                        }
+
+                        // Potong kotak 1:1 proporsional (fokus wajah/bagian atas-tengah untuk foto potret)
+                        const side = Math.min(cropW, cropH);
+                        const sx = Math.max(0, Math.min(iw - side, Math.round(cropX + (cropW - side) / 2)));
+                        const verticalBias = cropH > cropW ? 0.22 : 0.5;
+                        const sy = Math.max(0, Math.min(ih - side, Math.round(cropY + (cropH - side) * verticalBias)));
+
+                        const size = 256;
                         const canvas = document.createElement('canvas');
                         canvas.width = size;
                         canvas.height = size;
                         const ctx = canvas.getContext('2d');
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
                         ctx.fillStyle = '#FFFFFF';
                         ctx.fillRect(0, 0, size, size);
                         ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
-                        applyPreview(canvas.toDataURL('image/jpeg', 0.88));
+                        applyPreview(canvas.toDataURL('image/jpeg', 0.9));
                     } catch (_) {
                         applyPreview(rawDataUrl);
                     }
