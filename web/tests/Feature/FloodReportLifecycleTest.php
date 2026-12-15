@@ -12,6 +12,7 @@ use App\Notifications\FloodReportStatusChangedNotification;
 use App\Notifications\FloodReportSubmittedNotification;
 use App\Services\CitizenReportExtractorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -220,6 +221,7 @@ class FloodReportLifecycleTest extends TestCase
                 'longitude' => 109.172,
                 'water_level' => 'sepinggang',
                 'description' => 'Air setinggi pinggang di Dusun Mawar RT 02/RW 01.',
+                'photos' => [$this->fakeJpgUpload('revisi-1.jpg')],
             ])
             ->assertRedirect('/laporan-saya');
 
@@ -353,6 +355,7 @@ class FloodReportLifecycleTest extends TestCase
             'longitude' => 109.171,
             'water_level' => 'selutut',
             'description' => 'Air menggenangi halaman di Dusun Melati RT 04/RW 02.',
+            'photos' => [$this->fakeJpgUpload('melati.jpg')],
         ])->assertRedirect('/laporan-saya');
 
         $report = FloodReport::latest('id')->firstOrFail();
@@ -591,6 +594,7 @@ class FloodReportLifecycleTest extends TestCase
                 'longitude' => 109.171,
                 'water_level' => 'selutut',
                 'description' => 'Air sudah menggenangi jalan utama depan rumah warga.',
+                'photos' => [$this->fakeJpgUpload('mekar.jpg')],
             ])
             ->assertRedirect(route('warga.laporan-saya'));
 
@@ -631,5 +635,121 @@ class FloodReportLifecycleTest extends TestCase
             ->assertOk()
             ->assertSee('btn-operator-alert-toggle')
             ->assertSee('drawer-status-hint');
+    }
+
+    public function test_expired_csrf_and_get_logout_redirect_cleanly_without_raw_error_page(): void
+    {
+        // GET /logout tidak boleh 405 Method Not Allowed
+        $this->get('/logout')->assertRedirect(route('public.map'));
+        $this->actingAs($this->warga)->get('/logout')->assertRedirect(route('dashboard'));
+
+        // Endpoint refresh token CSRF mengembalikan token valid
+        $refresh = $this->getJson(route('csrf.refresh'))->assertOk();
+        $this->assertNotEmpty($refresh->json('token'));
+
+        // Simulasikan TokenMismatchException nyata (melewati prepareException -> HttpException 419)
+        \Illuminate\Support\Facades\Route::middleware('web')->post('/_test-csrf-expired', function () {
+            throw new \Illuminate\Session\TokenMismatchException('CSRF token mismatch.');
+        });
+
+        $this->from('/login')
+            ->post('/_test-csrf-expired')
+            ->assertRedirect('/login')
+            ->assertSessionHas('error');
+
+        // Permintaan JSON tetap mendapat respons JSON 419 yang rapi
+        $this->postJson('/_test-csrf-expired')
+            ->assertStatus(419)
+            ->assertJsonStructure(['message']);
+    }
+
+    public function test_warga_must_upload_between_1_and_3_photos_and_all_roles_render_gallery(): void
+    {
+        Storage::fake('local');
+        config(['filesystems.reports_disk' => 'local']);
+        Notification::fake();
+        Queue::fake();
+
+        // 1. 0 foto ditolak (bukti foto minimal 1 wajib)
+        $this->actingAs($this->warga)
+            ->post('/lapor', [
+                'village_id' => $this->tebasKuala->id,
+                'latitude' => 1.221,
+                'longitude' => 109.171,
+                'water_level' => 'selutut',
+                'description' => 'Air meluap ke jalan utama tanpa lampiran foto.',
+            ])
+            ->assertSessionHasErrors('photos');
+
+        // 2. 4 foto ditolak (maksimal 3 foto)
+        $this->actingAs($this->warga)
+            ->post('/lapor', [
+                'village_id' => $this->tebasKuala->id,
+                'latitude' => 1.221,
+                'longitude' => 109.171,
+                'water_level' => 'selutut',
+                'description' => 'Air meluap ke jalan utama dengan 4 foto sekaligus.',
+                'photos' => [
+                    $this->fakeJpgUpload('f1.jpg'),
+                    $this->fakeJpgUpload('f2.jpg'),
+                    $this->fakeJpgUpload('f3.jpg'),
+                    $this->fakeJpgUpload('f4.jpg'),
+                ],
+            ])
+            ->assertSessionHasErrors('photos');
+
+        // 3. 3 foto berhasil tersimpan dan seluruh indeks dapat dilihat + diunduh
+        $this->actingAs($this->warga)
+            ->post('/lapor', [
+                'village_id' => $this->tebasKuala->id,
+                'latitude' => 1.221,
+                'longitude' => 109.171,
+                'water_level' => 'sepinggang',
+                'description' => 'Air sudah setinggi pinggang di 3 titik Dusun Jaya.',
+                'photos' => [
+                    $this->fakeJpgUpload('banjir-1.jpg'),
+                    $this->fakeJpgUpload('banjir-2.jpg'),
+                    $this->fakeJpgUpload('banjir-3.jpg'),
+                ],
+            ])
+            ->assertRedirect(route('warga.laporan-saya'));
+
+        $report = FloodReport::latest('id')->firstOrFail();
+        $paths = $report->photoPaths();
+        $this->assertCount(3, $paths);
+        $this->assertSame($paths[0], $report->photo_path);
+        foreach ($paths as $path) {
+            Storage::disk('local')->assertExists($path);
+        }
+
+        // Akses foto index 0, 1, 2 oleh Warga, Operator Desa, & Admin BPBD
+        foreach ([$this->warga, $this->operatorTebas, $this->adminBpbd] as $actor) {
+            $this->actingAs($actor)->get(route('reports.photo', $report))->assertOk();
+            $this->actingAs($actor)->get(route('reports.photo', [$report, 'index' => 1]))->assertOk();
+            $dl3 = $this->actingAs($actor)->get(route('reports.photo', [$report, 'index' => 2, 'download' => 1]))->assertOk();
+            $this->assertStringContainsString('-3.', (string) $dl3->headers->get('Content-Disposition'));
+        }
+
+        // Indeks di luar batas (index=3) -> 404
+        $this->actingAs($this->warga)->get(route('reports.photo', [$report, 'index' => 3]))->assertNotFound();
+
+        // Tampilan galeri rapi untuk Warga, Operator Desa, & Admin BPBD
+        $this->actingAs($this->warga)->get('/laporan-saya')->assertOk()->assertSee('+2');
+        $this->actingAs($this->operatorTebas)->get('/desa/verifikasi')->assertOk()->assertSee('+2');
+        $this->actingAs($this->operatorTebas)->get('/desa/dashboard')->assertOk()->assertSee('Lihat (3)');
+        $this->actingAs($this->adminBpbd)->get('/bpbd/laporan')->assertOk()->assertSee('Galeri (3)');
+
+        // Hapus laporan menghapus seluruh 3 file foto dari storage
+        $this->actingAs($this->warga)->delete(route('warga.laporan.destroy', $report))->assertRedirect(route('warga.laporan-saya'));
+        foreach ($paths as $path) {
+            Storage::disk('local')->assertMissing($path);
+        }
+    }
+
+    private function fakeJpgUpload(string $name = 'banjir.jpg'): UploadedFile
+    {
+        $fakeJpg = base64_decode('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=');
+
+        return UploadedFile::fake()->createWithContent($name, $fakeJpg);
     }
 }

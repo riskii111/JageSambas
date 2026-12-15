@@ -487,6 +487,7 @@ class OperationalCrudTest extends TestCase
 
         // 1. Warga submits flood report -> database notifications written immediately (even with queue=database)
         // for BOTH Operator Desa and Admin BPBD with role-appropriate URLs.
+        $fakeJpg = base64_decode('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=');
         $this->actingAs($this->warga)
             ->post('/lapor', [
                 'village_id' => $this->tebasKuala->id,
@@ -494,6 +495,7 @@ class OperationalCrudTest extends TestCase
                 'longitude' => 109.171,
                 'water_level' => 'selutut',
                 'description' => 'Air meluap ke jalan utama RT 03.',
+                'photos' => [UploadedFile::fake()->createWithContent('rt03.jpg', $fakeJpg)],
             ])
             ->assertRedirect('/laporan-saya');
 
@@ -562,5 +564,99 @@ class OperationalCrudTest extends TestCase
             ->get('/profil')
             ->assertOk()
             ->assertSee(route('notifications.index'), false);
+    }
+
+    public function test_three_pillar_notifications_bmkg_early_warning_bpbd_broadcast_and_operator_field_action(): void
+    {
+        // 1. Peringatan Dini BMKG otomatis (>= 101 mm -> SIAGA) dengan deduplikasi 6 jam
+        \App\Models\WeatherObservation::create([
+            'village_id' => $this->tebasKuala->id,
+            'forecast_time' => now()->addHour(),
+            'rainfall_mm' => 115.5,
+            'temperature_c' => 26.0,
+            'humidity_pct' => 94,
+            'wind_speed_kmh' => 18.0,
+            'weather_condition' => 'Hujan Lebat',
+            'fetched_at' => now(),
+        ]);
+
+        $bmkg = app(\App\Services\BmkgWeatherService::class);
+        $this->assertSame(1, $bmkg->dispatchEarlyWarningNotifications());
+        // Dedup mencegah spam ulang untuk desa & level sama dalam 6 jam
+        $this->assertSame(0, $bmkg->dispatchEarlyWarningNotifications());
+
+        $this->assertGreaterThanOrEqual(1, $this->adminBpbd->fresh()->unreadNotifications()->count());
+        $this->assertGreaterThanOrEqual(1, $this->operatorTebas->fresh()->unreadNotifications()->count());
+        $this->assertGreaterThanOrEqual(1, $this->warga->fresh()->unreadNotifications()->count());
+
+        // 2. Admin BPBD membuat notifikasi / siaran manual ke desa tertentu
+        $this->actingAs($this->adminBpbd)
+            ->post('/bpbd/notifikasi/kirim', [
+                'severity' => 'siaga',
+                'target_scope' => 'village',
+                'village_id' => $this->tebasKuala->id,
+                'title' => 'Siaga Evakuasi Dini Tebas Kuala',
+                'message' => 'Harap siapkan tas siaga dan pantau akses menuju Posko GOR Batu Makjage.',
+                'action_url' => '/posko-evakuasi',
+            ])
+            ->assertRedirect('/notifikasi');
+
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'bpbd_broadcast_notification',
+            'user_id' => $this->adminBpbd->id,
+        ]);
+        $this->actingAs($this->warga)
+            ->get('/notifikasi?filter=early_warning')
+            ->assertOk()
+            ->assertSee('Siaga Evakuasi Dini Tebas Kuala');
+
+        // 3. Operator Desa mengirim notifikasi tindakan lapangan untuk laporan warganya (+ eskalasi BPBD)
+        $report = FloodReport::create([
+            'report_code' => 'JS-ACT-901',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.221,
+            'longitude' => 109.171,
+            'water_level' => 'sepinggang',
+            'description' => 'Air mulai masuk pekarangan rumah.',
+            'status' => FloodReport::STATUS_TERVERIFIKASI,
+        ]);
+
+        $this->actingAs($this->operatorTebas)
+            ->post("/desa/verifikasi/{$report->id}/tindakan", [
+                'action_title' => 'Tim Menuju Lokasi',
+                'action_note' => 'Perahu lokal dan relawan desa sedang menuju lokasi pelapor.',
+                'escalate_bpbd' => '1',
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($this->warga)
+            ->get('/notifikasi?filter=report')
+            ->assertOk()
+            ->assertSee('Tim Menuju Lokasi');
+
+        $this->actingAs($this->adminBpbd)
+            ->get('/notifikasi?filter=report')
+            ->assertOk()
+            ->assertSee('Eskalasi Tindakan Desa (JS-ACT-901)');
+
+        // RBAC: Operator Desa tidak boleh mengirim notifikasi tindakan untuk laporan desa lain
+        $otherReport = FloodReport::create([
+            'report_code' => 'JS-ACT-OTHER',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->pemangkatKota->id,
+            'latitude' => 1.171,
+            'longitude' => 108.971,
+            'water_level' => 'selutut',
+            'description' => 'Genangan di Pemangkat.',
+            'status' => FloodReport::STATUS_MENUNGGU,
+        ]);
+
+        $this->actingAs($this->operatorTebas)
+            ->post("/desa/verifikasi/{$otherReport->id}/tindakan", [
+                'action_title' => 'Coba Lintas Desa',
+                'action_note' => 'Harus ditolak oleh RBAC.',
+            ])
+            ->assertForbidden();
     }
 }

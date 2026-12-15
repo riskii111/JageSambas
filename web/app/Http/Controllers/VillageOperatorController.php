@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\Village;
 use App\Models\WeatherObservation;
 use App\Notifications\FloodReportStatusChangedNotification;
+use App\Notifications\OperatorFieldActionNotification;
 use App\Services\BigTideService;
 use App\Services\BmkgWeatherService;
 use App\Services\MapCacheService;
@@ -279,6 +280,70 @@ class VillageOperatorController extends Controller
             ->with('success', "Status laporan {$floodReport->report_code} berhasil diperbarui.");
     }
 
+    /**
+     * Kirim notifikasi tindakan lapangan oleh Operator Desa terkait laporan warga.
+     */
+    public function sendActionNotification(Request $request, FloodReport $floodReport): RedirectResponse
+    {
+        $village = $this->operatorVillage($request);
+
+        if (! Gate::forUser($request->user())->allows('verify', $floodReport)) {
+            abort(403, 'Operator Desa hanya boleh mengirim notifikasi tindakan untuk laporan di wilayah tugasnya.');
+        }
+
+        $validated = $request->validate([
+            'action_title' => ['required', 'string', 'min:4', 'max:120'],
+            'action_note' => ['required', 'string', 'min:5', 'max:600'],
+            'escalate_bpbd' => ['nullable', 'boolean'],
+        ]);
+
+        $escalate = (bool) ($validated['escalate_bpbd'] ?? false);
+        $actionTitle = trim($validated['action_title']);
+        $actionNote = trim($validated['action_note']);
+
+        $floodReport->loadMissing(['reporter', 'village.district']);
+        $notification = new OperatorFieldActionNotification(
+            report: $floodReport,
+            actionTitle: $actionTitle,
+            actionNote: $actionNote,
+            operatorName: $request->user()->name,
+            escalatedToBpbd: $escalate,
+        );
+
+        $notifiedCount = 0;
+        if ($floodReport->reporter && $floodReport->reporter->is_active) {
+            $floodReport->reporter->notify($notification);
+            $notifiedCount++;
+        }
+
+        if ($escalate) {
+            $bpbdAdmins = User::where('role', User::ROLE_ADMIN_BPBD)
+                ->where('is_active', true)
+                ->get();
+            if ($bpbdAdmins->isNotEmpty()) {
+                Notification::send($bpbdAdmins, $notification);
+                $notifiedCount += $bpbdAdmins->count();
+            }
+        }
+
+        AuditLog::record(
+            $request->user()->id,
+            'operator_action_notification',
+            "Operator Desa {$village->name} mengirim notifikasi tindakan [{$actionTitle}] untuk {$floodReport->report_code}" . ($escalate ? ' (+ eskalasi BPBD)' : ''),
+            $floodReport,
+            [
+                'action_title' => $actionTitle,
+                'escalated_to_bpbd' => $escalate,
+                'notified_count' => $notifiedCount,
+            ]
+        );
+
+        return back()->with(
+            'success',
+            "Notifikasi tindakan \"{$actionTitle}\" untuk {$floodReport->report_code} terkirim ke pelapor" . ($escalate ? ' & Admin BPBD.' : '.')
+        );
+    }
+
     public function poskoIndex(Request $request): View
     {
         $village = $this->operatorVillage($request);
@@ -434,9 +499,12 @@ class VillageOperatorController extends Controller
 
         return response()->streamDownload(function () use ($query): void {
             $handle = fopen('php://output', 'w');
+            // Instruksi pemisah kolom untuk Microsoft Excel (kompatibel regional Indonesia & Inggris)
+            fwrite($handle, "sep=;\r\n");
+
             fputcsv($handle, [
                 'Kode Laporan',
-                'Tanggal Lapor',
+                'Waktu Lapor (WIB)',
                 'Pelapor',
                 'Dusun',
                 'RT/RW',
@@ -446,23 +514,27 @@ class VillageOperatorController extends Controller
                 'Longitude',
                 'Deskripsi',
                 'Catatan Petugas',
-            ]);
+            ], ';', '"', '\\', "\r\n");
 
             $query->chunk(200, function ($rows) use ($handle): void {
                 foreach ($rows as $r) {
+                    $reportedWib = $r->created_at
+                        ? $r->created_at->copy()->timezone('Asia/Jakarta')->format('Y-m-d H:i:s') . ' WIB'
+                        : '';
+
                     fputcsv($handle, [
                         $this->sanitizeCsvCell($r->report_code),
-                        $this->sanitizeCsvCell($r->created_at?->toDateTimeString()),
+                        $this->sanitizeCsvCell($reportedWib),
                         $this->sanitizeCsvCell($r->reporter?->name ?? 'Warga Sambas'),
-                        $this->sanitizeCsvCell($r->ai_extracted_json['dusun'] ?? '-'),
-                        $this->sanitizeCsvCell($r->ai_extracted_json['rt_rw'] ?? '-'),
+                        $this->sanitizeCsvCell($r->ai_extracted_json['dusun'] ?? 'Tidak dicantumkan'),
+                        $this->sanitizeCsvCell($r->ai_extracted_json['rt_rw'] ?? 'Tidak dicantumkan'),
                         $this->sanitizeCsvCell($r->waterLevelLabel()),
                         $this->sanitizeCsvCell($r->statusLabel()),
-                        $this->sanitizeCsvCell((string) $r->latitude),
-                        $this->sanitizeCsvCell((string) $r->longitude),
+                        $this->sanitizeCsvCell(number_format((float) $r->latitude, 6, '.', '')),
+                        $this->sanitizeCsvCell(number_format((float) $r->longitude, 6, '.', '')),
                         $this->sanitizeCsvCell($r->description),
-                        $this->sanitizeCsvCell($r->verifier_note ?? '-'),
-                    ]);
+                        $this->sanitizeCsvCell($r->verifier_note ?: 'Tidak ada'),
+                    ], ';', '"', '\\', "\r\n");
                 }
             });
 
@@ -527,7 +599,8 @@ class VillageOperatorController extends Controller
 
     private function sanitizeCsvCell(?string $value): string
     {
-        $str = (string) ($value ?? '');
+        $str = trim(preg_replace('/\s*\R\s*/u', ' ', (string) ($value ?? '')) ?? '');
+        $str = str_replace(['–', '—', '“', '”', '’', '‘'], ['-', '-', '"', '"', "'", "'"], $str);
         if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
             return "'" . $str;
         }

@@ -1,44 +1,44 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="min-h-[calc(100vh-88px)] flex items-center justify-center px-4 py-8 lg:py-10 bg-gradient-to-br from-[#EDF5FA] via-[#F4F8FB] to-[#E1F2FA]/70">
-    <div class="w-full max-w-md bg-white rounded-2xl border border-[#98D5EE]/50 shadow-[0_20px_50px_-16px_rgba(4,32,46,0.15)] overflow-hidden">
+<div class="min-h-[calc(100vh-88px)] flex items-center justify-center px-4 py-8 lg:py-10 bg-gradient-to-br from-[#F8F9FB] via-[#FFFFFF] to-[#FFF5EE]/65">
+    <div class="w-full max-w-md bg-white rounded-2xl border border-[#E5E9F0] shadow-[0_20px_50px_-16px_rgba(22,42,69,0.12)] overflow-hidden">
 
-        {{-- Top Institutional Banner (Calm Небо Palette) --}}
-        <div class="relative bg-gradient-to-r from-[#04202E] via-[#0A3C55] to-[#0F5E83] text-white px-6 py-5 overflow-hidden">
+        {{-- Top Institutional Banner --}}
+        <div class="relative bg-gradient-to-r from-[#162A45] via-[#1D3557] to-[#23416B] text-white px-6 py-5 overflow-hidden">
             <div class="pointer-events-none absolute inset-0 opacity-[0.06]" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
             <div class="relative z-10 flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-white p-1.5 shadow-sm flex items-center justify-center shrink-0">
                     <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
                 </div>
                 <div>
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-[#98D5EE] block">Verifikasi Keamanan Email</span>
-                    <h1 class="text-base font-extrabold tracking-tight text-[#E1F2FA]">Masukkan 6 Digit Kode OTP</h1>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-[#FDBA74] block">Verifikasi Keamanan Email</span>
+                    <h1 class="text-base font-extrabold tracking-tight text-white">Masukkan 6 Digit Kode OTP</h1>
                 </div>
             </div>
         </div>
 
         <div class="p-6 lg:p-7 space-y-5">
-            <div class="text-xs text-[#0A3C55] leading-relaxed">
+            <div class="text-xs text-[#5A6B82] leading-relaxed">
                 Kami telah mengirimkan 6 digit kode verifikasi (OTP) untuk aktivasi akun
-                <strong class="text-[#04202E]">{{ $user->roleLabel() }}</strong>
+                <strong class="text-[#162A45]">{{ $user->roleLabel() }}</strong>
                 ke alamat email terdaftar:
-                <span class="block mt-1.5 font-mono-num font-bold text-[#04202E] bg-[#E1F2FA]/65 border border-[#98D5EE] px-3 py-2 rounded-xl">
+                <span class="block mt-1.5 font-mono-num font-bold text-[#162A45] bg-[#FFF7F2] border border-[#FED7AA]/70 px-3 py-2 rounded-xl">
                     {{ $user->email }}
                 </span>
             </div>
 
             @if(app()->isLocal() && session('dev_otp_preview'))
-                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900">
+                <div class="bg-[#FFF3E8] border border-[#FDBA74]/70 rounded-xl p-3.5 text-xs text-[#162A45]">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-bold uppercase tracking-wider text-[10px] text-amber-700">Pratinjau OTP Lokal ({{ strtoupper((string) config('mail.default')) }})</span>
-                        <button type="button" onclick="fillOtpCode('{{ session('dev_otp_preview') }}')" class="text-[11px] font-bold text-[#0F5E83] hover:text-[#04202E] hover:underline cursor-pointer">
+                        <span class="font-bold uppercase tracking-wider text-[10px] text-[#EA580C]">Pratinjau OTP Lokal ({{ strtoupper((string) config('mail.default')) }})</span>
+                        <button type="button" onclick="fillOtpCode('{{ session('dev_otp_preview') }}')" class="text-[11px] font-bold text-[#EA580C] hover:text-[#162A45] hover:underline cursor-pointer">
                             Isi Otomatis
                         </button>
                     </div>
-                    <p class="text-[11px] text-amber-800 mt-1.5 leading-relaxed">
+                    <p class="text-[11px] text-[#5A6B82] mt-1.5 leading-relaxed">
                         Mode pengembangan lokal aktif. Kode OTP saat ini:
-                        <strong class="font-mono-num text-sm tracking-widest text-slate-900 bg-white px-2 py-0.5 rounded border border-amber-300 ml-1">{{ session('dev_otp_preview') }}</strong>
+                        <strong class="font-mono-num text-sm tracking-widest text-[#162A45] bg-white px-2 py-0.5 rounded border border-[#FDBA74] ml-1">{{ session('dev_otp_preview') }}</strong>
                     </p>
                 </div>
             @endif
@@ -48,7 +48,7 @@
                 <input type="hidden" name="otp_code" id="otp-hidden-input" value="{{ old('otp_code') }}">
 
                 <div>
-                    <label class="block text-xs font-semibold text-[#0A3C55] mb-2.5 text-center">Ketik 6 Angka Kode OTP</label>
+                    <label class="block text-xs font-semibold text-[#162A45] mb-2.5 text-center">Ketik 6 Angka Kode OTP</label>
                     <div class="grid grid-cols-6 gap-2 max-w-xs mx-auto" id="otp-boxes">
                         @for($i = 0; $i < 6; $i++)
                             <input
@@ -56,25 +56,25 @@
                                 inputmode="numeric"
                                 maxlength="1"
                                 data-idx="{{ $i }}"
-                                class="otp-digit w-full h-12 text-center font-mono-num text-lg font-bold text-[#04202E] rounded-xl border border-slate-300 focus:border-[#0F5E83] focus:ring-2 focus:ring-[#1786B4]/20 focus:outline-none transition"
+                                class="otp-digit w-full h-12 text-center font-mono-num text-lg font-bold text-[#162A45] rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] focus:bg-white focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition"
                             >
                         @endfor
                     </div>
                 </div>
 
-                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-[#0F5E83] hover:bg-[#0A3C55] text-white font-bold text-sm shadow-sm transition cursor-pointer">
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white font-bold text-sm shadow-sm transition cursor-pointer">
                     Verifikasi &amp; Aktifkan Akun
                 </button>
             </form>
 
-            <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-[#5A6B82]">
                 <form action="{{ route('otp.resend') }}" method="POST">
                     @csrf
-                    <button type="submit" class="font-semibold text-[#0F5E83] hover:text-[#04202E] hover:underline transition cursor-pointer">
+                    <button type="submit" class="font-semibold text-[#EA580C] hover:text-[#162A45] hover:underline transition cursor-pointer">
                         Kirim Ulang Kode OTP
                     </button>
                 </form>
-                <a href="{{ route('register', ['role' => $user->role]) }}" class="hover:text-[#04202E] font-medium underline transition">
+                <a href="{{ route('register', ['role' => $user->role]) }}" class="hover:text-[#162A45] font-medium underline transition">
                     Ganti Email Pendaftaran
                 </a>
             </div>

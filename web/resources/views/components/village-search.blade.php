@@ -51,34 +51,34 @@
 
     $themeStyles = [
         'warga' => [
-            'input' => 'border-[#5A7A9A]/35 bg-[#EFF0F0]/60 text-[#151C4B] placeholder:text-[#5A7A9A]/70 hover:border-[#69BFEF] focus:bg-white focus:border-[#151C4B] focus:ring-[#69BFEF]/30',
-            'icon' => 'text-[#5A7A9A]',
-            'panel' => 'border-[#5A7A9A]/30',
-            'header' => 'bg-[#EFF0F0]/80 text-[#5A7A9A] border-[#5A7A9A]/20',
-            'itemHover' => 'hover:bg-[#EFF0F0]',
-            'itemActive' => 'bg-[#69BFEF]/20',
-            'itemTitle' => 'text-[#151C4B]',
-            'itemSub' => 'text-[#5A7A9A]',
+            'input' => 'border-[#DCE3EC] bg-[#F8F9FB] text-[#162A45] placeholder:text-[#5A6B82]/75 hover:bg-white hover:border-[#FDBA74] focus:bg-white focus:border-[#F26513] focus:ring-[#F26513]/15',
+            'icon' => 'text-[#EA580C]',
+            'panel' => 'border-[#E5E9F0]',
+            'header' => 'bg-[#FFF7F2] text-[#EA580C] border-[#FED7AA]/60',
+            'itemHover' => 'hover:bg-[#FFF3E8]',
+            'itemActive' => 'bg-[#FFF3E8]',
+            'itemTitle' => 'text-[#162A45]',
+            'itemSub' => 'text-[#5A6B82]',
         ],
         'bpbd' => [
-            'input' => 'border-[#D4E1EA] bg-white text-[#062540] placeholder:text-[#587A91] hover:border-[#216083] focus:border-[#154466] focus:ring-[#216083]/25',
-            'icon' => 'text-[#587A91]',
-            'panel' => 'border-[#D4E1EA]',
-            'header' => 'bg-[#F4F7FA] text-[#587A91] border-[#EAF1F6]',
-            'itemHover' => 'hover:bg-[#FEF6E7]',
-            'itemActive' => 'bg-[#FEF6E7]',
-            'itemTitle' => 'text-[#062540]',
-            'itemSub' => 'text-[#587A91]',
+            'input' => 'border-[#DCE3EC] bg-[#F8F9FB] text-[#162A45] placeholder:text-[#5A6B82]/75 hover:bg-white hover:border-[#162A45]/40 focus:bg-white focus:border-[#F26513] focus:ring-[#F26513]/15',
+            'icon' => 'text-[#162A45]',
+            'panel' => 'border-[#E5E9F0]',
+            'header' => 'bg-[#F5F7FA] text-[#162A45] border-[#E5E9F0]',
+            'itemHover' => 'hover:bg-[#FFF7F2]',
+            'itemActive' => 'bg-[#FFF3E8]',
+            'itemTitle' => 'text-[#162A45]',
+            'itemSub' => 'text-[#5A6B82]',
         ],
         'guest' => [
-            'input' => 'border-slate-300 bg-white text-[#04202E] placeholder:text-slate-400 hover:border-[#1786B4] focus:border-[#0F5E83] focus:ring-[#1786B4]/25',
-            'icon' => 'text-[#0F5E83]',
-            'panel' => 'border-[#98D5EE]',
-            'header' => 'bg-[#F0F8FC] text-[#0F5E83] border-[#E1F2FA]',
-            'itemHover' => 'hover:bg-[#E1F2FA]/70',
-            'itemActive' => 'bg-[#E1F2FA]',
-            'itemTitle' => 'text-[#04202E]',
-            'itemSub' => 'text-[#0A3C55]/75',
+            'input' => 'border-[#DCE3EC] bg-[#F8F9FB] focus:bg-white text-[#162A45] placeholder:text-[#5A6B82]/75 hover:bg-white hover:border-[#FDBA74] focus:border-[#F26513] focus:ring-[#F26513]/15',
+            'icon' => 'text-[#EA580C]',
+            'panel' => 'border-[#E5E9F0]',
+            'header' => 'bg-[#FFF7F2] text-[#EA580C] border-[#FED7AA]/60',
+            'itemHover' => 'hover:bg-[#FFF3E8]',
+            'itemActive' => 'bg-[#FFF3E8]',
+            'itemTitle' => 'text-[#162A45]',
+            'itemSub' => 'text-[#5A6B82]',
         ],
     ][$theme] ?? [
         'input' => 'border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:ring-sky-500/25',
@@ -147,7 +147,7 @@
                placeholder="{{ $placeholder }}"
                autocomplete="off"
                @if($isRequired) required @endif
-               class="jage-vs-input w-full border font-semibold focus:ring-2 outline-none transition-all {{ $sizeClass }} {{ $themeStyles['input'] }}">
+               class="jage-vs-input w-full border font-semibold focus:ring-2 outline-none transition-all {{ $sizeClass }} {{ $themeStyles['input'] }} {{ $inputClass ?? '' }}">
 
         <button type="button"
                 aria-label="Hapus pencarian desa"

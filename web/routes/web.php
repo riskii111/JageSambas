@@ -52,6 +52,14 @@ Route::middleware('guest')->group(function () {
         ->name('password.update');
 });
 
+Route::get('/csrf-refresh', function () {
+    return response()->json(['token' => csrf_token()]);
+})->name('csrf.refresh');
+
+Route::get('/logout', function () {
+    return redirect()->route(auth()->check() ? 'dashboard' : 'public.map');
+});
+
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
@@ -92,6 +100,7 @@ Route::prefix('desa')->name('desa.')->middleware(['auth', 'role:operator_desa'])
     Route::get('/api/pending-alerts', [VillageOperatorController::class, 'pendingAlerts'])->name('pending-alerts');
     Route::get('/verifikasi', [VillageOperatorController::class, 'verifikasiIndex'])->name('verifikasi');
     Route::patch('/verifikasi/{floodReport}', [VillageOperatorController::class, 'verifikasiUpdate'])->name('verifikasi.update');
+    Route::post('/verifikasi/{floodReport}/tindakan', [VillageOperatorController::class, 'sendActionNotification'])->name('verifikasi.action-notify');
     Route::get('/posko', [VillageOperatorController::class, 'poskoIndex'])->name('posko');
     Route::post('/posko', [VillageOperatorController::class, 'poskoStore'])->name('posko.store');
     Route::patch('/posko/{evacuationPost}', [VillageOperatorController::class, 'poskoUpdate'])->name('posko.update');
@@ -124,4 +133,5 @@ Route::prefix('bpbd')->name('bpbd.')->middleware(['auth', 'role:admin_bpbd'])->g
     Route::patch('/operator/{user}/reset-password', [BpbdAdminController::class, 'resetOperatorPassword'])->name('operator.reset-password');
     Route::get('/audit-log', [BpbdAdminController::class, 'auditLog'])->name('audit-log');
     Route::get('/rekap/csv', [BpbdAdminController::class, 'exportCsv'])->name('rekap.csv');
+    Route::post('/notifikasi/kirim', [BpbdAdminController::class, 'broadcastNotification'])->name('notifikasi.broadcast');
 });
