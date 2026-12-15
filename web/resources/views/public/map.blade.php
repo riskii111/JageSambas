@@ -26,56 +26,7 @@
 @endpush
 
 @section('content')
-<div class="space-y-4">
-
-    <!-- TOP HEADER BAR: 1 BARIS RAPI (JUDUL KIRI, PENCARIAN TENGAH, PROFIL/MODE KANAN) -->
-    <header class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm">
-        <div class="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 lg:gap-4">
-            <!-- Kiri: Judul & Konteks Wilayah Ringkas -->
-            <div class="flex items-center gap-2.5 min-w-0 shrink-0 order-1">
-                <div class="w-8 h-8 rounded-xl bg-[#E3EED4] text-[#0F2A1D] flex items-center justify-center font-extrabold shadow-inner shrink-0">
-                    <svg class="w-4 h-4 text-[#0F2A1D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                    </svg>
-                </div>
-                <div class="min-w-0">
-                    <h1 class="text-sm md:text-base font-extrabold text-[#0F2A1D] tracking-tight leading-tight truncate">Kewaspadaan Geospasial Sambas</h1>
-                    <p class="text-[10px] md:text-[11px] text-[#6B9071] font-medium leading-none mt-0.5 truncate">Kabupaten Sambas · Kalbar · Peta Multi-Layer</p>
-                </div>
-            </div>
-
-            <!-- Tengah: Pencarian Desa Kab. Sambas (Sejajar Samping Judul di Desktop) -->
-            <form method="GET" action="{{ route('public.map') }}" class="order-3 lg:order-2 w-full lg:flex-1 lg:max-w-xl lg:mx-auto min-w-0">
-                @include('components.village-search', [
-                    'id' => 'public-map-village',
-                    'name' => 'village_id',
-                    'villages' => $villages,
-                    'selected' => ($isManualVillageSelection ?? false) ? $selectedVillage?->id : null,
-                    'allowEmpty' => true,
-                    'compact' => true,
-                    'autoSubmit' => true,
-                    'theme' => auth()->check() && auth()->user()->isWarga() ? 'warga' : (auth()->check() && auth()->user()->isAdminBpbd() ? 'bpbd' : 'guest'),
-                    'wrapperClass' => 'w-full',
-                    'placeholder' => 'Cari desa atau kecamatan di Sambas (misal: Sepantai, Tebas)...',
-                ])
-            </form>
-
-            <!-- Kanan: Profil Pengguna / Mode Publik -->
-            <div class="flex items-center shrink-0 order-2 lg:order-3">
-                @auth
-                    @include('components.profile-badge')
-                @else
-                    <span class="px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#162A45] text-[11px] font-extrabold inline-flex items-center gap-1.5 shadow-2xs">
-                        <span class="w-2 h-2 rounded-full bg-[#F26513] animate-pulse"></span>
-                        <span>Mode Publik (Tamu)</span>
-                    </span>
-                @endauth
-            </div>
-        </div>
-    </header>
-
-
+<div class="space-y-3">
     @php
         $level = $selectedVillage ? strtolower((string) $selectedVillage->susceptibility_level) : 'rendah';
         $badgeColor = match($level) {
@@ -105,39 +56,78 @@
         ];
     @endphp
 
-    <!-- 1. KARTU WILAYAH TERPILIH / RINGKASAN KABUPATEN (RAPI & TIDAK MENUMPUK) -->
-    @if($selectedVillage)
-        <section class="bg-white border border-[#AEC3B0]/45 rounded-3xl shadow-sm overflow-hidden">
-            <!-- Baris Utama: Identitas Desa (Kiri) + Badge Status & Reset (Kanan) -->
-            <div class="px-4 py-3 md:px-5 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-2xl bg-[#F8FAF9] border border-[#AEC3B0]/50 flex items-center justify-center text-[#0F2A1D] shrink-0 shadow-2xs">
-                        <svg class="w-5 h-5 text-[#375534]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <!-- 1. HEADER TERPADU: BAR PENCARIAN + STRIP KONTEKS WILAYAH (SATU KARTU PADAT TANPA RONGGA) -->
+    <header class="bg-white border border-[#AEC3B0]/40 rounded-2xl shadow-xs">
+        <!-- Baris 1: Judul, Pencarian Desa, Profil/Mode -->
+        <div class="px-3.5 py-2.5 md:px-4 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 lg:gap-4">
+            <div class="flex items-center gap-2.5 min-w-0 shrink-0 order-1">
+                <div class="w-8 h-8 rounded-xl bg-[#E3EED4] text-[#0F2A1D] flex items-center justify-center font-extrabold shadow-inner shrink-0">
+                    <svg class="w-4 h-4 text-[#0F2A1D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm font-extrabold text-[#0F2A1D] tracking-tight leading-tight truncate">Kewaspadaan Geospasial Sambas</h1>
+                    <p class="text-[10.5px] text-[#6B9071] font-medium leading-none mt-0.5 truncate">Kabupaten Sambas · Kalbar · Peta Multi-Layer</p>
+                </div>
+            </div>
+
+            <form method="GET" action="{{ route('public.map') }}" class="order-3 lg:order-2 w-full lg:flex-1 lg:max-w-xl lg:mx-auto min-w-0">
+                @include('components.village-search', [
+                    'id' => 'public-map-village',
+                    'name' => 'village_id',
+                    'villages' => $villages,
+                    'selected' => ($isManualVillageSelection ?? false) ? $selectedVillage?->id : null,
+                    'allowEmpty' => true,
+                    'compact' => true,
+                    'autoSubmit' => true,
+                    'theme' => auth()->check() && auth()->user()->isWarga() ? 'warga' : (auth()->check() && auth()->user()->isAdminBpbd() ? 'bpbd' : 'guest'),
+                    'wrapperClass' => 'w-full',
+                    'placeholder' => 'Cari desa atau kecamatan di Sambas (misal: Sepantai, Tebas)...',
+                ])
+            </form>
+
+            <div class="flex items-center shrink-0 order-2 lg:order-3">
+                @auth
+                    @include('components.profile-badge')
+                @else
+                    <span class="px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#162A45] text-[11px] font-extrabold inline-flex items-center gap-1.5 shadow-2xs">
+                        <span class="w-2 h-2 rounded-full bg-[#F26513] animate-pulse"></span>
+                        <span>Mode Publik (Tamu)</span>
+                    </span>
+                @endauth
+            </div>
+        </div>
+
+        <!-- Baris 2: Strip Ringkas Wilayah Terpilih / Ringkasan Kabupaten -->
+        @if($selectedVillage)
+            <div class="px-3.5 py-2 md:px-4 bg-[#F8F9FB]/85 border-t border-[#E5E9F0] rounded-b-2xl flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
+                    <div class="w-7 h-7 rounded-lg bg-white border border-[#DCE3EC] flex items-center justify-center text-[#162A45] shrink-0">
+                        <svg class="w-4 h-4 text-[#1D3557]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
                         </svg>
                     </div>
-                    <div class="min-w-0 space-y-0.5">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="text-base md:text-lg font-extrabold text-[#0F2A1D] leading-tight">Desa {{ $selectedVillage->name }}</h2>
-                            <span class="text-[10px] font-bold uppercase tracking-wider {{ ($isFromGps ?? false) ? 'text-sky-800 bg-sky-100 border border-sky-200/80' : 'text-[#375534] bg-[#E3EED4]' }} px-2 py-0.5 rounded-lg inline-block">
-                                @if($isFromGps ?? false)
-                                    📍 Lokasi Anda Saat Ini
-                                @elseif($isManualVillageSelection ?? false)
-                                    Wilayah Terpilih
-                                @elseif($isUserDomisili ?? false)
-                                    {{ auth()->user()?->isOperatorDesa() ? 'Wilayah Tugas Anda' : 'Desa Domisili Anda' }}
-                                @else
-                                    Ringkasan Wilayah · Kab. Sambas
-                                @endif
-                            </span>
-                        </div>
-                        <p class="text-xs text-[#6B9071] font-medium truncate">
-                            Kec. {{ $selectedVillage->district?->name }}, Kabupaten Sambas
-                            @if($isFromGps ?? false)
-                                <span class="text-[10.5px] text-[#6B9071]/90"> · Batas resmi: BIG Skala 1:10.000 (Edisi 2026)</span>
-                            @endif
-                        </p>
-                    </div>
+                    <h2 class="text-sm font-extrabold text-[#0F2A1D] leading-tight">Desa {{ $selectedVillage->name }}</h2>
+                    <span class="text-[10px] font-bold uppercase tracking-wider {{ ($isFromGps ?? false) ? 'text-sky-800 bg-sky-100 border border-sky-200/80' : 'text-[#375534] bg-[#E3EED4]' }} px-2 py-0.5 rounded-md inline-block">
+                        @if($isFromGps ?? false)
+                            📍 Lokasi Anda Saat Ini
+                        @elseif($isManualVillageSelection ?? false)
+                            Wilayah Terpilih
+                        @elseif($isUserDomisili ?? false)
+                            {{ auth()->user()?->isOperatorDesa() ? 'Wilayah Tugas Anda' : 'Desa Domisili Anda' }}
+                        @else
+                            Ringkasan Wilayah · Kab. Sambas
+                        @endif
+                    </span>
+                    <span class="hidden sm:inline text-slate-300">·</span>
+                    <p class="text-[11.5px] text-[#6B9071] font-medium truncate">
+                        Kec. {{ $selectedVillage->district?->name }}, Kabupaten Sambas
+                        @if($isFromGps ?? false)
+                            <span class="hidden xl:inline text-[10.5px] text-[#6B9071]/90"> · Batas resmi: BIG Skala 1:10.000 (Edisi 2026)</span>
+                        @endif
+                    </p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-1.5 shrink-0">
@@ -154,49 +144,45 @@
                     </span>
                     <a href="{{ route('public.map', ['reset' => 1]) }}"
                        title="Kembali ke ringkasan seluruh Kabupaten Sambas"
-                       class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold text-[#375534] hover:text-[#0F2A1D] bg-[#F8FAF9] hover:bg-[#E3EED4] border border-[#AEC3B0]/60 transition-colors">
+                       class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold text-[#375534] hover:text-[#0F2A1D] bg-white hover:bg-[#E3EED4] border border-[#DCE3EC] transition-colors">
                         <span>↺ Ringkasan Kab. Sambas</span>
                     </a>
                 </div>
             </div>
-        </section>
-    @else
-        <section class="bg-white border border-[#AEC3B0]/45 rounded-3xl px-4 py-3.5 md:px-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-2xl bg-[#F8FAF9] border border-[#AEC3B0]/50 flex items-center justify-center text-[#0F2A1D] shrink-0 shadow-2xs">
-                    🏛️
-                </div>
-                <div class="min-w-0">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#6B9071] bg-[#E3EED4] px-2.5 py-0.5 rounded-lg inline-block">
+        @else
+            <div class="px-3.5 py-2 md:px-4 bg-[#F8F9FB]/85 border-t border-[#E5E9F0] rounded-b-2xl flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
+                    <div class="w-7 h-7 rounded-lg bg-white border border-[#DCE3EC] flex items-center justify-center text-sm shrink-0">
+                        🏛️
+                    </div>
+                    <h2 class="text-sm font-extrabold text-[#0F2A1D] leading-tight">Kabupaten Sambas</h2>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#6B9071] bg-[#E3EED4] px-2 py-0.5 rounded-md inline-block">
                         Ringkasan Wilayah · Kab. Sambas
                     </span>
-                    <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 mt-0.5">
-                        <h2 class="text-xl font-extrabold text-[#0F2A1D]">Kabupaten Sambas</h2>
-                        <span class="text-xs text-[#6B9071] font-medium">· {{ $kabSummaryHeader['districts_count'] }} Kecamatan · {{ $kabSummaryHeader['villages_count'] }} Desa</span>
-                    </div>
+                    <span class="text-[11.5px] text-[#6B9071] font-medium">· {{ $kabSummaryHeader['districts_count'] }} Kecamatan · {{ $kabSummaryHeader['villages_count'] }} Desa</span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-[#0F2A1D] border border-[#DCE3EC]">
+                        Pernah Banjir: {{ $kabSummaryHeader['flooded_villages_count'] }} Desa
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">
+                        ML Tinggi: {{ $kabSummaryHeader['high_risk_villages_count'] }} Desa
+                    </span>
+                    <button type="button"
+                            onclick="geolocateMe()"
+                            class="px-2.5 py-1 rounded-lg bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] text-[11px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1 shadow-2xs">
+                        <span>📍 Deteksi Lokasi Saya (GPS)</span>
+                    </button>
                 </div>
             </div>
-
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#F8FAF9] text-[#0F2A1D] border border-[#AEC3B0]/50">
-                    Pernah Banjir: {{ $kabSummaryHeader['flooded_villages_count'] }} Desa
-                </span>
-                <span class="px-3 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200">
-                    ML Tinggi: {{ $kabSummaryHeader['high_risk_villages_count'] }} Desa
-                </span>
-                <button type="button"
-                        onclick="geolocateMe()"
-                        class="px-3 py-1.5 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-xs">
-                    <span>📍 Deteksi Lokasi Saya (GPS)</span>
-                </button>
-            </div>
-        </section>
-    @endif
+        @endif
+    </header>
 
     <!-- 2. PETA UTAMA (3/4 KIRI) + RAMALAN CUACA REAL-TIME PER DESA (1/4 KANAN) -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
         <!-- Kiri (3/4): Peta Kerawanan Kab. Sambas -->
-        <div class="lg:col-span-8 xl:col-span-9 bg-white border border-[#AEC3B0]/40 rounded-3xl p-4 shadow-sm flex flex-col justify-between gap-3 relative overflow-visible">
+        <div class="lg:col-span-8 xl:col-span-9 bg-white border border-[#AEC3B0]/40 rounded-2xl p-3.5 shadow-xs flex flex-col justify-between gap-2.5 relative overflow-visible">
 
         <!-- Header Mini di Atas Peta -->
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -418,7 +404,7 @@
                 @endphp
 
                 <!-- Panel Kanan 1: Ramalan Cuaca Real-Time Per Desa (BMKG) -->
-                <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-3.5 shadow-sm space-y-2.5">
+                <div class="bg-white border border-[#AEC3B0]/40 rounded-2xl p-3.5 shadow-xs space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
