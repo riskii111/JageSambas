@@ -26,33 +26,61 @@
         @include('components.profile-badge')
     </header>
 
-    <!-- 2. STATISTIK KPI KABUPATEN (4 KARTU) -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div class="bg-white border-l-4 border-l-[#162A45] border border-[#E5E9F0] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-[#5A6B82]">Total Laporan Warga</p>
-            <p class="text-2xl font-black text-[#162A45] mt-1">{{ $kpis['total_reports'] }}</p>
-            <p class="text-[10px] text-[#5A6B82] mt-0.5">Seluruh kecamatan &amp; desa</p>
-            @if(($kpis['pending_reports'] ?? 0) > 0)
-                <a href="{{ route('bpbd.laporan', ['status' => \App\Models\FloodReport::STATUS_MENUNGGU]) }}"
-                   class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold hover:bg-red-100 transition-colors">
-                    {{ $kpis['pending_reports'] }} Menunggu Verifikasi &rarr;
-                </a>
-            @endif
+    <!-- 2. STATISTIK KPI KABUPATEN (4 KARTU SERAGAM) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
+        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-start justify-between gap-2">
+            <div class="min-w-0">
+                <p class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider">Total Laporan Warga</p>
+                <p class="text-2xl font-black text-[#162A45] font-mono-num mt-0.5">{{ $kpis['total_reports'] }}</p>
+                <p class="text-[10.5px] text-[#5A6B82] mt-0.5">Seluruh kecamatan &amp; desa</p>
+                @if(($kpis['pending_reports'] ?? 0) > 0)
+                    <a href="{{ route('bpbd.laporan', ['status' => \App\Models\FloodReport::STATUS_MENUNGGU]) }}"
+                       class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70 text-[10px] font-bold hover:bg-[#FFE6CE] transition-colors">
+                        {{ $kpis['pending_reports'] }} Menunggu Verifikasi &rarr;
+                    </a>
+                @endif
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] text-[#162A45] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                </svg>
+            </div>
         </div>
-        <div class="bg-white border-l-4 border-l-[#162A45] border border-[#E5E9F0] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-[#5A6B82]">Laporan Terverifikasi</p>
-            <p class="text-2xl font-black text-[#162A45] mt-1">{{ $kpis['verified_reports'] }}</p>
-            <p class="text-[10px] text-[#5A6B82] mt-0.5">Tayang di peta publik</p>
+        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-start justify-between gap-2">
+            <div class="min-w-0">
+                <p class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider">Laporan Terverifikasi</p>
+                <p class="text-2xl font-black text-emerald-700 font-mono-num mt-0.5">{{ $kpis['verified_reports'] }}</p>
+                <p class="text-[10.5px] text-[#5A6B82] mt-0.5">Tayang di peta publik</p>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
         </div>
-        <div class="bg-white border-l-4 border-l-amber-500 border border-[#E5E9F0] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-[#5A6B82]">Desa Siaga / Waspada</p>
-            <p class="text-2xl font-black text-amber-600 mt-1">{{ $kpis['alert_villages'] }} Desa</p>
-            <p class="text-[10px] text-[#5A6B82] mt-0.5">Perlu perhatian Pusdalops</p>
+        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-start justify-between gap-2">
+            <div class="min-w-0">
+                <p class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider">Desa Siaga / Waspada</p>
+                <p class="text-2xl font-black text-[#EA580C] font-mono-num mt-0.5">{{ $kpis['alert_villages'] }} <span class="text-xs font-bold text-[#5A6B82]">Desa</span></p>
+                <p class="text-[10.5px] text-[#5A6B82] mt-0.5">Perlu perhatian Pusdalops</p>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/60 text-[#EA580C] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
         </div>
-        <div class="bg-white border-l-4 border-l-[#1E3A5F] border border-[#E5E9F0] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-[#5A6B82]">Operator Desa Aktif</p>
-            <p class="text-2xl font-black text-[#162A45] mt-1">{{ $kpis['active_operators'] }} Operator</p>
-            <p class="text-[10px] text-[#5A6B82] mt-0.5">Siaga melakukan verifikasi</p>
+        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-start justify-between gap-2">
+            <div class="min-w-0">
+                <p class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider">Operator Desa Aktif</p>
+                <p class="text-2xl font-black text-[#162A45] font-mono-num mt-0.5">{{ $kpis['active_operators'] }} <span class="text-xs font-bold text-[#5A6B82]">Petugas</span></p>
+                <p class="text-[10.5px] text-[#5A6B82] mt-0.5">Siaga melakukan verifikasi</p>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+            </div>
         </div>
     </div>
 

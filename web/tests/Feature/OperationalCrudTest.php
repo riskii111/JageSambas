@@ -487,6 +487,7 @@ class OperationalCrudTest extends TestCase
 
         // 1. Warga submits flood report -> database notifications written immediately (even with queue=database)
         // for BOTH Operator Desa and Admin BPBD with role-appropriate URLs.
+        $fakeJpg = base64_decode('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=');
         $this->actingAs($this->warga)
             ->post('/lapor', [
                 'village_id' => $this->tebasKuala->id,
@@ -494,6 +495,7 @@ class OperationalCrudTest extends TestCase
                 'longitude' => 109.171,
                 'water_level' => 'selutut',
                 'description' => 'Air meluap ke jalan utama RT 03.',
+                'photos' => [UploadedFile::fake()->createWithContent('rt03.jpg', $fakeJpg)],
             ])
             ->assertRedirect('/laporan-saya');
 

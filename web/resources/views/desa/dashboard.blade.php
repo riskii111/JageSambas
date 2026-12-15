@@ -21,7 +21,7 @@
 @endpush
 
 @section('content')
-<div class="flex flex-col gap-4 w-full min-w-0 max-w-full pb-20 md:pb-6">
+<div class="flex flex-col gap-4 w-full min-w-0 max-w-full">
 
     <!-- 1. TOP HEADER BAR OPERATOR DESA -->
     <header class="bg-white border border-slate-200/90 rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
@@ -46,7 +46,7 @@
                     id="btn-operator-alert-toggle"
                     onclick="toggleOperatorAlertPreference()"
                     title="Aktifkan/matikan notifikasi pop-up & suara saat laporan baru masuk"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-[#F26513]/10 text-[#162A45] text-[11px] font-bold transition-colors cursor-pointer">
+                    class="h-10 inline-flex items-center gap-1.5 px-3 rounded-xl border border-[#E5E9F0] bg-[#F8F9FB] hover:bg-[#FFF3E8] hover:border-[#FDBA74]/80 text-[#162A45] text-[11px] font-bold transition-colors cursor-pointer">
                 <svg class="w-3.5 h-3.5 text-[#F26513]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                 </svg>
@@ -57,15 +57,15 @@
     </header>
 
     <!-- 2. 4 KARTU KPI RINGKAS SEJAJAR (KLIKABLE LANGSUNG KE ANTREAN / POSKO) -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 w-full items-stretch">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 w-full items-stretch">
         <a href="{{ route('desa.verifikasi', ['status' => 'menunggu_verifikasi']) }}"
-           class="h-full bg-white border border-amber-200/80 hover:border-amber-400 rounded-2xl p-4 shadow-2xs hover:shadow-sm transition-all flex items-center justify-between gap-2 group">
+           class="h-full bg-white border border-[#E5E9F0] hover:border-amber-400 rounded-2xl px-4 py-3.5 shadow-2xs transition-all flex items-center justify-between gap-2 group">
             <div class="min-w-0">
-                <span class="text-[10px] uppercase font-bold text-amber-700 tracking-wider block">Menunggu Verifikasi</span>
-                <span class="text-2xl font-black text-amber-600 mt-0.5 block">{{ $counts['menunggu'] }}</span>
-                <span class="text-[11px] text-slate-500 font-medium block truncate">Perlu ditinjau segera</span>
+                <span class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider block">Menunggu Verifikasi</span>
+                <span class="text-2xl font-black text-amber-600 font-mono-num mt-0.5 block">{{ $counts['menunggu'] }}</span>
+                <span class="text-[10.5px] text-[#5A6B82] font-medium block truncate">Perlu ditinjau segera</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-700 flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -73,27 +73,27 @@
         </a>
 
         <a href="{{ route('desa.verifikasi', ['status' => 'sedang_ditinjau']) }}"
-           class="h-full bg-white border border-sky-200/80 hover:border-sky-400 rounded-2xl p-4 shadow-2xs hover:shadow-sm transition-all flex items-center justify-between gap-2 group">
+           class="h-full bg-white border border-[#E5E9F0] hover:border-[#F26513] rounded-2xl px-4 py-3.5 shadow-2xs transition-all flex items-center justify-between gap-2 group">
             <div class="min-w-0">
-                <span class="text-[10px] uppercase font-bold text-sky-700 tracking-wider block">Sedang Ditinjau</span>
-                <span class="text-2xl font-black text-sky-700 mt-0.5 block">{{ $counts['ditinjau'] }}</span>
-                <span class="text-[11px] text-slate-500 font-medium block truncate">Dalam cek lapangan</span>
+                <span class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider block">Sedang Ditinjau</span>
+                <span class="text-2xl font-black text-[#162A45] font-mono-num mt-0.5 block">{{ $counts['ditinjau'] }}</span>
+                <span class="text-[10.5px] text-[#5A6B82] font-medium block truncate">Dalam cek lapangan</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/60 text-[#EA580C] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
                 </svg>
             </div>
         </a>
 
         <a href="{{ route('desa.verifikasi', ['status' => 'terverifikasi']) }}"
-           class="h-full bg-white border border-emerald-200/80 hover:border-emerald-400 rounded-2xl p-4 shadow-2xs hover:shadow-sm transition-all flex items-center justify-between gap-2 group">
+           class="h-full bg-white border border-[#E5E9F0] hover:border-emerald-400 rounded-2xl px-4 py-3.5 shadow-2xs transition-all flex items-center justify-between gap-2 group">
             <div class="min-w-0">
-                <span class="text-[10px] uppercase font-bold text-emerald-700 tracking-wider block">Terverifikasi Publik</span>
-                <span class="text-2xl font-black text-emerald-700 mt-0.5 block">{{ $counts['terverifikasi'] }}</span>
-                <span class="text-[11px] text-slate-500 font-medium block truncate">Tayang di peta publik</span>
+                <span class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider block">Terverifikasi Publik</span>
+                <span class="text-2xl font-black text-emerald-700 font-mono-num mt-0.5 block">{{ $counts['terverifikasi'] }}</span>
+                <span class="text-[10.5px] text-[#5A6B82] font-medium block truncate">Tayang di peta publik</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -101,15 +101,15 @@
         </a>
 
         <a href="{{ route('desa.posko') }}"
-           class="h-full bg-white border border-slate-200/90 hover:border-[#F26513] rounded-2xl p-4 shadow-2xs hover:shadow-sm transition-all flex items-center justify-between gap-2 group">
+           class="h-full bg-white border border-[#E5E9F0] hover:border-[#162A45]/40 rounded-2xl px-4 py-3.5 shadow-2xs transition-all flex items-center justify-between gap-2 group">
             <div class="min-w-0">
-                <span class="text-[10px] uppercase font-bold text-slate-600 tracking-wider block">Posko Evakuasi Aktif</span>
-                <span class="text-2xl font-black text-[#162A45] mt-0.5 block">{{ $counts['posko_aktif'] }}</span>
-                <span class="text-[11px] text-slate-500 font-medium block truncate">
+                <span class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider block">Posko Evakuasi Aktif</span>
+                <span class="text-2xl font-black text-[#162A45] font-mono-num mt-0.5 block">{{ $counts['posko_aktif'] }}</span>
+                <span class="text-[10.5px] text-[#5A6B82] font-medium block truncate">
                     {{ $counts['posko_aktif'] > 0 ? 'Titik aman di desa ini' : (($counts['posko_kecamatan'] ?? 0) . ' posko aktif di Kec. ' . ($village->district?->name ?? 'sekitar')) }}
                 </span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-slate-100 border border-slate-200 text-[#162A45] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <div class="w-9 h-9 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] text-[#162A45] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
@@ -543,16 +543,25 @@
                     @forelse($recentReports as $report)
                         <tr class="hover:bg-slate-50/70 transition-colors">
                             <td class="py-3 pl-4 md:pl-5 pr-3 whitespace-nowrap">
+                                @php
+                                    $dashPhotoItems = $report->photoItems('Foto Laporan ' . $report->report_code);
+                                    $dashPhotoCount = count($dashPhotoItems);
+                                @endphp
                                 <div class="flex items-center gap-2.5">
-                                    @if($report->photo_path)
+                                    @if($dashPhotoCount > 0)
                                         <button type="button"
-                                                onclick="openPhotoLightbox({{ json_encode(route('reports.photo', $report)) }}, {{ json_encode(route('reports.photo', [$report, 'download' => 1])) }}, {{ json_encode('Foto Laporan ' . $report->report_code) }})"
-                                                title="Lihat & Unduh Foto"
-                                                class="w-9 h-9 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0 hover:ring-2 hover:ring-[#F26513] transition cursor-pointer">
-                                            <img src="{{ route('reports.photo', $report) }}" alt="Foto {{ $report->report_code }}" class="w-full h-full object-cover">
+                                                onclick="openPhotoLightbox({{ json_encode($dashPhotoItems) }}, 0)"
+                                                title="Lihat & Unduh Foto ({{ $dashPhotoCount }})"
+                                                class="relative w-10 h-10 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0 hover:ring-2 hover:ring-[#F26513] transition cursor-pointer">
+                                            <img src="{{ $dashPhotoItems[0]['url'] }}" alt="Foto {{ $report->report_code }}" class="w-full h-full object-cover">
+                                            @if($dashPhotoCount > 1)
+                                                <span class="absolute bottom-0.5 right-0.5 px-1 py-0.5 rounded bg-[#162A45]/90 text-white text-[8.5px] font-bold leading-none">
+                                                    +{{ $dashPhotoCount - 1 }}
+                                                </span>
+                                            @endif
                                         </button>
                                     @else
-                                        <div class="w-9 h-9 rounded-lg border border-slate-200/80 bg-slate-50 text-slate-300 flex items-center justify-center shrink-0" title="Tanpa foto">
+                                        <div class="w-10 h-10 rounded-lg border border-slate-200/80 bg-slate-50 text-slate-300 flex items-center justify-center shrink-0" title="Tanpa foto">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
                                                 <circle cx="12" cy="13" r="3"/>
@@ -561,15 +570,15 @@
                                     @endif
                                     <div>
                                         <span class="font-mono font-extrabold text-[#162A45] block">{{ $report->report_code }}</span>
-                                        @if($report->photo_path)
+                                        @if($dashPhotoCount > 0)
                                             <div class="flex items-center gap-2 mt-0.5 text-[10px] font-bold">
                                                 <button type="button"
-                                                        onclick="openPhotoLightbox({{ json_encode(route('reports.photo', $report)) }}, {{ json_encode(route('reports.photo', [$report, 'download' => 1])) }}, {{ json_encode('Foto Laporan ' . $report->report_code) }})"
+                                                        onclick="openPhotoLightbox({{ json_encode($dashPhotoItems) }}, 0)"
                                                         class="text-[#1D3557] hover:underline cursor-pointer">
-                                                    Lihat
+                                                    {{ $dashPhotoCount > 1 ? "Lihat ({$dashPhotoCount})" : 'Lihat' }}
                                                 </button>
                                                 <span class="text-slate-300">·</span>
-                                                <a href="{{ route('reports.photo', [$report, 'download' => 1]) }}" download class="text-slate-600 hover:text-[#162A45] hover:underline">
+                                                <a href="{{ $dashPhotoItems[0]['download_url'] }}" download class="text-slate-600 hover:text-[#162A45] hover:underline">
                                                     Unduh
                                                 </a>
                                             </div>

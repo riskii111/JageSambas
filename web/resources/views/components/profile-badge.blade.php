@@ -25,31 +25,37 @@
         : ($isOp ? 'bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC]' : 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70');
 @endphp
 <div class="{{ !empty($mobileHeader) ? 'inline-flex' : 'hidden md:inline-flex' }} items-center gap-2 shrink-0">
-    <a href="{{ route('notifications.index') }}"
-       data-notif-link
-       class="hidden md:inline-flex relative w-9 h-9 rounded-xl border {{ $notifBtnClass }} items-center justify-center transition-all duration-200 hover:scale-[1.03] shadow-2xs"
-       title="Notifikasi{{ $profileUnreadNotifCount > 0 ? " ({$profileUnreadNotifCount})" : '' }}"
-       aria-label="Notifikasi">
+    <button type="button"
+            data-notif-link
+            onclick="toggleNotifPopover(event, this)"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            class="hidden md:inline-flex relative w-10 h-10 rounded-xl border {{ $notifBtnClass }} items-center justify-center transition-all duration-200 hover:scale-[1.03] shadow-2xs cursor-pointer outline-none"
+            title="Notifikasi{{ $profileUnreadNotifCount > 0 ? " ({$profileUnreadNotifCount})" : '' }}"
+            aria-label="Notifikasi">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
         </svg>
         <span data-notif-badge class="{{ $profileUnreadNotifCount > 0 ? '' : 'hidden ' }}absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $profileUnreadNotifCount > 99 ? '99+' : $profileUnreadNotifCount }}</span>
-    </a>
+    </button>
 
     <div class="relative inline-block text-left shrink-0 profile-dropdown-container">
         <button type="button"
                 onclick="toggleProfileDropdown(event, this)"
-                class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl {{ $triggerBtnClass }} transition-all duration-200 hover:scale-[1.01] shadow-2xs cursor-pointer outline-none">
+                class="h-10 flex items-center gap-2.5 pl-1.5 pr-3 rounded-xl {{ $triggerBtnClass }} transition-all duration-200 hover:scale-[1.01] shadow-2xs cursor-pointer outline-none">
 
             <!-- Avatar Inisial / Foto Profil (PP) -->
-            <div class="w-7 h-7 rounded-lg {{ $avatarCls }} flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0 header-avatar-badge">
-                <img class="w-full h-full object-cover hidden header-avatar-img" src="" alt="PP">
-                <span class="header-avatar-initial">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
+            <div class="w-8 h-8 rounded-lg {{ $avatarCls }} flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0 header-avatar-badge">
+                <img class="w-full h-full object-cover object-top bg-slate-100 hidden header-avatar-img"
+                     src=""
+                     alt="PP"
+                     onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');">
+                <span class="header-avatar-initial leading-none">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
             </div>
 
-            <div class="text-left hidden sm:block">
+            <div class="text-left hidden sm:block leading-tight">
                 <p class="text-xs font-extrabold {{ $nameCls }} leading-tight">{{ auth()->user()->name }}</p>
-                <span class="text-[8.5px] uppercase font-bold {{ $subCls }} tracking-wider">
+                <span class="block text-[8.5px] uppercase font-bold {{ $subCls }} tracking-wider mt-0.5">
                     @if($isOp)
                         OPERATOR DESA · {{ auth()->user()->village?->name }}
                     @elseif($isBpbd)
@@ -59,7 +65,7 @@
                     @endif
                 </span>
             </div>
-            <svg class="w-3 h-3 {{ $subCls }} transition-transform duration-200 profile-chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-3.5 h-3.5 {{ $subCls }} transition-transform duration-200 profile-chevron-icon shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
             </svg>
         </button>
@@ -69,8 +75,11 @@
             <!-- Info Ringkas Akun -->
             <div class="px-4 py-3 border-b {{ $dropdownHeaderCls }} rounded-t-xl flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl {{ $avatarCls }} flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0 header-avatar-badge">
-                    <img class="w-full h-full object-cover hidden header-avatar-img" src="" alt="PP">
-                    <span class="header-avatar-initial">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
+                    <img class="w-full h-full object-cover object-top bg-slate-100 hidden header-avatar-img"
+                         src=""
+                         alt="PP"
+                         onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');">
+                    <span class="header-avatar-initial leading-none">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
                 </div>
                 <div class="overflow-hidden">
                     <p class="text-xs font-bold {{ $nameCls }} truncate">{{ auth()->user()->name }}</p>

@@ -39,27 +39,55 @@
         @include('components.profile-badge')
     </header>
 
-    <!-- 2. RINGKASAN METRIK SEBARAN (4 KARTU) -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div class="bg-white border-l-4 border-l-[#162A45] border border-[#E5E9F0] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-[#5A6B82]">Cakupan Kecamatan</p>
-            <p class="text-2xl font-black text-[#162A45] mt-1">{{ $districts->count() }} Kecamatan</p>
-            <p class="text-[10px] text-[#5A6B82] mt-0.5">Kabupaten Sambas, Kalimantan Barat</p>
+    <!-- 2. RINGKASAN METRIK SEBARAN (4 KARTU SERAGAM) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
+        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <p class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider">Cakupan Wilayah</p>
+                <p class="text-2xl font-black text-[#162A45] font-mono-num mt-0.5">{{ $districts->count() }} <span class="text-xs font-bold text-[#5A6B82]">Kec.</span></p>
+                <p class="text-[10.5px] text-[#5A6B82] mt-0.5 truncate">Kabupaten Sambas, Kalbar</p>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] text-[#162A45] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                </svg>
+            </div>
         </div>
-        <div class="bg-white border-l-4 border-l-[#162A45] border border-[#E5E9F0] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-[#5A6B82]">Laporan Terverifikasi</p>
-            <p class="text-2xl font-black text-[#1D3557] mt-1">{{ $verifiedReports }} Laporan</p>
-            <p class="text-[10px] text-[#5A6B82] mt-0.5">Dari total {{ $totalReports }} laporan masyarakat</p>
+        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <p class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider">Laporan Terverifikasi</p>
+                <p class="text-2xl font-black text-emerald-700 font-mono-num mt-0.5">{{ $verifiedReports }} <span class="text-xs font-bold text-[#5A6B82]">Lap.</span></p>
+                <p class="text-[10.5px] text-[#5A6B82] mt-0.5 truncate">Dari total {{ $totalReports }} laporan warga</p>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
         </div>
-        <div class="bg-white border-l-4 border-l-[#F26513] border border-[#E5E9F0] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-[#5A6B82]">Titik Posko Evakuasi</p>
-            <p class="text-2xl font-black text-[#162A45] mt-1">{{ $totalPosts }} Posko</p>
-            <p class="text-[10px] text-[#5A6B82] mt-0.5">Tersebar di wilayah siaga</p>
+        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <p class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider">Titik Posko Evakuasi</p>
+                <p class="text-2xl font-black text-[#EA580C] font-mono-num mt-0.5">{{ $totalPosts }} <span class="text-xs font-bold text-[#5A6B82]">Posko</span></p>
+                <p class="text-[10.5px] text-[#5A6B82] mt-0.5 truncate">Tersebar di wilayah siaga</p>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/60 text-[#EA580C] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                </svg>
+            </div>
         </div>
-        <div class="bg-white border-l-4 border-l-amber-500 border border-[#E5E9F0] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-[#5A6B82]">Model Spasial Aktif</p>
-            <p class="text-lg font-black text-amber-700 mt-1 truncate">{{ $publishedModel?->version ?? 'RF-v1.2 (Random Forest)' }}</p>
-            <p class="text-[10px] text-[#5A6B82] mt-0.5">Klasifikasi kerawanan desa</p>
+        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <p class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider">Model Spasial Aktif</p>
+                <p class="text-base font-black text-[#162A45] mt-1 truncate">{{ $publishedModel?->version ?? 'RF-v1.2 (Random Forest)' }}</p>
+                <p class="text-[10.5px] text-[#5A6B82] mt-0.5 truncate">Klasifikasi kerawanan desa</p>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+            </div>
         </div>
     </div>
 

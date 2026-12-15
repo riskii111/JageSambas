@@ -4,49 +4,185 @@
 
 @push('head')
 <style>
+    @page {
+        size: A4 landscape;
+        margin: 10mm 12mm;
+    }
+
     @media print {
-        /* Sembunyikan elemen navigasi, filter, dan tombol */
-        #main-sidebar, nav, header:not(.print-header), button, .no-print {
+        /* Sembunyikan seluruh elemen UI layar, navigasi, modal, toast, dan asisten */
+        #main-sidebar,
+        nav,
+        header:not(.print-header),
+        button,
+        .no-print,
+        #bpbd-assistant-backdrop,
+        #bpbd-assistant-toggle,
+        #bpbd-assistant-panel,
+        #operator-new-report-toast,
+        #profile-modal,
+        #modal-guest-warning,
+        #modal-panduan-banjir {
             display: none !important;
         }
-        /* Mode cetak bersih */
+
+        /* Reset layout flex body agar pagination cetak stabil di semua browser */
+        html,
         body {
+            display: block !important;
             background: #ffffff !important;
-            color: #000000 !important;
+            color: #0f172a !important;
             padding: 0 !important;
             margin: 0 !important;
-            font-size: 11pt !important;
+            min-height: auto !important;
+            height: auto !important;
+            width: 100% !important;
+            gap: 0 !important;
+            font-size: 9.5pt !important;
+            line-height: 1.35 !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
         }
+
         main {
+            display: block !important;
             padding: 0 !important;
             margin: 0 !important;
             width: 100% !important;
             max-width: 100% !important;
         }
+
         .print-container {
+            display: block !important;
             border: none !important;
             box-shadow: none !important;
             padding: 0 !important;
             margin: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
         }
+
+        .print-container > * + * {
+            margin-top: 10px !important;
+        }
+
+        /* Kop surat kompak dan tegas */
         .print-kop {
             display: block !important;
+            margin: 0 0 10px 0 !important;
+            padding: 0 0 8px 0 !important;
+            border-bottom: 2px solid #0f172a !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
         }
+
+        /* Ringkasan KPI versi cetak: satu baris ringkas tanpa ikon dekoratif */
+        .print-kpi-grid {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+            margin: 0 0 10px 0 !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .print-kpi-card {
+            border: 1px solid #94a3b8 !important;
+            border-radius: 6px !important;
+            padding: 6px 10px !important;
+            box-shadow: none !important;
+            background: #f8fafc !important;
+        }
+
+        .print-kpi-card .print-kpi-value {
+            font-size: 13pt !important;
+            line-height: 1.2 !important;
+            margin-top: 2px !important;
+            color: #0f172a !important;
+        }
+
+        .print-kpi-card .print-kpi-sub {
+            font-size: 7.5pt !important;
+            color: #475569 !important;
+        }
+
+        /* Bungkus tabel tanpa border/padding/clipping */
+        .print-table-card {
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            background: #ffffff !important;
+        }
+
+        .print-table-wrap {
+            overflow: visible !important;
+            width: 100% !important;
+        }
+
+        table.print-table {
+            width: 100% !important;
+            min-width: 0 !important;
+            table-layout: fixed !important;
+            border-collapse: collapse !important;
+            font-size: 8.5pt !important;
+        }
+
+        table.print-table thead {
+            display: table-header-group !important;
+        }
+
+        table.print-table tr {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        table.print-table th,
+        table.print-table td {
+            border: 1px solid #475569 !important;
+            padding: 4px 6px !important;
+            color: #0f172a !important;
+            white-space: normal !important;
+            word-wrap: break-word !important;
+            overflow-wrap: anywhere !important;
+            vertical-align: top !important;
+            line-height: 1.3 !important;
+        }
+
+        table.print-table th {
+            background-color: #f1f5f9 !important;
+            font-weight: 800 !important;
+            font-size: 8pt !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.02em !important;
+        }
+
+        table.print-table .print-status-pill {
+            display: inline-block !important;
+            padding: 1px 5px !important;
+            border-radius: 4px !important;
+            font-size: 7.5pt !important;
+            font-weight: 700 !important;
+            border: 1px solid #94a3b8 !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+            white-space: normal !important;
+        }
+
+        table.print-table .print-status-dot {
+            display: none !important;
+        }
+
+        /* Blok tanda tangan utuh dan tidak terpotong antar halaman */
         .print-signature {
             display: flex !important;
+            justify-content: flex-end !important;
+            margin-top: 16px !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
         }
-        table {
-            width: 100% !important;
-            border-collapse: collapse !important;
-        }
-        th, td {
-            border: 1px solid #333333 !important;
-            padding: 6px 8px !important;
-            color: #000000 !important;
-        }
-        th {
-            background-color: #f0f0f0 !important;
-        }
+
         .page-break {
             page-break-after: always;
         }
@@ -77,54 +213,57 @@
     </header>
 
     <!-- 2. KOP SURAT RESMI CETAK REKAPITULASI (HANYA MUNCUL DI PRINT) -->
-    <div class="hidden print-kop mb-6 pb-4 border-b-2 border-black text-center space-y-1">
-        <div class="flex items-center justify-center gap-4 mb-2">
-            <img src="{{ asset('images/logo.png') }}" alt="Logo" class="w-14 h-14 object-contain">
+    <div class="hidden print-kop mb-4 pb-3 border-b-2 border-black text-center">
+        <div class="flex items-center justify-center gap-3.5 mb-1.5">
+            <img src="{{ asset('images/logo.png') }}" alt="Logo" class="w-12 h-12 object-contain shrink-0">
             <div>
-                <h2 class="text-base font-black uppercase tracking-wider text-black">Pemerintah Kabupaten Sambas</h2>
-                <h3 class="text-sm font-bold uppercase text-black">Kecamatan {{ $village->district?->name ?? 'Sambas' }}</h3>
-                <h1 class="text-lg font-black uppercase text-black">Kantor Kepala Desa {{ $village->name }}</h1>
+                <h2 class="text-sm font-black uppercase tracking-wider text-black leading-tight">Pemerintah Kabupaten Sambas</h2>
+                <h3 class="text-xs font-bold uppercase text-black leading-tight">Kecamatan {{ $village->district?->name ?? 'Sambas' }}</h3>
+                <h1 class="text-base font-black uppercase text-black leading-tight">Kantor Kepala Desa {{ $village->name }}</h1>
             </div>
         </div>
-        <p class="text-xs text-black">Alamat: Kantor Desa {{ $village->name }}, Kabupaten Sambas, Kalimantan Barat</p>
-        <div class="border-t border-black my-1"></div>
-        <div class="pt-2">
-            <h4 class="text-sm font-black uppercase underline tracking-wide">Rekapitulasi Resmi Data Kejadian Banjir &amp; Laporan Warga</h4>
-            <p class="text-xs text-black mt-0.5">
-                Periode Rekap: 
+        <p class="text-[11px] text-black">Alamat: Kantor Desa {{ $village->name }}, Kabupaten Sambas, Kalimantan Barat</p>
+        <div class="border-t border-black my-1.5"></div>
+        <div class="pt-1">
+            <h4 class="text-xs font-black uppercase underline tracking-wide">Rekapitulasi Resmi Data Kejadian Banjir &amp; Laporan Warga</h4>
+            <p class="text-[11px] text-black mt-0.5">
+                Periode Rekap:
                 <span class="font-bold">
                     {{ $startDate ? \Carbon\Carbon::parse($startDate)->translatedFormat('d F Y') : 'Awal Pencatatan' }}
-                </span> 
-                s/d 
+                </span>
+                s/d
                 <span class="font-bold">
                     {{ $endDate ? \Carbon\Carbon::parse($endDate)->translatedFormat('d F Y') : \Carbon\Carbon::now()->translatedFormat('d F Y') }}
                 </span>
+                @if($selectedStatus && isset($statusLabels[$selectedStatus]))
+                    · Status: <span class="font-bold">{{ $statusLabels[$selectedStatus] }}</span>
+                @endif
             </p>
         </div>
     </div>
 
     <!-- 3. FILTER BAR & AKSI CETAK (no-print) -->
-    <div class="no-print bg-white border border-[#E2E8F0] rounded-3xl p-5 shadow-xs">
-        <form method="GET" action="{{ route('desa.rekap') }}" class="flex flex-wrap items-end justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-3">
+    <div class="no-print bg-white border border-[#E5E9F0] rounded-3xl p-4 sm:p-5 shadow-2xs">
+        <form method="GET" action="{{ route('desa.rekap') }}" class="flex flex-wrap items-end justify-between gap-3.5">
+            <div class="flex flex-wrap items-end gap-2.5">
                 <!-- Tanggal Mulai -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai</label>
-                    <input type="date" name="start_date" value="{{ $startDate }}" 
-                           class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#F26513] focus:border-[#F26513] outline-none">
+                    <label class="block text-[11px] font-bold text-[#162A45] mb-1">Tanggal Mulai</label>
+                    <input type="date" name="start_date" value="{{ $startDate }}"
+                           class="block h-9 rounded-xl border border-[#DCE3EC] px-3 text-xs bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
                 </div>
 
                 <!-- Tanggal Akhir -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Akhir</label>
-                    <input type="date" name="end_date" value="{{ $endDate }}" 
-                           class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#F26513] focus:border-[#F26513] outline-none">
+                    <label class="block text-[11px] font-bold text-[#162A45] mb-1">Tanggal Akhir</label>
+                    <input type="date" name="end_date" value="{{ $endDate }}"
+                           class="block h-9 rounded-xl border border-[#DCE3EC] px-3 text-xs bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
                 </div>
 
                 <!-- Filter Status -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Status Laporan</label>
-                    <select name="status" class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white text-slate-800 focus:ring-2 focus:ring-[#F26513] focus:border-[#F26513] outline-none">
+                    <label class="block text-[11px] font-bold text-[#162A45] mb-1">Status Laporan</label>
+                    <select name="status" class="block h-9 rounded-xl border border-[#DCE3EC] px-3 text-xs leading-none bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
                         <option value="">Semua Status</option>
                         @foreach($statusLabels as $k => $lbl)
                             <option value="{{ $k }}" @selected($selectedStatus === $k)>{{ $lbl }}</option>
@@ -133,13 +272,13 @@
                 </div>
 
                 <!-- Tombol Terapkan Filter -->
-                <div class="pt-5">
-                    <button type="submit" 
-                            class="px-4 py-2 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-bold transition-all shadow-xs cursor-pointer">
+                <div class="flex items-center gap-1.5">
+                    <button type="submit"
+                            class="h-9 px-4 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-colors shadow-2xs cursor-pointer">
                         Terapkan Filter
                     </button>
                     @if($startDate || $endDate || $selectedStatus)
-                        <a href="{{ route('desa.rekap') }}" class="ml-1.5 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-all">
+                        <a href="{{ route('desa.rekap') }}" class="h-9 inline-flex items-center px-3 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-xs font-bold text-[#5A6B82] transition-colors">
                             Reset
                         </a>
                     @endif
@@ -149,130 +288,176 @@
             <!-- Tombol Utama Ekspor CSV & Cetak Rekap Laporan -->
             <div class="flex items-center gap-2">
                 <a href="{{ route('desa.rekap.csv', request()->query()) }}"
-                   class="px-4 py-2.5 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-bold shadow-xs transition-all flex items-center gap-2">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   class="h-9 px-3.5 rounded-xl bg-white hover:bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-xs font-bold shadow-2xs transition-colors inline-flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-[#162A45]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                     </svg>
                     <span>Ekspor CSV</span>
                 </a>
-                <button type="button" 
-                        onclick="window.print()" 
-                        class="px-5 py-2.5 rounded-xl bg-[#F26513] hover:bg-[#162A45] text-white text-xs font-black shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer">
+                <button type="button"
+                        onclick="window.print()"
+                        class="h-9 px-4 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white text-xs font-extrabold shadow-2xs transition-colors inline-flex items-center gap-1.5 cursor-pointer">
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                     </svg>
-                    <span>Cetak Rekap Laporan</span>
+                    <span>Cetak Rekap</span>
                 </button>
             </div>
         </form>
     </div>
 
-    <!-- 4. RINGKASAN REKAP PERIODE TERPILIH (3 KARTU KPI) -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-white border-l-4 border-l-[#162A45] border border-[#E2E8F0] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-slate-500">Total Laporan Masuk</p>
-            <p class="text-2xl font-black text-[#162A45] mt-1">{{ $totalReports }} Laporan</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Pada periode tanggal yang dipilih</p>
+    <!-- 4. RINGKASAN REKAP PERIODE TERPILIH (3 KARTU KPI SERAGAM) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 print-kpi-grid">
+        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-center justify-between gap-2 print-kpi-card">
+            <div class="min-w-0">
+                <p class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider">Total Laporan Masuk</p>
+                <p class="text-2xl font-black text-[#162A45] font-mono-num mt-0.5 print-kpi-value">{{ $totalReports }} <span class="text-xs font-bold text-[#5A6B82]">Laporan</span></p>
+                <p class="text-[10.5px] text-[#5A6B82] mt-0.5 print-kpi-sub">Pada periode tanggal terpilih</p>
+            </div>
+            <div class="no-print w-9 h-9 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] text-[#162A45] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+            </div>
         </div>
 
-        <div class="bg-white border-l-4 border-l-[#F26513] border border-[#E2E8F0] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-slate-500">Laporan Terverifikasi</p>
-            <p class="text-2xl font-black text-[#F26513] mt-1">{{ $verifiedReports }} Laporan</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Divalidasi resmi oleh operator desa</p>
+        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-center justify-between gap-2 print-kpi-card">
+            <div class="min-w-0">
+                <p class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider">Laporan Terverifikasi</p>
+                <p class="text-2xl font-black text-emerald-700 font-mono-num mt-0.5 print-kpi-value">{{ $verifiedReports }} <span class="text-xs font-bold text-[#5A6B82]">Laporan</span></p>
+                <p class="text-[10.5px] text-[#5A6B82] mt-0.5 print-kpi-sub">Divalidasi resmi operator desa</p>
+            </div>
+            <div class="no-print w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
         </div>
 
-        <div class="bg-white border-l-4 border-l-amber-500 border border-[#E2E8F0] rounded-2xl p-4 shadow-xs">
-            <p class="text-xs font-bold text-slate-500">Kategori Tinggi Air Terbanyak</p>
-            <p class="text-lg font-black text-amber-700 mt-1 truncate">{{ $mostFrequentWaterLevel }}</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Karakteristik genangan paling dominan</p>
+        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-center justify-between gap-2 print-kpi-card">
+            <div class="min-w-0">
+                <p class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider">Tinggi Air Dominan</p>
+                <p class="text-lg font-black text-[#EA580C] mt-1 truncate print-kpi-value">{{ $mostFrequentWaterLevel }}</p>
+                <p class="text-[10.5px] text-[#5A6B82] mt-0.5 print-kpi-sub">Karakteristik genangan terbanyak</p>
+            </div>
+            <div class="no-print w-9 h-9 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/60 text-[#EA580C] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/>
+                </svg>
+            </div>
         </div>
     </div>
 
     <!-- 5. TABEL HIMPUNAN LAPORAN WARGA -->
-    <div class="bg-white border border-[#E2E8F0] rounded-3xl p-5 md:p-6 shadow-xs space-y-4">
-        <div class="no-print flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+    <div class="bg-white border border-[#E2E8F0] rounded-3xl p-5 md:p-6 shadow-xs space-y-4 print-table-card">
+        <div class="no-print flex items-center justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
             <div>
                 <h2 class="text-sm md:text-base font-black text-[#162A45]">Tabel Himpunan Laporan Kejadian Banjir</h2>
                 <p class="text-xs text-slate-500">Menampilkan seluruh arsip data laporan warga Desa {{ $village->name }}</p>
             </div>
-            <span class="px-3 py-1 rounded-full bg-[#FDBA74]/20 text-[#F26513] border border-[#FDBA74]/40 text-xs font-bold">
+            <span class="px-3 py-1 rounded-full bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 text-xs font-bold shrink-0">
                 {{ $reports->total() }} Data Ditemukan
             </span>
         </div>
 
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+        <div class="overflow-x-auto print-table-wrap">
+            <table class="w-full min-w-[820px] text-left text-xs print-table">
+                <colgroup>
+                    <col style="width: 4%;">
+                    <col style="width: 11%;">
+                    <col style="width: 13%;">
+                    <col style="width: 15%;">
+                    <col style="width: 14%;">
+                    <col style="width: 11%;">
+                    <col style="width: 10%;">
+                    <col style="width: 22%;">
+                </colgroup>
                 <thead>
-                    <tr class="text-slate-500 font-bold border-b border-[#E2E8F0] bg-[#F9FAFB]">
-                        <th class="py-2.5 px-3 w-10 text-center">No</th>
-                        <th class="py-2.5 px-3">Kode Laporan</th>
-                        <th class="py-2.5 px-3">Tanggal &amp; Waktu</th>
-                        <th class="py-2.5 px-3">Nama Pelapor</th>
-                        <th class="py-2.5 px-3">Dusun / RT</th>
-                        <th class="py-2.5 px-3">Ketinggian Air</th>
-                        <th class="py-2.5 px-3">Status</th>
-                        <th class="py-2.5 px-3">Catatan Petugas</th>
+                    <tr class="text-[#475569] font-bold border-b border-[#E2E8F0] bg-[#F8F9FB]">
+                        <th class="py-2.5 px-2.5 text-center">No</th>
+                        <th class="py-2.5 px-2.5">Kode Laporan</th>
+                        <th class="py-2.5 px-2.5">Tanggal &amp; Waktu</th>
+                        <th class="py-2.5 px-2.5">Nama Pelapor</th>
+                        <th class="py-2.5 px-2.5">Dusun / RT</th>
+                        <th class="py-2.5 px-2.5">Ketinggian Air</th>
+                        <th class="py-2.5 px-2.5">Status</th>
+                        <th class="py-2.5 px-2.5">Catatan Petugas</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E2E8F0]">
                     @forelse($reports as $index => $rep)
+                        @php
+                            $rawDusun = trim((string) ($rep->ai_extracted_json['dusun'] ?? ''));
+                            $rawRtRw = trim((string) ($rep->ai_extracted_json['rt_rw'] ?? ''));
+                            $cleanDusun = ($rawDusun === '' || strtolower($rawDusun) === 'belum diketahui' || $rawDusun === '-') ? null : $rawDusun;
+                            $cleanRtRw = ($rawRtRw === '' || strtolower($rawRtRw) === 'belum diketahui' || $rawRtRw === '-') ? null : $rawRtRw;
+                            $lokasiLabel = ($cleanDusun && $cleanRtRw)
+                                ? $cleanDusun . ' / ' . $cleanRtRw
+                                : ($cleanDusun ?? $cleanRtRw ?? '-');
+                        @endphp
                         <tr class="hover:bg-[#F9FAFB] transition-colors">
-                            <td class="py-3 px-3 text-center font-bold text-slate-500">
+                            <td class="py-3 px-2.5 text-center font-bold text-slate-500">
                                 {{ ($reports->firstItem() ?? 1) + $index }}
                             </td>
-                            <td class="py-3 px-3 font-mono font-black text-[#162A45] whitespace-nowrap">
+                            <td class="py-3 px-2.5 font-mono font-black text-[#162A45] whitespace-nowrap">
                                 {{ $rep->report_code }}
                             </td>
-                            <td class="py-3 px-3 text-slate-600 whitespace-nowrap">
+                            <td class="py-3 px-2.5 text-slate-600 whitespace-nowrap">
                                 {{ $rep->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
                             </td>
-                            <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">
+                            <td class="py-3 px-2.5 font-bold text-[#162A45]">
                                 <div class="flex items-center gap-2">
                                     @include('components.user-avatar', [
                                         'userId' => $rep->user_id,
                                         'name' => $rep->reporter?->name ?? 'Warga Sambas',
-                                        'sizeClass' => 'w-6 h-6 rounded-lg text-[9px]',
+                                        'sizeClass' => 'w-6 h-6 rounded-lg text-[9px] shrink-0',
                                         'bgClass' => 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70',
                                         'extraClass' => 'no-print',
                                     ])
                                     <span>{{ $rep->reporter?->name ?? 'Warga Sambas' }}</span>
                                 </div>
                             </td>
-                            <td class="py-3 px-3 text-slate-700 whitespace-nowrap">
-                                {{ $rep->ai_extracted_json['dusun'] ?? '-' }} / {{ $rep->ai_extracted_json['rt_rw'] ?? '-' }}
+                            <td class="py-3 px-2.5 text-slate-700">
+                                {{ $lokasiLabel }}
                             </td>
-                            <td class="py-3 px-3 font-semibold text-slate-800 whitespace-nowrap">
+                            <td class="py-3 px-2.5 font-semibold text-[#162A45]">
                                 {{ $rep->waterLevelLabel() }}
                             </td>
-                            <td class="py-3 px-3 whitespace-nowrap">
+                            <td class="py-3 px-2.5">
                                 @if($rep->status === 'terverifikasi')
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                    <span class="print-status-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/80 whitespace-nowrap">
+                                        <span class="print-status-dot w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                         Terverifikasi
                                     </span>
                                 @elseif($rep->status === 'selesai')
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-200 text-slate-700 border border-slate-300">
+                                    <span class="print-status-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">
+                                        <span class="print-status-dot w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                                         Selesai
                                     </span>
                                 @elseif($rep->status === 'sedang_ditinjau')
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-sky-100 text-sky-800 border border-sky-300">
+                                    <span class="print-status-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-800 border border-sky-200 whitespace-nowrap">
+                                        <span class="print-status-dot w-1.5 h-1.5 rounded-full bg-sky-500"></span>
                                         Ditinjau
                                     </span>
                                 @elseif($rep->status === 'memerlukan_perbaikan')
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-orange-100 text-orange-800 border border-orange-300">
+                                    <span class="print-status-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/80 whitespace-nowrap">
+                                        <span class="print-status-dot w-1.5 h-1.5 rounded-full bg-[#F26513]"></span>
                                         Perbaikan
                                     </span>
                                 @elseif($rep->status === 'ditolak')
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-100 text-red-800 border border-red-300">
+                                    <span class="print-status-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200 whitespace-nowrap">
+                                        <span class="print-status-dot w-1.5 h-1.5 rounded-full bg-red-500"></span>
                                         Ditolak
                                     </span>
                                 @else
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">
+                                    <span class="print-status-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+                                        <span class="print-status-dot w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                                         Menunggu
                                     </span>
                                 @endif
                             </td>
-                            <td class="py-3 px-3 text-slate-600 max-w-xs italic">
-                                {{ $rep->verifier_note ?? '-' }}
+                            <td class="py-3 px-2.5 text-slate-600 italic leading-relaxed">
+                                {{ $rep->verifier_note ?: '-' }}
                             </td>
                         </tr>
                     @empty
@@ -292,13 +477,13 @@
     </div>
 
     <!-- 6. BLOK TANDA TANGAN OPERATOR DESA (MUNCUL DI POJOK KANAN BAWAH SAAT CETAK) -->
-    <div class="hidden print-signature mt-12 justify-end">
-        <div class="text-center w-64 space-y-1 text-xs text-black">
+    <div class="hidden print-signature mt-6 justify-end">
+        <div class="text-center min-w-[260px] max-w-[320px] space-y-0.5 text-xs text-black">
             <p>{{ $village->name }}, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</p>
             <p class="font-bold">Operator Siaga Banjir Desa {{ $village->name }}</p>
-            <div class="h-20"></div> <!-- Ruang tanda tangan & cap stempel -->
-            <p class="font-black underline text-sm">{{ auth()->user()->name }}</p>
-            <p class="text-[10px] text-slate-600">ID Petugas: {{ auth()->user()->email }}</p>
+            <div class="h-14"></div> <!-- Ruang tanda tangan & cap stempel -->
+            <p class="font-black underline text-xs leading-snug">{{ auth()->user()->name }}</p>
+            <p class="text-[10px] text-slate-600">ID Petugas: {{ auth()->user()->officer_id ?: auth()->user()->email }}</p>
         </div>
     </div>
 

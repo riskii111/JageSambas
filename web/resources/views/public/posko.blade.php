@@ -178,8 +178,8 @@
                             <div class="flex items-center gap-2 flex-wrap">
                                 <button type="button" 
                                         onclick="focusPoskoMap({{ $posko['id'] }}, {{ $posko['latitude'] }}, {{ $posko['longitude'] }}, '{{ addslashes($posko['name']) }}')"
-                                        class="px-3.5 py-1.5 rounded-xl bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
-                                    <svg class="w-3.5 h-3.5 text-[#AEC3B0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        class="px-3.5 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer">
+                                    <svg class="w-3.5 h-3.5 text-[#FDBA74]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                         <circle cx="12" cy="11" r="3"/>
                                     </svg>
@@ -188,14 +188,14 @@
                                 <a href="https://www.google.com/maps/dir/?api=1&destination={{ $posko['latitude'] }},{{ $posko['longitude'] }}&travelmode=driving&dir_action=navigate"
                                    target="_blank"
                                    rel="noopener noreferrer"
-                                   class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1">
-                                    <span>🗺️ Rute Google Maps ↗</span>
+                                   class="px-3 py-1.5 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-xs font-bold transition-all flex items-center gap-1">
+                                    <span>Rute Google Maps ↗</span>
                                 </a>
                                 <a href="https://www.google.com/maps/search/?api=1&query={{ number_format((float) $posko['latitude'], 6, '.', '') }},{{ number_format((float) $posko['longitude'], 6, '.', '') }}"
                                    target="_blank"
                                    rel="noopener noreferrer"
-                                   class="px-3 py-1.5 rounded-xl bg-[#375534] hover:bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold transition-all shadow-xs flex items-center gap-1">
-                                    <span>📍 Lokasi &amp; 360° ↗</span>
+                                   class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-xs font-bold transition-all flex items-center gap-1">
+                                    <span>Lokasi &amp; 360° ↗</span>
                                 </a>
                             </div>
 
@@ -218,7 +218,7 @@
                 <!-- State Kosong Jika Pencarian Tidak Ada -->
                 <div id="posko-empty" class="hidden bg-white border border-[#AEC3B0]/40 rounded-3xl p-8 text-center space-y-2">
                     <div class="w-10 h-10 rounded-xl bg-[#F8FAF9] text-[#6B9071] mx-auto flex items-center justify-center">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/></svg>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
                     </div>
                     <h3 class="text-xs font-extrabold text-[#0F2A1D]">Tidak Ditemukan Posko yang Sesuai</h3>
                     <p class="text-[11px] text-[#6B9071]">Coba gunakan kata kunci pencarian lain atau pilih Semua Kecamatan.</p>
@@ -453,7 +453,7 @@ function togglePoskoKerawanan() {
     if (!poskoMap || !poskoMap.getLayer('posko-kerawanan-raster-layer')) return;
     poskoKerawananVisible = !poskoKerawananVisible;
     poskoMap.setLayoutProperty('posko-kerawanan-raster-layer', 'visibility', poskoKerawananVisible ? 'visible' : 'none');
-    setPoskoToggleVisual('btn-posko-kerawanan', poskoKerawananVisible, 'bg-[#375534]', 'border-[#375534]/30');
+    setPoskoToggleVisual('btn-posko-kerawanan', poskoKerawananVisible, 'bg-[#162A45]', 'border-[#162A45]/30');
 }
 
 function togglePoskoMarkers() {
@@ -531,7 +531,7 @@ function initPoskoMap() {
         const pct = Math.min(100, Math.round((occ / cap) * 100));
         const marker = new maplibregl.Marker({ color: '#0284C7' })
             .setLngLat([p.lng, p.lat])
-            .setPopup(new maplibregl.Popup({ offset: 22 }).setHTML(
+            .setPopup(new maplibregl.Popup({ offset: 22, maxWidth: '296px' }).setHTML(
                 `<div class="jage-pop">
                     <div class="jage-pop-head">
                         <p class="jage-pop-title">${escPoskoHtml(p.name)}</p>
@@ -544,7 +544,7 @@ function initPoskoMap() {
                         </div>
                         <div class="jage-pop-bar"><span style="width:${pct}%;"></span></div>
                     </div>
-                    <div class="jage-pop-actions">
+                    <div class="jage-pop-actions" style="grid-template-columns: auto 1fr;">
                         <a href="${gmDirUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">🗺️ Rute Maps ↗</a>
                         <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">📍 Google Maps &amp; 360° ↗</a>
                     </div>
@@ -580,7 +580,7 @@ function initPoskoMap() {
         }
         const gmDirUrl = window.jageGoogleMapsDirUrl(clickLat, clickLng);
         const gmPlaceUrl = window.jageGoogleMapsPlaceUrl(clickLat, clickLng);
-        const poskoClickPop = new maplibregl.Popup({ offset: 14 })
+        const poskoClickPop = new maplibregl.Popup({ offset: 14, maxWidth: '296px' })
             .setLngLat(e.lngLat)
             .setHTML(`
                 <div class="jage-pop">
@@ -588,7 +588,7 @@ function initPoskoMap() {
                         <p class="jage-pop-title">Titik Pilihan di Peta</p>
                         <p class="jage-pop-sub" style="font-family:monospace;">${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</p>
                     </div>
-                    <div class="jage-pop-actions">
+                    <div class="jage-pop-actions" style="grid-template-columns: auto 1fr;">
                         <a href="${gmDirUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">🗺️ Rute Maps ↗</a>
                         <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">📍 Google Maps &amp; 360° ↗</a>
                     </div>

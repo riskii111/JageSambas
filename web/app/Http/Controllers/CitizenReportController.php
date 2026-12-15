@@ -58,6 +58,8 @@ class CitizenReportController extends Controller
             'water_level' => ['required', 'in:' . implode(',', array_keys(FloodReport::waterLevelLabels()))],
             'description' => ['required', 'string', 'min:8', 'max:1500'],
             'photo' => ['nullable', 'image', 'max:4096'],
+            'photos' => ['nullable', 'array', 'max:' . FloodReport::MAX_PHOTOS],
+            'photos.*' => ['image', 'max:4096'],
         ], SpatialVillageService::coordinateRules()), [
             'village_id.required' => 'Silakan pilih desa lokasi kejadian di Kabupaten Sambas.',
             'village_id.exists' => 'Desa yang dipilih tidak ditemukan di daftar Kabupaten Sambas.',
@@ -66,6 +68,11 @@ class CitizenReportController extends Controller
             'photo.image' => 'File lampiran harus berupa gambar (JPG, PNG, atau WEBP).',
             'photo.max' => 'Ukuran foto maksimal 4MB.',
             'photo.uploaded' => 'Foto gagal diunggah (ukuran file melebihi batas server 2MB). Silakan pilih foto lagi agar dikompres otomatis.',
+            'photos.array' => 'Format daftar foto tidak valid.',
+            'photos.max' => 'Maksimal 3 foto bukti lapangan yang dapat diunggah.',
+            'photos.*.image' => 'Semua lampiran foto harus berupa gambar (JPG, PNG, atau WEBP).',
+            'photos.*.max' => 'Ukuran setiap foto maksimal 4MB.',
+            'photos.*.uploaded' => 'Salah satu foto gagal diunggah (melebihi batas ukuran server). Silakan pilih ulang agar dikompres otomatis.',
             'latitude.between' => 'Koordinat lintang harus berada di wilayah Kabupaten Sambas.',
             'longitude.between' => 'Koordinat bujur harus berada di wilayah Kabupaten Sambas.',
         ]);
@@ -85,11 +92,26 @@ class CitizenReportController extends Controller
                 ->withErrors(['village_id' => "Lokasi GPS tidak cocok dengan desa yang dipilih. {$hint}"]);
         }
 
-        $photoPath = $request->hasFile('photo')
-            ? $this->storeSanitizedPhoto($request->file('photo'))
-            : null;
+        $uploadedPhotos = $this->collectUploadedPhotos($request);
+        if (count($uploadedPhotos) < FloodReport::MIN_PHOTOS) {
+            return back()
+                ->withInput()
+                ->withErrors(['photos' => 'Minimal 1 foto kondisi lapangan wajib diunggah sebagai bukti kejadian.']);
+        }
+        if (count($uploadedPhotos) > FloodReport::MAX_PHOTOS) {
+            return back()
+                ->withInput()
+                ->withErrors(['photos' => 'Maksimal 3 foto bukti lapangan yang dapat diunggah.']);
+        }
+
+        $storedPhotoPaths = [];
+        foreach ($uploadedPhotos as $file) {
+            $storedPhotoPaths[] = $this->storeSanitizedPhoto($file);
+        }
+        $photoPath = $storedPhotoPaths[0] ?? null;
 
         $deterministicExtraction = $this->extractor->extractDeterministic($data['description'], $data['water_level']);
+        $deterministicExtraction['photo_paths'] = $storedPhotoPaths;
         $inputDusun = trim((string) ($data['dusun'] ?? ''));
         $inputRtRw = trim((string) ($data['rt_rw'] ?? ''));
         if ($inputDusun !== '') {
@@ -198,6 +220,10 @@ class CitizenReportController extends Controller
             'water_level' => ['required', 'in:' . implode(',', array_keys(FloodReport::waterLevelLabels()))],
             'description' => ['required', 'string', 'min:8', 'max:1500'],
             'photo' => ['nullable', 'image', 'max:4096'],
+            'photos' => ['nullable', 'array', 'max:' . FloodReport::MAX_PHOTOS],
+            'photos.*' => ['image', 'max:4096'],
+            'keep_photos' => ['nullable', 'array', 'max:' . FloodReport::MAX_PHOTOS],
+            'keep_photos.*' => ['string'],
         ], SpatialVillageService::coordinateRules()), [
             'village_id.required' => 'Silakan pilih desa lokasi kejadian di Kabupaten Sambas.',
             'village_id.exists' => 'Desa yang dipilih tidak ditemukan di daftar Kabupaten Sambas.',
@@ -206,6 +232,10 @@ class CitizenReportController extends Controller
             'photo.image' => 'File lampiran harus berupa gambar (JPG, PNG, atau WEBP).',
             'photo.max' => 'Ukuran foto maksimal 4MB.',
             'photo.uploaded' => 'Foto gagal diunggah (ukuran file melebihi batas server 2MB). Silakan pilih foto lagi agar dikompres otomatis.',
+            'photos.max' => 'Maksimal 3 foto bukti lapangan yang dapat diunggah.',
+            'photos.*.image' => 'Semua lampiran foto harus berupa gambar (JPG, PNG, atau WEBP).',
+            'photos.*.max' => 'Ukuran setiap foto maksimal 4MB.',
+            'photos.*.uploaded' => 'Salah satu foto gagal diunggah (melebihi batas ukuran server). Silakan pilih ulang agar dikompres otomatis.',
             'latitude.between' => 'Koordinat lintang harus berada di wilayah Kabupaten Sambas.',
             'longitude.between' => 'Koordinat bujur harus berada di wilayah Kabupaten Sambas.',
         ]);
@@ -226,16 +256,42 @@ class CitizenReportController extends Controller
         }
 
         $disk = config('filesystems.reports_disk', 'local');
-        $photoPath = $floodReport->photo_path;
-        if ($request->hasFile('photo')) {
-            $newPhotoPath = $this->storeSanitizedPhoto($request->file('photo'));
-            if ($photoPath && Storage::disk($disk)->exists($photoPath)) {
-                Storage::disk($disk)->delete($photoPath);
+        $existingPhotos = $floodReport->photoPaths();
+        $uploadedPhotos = $this->collectUploadedPhotos($request);
+
+        if ($request->boolean('keep_photos_submitted')) {
+            $requestedKeep = is_array($request->input('keep_photos')) ? $request->input('keep_photos') : [];
+            $keptPhotos = array_values(array_intersect($existingPhotos, $requestedKeep));
+        } else {
+            $keptPhotos = $existingPhotos;
+            if (! empty($uploadedPhotos) && $request->hasFile('photo') && ! $request->hasFile('photos')) {
+                $keptPhotos = [];
             }
-            $photoPath = $newPhotoPath;
         }
 
+        $totalAfter = count($keptPhotos) + count($uploadedPhotos);
+        if ($totalAfter < FloodReport::MIN_PHOTOS) {
+            return back()
+                ->withInput()
+                ->withErrors(['photos' => 'Minimal 1 foto kondisi lapangan wajib tersimpan sebagai bukti kejadian.']);
+        }
+        if ($totalAfter > FloodReport::MAX_PHOTOS) {
+            return back()
+                ->withInput()
+                ->withErrors(['photos' => 'Maksimal 3 foto bukti lapangan yang dapat disimpan per laporan.']);
+        }
+
+        $newStoredPaths = [];
+        foreach ($uploadedPhotos as $file) {
+            $newStoredPaths[] = $this->storeSanitizedPhoto($file);
+        }
+
+        $finalPhotoPaths = array_values(array_slice(array_merge($keptPhotos, $newStoredPaths), 0, FloodReport::MAX_PHOTOS));
+        $removedPhotoPaths = array_values(array_diff($existingPhotos, $finalPhotoPaths));
+        $photoPath = $finalPhotoPaths[0] ?? null;
+
         $deterministicExtraction = $this->extractor->extractDeterministic($data['description'], $data['water_level']);
+        $deterministicExtraction['photo_paths'] = $finalPhotoPaths;
         $inputDusun = trim((string) ($data['dusun'] ?? ''));
         $inputRtRw = trim((string) ($data['rt_rw'] ?? ''));
         if ($inputDusun !== '') {
@@ -284,6 +340,11 @@ class CitizenReportController extends Controller
         });
 
         ExtractCitizenReportJob::dispatch($floodReport->id);
+        foreach ($removedPhotoPaths as $oldPath) {
+            if ($oldPath && Storage::disk($disk)->exists($oldPath)) {
+                Storage::disk($disk)->delete($oldPath);
+            }
+        }
         $this->notifyVillageOperators($floodReport->fresh(), true);
 
         return redirect()
@@ -302,7 +363,7 @@ class CitizenReportController extends Controller
         $reportCode = (string) $floodReport->report_code;
         $villageId = (int) $floodReport->village_id;
         $previousStatus = (string) $floodReport->status;
-        $photoPath = $floodReport->photo_path;
+        $photoPaths = $floodReport->photoPaths();
 
         DB::transaction(function () use ($request, $floodReport, $reportId, $reportCode, $villageId, $previousStatus): void {
             $floodReport->delete();
@@ -327,8 +388,10 @@ class CitizenReportController extends Controller
         });
 
         $disk = config('filesystems.reports_disk', 'local');
-        if ($photoPath && Storage::disk($disk)->exists($photoPath)) {
-            Storage::disk($disk)->delete($photoPath);
+        foreach ($photoPaths as $path) {
+            if ($path && Storage::disk($disk)->exists($path)) {
+                Storage::disk($disk)->delete($path);
+            }
         }
 
         $this->mapCache->flushPublicMapCache();
@@ -349,28 +412,59 @@ class CitizenReportController extends Controller
         }
 
         $disk = config('filesystems.reports_disk', 'local');
+        $index = max(0, (int) $request->query('index', 0));
+        $paths = $floodReport->photoPaths();
+        $targetPath = $paths[$index] ?? null;
 
-        if (! $floodReport->photo_path || ! Storage::disk($disk)->exists($floodReport->photo_path)) {
+        if (! $targetPath || ! Storage::disk($disk)->exists($targetPath)) {
             abort(404);
         }
 
         if ($request->boolean('download')) {
-            $ext = strtolower(pathinfo($floodReport->photo_path, PATHINFO_EXTENSION) ?: 'jpg');
+            $ext = strtolower(pathinfo($targetPath, PATHINFO_EXTENSION) ?: 'jpg');
             $safeCode = preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $floodReport->report_code) ?: ('laporan-' . $floodReport->id);
-            $downloadName = "foto-laporan-{$safeCode}.{$ext}";
+            $suffix = $index > 0 ? ('-' . ($index + 1)) : '';
+            $downloadName = "foto-laporan-{$safeCode}{$suffix}.{$ext}";
 
-            $response = Storage::disk($disk)->download($floodReport->photo_path, $downloadName);
+            $response = Storage::disk($disk)->download($targetPath, $downloadName);
             $response->headers->set('Cache-Control', 'private, max-age=3600');
             $response->headers->set('X-Content-Type-Options', 'nosniff');
 
             return $response;
         }
 
-        $response = Storage::disk($disk)->response($floodReport->photo_path);
+        $response = Storage::disk($disk)->response($targetPath);
         $response->headers->set('Cache-Control', 'private, max-age=3600');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
 
         return $response;
+    }
+
+    /**
+     * Kumpulkan file foto dari input array `photos[]` maupun input tunggal `photo`.
+     *
+     * @return list<UploadedFile>
+     */
+    private function collectUploadedPhotos(Request $request): array
+    {
+        $files = [];
+        $multi = $request->file('photos');
+        if (is_array($multi)) {
+            foreach ($multi as $file) {
+                if ($file instanceof UploadedFile && $file->isValid()) {
+                    $files[] = $file;
+                }
+            }
+        } elseif ($multi instanceof UploadedFile && $multi->isValid()) {
+            $files[] = $multi;
+        }
+
+        $single = $request->file('photo');
+        if ($single instanceof UploadedFile && $single->isValid()) {
+            $files[] = $single;
+        }
+
+        return $files;
     }
 
     private function notifyVillageOperators(FloodReport $report, bool $isRevision = false): void

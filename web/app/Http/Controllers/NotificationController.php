@@ -111,8 +111,54 @@ class NotificationController extends Controller
 
     public function summary(Request $request): JsonResponse
     {
+        $user = $request->user();
+        $unreadCount = $user->unreadNotifications()->count();
+
+        $items = $user->notifications()
+            ->latest()
+            ->limit(12)
+            ->get()
+            ->map(function ($n) {
+                $data = is_array($n->data) ? $n->data : [];
+                $url = is_string($data['url'] ?? null) ? $data['url'] : '';
+                $categoryLabel = match ($n->type) {
+                    BmkgEarlyWarningNotification::class => 'Peringatan Dini BMKG',
+                    VillageAlertEscalatedNotification::class => 'Eskalasi Siaga',
+                    BpbdBroadcastNotification::class => 'Siaran BPBD',
+                    OperatorFieldActionNotification::class => 'Tindakan Lapangan',
+                    FloodReportSubmittedNotification::class => 'Laporan Masuk',
+                    FloodReportStatusChangedNotification::class => 'Status Laporan',
+                    default => 'Notifikasi',
+                };
+                $targetLabel = match (true) {
+                    str_starts_with($url, '/desa/verifikasi') => 'Buka Verifikasi',
+                    str_starts_with($url, '/desa/') => 'Buka Pantauan Desa',
+                    str_starts_with($url, '/bpbd/laporan') => 'Buka Laporan BPBD',
+                    str_starts_with($url, '/bpbd/') => 'Buka Dashboard BPBD',
+                    str_starts_with($url, '/laporan-saya') => 'Buka Laporan Saya',
+                    str_starts_with($url, '/posko') => 'Buka Info Posko',
+                    str_starts_with($url, '/?village_id=') || $url === '/' => 'Buka Peta',
+                    default => 'Buka',
+                };
+
+                return [
+                    'id' => (string) $n->id,
+                    'title' => (string) ($data['title'] ?? 'Pemberitahuan Baru'),
+                    'message' => (string) ($data['message'] ?? ''),
+                    'category_label' => $categoryLabel,
+                    'level' => (string) ($data['level'] ?? 'info'),
+                    'is_unread' => $n->read_at === null,
+                    'time_ago' => $n->created_at?->diffForHumans() ?? '',
+                    'time_wib' => $n->created_at?->copy()->timezone('Asia/Jakarta')->translatedFormat('d M, H:i') . ' WIB',
+                    'open_url' => route('notifications.open', $n->id),
+                    'target_label' => $targetLabel,
+                ];
+            })
+            ->values();
+
         return response()->json([
-            'unread_count' => $request->user()->unreadNotifications()->count(),
+            'unread_count' => $unreadCount,
+            'items' => $items,
         ]);
     }
 
@@ -124,9 +170,13 @@ class NotificationController extends Controller
         return back()->with('success', 'Notifikasi ditandai sudah dibaca.');
     }
 
-    public function markAllAsRead(Request $request): RedirectResponse
+    public function markAllAsRead(Request $request): RedirectResponse|JsonResponse
     {
         $request->user()->unreadNotifications()->update(['read_at' => now()]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'unread_count' => 0]);
+        }
 
         return back()->with('success', 'Semua notifikasi ditandai sudah dibaca.');
     }

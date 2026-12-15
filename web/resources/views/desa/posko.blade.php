@@ -46,7 +46,7 @@
     ] : null;
 @endphp
 
-<div class="space-y-4 w-full max-w-full pb-20">
+<div class="space-y-4 w-full max-w-full">
 
     <!-- HEADER UTAMA -->
     <header class="bg-white border border-slate-200/90 rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
@@ -118,13 +118,13 @@
     </div>
 
     <!-- DAFTAR TITIK POSKO FULL-WIDTH -->
-    <div class="bg-white border border-slate-200/90 rounded-2xl shadow-2xs overflow-hidden">
-        <div class="px-4 md:px-6 py-3.5 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+    <div class="bg-white border border-[#E5E9F0] rounded-3xl shadow-2xs overflow-hidden">
+        <div class="px-4 md:px-6 py-3.5 bg-[#F8F9FB]/70 border-b border-[#E5E9F0] flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h2 class="text-sm font-extrabold text-[#162A45]">Daftar Titik Posko Evakuasi Desa</h2>
-                <p class="text-[11px] text-slate-500">Pantau kesiapan bangunan evakuasi dan perbarui jumlah pengungsi sewaktu-waktu</p>
+                <p class="text-[11px] text-[#5A6B82]">Pantau kesiapan bangunan evakuasi dan perbarui jumlah pengungsi sewaktu-waktu</p>
             </div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-[11px] font-semibold">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#DCE3EC] text-[#5A6B82] text-[11px] font-semibold">
                 Penambahan titik posko dikelola Admin BPBD
             </span>
         </div>

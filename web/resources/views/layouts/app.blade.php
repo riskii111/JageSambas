@@ -222,6 +222,9 @@
             color: #0F172A;
             animation: jagePopupIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
         }
+        .maplibregl-popup:not(.lapor-hover-popup) {
+            max-width: min(300px, 86vw) !important;
+        }
         .maplibregl-popup.lapor-hover-popup .maplibregl-popup-content {
             min-width: 0;
             padding: 8px 11px !important;
@@ -272,7 +275,7 @@
             from { opacity: 0; transform: translateY(4px) scale(0.97); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
-        .jage-pop { font-size: 11.5px; line-height: 1.4; color: #0F172A; }
+        .jage-pop { font-size: 11.5px; line-height: 1.4; color: #0F172A; width: 100%; box-sizing: border-box; }
         .jage-pop-head { padding-right: 28px; }
         .jage-pop-badge {
             display: inline-flex; align-items: center; gap: 4px;
@@ -293,13 +296,14 @@
         .jage-pop-stat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10.5px; }
         .jage-pop-bar { margin-top: 5px; height: 4px; width: 100%; border-radius: 9999px; background: #E2E8F0; overflow: hidden; }
         .jage-pop-bar > span { display: block; height: 100%; border-radius: 9999px; background: linear-gradient(90deg, #0284C7, #38BDF8); }
-        .jage-pop-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+        .jage-pop-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; width: 100%; }
         .jage-pop-btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-            padding: 6px 9px; border-radius: 9px; font-size: 10.5px; font-weight: 700;
-            text-decoration: none; border: 1px solid transparent; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+            min-width: 0; max-width: 100%; box-sizing: border-box;
+            padding: 6px 8px; border-radius: 9px; font-size: 10.5px; font-weight: 700; line-height: 1.25;
+            text-decoration: none; text-align: center; border: 1px solid transparent; cursor: pointer;
             transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
-            white-space: nowrap;
+            white-space: normal; overflow-wrap: anywhere;
         }
         .jage-pop-btn:active { transform: scale(0.97); }
         .jage-pop-btn--primary { grid-column: 1 / -1; background: #162A45; color: #FFFFFF; }
@@ -1000,16 +1004,19 @@
             </div>
         </a>
         <div class="flex items-center gap-2 shrink-0">
-            <a href="{{ route('notifications.index') }}"
-               data-notif-link
-               class="relative w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors {{ request()->routeIs('notifications.*') ? 'ring-1 ring-white/70 bg-white/20' : '' }}"
-               title="Notifikasi{{ $unreadNotifCount > 0 ? " ({$unreadNotifCount})" : '' }}"
-               aria-label="Notifikasi">
+            <button type="button"
+                    data-notif-link
+                    onclick="toggleNotifPopover(event, this)"
+                    aria-haspopup="dialog"
+                    aria-expanded="false"
+                    class="relative w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer {{ request()->routeIs('notifications.*') ? 'ring-1 ring-white/70 bg-white/20' : '' }}"
+                    title="Notifikasi{{ $unreadNotifCount > 0 ? " ({$unreadNotifCount})" : '' }}"
+                    aria-label="Notifikasi">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                 </svg>
                 <span data-notif-badge class="{{ $unreadNotifCount > 0 ? '' : 'hidden ' }}absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
-            </a>
+            </button>
             @include('components.profile-badge', ['mobileHeader' => true])
         </div>
     </header>
@@ -1018,24 +1025,64 @@
     <!-- AREA KONTEN UTAMA: MELEBAR PENUH DI DESKTOP PADA MODE GUEST (TANPA SIDEBAR) -->
     <main class="{{ auth()->check() ? 'flex-1 flex flex-col min-w-0 space-y-4 pb-28 md:pb-6' : 'flex-1 flex flex-col min-w-0 px-3 md:px-5 py-4 space-y-4 pb-28 lg:pb-6 w-full' }}">
         
-        @if(session('success'))
-            <div class="rounded-2xl bg-[#E3EED4] border border-[#AEC3B0] text-[#0F2A1D] px-4 py-3 text-sm font-semibold shadow-sm flex items-center justify-between">
-                <span>{{ session('success') }}</span>
-                <button onclick="this.parentElement.remove()" class="text-[#375534] hover:text-black font-bold">&times;</button>
-            </div>
-        @endif
+        @if(session('success') || session('info') || session('error'))
+            <div id="jage-flash-toast-stack"
+                 class="no-print fixed top-4 right-4 z-[92] w-[calc(100vw-2rem)] max-w-md space-y-2.5 pointer-events-none"
+                 role="status"
+                 aria-live="polite">
+                @if(session('success'))
+                    <div data-jage-toast data-toast-ms="4000"
+                         class="pointer-events-auto relative overflow-hidden rounded-2xl bg-white border border-emerald-200/90 shadow-xl shadow-slate-900/10 px-4 py-3.5 flex items-start gap-3 transition-all duration-300">
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-extrabold text-[#162A45]">Berhasil</p>
+                            <p class="text-xs text-[#475569] font-medium leading-snug mt-0.5">{{ session('success') }}</p>
+                        </div>
+                        <button type="button" onclick="dismissJageToast(this.closest('[data-jage-toast]'))" aria-label="Tutup notifikasi"
+                                class="w-6 h-6 rounded-lg text-slate-400 hover:text-[#162A45] hover:bg-slate-100 flex items-center justify-center text-base font-bold transition shrink-0 cursor-pointer">&times;</button>
+                        <span data-toast-bar class="absolute bottom-0 left-0 h-0.5 w-full bg-emerald-500 origin-left"></span>
+                    </div>
+                @endif
 
-        @if(session('info'))
-            <div class="rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 px-4 py-3 text-sm font-semibold shadow-sm flex items-center justify-between">
-                <span>{{ session('info') }}</span>
-                <button onclick="this.parentElement.remove()" class="text-sky-700 hover:text-sky-950 font-bold">&times;</button>
-            </div>
-        @endif
+                @if(session('info'))
+                    <div data-jage-toast data-toast-ms="4500"
+                         class="pointer-events-auto relative overflow-hidden rounded-2xl bg-white border border-sky-200/90 shadow-xl shadow-slate-900/10 px-4 py-3.5 flex items-start gap-3 transition-all duration-300">
+                        <div class="w-8 h-8 rounded-xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-extrabold text-[#162A45]">Informasi</p>
+                            <p class="text-xs text-[#475569] font-medium leading-snug mt-0.5">{{ session('info') }}</p>
+                        </div>
+                        <button type="button" onclick="dismissJageToast(this.closest('[data-jage-toast]'))" aria-label="Tutup notifikasi"
+                                class="w-6 h-6 rounded-lg text-slate-400 hover:text-[#162A45] hover:bg-slate-100 flex items-center justify-center text-base font-bold transition shrink-0 cursor-pointer">&times;</button>
+                        <span data-toast-bar class="absolute bottom-0 left-0 h-0.5 w-full bg-sky-500 origin-left"></span>
+                    </div>
+                @endif
 
-        @if(session('error'))
-            <div class="rounded-2xl bg-red-50 border border-red-200 text-red-800 px-4 py-3 text-sm font-semibold shadow-sm flex items-center justify-between">
-                <span>{{ session('error') }}</span>
-                <button onclick="this.parentElement.remove()" class="text-red-600 hover:text-red-900 font-bold">&times;</button>
+                @if(session('error'))
+                    <div data-jage-toast data-toast-ms="6000"
+                         class="pointer-events-auto relative overflow-hidden rounded-2xl bg-white border border-red-200/90 shadow-xl shadow-slate-900/10 px-4 py-3.5 flex items-start gap-3 transition-all duration-300">
+                        <div class="w-8 h-8 rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-extrabold text-red-700">Perhatian</p>
+                            <p class="text-xs text-[#475569] font-medium leading-snug mt-0.5">{{ session('error') }}</p>
+                        </div>
+                        <button type="button" onclick="dismissJageToast(this.closest('[data-jage-toast]'))" aria-label="Tutup notifikasi"
+                                class="w-6 h-6 rounded-lg text-slate-400 hover:text-[#162A45] hover:bg-slate-100 flex items-center justify-center text-base font-bold transition shrink-0 cursor-pointer">&times;</button>
+                        <span data-toast-bar class="absolute bottom-0 left-0 h-0.5 w-full bg-red-500 origin-left"></span>
+                    </div>
+                @endif
             </div>
         @endif
 
@@ -1359,58 +1406,93 @@
         </div>
     </div>
 
-    <!-- MODAL GANTI FOTO PROFIL -->
+    <!-- MODAL GANTI FOTO PROFIL (COMPACT, ACCESSIBLE, MODERN GOVERNMENT STYLE) -->
     @auth
-    <div id="profile-modal" style="display: none;" class="native-sheet-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs transition-opacity duration-300" onclick="if (event.target === this) closeProfileModal()">
-        <div class="native-sheet-card bg-white border border-slate-200 rounded-3xl p-6 shadow-2xl max-w-sm w-full space-y-5 animate-in fade-in zoom-in-95">
-            <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-2 mb-1"></div>
+    <div id="profile-modal"
+         style="display: none;"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="pp-modal-title"
+         aria-describedby="pp-modal-desc"
+         class="native-sheet-backdrop fixed inset-0 z-[80] flex items-center justify-center p-4 bg-[#0F172A]/50"
+         onclick="if (event.target === this) closeProfileModal()">
+        <div class="native-sheet-card bg-white border border-[#E2E8F0] rounded-xl shadow-lg max-w-[420px] w-full overflow-hidden">
             <!-- Header Modal -->
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center font-bold">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                    </div>
-                    <h3 class="text-base font-extrabold text-[#162A45]">Ganti Foto Profil</h3>
+            <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 id="pp-modal-title" class="text-base font-bold text-[#162A45] leading-snug">Foto Profil</h3>
+                    <p id="pp-modal-desc" class="text-xs text-[#64748B] mt-0.5">Pilih foto untuk ditampilkan pada profil akun Anda.</p>
                 </div>
-                <button type="button" onclick="closeProfileModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-lg font-bold transition-colors cursor-pointer">
-                    &times;
+                <button type="button"
+                        id="pp-modal-close-btn"
+                        onclick="closeProfileModal()"
+                        aria-label="Tutup modal foto profil"
+                        class="w-8 h-8 rounded-md text-[#64748B] hover:bg-[#F5F7FA] hover:text-[#162A45] flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#162A45]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
                 </button>
             </div>
 
-            <!-- Preview Avatar & Upload Foto -->
-            <div class="flex flex-col items-center gap-3.5 py-4 bg-slate-50/80 rounded-2xl px-4 border border-slate-100">
-                <div id="modal-preview-avatar"
-                     class="w-24 h-24 rounded-3xl {{ auth()->user()->isAdminBpbd() ? 'bg-[#162A45] text-white' : (auth()->user()->isOperatorDesa() ? 'bg-[#1D3557] text-white' : 'bg-[#F26513] text-white') }} flex items-center justify-center text-2xl font-black shadow-md overflow-hidden relative border-2 border-white ring-2 ring-slate-200 transition-all duration-300">
-                    <img id="modal-preview-img" class="w-full h-full object-cover hidden" src="" alt="Preview Foto Profil">
-                    <span id="modal-preview-initial">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
-                </div>
+            <!-- Body: Preview Avatar Bulat & Area Pemilihan Minimalis -->
+            <div class="p-5 space-y-4">
+                <div class="flex flex-col items-center gap-4">
+                    <div id="modal-preview-avatar"
+                         class="w-24 h-24 rounded-full bg-[#162A45] text-white border border-[#E2E8F0] flex items-center justify-center text-2xl font-bold overflow-hidden relative select-none">
+                        <img id="modal-preview-img"
+                             class="w-full h-full object-cover object-top bg-[#F5F7FA] hidden"
+                             src=""
+                             alt="Pratinjau foto profil"
+                             onerror="this.classList.add('hidden'); document.getElementById('modal-preview-initial')?.classList.remove('hidden');">
+                        <span id="modal-preview-initial" class="leading-none">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
+                    </div>
 
-                <div class="flex flex-wrap items-center justify-center gap-2">
-                    <label class="px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold shadow-xs cursor-pointer transition-all flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                        <span>Pilih Foto</span>
-                        <input type="file" id="pp-file-input" accept="image/*" class="hidden" onchange="handlePpFileSelect(event)">
-                    </label>
+                    <div class="w-full rounded-lg border border-dashed border-[#CBD5E1] bg-[#F5F7FA] px-4 py-3.5 text-center space-y-2">
+                        <div class="flex items-center justify-center">
+                            <label for="pp-file-input"
+                                   tabindex="0"
+                                   onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('pp-file-input')?.click();}"
+                                   class="h-9 px-4 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#162A45] text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#162A45]">
+                                <svg class="w-4 h-4 text-[#475569]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                                </svg>
+                                <span id="pp-choose-label">Pilih Foto</span>
+                            </label>
+                            <input type="file" id="pp-file-input" accept="image/jpeg,image/png,image/webp,image/*" class="sr-only" onchange="handlePpFileSelect(event)">
+                        </div>
+                        <p class="text-xs text-[#475569] leading-relaxed">
+                            Format JPG, PNG, atau WEBP. Disimpan pada browser perangkat ini; jika kosong, avatar inisial tampil otomatis.
+                        </p>
+                    </div>
 
-                    <button type="button" id="btn-remove-pp" onclick="removePpPhoto()" class="hidden px-3.5 py-2 rounded-xl border border-red-200 bg-white text-red-600 hover:bg-red-50 text-xs font-semibold transition-all cursor-pointer">
+                    <button type="button"
+                            id="btn-remove-pp"
+                            onclick="removePpPhoto()"
+                            class="hidden text-xs font-semibold text-[#DC2626] hover:text-[#B91C1C] hover:underline px-2 py-1 rounded-md transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#DC2626]">
                         Hapus Foto
                     </button>
                 </div>
-                <p class="text-[11px] text-slate-500 text-center leading-relaxed">
-                    Format JPG, PNG, atau WEBP. Jika foto dihapus atau kosong, avatar bawaan tampil otomatis.
-                </p>
+
+                <!-- Inline Feedback (Loading / Error) -->
+                <div id="pp-modal-feedback"
+                     role="alert"
+                     aria-live="polite"
+                     class="hidden rounded-lg border px-3 py-2 text-xs font-medium leading-snug"></div>
             </div>
 
-            <!-- Tombol Aksi Simpan & Batal -->
-            <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
-                <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+            <!-- Footer Modal -->
+            <div class="px-5 py-3.5 border-t border-[#E2E8F0] bg-[#F5F7FA] flex items-center justify-end gap-2">
+                <button type="button"
+                        id="btn-cancel-pp"
+                        onclick="closeProfileModal()"
+                        class="h-9 px-4 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#162A45] text-xs font-semibold transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#162A45]">
                     Batal
                 </button>
-                <button type="button" onclick="saveProfileSettings()" class="px-4 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold shadow-sm transition-all cursor-pointer">
+                <button type="button"
+                        id="btn-save-pp"
+                        onclick="saveProfileSettings()"
+                        disabled
+                        class="h-9 px-4 rounded-lg bg-[#162A45] hover:bg-[#1E3A5F] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#162A45]">
                     Simpan Foto
                 </button>
             </div>
@@ -1418,14 +1500,15 @@
     </div>
     @endauth
 
-    <!-- LIGHTBOX PREVIEW & UNDUH FOTO LAPORAN (REUSABLE SEMUA ROLE) -->
+    <!-- LIGHTBOX PREVIEW & UNDUH FOTO LAPORAN (REUSABLE SEMUA ROLE · MENDUKUNG GALERI 1-3 FOTO) -->
     <div id="jage-photo-lightbox"
          style="display: none;"
          onclick="if (event.target === this) closePhotoLightbox()"
-         class="fixed inset-0 z-[95] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs">
+         class="fixed inset-0 z-[95] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-xs">
         <div class="relative w-full max-w-4xl flex flex-col items-center gap-3">
             <div class="w-full flex items-center justify-between gap-3 text-white px-1">
-                <div class="min-w-0">
+                <div class="min-w-0 flex items-center gap-2">
+                    <span id="jage-lightbox-counter" class="hidden px-2 py-0.5 rounded-md bg-white/15 border border-white/20 text-[11px] font-mono font-bold shrink-0">1 / 1</span>
                     <p id="jage-lightbox-caption" class="text-xs sm:text-sm font-extrabold truncate">Foto Bukti Lapangan</p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
@@ -1453,9 +1536,28 @@
                     </button>
                 </div>
             </div>
-            <div class="w-full rounded-2xl overflow-hidden bg-slate-900/90 border border-white/15 shadow-2xl flex items-center justify-center p-2">
-                <img id="jage-lightbox-img" src="" alt="Pratinjau Foto Laporan" class="max-h-[78vh] max-w-full object-contain rounded-xl">
+            <div class="relative w-full rounded-2xl overflow-hidden bg-slate-900/90 border border-white/15 shadow-2xl flex items-center justify-center p-2">
+                <button type="button"
+                        id="jage-lightbox-prev"
+                        onclick="stepPhotoLightbox(-1)"
+                        aria-label="Foto sebelumnya"
+                        class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-slate-950/70 hover:bg-[#F26513] text-white border border-white/20 items-center justify-center transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <img id="jage-lightbox-img" src="" alt="Pratinjau Foto Laporan" class="max-h-[72vh] max-w-full object-contain rounded-xl">
+                <button type="button"
+                        id="jage-lightbox-next"
+                        onclick="stepPhotoLightbox(1)"
+                        aria-label="Foto berikutnya"
+                        class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-slate-950/70 hover:bg-[#F26513] text-white border border-white/20 items-center justify-center transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </button>
             </div>
+            <div id="jage-lightbox-thumbs" class="hidden flex items-center justify-center gap-2"></div>
         </div>
     </div>
 
@@ -1542,26 +1644,101 @@
             }
         });
 
+        let ppModalBusy = false;
+        let ppModalLastTrigger = null;
+
+        function setPpModalFeedback(type, message) {
+            const box = document.getElementById('pp-modal-feedback');
+            if (!box) return;
+            if (!message) {
+                box.textContent = '';
+                box.className = 'hidden rounded-lg border px-3 py-2 text-xs font-medium leading-snug';
+                return;
+            }
+            const tone = type === 'error'
+                ? 'border-red-200 bg-red-50 text-[#DC2626]'
+                : (type === 'info'
+                    ? 'border-[#CBD5E1] bg-[#F5F7FA] text-[#162A45]'
+                    : 'border-emerald-200 bg-emerald-50 text-[#047857]');
+            box.textContent = message;
+            box.className = 'rounded-lg border px-3 py-2 text-xs font-medium leading-snug ' + tone;
+        }
+
+        function syncPpModalButtons() {
+            const saveBtn = document.getElementById('btn-save-pp');
+            const chooseLabel = document.getElementById('pp-choose-label');
+            const hasChanges = (tempAvatarPhoto || '') !== (currentAvatarPhoto || '');
+            if (saveBtn) {
+                saveBtn.disabled = ppModalBusy || !hasChanges;
+                saveBtn.textContent = ppModalBusy ? 'Memproses...' : 'Simpan Foto';
+            }
+            if (chooseLabel) {
+                chooseLabel.textContent = (tempAvatarPhoto && tempAvatarPhoto.trim() !== '') ? 'Ganti Pilihan Foto' : 'Pilih Foto';
+            }
+        }
+
+        function showPpSavedFeedback(message) {
+            const pageBox = document.getElementById('pp-page-feedback');
+            const pageTxt = document.getElementById('pp-page-feedback-text');
+            if (pageBox && pageTxt) {
+                pageTxt.textContent = message;
+                pageBox.classList.remove('hidden');
+                return;
+            }
+            let toast = document.getElementById('jage-pp-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'jage-pp-toast';
+                toast.setAttribute('role', 'status');
+                toast.setAttribute('aria-live', 'polite');
+                toast.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] px-4 py-2.5 rounded-lg bg-[#162A45] text-white text-xs font-semibold shadow-lg transition-opacity duration-200';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = message;
+            toast.style.opacity = '1';
+            clearTimeout(toast._hideTimer);
+            toast._hideTimer = setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 220);
+            }, 3000);
+        }
+
         function openProfileModal() {
+            ppModalLastTrigger = document.activeElement;
             // Tutup dropdown menu saat buka modal
             document.querySelectorAll('.profile-menu-dropdown').forEach(m => m.classList.add('hidden'));
             document.querySelectorAll('.profile-chevron-icon').forEach(c => c.style.transform = 'rotate(0deg)');
 
             const fileInput = document.getElementById('pp-file-input');
             if (fileInput) fileInput.value = '';
+            ppModalBusy = false;
             tempAvatarPhoto = currentAvatarPhoto;
+            setPpModalFeedback(null, '');
             refreshAllAvatars();
+            syncPpModalButtons();
 
             const modal = document.getElementById('profile-modal');
             if (modal) {
                 modal.style.display = 'flex';
+                document.body.classList.add('overflow-hidden');
+                document.getElementById('pp-modal-close-btn')?.focus();
             }
         }
 
         function closeProfileModal() {
             const modal = document.getElementById('profile-modal');
-            if (modal) {
-                modal.style.display = 'none';
+            if (!modal || modal.style.display === 'none') return;
+            const fileInput = document.getElementById('pp-file-input');
+            if (fileInput) fileInput.value = '';
+            ppModalBusy = false;
+            tempAvatarPhoto = currentAvatarPhoto;
+            setPpModalFeedback(null, '');
+            refreshAllAvatars();
+            syncPpModalButtons();
+            modal.style.display = 'none';
+            document.body.classList.remove('overflow-hidden');
+            if (ppModalLastTrigger && typeof ppModalLastTrigger.focus === 'function') {
+                ppModalLastTrigger.focus();
             }
         }
 
@@ -1570,16 +1747,25 @@
             if (!file) return;
 
             if (!file.type.startsWith('image/')) {
-                alert('Harap pilih file gambar (JPG, PNG, atau WEBP).');
+                setPpModalFeedback('error', 'Harap pilih file gambar berformat JPG, PNG, atau WEBP.');
+                e.target.value = '';
+                syncPpModalButtons();
                 return;
             }
+
+            ppModalBusy = true;
+            setPpModalFeedback('info', 'Memuat pratinjau foto...');
+            syncPpModalButtons();
 
             const reader = new FileReader();
             reader.onload = function(event) {
                 const rawDataUrl = event.target.result;
                 const applyPreview = (dataUrl) => {
+                    ppModalBusy = false;
                     tempAvatarPhoto = dataUrl;
+                    setPpModalFeedback(null, '');
                     refreshAllAvatars();
+                    syncPpModalButtons();
                 };
 
                 const img = new Image();
@@ -1600,38 +1786,59 @@
                     }
                 };
                 img.onerror = function() {
-                    applyPreview(rawDataUrl);
+                    ppModalBusy = false;
+                    setPpModalFeedback('error', 'Berkas gambar tidak dapat dibaca. Silakan pilih file foto lain.');
+                    syncPpModalButtons();
                 };
                 img.src = rawDataUrl;
+            };
+            reader.onerror = function() {
+                ppModalBusy = false;
+                setPpModalFeedback('error', 'Gagal membaca berkas gambar. Silakan coba lagi.');
+                syncPpModalButtons();
             };
             reader.readAsDataURL(file);
         }
 
         function removePpPhoto() {
+            if (ppModalBusy) return;
             tempAvatarPhoto = '';
             const fileInput = document.getElementById('pp-file-input');
             if (fileInput) fileInput.value = '';
+            setPpModalFeedback(null, '');
             refreshAllAvatars();
+            syncPpModalButtons();
         }
 
         function saveProfileSettings() {
             @auth
+            if (ppModalBusy) return;
+            const willRemove = !(tempAvatarPhoto && tempAvatarPhoto.trim() !== '');
             try {
-                if (tempAvatarPhoto && tempAvatarPhoto.trim() !== '') {
+                if (!willRemove) {
                     localStorage.setItem(userPpKey, tempAvatarPhoto);
                 } else {
                     localStorage.removeItem(userPpKey);
                 }
             } catch (err) {
-                alert('Gagal menyimpan foto ke browser (ukuran gambar terlalu besar). Silakan pilih gambar lain.');
+                setPpModalFeedback('error', 'Gagal menyimpan foto ke penyimpanan browser (kapasitas penuh). Silakan pilih gambar lain.');
                 return;
             }
             currentAvatarPhoto = tempAvatarPhoto;
             refreshAllAvatars();
             closeProfileModal();
-            alert('Foto profil berhasil diperbarui!');
+            showPpSavedFeedback(willRemove ? 'Foto profil berhasil dihapus. Avatar inisial aktif kembali.' : 'Foto profil berhasil diperbarui.');
             @endauth
         }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const ppModal = document.getElementById('profile-modal');
+                if (ppModal && ppModal.style.display !== 'none') {
+                    closeProfileModal();
+                }
+            }
+        });
 
         function toggleProfileDropdown(e, btn) {
             if (e) e.stopPropagation();
@@ -1725,18 +1932,191 @@
             }
         });
 
-        window.openPhotoLightbox = function(photoUrl, downloadUrl, caption) {
+        window.dismissJageToast = function(el) {
+            if (!el || el.dataset.dismissed === '1') return;
+            el.dataset.dismissed = '1';
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(-8px) scale(0.98)';
+            setTimeout(() => {
+                const parent = el.parentElement;
+                el.remove();
+                if (parent && parent.id === 'jage-flash-toast-stack' && parent.children.length === 0) {
+                    parent.remove();
+                }
+            }, 260);
+        };
+
+        window.bindJageToastTimer = function(el, durationMs) {
+            if (!el) return;
+            const ms = Number(durationMs || el.dataset.toastMs || 4000);
+            const bar = el.querySelector('[data-toast-bar]');
+            let remaining = ms;
+            let startedAt = Date.now();
+            let timer = null;
+
+            const startCountdown = () => {
+                startedAt = Date.now();
+                if (bar) {
+                    bar.style.transition = `transform ${remaining}ms linear`;
+                    requestAnimationFrame(() => { bar.style.transform = 'scaleX(0)'; });
+                }
+                timer = setTimeout(() => window.dismissJageToast(el), remaining);
+            };
+
+            el.addEventListener('mouseenter', () => {
+                if (timer) clearTimeout(timer);
+                const elapsed = Date.now() - startedAt;
+                remaining = Math.max(400, remaining - elapsed);
+                if (bar) {
+                    const ratio = Math.max(0, Math.min(1, remaining / ms));
+                    bar.style.transition = 'none';
+                    bar.style.transform = `scaleX(${ratio})`;
+                }
+            });
+
+            el.addEventListener('mouseleave', () => {
+                if (el.dataset.dismissed === '1') return;
+                startCountdown();
+            });
+
+            startCountdown();
+        };
+
+        window.showJageToast = function(type, title, message, durationMs) {
+            let stack = document.getElementById('jage-flash-toast-stack');
+            if (!stack) {
+                stack = document.createElement('div');
+                stack.id = 'jage-flash-toast-stack';
+                stack.className = 'no-print fixed top-4 right-4 z-[92] w-[calc(100vw-2rem)] max-w-md space-y-2.5 pointer-events-none';
+                stack.setAttribute('role', 'status');
+                stack.setAttribute('aria-live', 'polite');
+                document.body.appendChild(stack);
+            }
+            const styles = {
+                success: { border: 'border-emerald-200/90', iconBox: 'bg-emerald-50 border-emerald-200 text-emerald-600', titleCls: 'text-[#162A45]', bar: 'bg-emerald-500', svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>' },
+                info: { border: 'border-sky-200/90', iconBox: 'bg-sky-50 border-sky-200 text-sky-600', titleCls: 'text-[#162A45]', bar: 'bg-sky-500', svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>' },
+                warning: { border: 'border-amber-200/90', iconBox: 'bg-amber-50 border-amber-200 text-amber-600', titleCls: 'text-[#162A45]', bar: 'bg-amber-500', svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/>' },
+                error: { border: 'border-red-200/90', iconBox: 'bg-red-50 border-red-200 text-red-600', titleCls: 'text-red-700', bar: 'bg-red-500', svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/>' },
+            };
+            const st = styles[type] || styles.info;
+            const ms = Number(durationMs || (type === 'error' ? 6000 : 4000));
+            const toast = document.createElement('div');
+            toast.setAttribute('data-jage-toast', '');
+            toast.dataset.toastMs = String(ms);
+            toast.className = `pointer-events-auto relative overflow-hidden rounded-2xl bg-white border ${st.border} shadow-xl shadow-slate-900/10 px-4 py-3.5 flex items-start gap-3 transition-all duration-300 opacity-0 -translate-y-2`;
+            toast.innerHTML = `
+                <div class="w-8 h-8 rounded-xl border ${st.iconBox} flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">${st.svg}</svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p class="text-xs font-extrabold ${st.titleCls}"></p>
+                    <p class="text-xs text-[#475569] font-medium leading-snug mt-0.5"></p>
+                </div>
+                <button type="button" aria-label="Tutup notifikasi" class="w-6 h-6 rounded-lg text-slate-400 hover:text-[#162A45] hover:bg-slate-100 flex items-center justify-center text-base font-bold transition shrink-0 cursor-pointer">&times;</button>
+                <span data-toast-bar class="absolute bottom-0 left-0 h-0.5 w-full ${st.bar} origin-left"></span>
+            `;
+            toast.querySelectorAll('p')[0].textContent = title || 'Informasi';
+            toast.querySelectorAll('p')[1].textContent = message || '';
+            toast.querySelector('button').onclick = () => window.dismissJageToast(toast);
+            stack.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', '-translate-y-2');
+            });
+            window.bindJageToastTimer(toast, ms);
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('[data-jage-toast]').forEach((el) => {
+                window.bindJageToastTimer(el, Number(el.dataset.toastMs || 4000));
+            });
+        });
+
+        let jageLightboxItems = [];
+        let jageLightboxIndex = 0;
+
+        function renderPhotoLightboxFrame() {
             const box = document.getElementById('jage-photo-lightbox');
             const img = document.getElementById('jage-lightbox-img');
             const dl = document.getElementById('jage-lightbox-download');
             const openBtn = document.getElementById('jage-lightbox-open');
             const cap = document.getElementById('jage-lightbox-caption');
-            if (!box || !img || !photoUrl) return;
-            img.src = photoUrl;
-            if (dl) dl.href = downloadUrl || (photoUrl + (photoUrl.includes('?') ? '&' : '?') + 'download=1');
-            if (openBtn) openBtn.href = photoUrl;
-            if (cap) cap.textContent = caption || 'Foto Bukti Lapangan';
+            const counter = document.getElementById('jage-lightbox-counter');
+            const prevBtn = document.getElementById('jage-lightbox-prev');
+            const nextBtn = document.getElementById('jage-lightbox-next');
+            const thumbsWrap = document.getElementById('jage-lightbox-thumbs');
+            const item = jageLightboxItems[jageLightboxIndex];
+            if (!box || !img || !item || !item.url) return;
+
+            img.src = item.url;
+            if (dl) dl.href = item.download_url || (item.url + (item.url.includes('?') ? '&' : '?') + 'download=1');
+            if (openBtn) openBtn.href = item.url;
+            if (cap) cap.textContent = item.caption || 'Foto Bukti Lapangan';
+
+            const multi = jageLightboxItems.length > 1;
+            if (counter) {
+                counter.textContent = `${jageLightboxIndex + 1} / ${jageLightboxItems.length}`;
+                counter.classList.toggle('hidden', !multi);
+            }
+            if (prevBtn) {
+                prevBtn.classList.toggle('hidden', !multi);
+                prevBtn.classList.toggle('flex', multi);
+            }
+            if (nextBtn) {
+                nextBtn.classList.toggle('hidden', !multi);
+                nextBtn.classList.toggle('flex', multi);
+            }
+            if (thumbsWrap) {
+                thumbsWrap.innerHTML = '';
+                thumbsWrap.classList.toggle('hidden', !multi);
+                if (multi) {
+                    jageLightboxItems.forEach((it, idx) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.onclick = () => {
+                            jageLightboxIndex = idx;
+                            renderPhotoLightboxFrame();
+                        };
+                        btn.className = 'w-14 h-11 rounded-lg overflow-hidden border-2 transition cursor-pointer ' + (idx === jageLightboxIndex ? 'border-[#F26513] ring-2 ring-[#F26513]/40 opacity-100' : 'border-white/25 opacity-65 hover:opacity-100');
+                        const tImg = document.createElement('img');
+                        tImg.src = it.url;
+                        tImg.alt = `Foto ${idx + 1}`;
+                        tImg.className = 'w-full h-full object-cover';
+                        btn.appendChild(tImg);
+                        thumbsWrap.appendChild(btn);
+                    });
+                }
+            }
             box.style.display = 'flex';
+        }
+
+        window.stepPhotoLightbox = function(delta) {
+            if (jageLightboxItems.length <= 1) return;
+            jageLightboxIndex = (jageLightboxIndex + delta + jageLightboxItems.length) % jageLightboxItems.length;
+            renderPhotoLightboxFrame();
+        };
+
+        window.openPhotoLightbox = function(photoUrlOrItems, downloadUrlOrIndex, caption) {
+            if (Array.isArray(photoUrlOrItems)) {
+                const valid = photoUrlOrItems.filter(it => it && it.url);
+                if (!valid.length) return;
+                jageLightboxItems = valid.map((it, idx) => ({
+                    url: it.url,
+                    download_url: it.download_url || (it.url + (it.url.includes('?') ? '&' : '?') + 'download=1'),
+                    caption: it.caption || (caption ? (valid.length > 1 ? `${caption} (${idx + 1}/${valid.length})` : caption) : 'Foto Bukti Lapangan'),
+                }));
+                const startIdx = Number.isInteger(downloadUrlOrIndex) ? downloadUrlOrIndex : 0;
+                jageLightboxIndex = Math.max(0, Math.min(startIdx, jageLightboxItems.length - 1));
+                renderPhotoLightboxFrame();
+                return;
+            }
+            if (!photoUrlOrItems) return;
+            jageLightboxItems = [{
+                url: photoUrlOrItems,
+                download_url: downloadUrlOrIndex || (photoUrlOrItems + (photoUrlOrItems.includes('?') ? '&' : '?') + 'download=1'),
+                caption: caption || 'Foto Bukti Lapangan',
+            }];
+            jageLightboxIndex = 0;
+            renderPhotoLightboxFrame();
         };
 
         window.closePhotoLightbox = function() {
@@ -1744,10 +2124,25 @@
             const img = document.getElementById('jage-lightbox-img');
             if (box) box.style.display = 'none';
             if (img) img.src = '';
+            jageLightboxItems = [];
+            jageLightboxIndex = 0;
         };
 
-        // Tutup semua modal, dropdown, & laci asisten dengan tombol Escape (Windows Fluent UX)
+        // Tutup semua modal, dropdown, & laci asisten dengan tombol Escape + navigasi panah galeri Lightbox
         document.addEventListener('keydown', (e) => {
+            const lightbox = document.getElementById('jage-photo-lightbox');
+            if (lightbox && lightbox.style.display === 'flex') {
+                if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    stepPhotoLightbox(-1);
+                    return;
+                }
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    stepPhotoLightbox(1);
+                    return;
+                }
+            }
             if (e.key !== 'Escape') return;
             if (typeof closePhotoLightbox === 'function') closePhotoLightbox();
             tutupModalGuest();
@@ -1919,9 +2314,52 @@
             </script>
         @endif
 
+        <!-- POP-UP DROPDOWN NOTIFIKASI HEADER (SEMUA ROLE LOGIN) -->
+        <div id="jage-notif-popover"
+             class="hidden no-print fixed z-[88] w-[360px] max-w-[calc(100vw-1.5rem)] bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl shadow-slate-900/15 overflow-hidden"
+             role="dialog"
+             aria-label="Daftar Notifikasi">
+            <div class="px-4 py-3 bg-[#F8F9FB] border-b border-[#E5E9F0] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-extrabold text-[#162A45]">Notifikasi</span>
+                    <span id="jage-notif-pop-count" class="hidden px-2 py-0.5 rounded-full bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70 text-[10px] font-bold">0 baru</span>
+                </div>
+                <button type="button"
+                        id="jage-notif-mark-all-btn"
+                        onclick="markAllNotificationsFromPopover()"
+                        class="hidden text-[11px] font-bold text-[#162A45] hover:text-[#F26513] transition-colors cursor-pointer">
+                    Tandai semua dibaca
+                </button>
+            </div>
+
+            <div id="jage-notif-pop-list" class="max-h-[360px] overflow-y-auto divide-y divide-[#EEF2F6]">
+                <div class="px-4 py-8 text-center text-xs text-[#64748B]">Memuat notifikasi...</div>
+            </div>
+
+            <div class="px-4 py-2.5 bg-[#F8F9FB] border-t border-[#E5E9F0] flex items-center justify-between gap-2">
+                <a href="{{ route('notifications.index') }}"
+                   class="w-full text-center text-[11.5px] font-bold text-[#162A45] hover:text-[#F26513] transition-colors inline-flex items-center justify-center gap-1">
+                    <span>{{ (auth()->user()->isOperatorDesa() || auth()->user()->isAdminBpbd()) ? 'Kirim & Kelola Pusat Notifikasi' : 'Lihat Semua Riwayat Notifikasi' }}</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+
         <script>
         (function () {
             const SUMMARY_URL = "{{ route('notifications.summary') }}";
+            const READ_ALL_URL = "{{ route('notifications.read-all') }}";
+            let activeNotifTrigger = null;
+
+            function escNotif(s) {
+                return String(s ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
 
             function syncNotificationBadges(count) {
                 const txt = count > 99 ? '99+' : String(count);
@@ -1932,22 +2370,179 @@
                 document.querySelectorAll('[data-notif-link]').forEach((el) => {
                     el.title = count > 0 ? `Notifikasi (${count})` : 'Notifikasi';
                 });
+                const popCount = document.getElementById('jage-notif-pop-count');
+                const markAllBtn = document.getElementById('jage-notif-mark-all-btn');
+                if (popCount) {
+                    popCount.textContent = `${count} baru`;
+                    popCount.classList.toggle('hidden', count <= 0);
+                }
+                if (markAllBtn) {
+                    markAllBtn.classList.toggle('hidden', count <= 0);
+                }
             }
 
-            async function pollNotificationSummary() {
-                if (document.hidden) return;
+            function renderNotifPopoverItems(items) {
+                const listEl = document.getElementById('jage-notif-pop-list');
+                if (!listEl) return;
+                if (!Array.isArray(items) || items.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="px-5 py-8 text-center space-y-1.5">
+                            <div class="w-9 h-9 rounded-xl bg-[#F5F7FA] border border-[#E5E9F0] text-[#94A3B8] mx-auto flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                                </svg>
+                            </div>
+                            <p class="text-xs font-bold text-[#162A45]">Belum ada notifikasi</p>
+                            <p class="text-[11px] text-[#64748B]">Peringatan dini dan pembaruan laporan akan muncul di sini.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                listEl.innerHTML = items.map((item) => {
+                    const unreadBg = item.is_unread ? 'bg-[#FFF9F5] hover:bg-[#FFF3E8]/75' : 'bg-white hover:bg-[#F8F9FB]';
+                    const dot = item.is_unread
+                        ? '<span class="w-2 h-2 rounded-full bg-[#F26513] shrink-0 mt-1.5"></span>'
+                        : '<span class="w-2 h-2 rounded-full bg-slate-200 shrink-0 mt-1.5"></span>';
+                    const catClass = item.level === 'danger' || item.level === 'awas'
+                        ? 'bg-red-50 text-red-700 border-red-200'
+                        : (item.is_unread ? 'bg-[#FFF3E8] text-[#C2410C] border-[#FDBA74]/70' : 'bg-[#F5F7FA] text-[#5A6B82] border-[#E5E9F0]');
+                    return `
+                        <a href="${escNotif(item.open_url)}"
+                           class="block px-4 py-3 ${unreadBg} transition-colors group">
+                            <div class="flex items-start gap-2.5">
+                                ${dot}
+                                <div class="min-w-0 flex-1 space-y-1">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded border text-[9.5px] font-bold uppercase tracking-wide ${catClass}">${escNotif(item.category_label)}</span>
+                                        <span class="text-[10px] text-[#64748B] shrink-0">${escNotif(item.time_ago)}</span>
+                                    </div>
+                                    <p class="text-xs font-extrabold text-[#162A45] group-hover:text-[#F26513] leading-snug transition-colors">${escNotif(item.title)}</p>
+                                    ${item.message ? `<p class="text-[11px] text-[#475569] leading-snug line-clamp-2">${escNotif(item.message)}</p>` : ''}
+                                    <div class="flex items-center justify-between pt-0.5 text-[10px]">
+                                        <span class="text-[#94A3B8]">${escNotif(item.time_wib)}</span>
+                                        <span class="font-bold text-[#162A45] group-hover:text-[#F26513] inline-flex items-center gap-0.5 transition-colors">
+                                            <span>${escNotif(item.target_label)}</span>
+                                            <svg class="w-3 h-3 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    `;
+                }).join('');
+            }
+
+            async function loadNotificationSummary(renderList = false) {
                 try {
-                    const res = await fetch(SUMMARY_URL, { headers: { 'Accept': 'application/json' } });
+                    const res = await fetch(SUMMARY_URL, { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
                     if (!res.ok) return;
                     const data = await res.json();
                     if (typeof data.unread_count === 'number') {
                         syncNotificationBadges(data.unread_count);
                     }
-                } catch (_) {}
+                    if (renderList && Array.isArray(data.items)) {
+                        renderNotifPopoverItems(data.items);
+                    }
+                } catch (_) {
+                    if (renderList) {
+                        const listEl = document.getElementById('jage-notif-pop-list');
+                        if (listEl) listEl.innerHTML = '<div class="px-4 py-6 text-center text-xs text-red-600">Gagal memuat notifikasi.</div>';
+                    }
+                }
             }
 
+            function positionNotifPopover(triggerBtn) {
+                const pop = document.getElementById('jage-notif-popover');
+                if (!pop || !triggerBtn) return;
+                const rect = triggerBtn.getBoundingClientRect();
+                const popWidth = Math.min(360, window.innerWidth - 24);
+                let left = rect.right - popWidth;
+                if (left < 12) left = 12;
+                if (left + popWidth > window.innerWidth - 12) left = window.innerWidth - popWidth - 12;
+                const top = Math.min(rect.bottom + 8, window.innerHeight - 120);
+                pop.style.left = `${Math.round(left)}px`;
+                pop.style.top = `${Math.round(top)}px`;
+            }
+
+            window.closeNotifPopover = function() {
+                const pop = document.getElementById('jage-notif-popover');
+                if (pop) pop.classList.add('hidden');
+                if (activeNotifTrigger) {
+                    activeNotifTrigger.setAttribute('aria-expanded', 'false');
+                    activeNotifTrigger = null;
+                }
+            };
+
+            window.toggleNotifPopover = function(e, triggerBtn) {
+                if (e) e.stopPropagation();
+                const pop = document.getElementById('jage-notif-popover');
+                if (!pop) return;
+
+                // Tutup dropdown profil jika sedang terbuka
+                document.querySelectorAll('.profile-menu-dropdown').forEach(m => m.classList.add('hidden'));
+                document.querySelectorAll('.profile-chevron-icon').forEach(c => c.style.transform = 'rotate(0deg)');
+
+                const isOpen = !pop.classList.contains('hidden') && activeNotifTrigger === triggerBtn;
+                if (isOpen) {
+                    window.closeNotifPopover();
+                    return;
+                }
+
+                activeNotifTrigger = triggerBtn;
+                triggerBtn.setAttribute('aria-expanded', 'true');
+                positionNotifPopover(triggerBtn);
+                pop.classList.remove('hidden');
+                loadNotificationSummary(true);
+            };
+
+            window.markAllNotificationsFromPopover = async function() {
+                const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                try {
+                    const res = await fetch(READ_ALL_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrf,
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                    });
+                    if (res.ok) {
+                        syncNotificationBadges(0);
+                        await loadNotificationSummary(true);
+                        if (typeof window.showJageToast === 'function') {
+                            window.showJageToast('success', 'Notifikasi Dibaca', 'Semua notifikasi ditandai sudah dibaca.', 3200);
+                        }
+                    }
+                } catch (_) {}
+            };
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    window.closeNotifPopover();
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                const pop = document.getElementById('jage-notif-popover');
+                if (!pop || pop.classList.contains('hidden')) return;
+                if (!e.target.closest('#jage-notif-popover') && !e.target.closest('[data-notif-link]')) {
+                    window.closeNotifPopover();
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (activeNotifTrigger) positionNotifPopover(activeNotifTrigger);
+            });
+
             document.addEventListener('DOMContentLoaded', () => {
-                setInterval(pollNotificationSummary, 30000);
+                setInterval(() => {
+                    if (!document.hidden) {
+                        const pop = document.getElementById('jage-notif-popover');
+                        const isPopOpen = pop && !pop.classList.contains('hidden');
+                        loadNotificationSummary(isPopOpen);
+                    }
+                }, 30000);
             });
         })();
         </script>

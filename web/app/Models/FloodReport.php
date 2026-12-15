@@ -15,6 +15,9 @@ class FloodReport extends Model
     public const STATUS_DITOLAK = 'ditolak';
     public const STATUS_SELESAI = 'selesai';
 
+    public const MIN_PHOTOS = 1;
+    public const MAX_PHOTOS = 3;
+
     public const WATER_LEVEL_RANK = [
         'tidak_yakin' => 0,
         'mata_kaki' => 1,
@@ -137,6 +140,67 @@ class FloodReport extends Model
     public function waterLevelLabel(): string
     {
         return self::waterLevelLabels()[$this->water_level] ?? $this->water_level;
+    }
+
+    /**
+     * Daftar seluruh path foto bukti laporan (1 sampai 3 foto, backward-compatible dengan photo_path tunggal).
+     *
+     * @return list<string>
+     */
+    public function photoPaths(): array
+    {
+        $paths = [];
+        $extra = is_array($this->ai_extracted_json) ? ($this->ai_extracted_json['photo_paths'] ?? null) : null;
+        if (is_array($extra)) {
+            foreach ($extra as $item) {
+                if (is_string($item)) {
+                    $trimmed = trim($item);
+                    if ($trimmed !== '' && ! in_array($trimmed, $paths, true)) {
+                        $paths[] = $trimmed;
+                    }
+                }
+            }
+        }
+
+        if (is_string($this->photo_path)) {
+            $primary = trim($this->photo_path);
+            if ($primary !== '' && ! in_array($primary, $paths, true)) {
+                array_unshift($paths, $primary);
+            }
+        }
+
+        return array_slice($paths, 0, self::MAX_PHOTOS);
+    }
+
+    public function photoCount(): int
+    {
+        return count($this->photoPaths());
+    }
+
+    /**
+     * Metadata URL tampilan & unduh untuk setiap foto laporan.
+     *
+     * @return list<array{index:int,url:string,download_url:string,caption:string}>
+     */
+    public function photoItems(?string $baseCaption = null): array
+    {
+        $paths = $this->photoPaths();
+        $total = count($paths);
+        $label = $baseCaption ?: ('Foto Laporan ' . $this->report_code);
+
+        $items = [];
+        foreach ($paths as $index => $path) {
+            $params = $index === 0 ? [$this] : [$this, 'index' => $index];
+            $dlParams = $index === 0 ? [$this, 'download' => 1] : [$this, 'index' => $index, 'download' => 1];
+            $items[] = [
+                'index' => $index,
+                'url' => route('reports.photo', $params),
+                'download_url' => route('reports.photo', $dlParams),
+                'caption' => $total > 1 ? ($label . ' (' . ($index + 1) . '/' . $total . ')') : $label,
+            ];
+        }
+
+        return $items;
     }
 
     public static function flushPublicCaches(?int $villageId = null): void

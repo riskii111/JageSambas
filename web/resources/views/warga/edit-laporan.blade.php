@@ -89,19 +89,13 @@
             @endphp
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label for="dusun-edit-input" class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between">
-                        <span>Dusun</span>
-                        <span class="text-[10px] text-[#5A6B82] font-medium">Opsional</span>
-                    </label>
+                    <label for="dusun-edit-input" class="block text-xs font-bold text-[#162A45] mb-1.5">Dusun</label>
                     <input id="dusun-edit-input" type="text" name="dusun" maxlength="120" value="{{ old('dusun', $curDusun) }}"
                            placeholder="Contoh: Dusun Mekar Jaya"
                            class="w-full rounded-xl border border-[#5A6B82]/35 px-3 py-2 text-xs text-[#162A45] bg-[#F5F7FA]/60 focus:bg-white focus:border-[#162A45] focus:ring-2 focus:ring-[#F26513]/30 outline-none">
                 </div>
                 <div>
-                    <label for="rtrw-edit-input" class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between">
-                        <span>RT / RW</span>
-                        <span class="text-[10px] text-[#5A6B82] font-medium">Opsional</span>
-                    </label>
+                    <label for="rtrw-edit-input" class="block text-xs font-bold text-[#162A45] mb-1.5">RT / RW</label>
                     <input id="rtrw-edit-input" type="text" name="rt_rw" maxlength="40" value="{{ old('rt_rw', $curRtRw) }}"
                            placeholder="Contoh: RT 02 / RW 01"
                            class="w-full rounded-xl border border-[#5A6B82]/35 px-3 py-2 text-xs text-[#162A45] bg-[#F5F7FA]/60 focus:bg-white focus:border-[#162A45] focus:ring-2 focus:ring-[#F26513]/30 outline-none">
@@ -150,19 +144,47 @@
                 </div>
             </div>
 
+            @php
+                $existingPhotoPaths = $report->photoPaths();
+                $existingPhotoItems = $report->photoItems('Foto Laporan ' . $report->report_code);
+                $editInitialPhotos = [];
+                foreach ($existingPhotoPaths as $idx => $p) {
+                    $editInitialPhotos[] = [
+                        'path' => $p,
+                        'url' => $existingPhotoItems[$idx]['url'] ?? '',
+                    ];
+                }
+            @endphp
             <div>
-                <label class="block text-xs font-bold text-[#162A45] mb-1.5">Foto Kondisi Lapangan (Opsional — Unggah baru untuk mengganti)</label>
-                @if($report->photo_path)
-                    <div class="mb-2 flex items-center gap-3 p-2.5 rounded-xl bg-[#F5F7FA] border border-[#5A6B82]/25">
-                        <img src="{{ route('reports.photo', $report) }}" alt="Foto laporan saat ini" class="w-16 h-12 rounded-lg object-cover border border-[#5A6B82]/20">
-                        <div class="text-[11px] text-[#5A6B82]">
-                            <p class="font-bold text-[#162A45]">Foto saat ini tersimpan</p>
-                            <p>Biarkan kosong jika tidak ingin mengganti foto.</p>
-                        </div>
-                    </div>
-                @endif
-                <input type="file" name="photo" accept="image/*"
-                       class="w-full rounded-xl border border-[#5A6B82]/35 px-3 py-2 text-xs text-[#162A45] bg-[#F5F7FA]/50">
+                <label class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between gap-2">
+                    <span>Foto Kondisi Lapangan</span>
+                    <span class="flex items-center gap-2">
+                        <span class="text-[10px] text-[#5A6B82] font-medium">1–3 foto · Maks. 4MB/foto</span>
+                        <span class="text-[10px] text-red-600 font-bold">* Wajib</span>
+                    </span>
+                </label>
+
+                <input type="hidden" name="keep_photos_submitted" value="1">
+                <div id="edit-keep-photos-inputs"></div>
+                <input type="file"
+                       id="edit-photos-input"
+                       name="photos[]"
+                       accept="image/jpeg,image/png,image/webp,image/*"
+                       multiple
+                       onchange="handleEditPhotosSelect(event)"
+                       class="sr-only">
+
+                <div class="rounded-2xl border border-[#DCE3EC] bg-[#F8F9FB] p-3 space-y-2.5">
+                    <div id="edit-photos-grid" class="grid grid-cols-3 gap-2.5"></div>
+                    <p id="edit-photos-status" class="text-[10.5px] font-semibold text-[#5A6B82]"></p>
+                </div>
+                <p id="edit-photos-error" class="hidden mt-1.5 text-[11px] font-semibold text-red-600"></p>
+                @error('photos')
+                    <p class="mt-1.5 text-[11px] font-semibold text-red-600">{{ $message }}</p>
+                @enderror
+                @error('photos.*')
+                    <p class="mt-1.5 text-[11px] font-semibold text-red-600">{{ $message }}</p>
+                @enderror
             </div>
 
             <div>
@@ -172,7 +194,7 @@
             </div>
 
             <button type="submit"
-                    class="w-full py-3.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white font-extrabold text-sm shadow-md transition-all cursor-pointer">
+                    class="w-full py-3.5 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white font-extrabold text-sm shadow-md transition-all cursor-pointer">
                 Kirim Ulang Revisi Laporan
             </button>
         </div>
@@ -398,6 +420,162 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    renderEditPhotosGrid();
+
+    const editForm = document.querySelector('form[action*="laporan"]');
+    if (editForm) {
+        editForm.addEventListener('submit', (e) => {
+            if (editKeptPhotos.length + editNewPhotos.length < 1) {
+                e.preventDefault();
+                setEditPhotosError('Minimal 1 foto kondisi lapangan wajib tersimpan sebagai bukti kejadian.');
+                return;
+            }
+            syncEditPhotosInputs();
+        });
+    }
 });
+
+const EDIT_MAX_PHOTOS = 3;
+let editKeptPhotos = @json($editInitialPhotos);
+let editNewPhotos = []; // [{ file, dataUrl }]
+
+function setEditPhotosError(msg) {
+    const el = document.getElementById('edit-photos-error');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.classList.toggle('hidden', !msg);
+}
+
+function triggerEditPhotoPicker() {
+    const inp = document.getElementById('edit-photos-input');
+    if (!inp) return;
+    inp.value = '';
+    inp.click();
+}
+
+function syncEditPhotosInputs() {
+    const keepWrap = document.getElementById('edit-keep-photos-inputs');
+    if (keepWrap) {
+        keepWrap.innerHTML = '';
+        editKeptPhotos.forEach((item) => {
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = 'keep_photos[]';
+            hidden.value = item.path;
+            keepWrap.appendChild(hidden);
+        });
+    }
+    const fileInp = document.getElementById('edit-photos-input');
+    if (fileInp && typeof DataTransfer !== 'undefined') {
+        const dt = new DataTransfer();
+        editNewPhotos.forEach((item) => dt.items.add(item.file));
+        fileInp.files = dt.files;
+    }
+}
+
+function renderEditPhotosGrid() {
+    const grid = document.getElementById('edit-photos-grid');
+    const status = document.getElementById('edit-photos-status');
+    if (!grid) return;
+
+    syncEditPhotosInputs();
+    grid.innerHTML = '';
+    const total = editKeptPhotos.length + editNewPhotos.length;
+
+    editKeptPhotos.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'relative rounded-xl overflow-hidden border border-[#DCE3EC] bg-white shadow-2xs';
+        card.innerHTML = `
+            <div class="aspect-[4/3] w-full bg-slate-100 overflow-hidden">
+                <img src="${item.url}" alt="Foto tersimpan ${idx + 1}" class="w-full h-full object-cover">
+            </div>
+            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[9.5px] font-bold bg-[#162A45]/85 text-white">Tersimpan</span>
+            <button type="button"
+                    onclick="removeKeptEditPhoto(${idx})"
+                    title="Hapus foto ini"
+                    class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-950/70 hover:bg-red-600 text-white text-[11px] font-bold flex items-center justify-center transition cursor-pointer">
+                ✕
+            </button>
+        `;
+        grid.appendChild(card);
+    });
+
+    editNewPhotos.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'relative rounded-xl overflow-hidden border border-[#FDBA74] bg-white shadow-2xs';
+        card.innerHTML = `
+            <div class="aspect-[4/3] w-full bg-slate-100 overflow-hidden">
+                <img src="${item.dataUrl}" alt="Foto baru ${idx + 1}" class="w-full h-full object-cover">
+            </div>
+            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[9.5px] font-bold bg-[#F26513] text-white">Baru</span>
+            <button type="button"
+                    onclick="removeNewEditPhoto(${idx})"
+                    title="Hapus foto baru"
+                    class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-950/70 hover:bg-red-600 text-white text-[11px] font-bold flex items-center justify-center transition cursor-pointer">
+                ✕
+            </button>
+        `;
+        grid.appendChild(card);
+    });
+
+    if (total < EDIT_MAX_PHOTOS) {
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.onclick = triggerEditPhotoPicker;
+        addBtn.className = 'aspect-[4/3] w-full h-full min-h-[84px] rounded-xl border-2 border-dashed border-[#CBD5E1] hover:border-[#F26513] bg-white hover:bg-[#FFF7F2] text-[#5A6B82] hover:text-[#EA580C] flex flex-col items-center justify-center gap-1 transition cursor-pointer p-2';
+        addBtn.innerHTML = `
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span class="text-[10.5px] font-bold">Tambah Foto</span>
+            <span class="text-[9.5px] opacity-80">(${total}/${EDIT_MAX_PHOTOS})</span>
+        `;
+        grid.appendChild(addBtn);
+    }
+
+    if (status) {
+        status.textContent = total > 0
+            ? `✓ ${total} dari ${EDIT_MAX_PHOTOS} foto akan tersimpan pada laporan ini.`
+            : 'Belum ada foto terpilih. Unggah minimal 1 foto bukti lapangan.';
+    }
+}
+
+function handleEditPhotosSelect(e) {
+    const incoming = Array.from((e.target && e.target.files) || []).filter((f) => f && f.type && f.type.startsWith('image/'));
+    if (!incoming.length) return;
+    const remaining = EDIT_MAX_PHOTOS - (editKeptPhotos.length + editNewPhotos.length);
+    if (remaining <= 0) {
+        setEditPhotosError('Maksimal 3 foto per laporan sudah terpenuhi.');
+        return;
+    }
+    const batch = incoming.slice(0, remaining);
+    setEditPhotosError(incoming.length > remaining ? `Maksimal ${EDIT_MAX_PHOTOS} foto per laporan. Hanya ${remaining} foto tambahan yang dimasukkan.` : '');
+
+    let pending = batch.length;
+    batch.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            editNewPhotos.push({ file, dataUrl: ev.target.result });
+            if (--pending === 0) renderEditPhotosGrid();
+        };
+        reader.onerror = () => {
+            if (--pending === 0) renderEditPhotosGrid();
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function removeKeptEditPhoto(idx) {
+    editKeptPhotos.splice(idx, 1);
+    renderEditPhotosGrid();
+    setEditPhotosError(editKeptPhotos.length + editNewPhotos.length < 1 ? 'Minimal 1 foto kondisi lapangan wajib tersimpan.' : '');
+}
+
+function removeNewEditPhoto(idx) {
+    editNewPhotos.splice(idx, 1);
+    renderEditPhotosGrid();
+    setEditPhotosError(editKeptPhotos.length + editNewPhotos.length < 1 ? 'Minimal 1 foto kondisi lapangan wajib tersimpan.' : '');
+}
 </script>
 @endpush

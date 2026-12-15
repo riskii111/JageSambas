@@ -168,24 +168,40 @@
                                         </div>
                                     </div>
                                     <p class="text-[11px] text-slate-600 line-clamp-2 mt-1 leading-relaxed" title="{{ $r->description }}">{{ $r->description }}</p>
-                                    @if($r->photo_path)
-                                        <div class="mt-2 flex items-center gap-1.5">
-                                            <button type="button"
-                                                    onclick="openPhotoLightbox({{ json_encode(route('reports.photo', $r)) }}, {{ json_encode(route('reports.photo', [$r, 'download' => 1])) }}, {{ json_encode('Foto Laporan ' . $r->report_code . ' · Desa ' . ($r->village?->name ?? 'Sambas')) }})"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF3E8] hover:bg-[#F26513] text-[#EA580C] hover:text-white border border-[#FDBA74]/60 text-[10.5px] font-bold transition cursor-pointer">
-                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                                </svg>
-                                                <span>Lihat Foto</span>
-                                            </button>
-                                            <a href="{{ route('reports.photo', [$r, 'download' => 1]) }}"
-                                               download
-                                               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#DCE3EC] bg-white hover:bg-[#162A45] text-[#162A45] hover:text-white text-[10.5px] font-bold transition">
-                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
-                                                </svg>
-                                                <span>Unduh</span>
-                                            </a>
+                                    @php
+                                        $bpbdPhotoItems = $r->photoItems('Foto Laporan ' . $r->report_code . ' · Desa ' . ($r->village?->name ?? 'Sambas'));
+                                        $bpbdPhotoCount = count($bpbdPhotoItems);
+                                    @endphp
+                                    @if($bpbdPhotoCount > 0)
+                                        <div class="mt-2 flex flex-wrap items-center gap-2">
+                                            <div class="flex items-center gap-1.5">
+                                                @foreach($bpbdPhotoItems as $pIdx => $pItem)
+                                                    <button type="button"
+                                                            onclick="openPhotoLightbox({{ json_encode($bpbdPhotoItems) }}, {{ $pIdx }})"
+                                                            title="Lihat foto {{ $pIdx + 1 }} dari {{ $bpbdPhotoCount }}"
+                                                            class="relative w-11 h-9 rounded-lg overflow-hidden border border-[#DCE3EC] bg-slate-100 hover:ring-2 hover:ring-[#F26513] transition cursor-pointer shrink-0">
+                                                        <img src="{{ $pItem['url'] }}" alt="Foto {{ $r->report_code }} #{{ $pIdx + 1 }}" class="w-full h-full object-cover">
+                                                    </button>
+                                                @endforeach
+                                            </div>
+                                            <div class="flex items-center gap-1.5">
+                                                <button type="button"
+                                                        onclick="openPhotoLightbox({{ json_encode($bpbdPhotoItems) }}, 0)"
+                                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF3E8] hover:bg-[#F26513] text-[#EA580C] hover:text-white border border-[#FDBA74]/60 text-[10.5px] font-bold transition cursor-pointer">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                                    </svg>
+                                                    <span>{{ $bpbdPhotoCount > 1 ? "Galeri ({$bpbdPhotoCount})" : 'Lihat Foto' }}</span>
+                                                </button>
+                                                <a href="{{ $bpbdPhotoItems[0]['download_url'] }}"
+                                                   download
+                                                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#DCE3EC] bg-white hover:bg-[#162A45] text-[#162A45] hover:text-white text-[10.5px] font-bold transition">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+                                                    </svg>
+                                                    <span>Unduh</span>
+                                                </a>
+                                            </div>
                                         </div>
                                     @endif
                                 </td>

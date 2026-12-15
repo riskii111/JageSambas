@@ -29,6 +29,34 @@
     .coord-updated-flash {
         animation: coordFlash 0.65s ease-out;
     }
+    @keyframes laporLivePulse {
+        0% { transform: scale(0.95); opacity: 0.75; }
+        70% { transform: scale(2.1); opacity: 0; }
+        100% { transform: scale(2.1); opacity: 0; }
+    }
+    .lapor-live-marker {
+        position: relative;
+        width: 16px;
+        height: 16px;
+        pointer-events: none;
+    }
+    .lapor-live-marker::before {
+        content: '';
+        position: absolute;
+        inset: -3px;
+        border-radius: 9999px;
+        background: rgba(14, 165, 233, 0.35);
+        animation: laporLivePulse 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    .lapor-live-marker::after {
+        content: '';
+        position: absolute;
+        inset: 1px;
+        border-radius: 9999px;
+        background: #0284C7;
+        border: 2.5px solid #FFFFFF;
+        box-shadow: 0 2px 6px rgba(2, 132, 199, 0.45);
+    }
 </style>
 @endpush
 
@@ -54,14 +82,14 @@
         @include('components.profile-badge')
     </header>
 
-    <!-- 2. LAYOUT GRID 2 KOLOM SEJAJAR PENUH (Desktop lg:grid-cols-12, items-stretch tanpa celah bawah) -->
-    <form method="POST" action="{{ route('warga.lapor.store') }}" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+    <!-- 2. LAYOUT GRID 2 KOLOM SEJAJAR PENUH (Desktop lg:grid-cols-12, kolom kanan menyamai tinggi kiri lewat peta fleksibel) -->
+    <form method="POST" action="{{ route('warga.lapor.store') }}" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start lg:items-stretch">
         @csrf
 
         <!-- ========================================== -->
         <!-- KOLOM KIRI (lg:col-span-7): KARTU FORM UTAMA -->
         <!-- ========================================== -->
-        <div class="lg:col-span-7 bg-white border border-[#5A6B82]/25 rounded-3xl p-5 md:p-6 shadow-sm space-y-4">
+        <div class="lg:col-span-7 bg-white border border-[#E5E9F0] rounded-3xl p-5 md:p-6 shadow-2xs space-y-4">
             
             <!-- Desa Lokasi Kejadian (Pencarian Desa Khusus Kab. Sambas) -->
             <div>
@@ -81,13 +109,10 @@
                 ])
             </div>
 
-            <!-- Dusun & RT/RW (Opsional, Mempermudah Operator Desa Menemukan Lokasi) -->
+            <!-- Dusun & RT/RW -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label for="dusun-input" class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between">
-                        <span>Dusun</span>
-                        <span class="text-[10px] text-[#5A6B82] font-medium">Opsional</span>
-                    </label>
+                    <label for="dusun-input" class="block text-xs font-bold text-[#162A45] mb-1.5">Dusun</label>
                     <input id="dusun-input"
                            type="text"
                            name="dusun"
@@ -97,10 +122,7 @@
                            class="w-full rounded-xl border border-[#5A6B82]/35 px-3 py-2 text-xs text-[#162A45] bg-[#F5F7FA]/60 focus:bg-white hover:border-[#F26513] focus:border-[#162A45] focus:ring-2 focus:ring-[#F26513]/30 transition-all outline-none">
                 </div>
                 <div>
-                    <label for="rtrw-input" class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between">
-                        <span>RT / RW</span>
-                        <span class="text-[10px] text-[#5A6B82] font-medium">Opsional</span>
-                    </label>
+                    <label for="rtrw-input" class="block text-xs font-bold text-[#162A45] mb-1.5">RT / RW</label>
                     <input id="rtrw-input"
                            type="text"
                            name="rt_rw"
@@ -153,9 +175,12 @@
                         <svg class="w-3.5 h-3.5 text-[#FDBA74]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>
                         </svg>
-                        <span>Ambil Lokasi GPS Otomatis</span>
+                        <span>Gunakan Lokasi Live</span>
                     </button>
-                    <span class="text-[10px] text-[#5A6B82]">Auto-deteksi desa &amp; pin peta</span>
+                    <span id="lapor-live-gps-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#DCE3EC] text-[10px] font-bold text-[#5A6B82]">
+                        <span id="lapor-live-gps-dot" class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
+                        <span id="lapor-live-gps-text">Mendeteksi lokasi live...</span>
+                    </span>
                 </div>
                 <p id="gps-detect-status" class="hidden text-[11px] font-bold rounded-xl px-3 py-2 border"></p>
 
@@ -181,9 +206,9 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                     @foreach($waterLevels as $key => $label)
                         @php $info = $waterIcons[$key] ?? ['sub' => '']; @endphp
-                        <label class="relative flex items-center gap-2.5 p-2.5 rounded-xl border border-[#5A6B82]/30 bg-[#F5F7FA]/60 hover:bg-[#F26513]/10 cursor-pointer transition-all has-[:checked]:bg-[#F26513]/15 has-[:checked]:border-[#162A45] has-[:checked]:ring-2 has-[:checked]:ring-[#F26513]/40 group h-14">
+                        <label class="relative flex items-center gap-2.5 p-2.5 rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] hover:bg-[#FFF7F2] cursor-pointer transition-all has-[:checked]:bg-[#FFF3E8] has-[:checked]:border-[#F26513] has-[:checked]:ring-2 has-[:checked]:ring-[#F26513]/25 group h-14 {{ $key === 'tidak_yakin' ? 'col-span-2 sm:col-span-2' : '' }}">
                             <input type="radio" name="water_level" value="{{ $key }}" @checked(old('water_level', 'selutut') === $key) class="sr-only">
-                            <span class="w-7 h-7 rounded-lg bg-white border border-[#5A6B82]/25 text-[#162A45] flex items-center justify-center shrink-0">
+                            <span class="w-7 h-7 rounded-lg bg-white border border-[#E5E9F0] text-[#162A45] flex items-center justify-center shrink-0">
                                 <svg class="w-3.5 h-3.5 text-[#5A6B82]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/>
                                 </svg>
@@ -191,7 +216,7 @@
                             <div class="overflow-hidden">
                                 <span class="block text-[11px] font-extrabold text-[#162A45] truncate leading-tight">{{ $label }}</span>
                                 @if($info['sub'])
-                                    <span class="block text-[9px] font-semibold text-[#5A6B82] leading-tight mt-0.5">{{ $info['sub'] }}</span>
+                                    <span class="block text-[9.5px] font-semibold text-[#5A6B82] leading-tight mt-0.5">{{ $key === 'tidak_yakin' ? 'Estimasi diverifikasi petugas desa' : $info['sub'] }}</span>
                                 @endif
                             </div>
                         </label>
@@ -199,49 +224,62 @@
                 </div>
             </div>
 
-            <!-- Dropzone Foto Kondisi Lapangan (Kotak Garis Putus-putus) -->
+            <!-- Dropzone Multi-Foto Kondisi Lapangan (Wajib Min. 1, Maks. 3 Foto) -->
             <div>
-                <label class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between">
-                    <span>Foto Kondisi Lapangan (Opsional)</span>
-                    <span class="text-[10px] text-[#5A6B82]">Maks. 4MB (JPG, PNG, WEBP)</span>
+                <label for="photo-input" class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between gap-2">
+                    <span>Foto Kondisi Lapangan</span>
+                    <span class="flex items-center gap-2">
+                        <span class="text-[10px] text-[#5A6B82] font-medium">1–3 foto · Maks. 4MB/foto</span>
+                        <span class="text-[10px] text-red-600 font-bold">* Wajib</span>
+                    </span>
                 </label>
-                
-                <div id="dropzone-container" 
-                     class="border-2 border-dashed border-[#5A6B82]/40 rounded-2xl p-4 bg-[#F5F7FA]/60 hover:bg-[#F26513]/10 hover:border-[#F26513] transition-all text-center relative group min-h-[100px] flex flex-col items-center justify-center">
-                    
-                    <input type="file" 
-                           name="photo" 
-                           id="photo-input" 
-                           accept="image/*" 
+
+                <div id="dropzone-container"
+                     class="border-2 border-dashed border-[#5A6B82]/40 rounded-2xl p-3.5 bg-[#F5F7FA]/60 hover:border-[#F26513] transition-all relative group min-h-[108px] flex flex-col justify-center">
+
+                    <input type="file"
+                           name="photos[]"
+                           id="photo-input"
+                           accept="image/jpeg,image/png,image/webp,image/*"
+                           multiple
                            onchange="handlePhotoPreview(event)"
-                           class="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10">
+                           class="sr-only">
 
                     <!-- Prompt Awal Saat Belum Ada Foto -->
-                    <div id="photo-upload-prompt" class="space-y-1 pointer-events-none">
+                    <button type="button"
+                            id="photo-upload-prompt"
+                            onclick="triggerLaporPhotoPicker()"
+                            class="w-full py-2 flex flex-col items-center justify-center gap-1 text-center cursor-pointer">
                         <div class="w-8 h-8 rounded-xl bg-white border border-[#5A6B82]/25 text-[#162A45] mx-auto flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
                             <svg class="w-4 h-4 text-[#5A6B82]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                             </svg>
                         </div>
-                        <p class="text-xs font-bold text-[#162A45]">Klik atau seret foto kondisi banjir ke sini</p>
-                        <p class="text-[10px] text-[#5A6B82]">Foto mempermudah validasi cepat oleh Operator Desa</p>
-                    </div>
+                        <p class="text-xs font-bold text-[#162A45]">Klik atau seret 1–3 foto kondisi banjir ke sini</p>
+                        <p class="text-[10px] text-[#5A6B82]">Minimal 1 foto bukti wajib · Maksimal 3 foto (JPG, PNG, WEBP)</p>
+                    </button>
 
-                    <!-- Thumbnail Preview Saat File Dipilih -->
-                    <div id="photo-preview-container" class="hidden flex items-center gap-3 w-full bg-white p-2 rounded-xl border border-[#5A6B82]/30 relative z-20">
-                        <img id="photo-preview-img" src="" alt="Preview Foto" class="w-14 h-14 rounded-lg object-cover border border-[#5A6B82]/25 shrink-0">
-                        <div class="text-left overflow-hidden flex-1">
-                            <p id="photo-file-name" class="text-xs font-bold text-[#162A45] truncate">nama_foto.jpg</p>
-                            <p id="photo-file-status" class="text-[10px] text-emerald-700 font-semibold mt-0.5">✓ Foto siap diunggah</p>
+                    <!-- Grid Preview Multi-Foto (1-3 Slot Rapi) -->
+                    <div id="photo-preview-container" class="hidden space-y-2">
+                        <div id="photo-preview-grid" class="grid grid-cols-3 gap-2.5"></div>
+                        <div class="flex items-center justify-between text-[10.5px] pt-0.5">
+                            <span id="photo-count-status" class="font-semibold text-emerald-700">1 dari 3 foto terpilih</span>
+                            <button type="button"
+                                    onclick="clearAllSelectedPhotos()"
+                                    class="text-[#64748B] hover:text-red-600 font-semibold transition-colors cursor-pointer">
+                                Hapus semua
+                            </button>
                         </div>
-                        <button type="button" 
-                                onclick="removeSelectedPhoto(event)"
-                                class="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition-colors cursor-pointer"
-                                title="Hapus foto terpilih">
-                            ✕
-                        </button>
                     </div>
                 </div>
+
+                <p id="photo-client-error" class="hidden mt-1.5 text-[11px] font-semibold text-red-600"></p>
+                @error('photos')
+                    <p class="mt-1.5 text-[11px] font-semibold text-red-600">{{ $message }}</p>
+                @enderror
+                @error('photos.*')
+                    <p class="mt-1.5 text-[11px] font-semibold text-red-600">{{ $message }}</p>
+                @enderror
             </div>
 
             <!-- Cerita Kondisi di Lapangan -->
@@ -278,9 +316,9 @@
         <!-- ============================================== -->
         <!-- KOLOM KANAN (lg:col-span-5): PETA PRATINJAU + ALUR VERIFIKASI -->
         <!-- ============================================== -->
-        <div id="desktop-map-slot" class="lg:col-span-5 flex flex-col gap-4">
-            <!-- Kartu 1: Pratinjau Titik Koordinat (Tinggi Proporsional) -->
-            <div id="card-pratinjau-map" class="bg-white border border-[#5A6B82]/25 rounded-3xl p-4 sm:p-5 shadow-sm flex flex-col gap-3">
+        <div id="desktop-map-slot" class="lg:col-span-5 flex flex-col gap-3.5">
+            <!-- Kartu 1: Pratinjau Titik Koordinat (Tinggi Fleksibel Menyamai Kolom Form Kiri) -->
+            <div id="card-pratinjau-map" class="lg:flex-1 bg-white border border-[#E5E9F0] rounded-3xl p-4 shadow-2xs flex flex-col gap-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                         <div class="w-8 h-8 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shrink-0">
@@ -326,9 +364,9 @@
                     </button>
                 </div>
 
-                <!-- Kotak Peta (Tinggi Proporsional & Nyaman Digeser) -->
-                <div class="rounded-2xl overflow-hidden border border-[#5A6B82]/25 shadow-inner relative h-[260px] sm:h-[280px] lg:h-[300px]">
-                    <div id="mini-map" class="w-full h-full"></div>
+                <!-- Kotak Peta (Otomatis Mengisi Sisa Tinggi agar Kolom Kiri & Kanan Rata Bawah) -->
+                <div class="rounded-2xl overflow-hidden border border-[#E5E9F0] shadow-inner relative h-[220px] sm:h-[235px] lg:h-auto lg:flex-1 lg:min-h-[260px]">
+                    <div id="mini-map" class="w-full h-full lg:absolute lg:inset-0"></div>
                 </div>
 
                 <!-- Bar Koordinat Presisi di Bawah Peta (Bebas Halangan Peta) -->
@@ -343,15 +381,15 @@
                        href="https://www.google.com/maps/search/?api=1&query={{ old('latitude', $defaultLatStr) }},{{ old('longitude', $defaultLngStr) }}"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="w-full text-center px-2.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold transition-all shadow-xs hover:shadow-md">
-                        📍 Cek Lokasi &amp; 360° ↗
+                       class="w-full text-center px-2.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors">
+                        Cek Lokasi &amp; 360° ↗
                     </a>
                     <a id="lapor-gmaps-link"
                        href="https://www.google.com/maps/dir/?api=1&destination={{ old('latitude', $defaultLatStr) }},{{ old('longitude', $defaultLngStr) }}&travelmode=driving"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="w-full text-center px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-all shadow-xs hover:shadow-md">
-                        🗺️ Rute Google Maps ↗
+                       class="w-full text-center px-2.5 py-2 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-bold transition-colors">
+                        Rute Google Maps ↗
                     </a>
                 </div>
 
@@ -395,75 +433,40 @@
                 </p>
             </div>
 
-            <!-- Kartu 2: Alur Verifikasi & Panduan Singkat Foto (Menyeimbangkan Kolom Kanan) -->
-            <div class="bg-white border border-[#5A6B82]/25 rounded-3xl p-4 sm:p-5 shadow-sm flex-1 flex flex-col justify-between gap-3.5">
-                <div class="space-y-3">
-                    <div class="flex items-center gap-2.5 pb-2.5 border-b border-[#5A6B82]/15">
-                        <div class="w-8 h-8 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <h3 class="text-xs font-extrabold text-[#162A45]">Alur Verifikasi Laporan</h3>
-                            <p class="text-[10px] text-[#5A6B82]">3 Tahap Validasi sebelum tayang di peta publik</p>
-                        </div>
+            <!-- Kartu 2: Alur Verifikasi & Panduan Singkat Foto -->
+            <div class="bg-white border border-[#E5E9F0] rounded-3xl p-4 shadow-2xs space-y-2.5">
+                <div class="flex items-center gap-2.5 pb-2 border-b border-[#E5E9F0]">
+                    <div class="w-7 h-7 rounded-lg bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
+                        </svg>
                     </div>
-
-                    <!-- 3 Tahap Status Laporan -->
-                    <div class="space-y-2 text-xs">
-                        <div class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-[#F5F7FA]/70 border border-[#5A6B82]/20">
-                            <div class="w-5 h-5 rounded-full bg-[#162A45] text-white font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                                1
-                            </div>
-                            <div>
-                                <h4 class="text-[11.5px] font-extrabold text-[#162A45]">Laporan Dikirim</h4>
-                                <p class="text-[10.5px] text-slate-600 mt-0.5 leading-snug">
-                                    Tersimpan di sistem dengan status <strong>Menunggu</strong> verifikasi.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-[#F26513]/10 border border-[#F26513]/35">
-                            <div class="w-5 h-5 rounded-full bg-[#5A6B82] text-white font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                                2
-                            </div>
-                            <div>
-                                <h4 class="text-[11.5px] font-extrabold text-[#162A45]">Pemeriksaan Operator Desa</h4>
-                                <p class="text-[10.5px] text-[#5A6B82] mt-0.5 leading-snug">
-                                    Perangkat desa mengecek kebenaran data dan foto lapangan.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/70">
-                            <div class="w-5 h-5 rounded-full bg-emerald-600 text-white font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                                3
-                            </div>
-                            <div>
-                                <h4 class="text-[11.5px] font-extrabold text-emerald-900">Tayang di Peta Publik</h4>
-                                <p class="text-[10.5px] text-emerald-800 mt-0.5 leading-snug">
-                                    Titik banjir terverifikasi tampil di peta kewaspadaan &amp; diteruskan ke BPBD.
-                                </p>
-                            </div>
-                        </div>
+                    <div>
+                        <h3 class="text-xs font-extrabold text-[#162A45]">Alur Verifikasi Laporan</h3>
+                        <p class="text-[10px] text-[#5A6B82]">3 tahap validasi sebelum tayang di peta publik</p>
                     </div>
                 </div>
 
+                <!-- 3 Tahap Status Laporan (Ringkas & Rapi) -->
+                <ol class="divide-y divide-[#E5E9F0] text-xs">
+                    <li class="flex items-start gap-2.5 pb-2">
+                        <span class="w-5 h-5 rounded-full bg-[#162A45] text-white font-extrabold text-[10px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <p class="text-[11px] text-[#5A6B82] leading-snug"><strong class="text-[#162A45]">Laporan Dikirim:</strong> tersimpan dengan status <strong class="text-[#162A45]">Menunggu</strong> verifikasi.</p>
+                    </li>
+                    <li class="flex items-start gap-2.5 py-2">
+                        <span class="w-5 h-5 rounded-full bg-[#F26513] text-white font-extrabold text-[10px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <p class="text-[11px] text-[#5A6B82] leading-snug"><strong class="text-[#162A45]">Pemeriksaan Operator Desa:</strong> cek data, lokasi, dan foto lapangan.</p>
+                    </li>
+                    <li class="flex items-start gap-2.5 pt-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-600 text-white font-extrabold text-[10px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <p class="text-[11px] text-[#5A6B82] leading-snug"><strong class="text-[#162A45]">Tayang di Peta Publik:</strong> tampil di peta kewaspadaan &amp; diteruskan ke BPBD.</p>
+                    </li>
+                </ol>
+
                 <!-- Tips Foto Lapangan -->
-                <div class="p-3 rounded-2xl bg-[#162A45]/[0.04] border border-[#5A6B82]/20 space-y-1.5 text-[11px] text-[#162A45]">
-                    <h4 class="font-extrabold text-[#162A45] flex items-center gap-1.5 text-xs">
-                        <svg class="w-3.5 h-3.5 text-[#5A6B82]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                            <circle cx="12" cy="13" r="3"/>
-                        </svg>
-                        <span>Panduan Singkat Foto Lapangan</span>
-                    </h4>
-                    <ul class="space-y-1 text-[10.5px] text-[#5A6B82] leading-snug font-medium">
-                        <li>• Sertakan patokan tinggi air (pagar rumah, tiang listrik, atau ban kendaraan).</li>
-                        <li>• Hindari memotret melawan cahaya matahari atau tanpa senter di malam hari.</li>
-                        <li>• <strong class="text-[#162A45]">Utamakan keselamatan</strong>, jangan membahayakan diri di arus deras.</li>
-                    </ul>
+                <div class="pt-2.5 border-t border-[#E5E9F0] space-y-1 text-[10.5px] text-[#5A6B82]">
+                    <p class="font-extrabold text-[#162A45] text-[11px]">Panduan Singkat Foto Lapangan</p>
+                    <p class="leading-snug">Sertakan patokan tinggi air (pagar/tiang/ban), hindari cahaya berlawanan, dan <strong class="text-[#162A45]">utamakan keselamatan</strong> saat memotret.</p>
                 </div>
             </div>
         </div>
@@ -475,6 +478,12 @@
 <script>
 let miniMap = null;
 let reportMarker = null;
+let laporLiveMarker = null;
+let laporLiveWatchId = null;
+let laporManualLocationLocked = {{ (old('latitude') || old('longitude') || old('village_id')) ? 'true' : 'false' }};
+let laporHasFirstLiveFix = false;
+let lastLiveCoords = null;
+let gpsStatusHideTimer = null;
 let lastValidLat = 1.2195;
 let lastValidLng = 109.1705;
 let laporDetectSeq = 0;
@@ -534,7 +543,7 @@ function toggleLaporKerawanan() {
     if (!miniMap || !miniMap.getLayer('lapor-kerawanan-raster-layer')) return;
     laporKerawananVisible = !laporKerawananVisible;
     miniMap.setLayoutProperty('lapor-kerawanan-raster-layer', 'visibility', laporKerawananVisible ? 'visible' : 'none');
-    setLaporToggleVisual('btn-lapor-kerawanan', laporKerawananVisible, 'bg-[#375534]', 'border-[#375534]/30');
+    setLaporToggleVisual('btn-lapor-kerawanan', laporKerawananVisible, 'bg-[#162A45]', 'border-[#162A45]/30');
 }
 
 function toggleLaporVillages() {
@@ -683,16 +692,70 @@ function updateCoords(lat, lng, fly = false, opts = {}) {
     return true;
 }
 
+function setLiveGpsBadge(mode, text) {
+    const badge = document.getElementById('lapor-live-gps-badge');
+    const dot = document.getElementById('lapor-live-gps-dot');
+    const label = document.getElementById('lapor-live-gps-text');
+    if (!badge || !dot || !label) return;
+    label.textContent = text;
+    if (mode === 'live') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-800';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+    } else if (mode === 'manual') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFF3E8] border border-[#FDBA74]/70 text-[10px] font-bold text-[#C2410C]';
+        dot.className = 'w-2 h-2 rounded-full bg-[#F26513]';
+    } else if (mode === 'loading') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-[10px] font-bold text-sky-800';
+        dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-pulse';
+    } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#DCE3EC] text-[10px] font-bold text-[#5A6B82]';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+    }
+}
+
+function lockManualLocation(reasonLabel) {
+    laporManualLocationLocked = true;
+    setLiveGpsBadge('manual', reasonLabel || 'Lokasi Pilihan Manual');
+}
+
+function renderLiveUserDot(lat, lng) {
+    if (!miniMap || typeof maplibregl === 'undefined') return;
+    if (!laporLiveMarker) {
+        const el = document.createElement('div');
+        el.className = 'lapor-live-marker';
+        el.title = 'Posisi Anda Saat Ini (GPS Live)';
+        laporLiveMarker = new maplibregl.Marker({ element: el, anchor: 'center' })
+            .setLngLat([lng, lat])
+            .addTo(miniMap);
+    } else {
+        laporLiveMarker.setLngLat([lng, lat]);
+    }
+}
+
 function setGpsDetectStatus(msg, isOk) {
     const statusEl = document.getElementById('gps-detect-status');
     if (!statusEl) return;
+    if (gpsStatusHideTimer) {
+        clearTimeout(gpsStatusHideTimer);
+        gpsStatusHideTimer = null;
+    }
     statusEl.textContent = msg;
-    statusEl.className = 'text-[11px] font-bold rounded-xl px-3 py-2 border ' + (
+    statusEl.className = 'text-[11px] font-bold rounded-xl px-3 py-2 border transition-opacity duration-300 ' + (
         isOk
             ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
             : 'bg-amber-50 border-amber-200 text-amber-900'
     );
+    statusEl.style.opacity = '1';
     statusEl.classList.remove('hidden');
+
+    if (isOk) {
+        gpsStatusHideTimer = setTimeout(() => {
+            statusEl.style.opacity = '0';
+            setTimeout(() => {
+                if (statusEl.style.opacity === '0') statusEl.classList.add('hidden');
+            }, 300);
+        }, 4000);
+    }
 }
 
 async function detectAndSyncVillage(lat, lng, sourceLabel = 'titik koordinat') {
@@ -735,43 +798,131 @@ window.onLaporVillageSelected = function(v, hiddenEl) {
     const vLat = parseCoordValue(v.lat ?? hiddenEl?.dataset?.lat);
     const vLng = parseCoordValue(v.lng ?? hiddenEl?.dataset?.lng);
     if (!isNaN(vLat) && !isNaN(vLng)) {
+        lockManualLocation('Lokasi Pilihan Manual');
         updateCoords(vLat, vLng, true, { flash: true });
         highlightSelectedVillageOnMap(v.code_adm4 || hiddenEl?.dataset?.adm4 || '', v.name);
         setGpsDetectStatus(`✓ Titik awal dipusatkan ke Desa ${v.name}${v.district ? ', Kec. ' + v.district : ''}. Klik peta, geser pin merah, atau ubah angka koordinat secara manual bila perlu.`, true);
     }
 };
 
-// Ambil Lokasi GPS Otomatis
+function approxDistanceMeters(lat1, lng1, lat2, lng2) {
+    const dLat = (lat2 - lat1) * 111320;
+    const dLng = (lng2 - lng1) * 111320 * Math.cos(((lat1 + lat2) / 2) * Math.PI / 180);
+    return Math.hypot(dLat, dLng);
+}
+
+async function applyLivePosition(pos, forceSnap = false) {
+    const lat = pos.coords.latitude;
+    const lng = pos.coords.longitude;
+    const acc = Math.round(pos.coords.accuracy || 0);
+    const prevLive = lastLiveCoords;
+    lastLiveCoords = { lat, lng, accuracy: acc };
+
+    const insideSambas = await SambasMapGuard.isPointInSambasAsync(lng, lat);
+    if (!insideSambas) {
+        if (forceSnap) {
+            if (typeof window.showJageToast === 'function') {
+                window.showJageToast('warning', 'Di Luar Wilayah Sambas', 'Lokasi perangkat Anda saat ini di luar Kabupaten Sambas. Silakan pilih titik kejadian manual pada peta.', 5000);
+            }
+            setGpsDetectStatus('Lokasi perangkat di luar Kabupaten Sambas. Pilih titik kejadian manual di peta.', false);
+        }
+        if (!laporManualLocationLocked) {
+            setLiveGpsBadge('idle', 'GPS di luar Sambas · Pilih Manual');
+        }
+        return;
+    }
+
+    renderLiveUserDot(lat, lng);
+
+    if (forceSnap || !laporManualLocationLocked) {
+        const movedEnough = !prevLive || approxDistanceMeters(prevLive.lat, prevLive.lng, lat, lng) >= 20;
+        const shouldSync = forceSnap || !laporHasFirstLiveFix || movedEnough;
+        const shouldFly = forceSnap || !laporHasFirstLiveFix;
+        laporHasFirstLiveFix = true;
+
+        setLiveGpsBadge('live', acc > 0 && acc <= 500 ? `Lokasi Live Aktif (±${acc}m)` : 'Lokasi Live Aktif');
+
+        if (shouldSync && updateCoords(lat, lng, shouldFly, { flash: forceSnap, silentOutside: true })) {
+            await detectAndSyncVillage(lat, lng, 'GPS live');
+            if (forceSnap && typeof window.showJageToast === 'function') {
+                window.showJageToast('success', 'Lokasi Live Aktif', 'Pin laporan disinkronkan ke posisi Anda saat ini. Anda tetap bebas menggeser pin jika lokasi banjir berbeda.', 3800);
+            }
+        }
+    }
+}
+
+function startLaporLiveLocation() {
+    if (!window.isSecureContext && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+        setLiveGpsBadge('idle', 'Mode Pilih Manual (Butuh HTTPS)');
+        return;
+    }
+    if (!navigator.geolocation) {
+        setLiveGpsBadge('idle', 'Mode Pilih Manual');
+        return;
+    }
+
+    if (laporManualLocationLocked) {
+        setLiveGpsBadge('manual', 'Lokasi Pilihan Manual');
+    } else {
+        setLiveGpsBadge('loading', 'Mendeteksi lokasi live...');
+    }
+
+    if (laporLiveWatchId !== null) {
+        navigator.geolocation.clearWatch(laporLiveWatchId);
+    }
+
+    laporLiveWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+            applyLivePosition(pos, false);
+        },
+        () => {
+            if (!laporManualLocationLocked) {
+                setLiveGpsBadge('idle', 'Mode Pilih Manual');
+            }
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 }
+    );
+}
+
+// Kembali / Sinkronkan ke Lokasi GPS Live Perangkat
 function ambilGps() {
     const btn = document.getElementById('btn-gps');
     if (!window.isSecureContext && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+        if (typeof window.showJageToast === 'function') {
+            window.showJageToast('warning', 'GPS Butuh HTTPS', 'Akses lokasi otomatis di HP membutuhkan HTTPS atau localhost. Anda dapat memilih titik manual di peta.', 4500);
+        }
         setGpsDetectStatus('GPS di HP butuh HTTPS (alamat HTTP IP LAN diblokir browser). Gunakan pin peta di bawah atau buka via HTTPS/localhost.', false);
         return;
     }
     if (!navigator.geolocation) {
+        if (typeof window.showJageToast === 'function') {
+            window.showJageToast('warning', 'GPS Tidak Didukung', 'Perangkat tidak mendukung geolokasi GPS otomatis. Silakan klik titik lokasi langsung di peta.', 4500);
+        }
         setGpsDetectStatus('Perangkat tidak mendukung geolokasi GPS otomatis.', false);
         return;
     }
 
+    laporManualLocationLocked = false;
+    setLiveGpsBadge('loading', 'Menyelaraskan lokasi live...');
     if (btn) btn.classList.add('animate-pulse');
 
     navigator.geolocation.getCurrentPosition(
         async pos => {
             if (btn) btn.classList.remove('animate-pulse');
-            const insideSambas = await SambasMapGuard.isPointInSambasAsync(pos.coords.longitude, pos.coords.latitude);
-            if (!insideSambas) {
-                SambasMapGuard.notifyOutsideSambas('Lokasi GPS Anda berada di luar wilayah Kabupaten Sambas. Silakan pilih titik di dalam peta Kabupaten Sambas.');
-                return;
-            }
-            if (updateCoords(pos.coords.latitude, pos.coords.longitude, true, { flash: true })) {
-                await detectAndSyncVillage(pos.coords.latitude, pos.coords.longitude, 'GPS perangkat');
+            await applyLivePosition(pos, true);
+            if (laporLiveWatchId === null) {
+                startLaporLiveLocation();
             }
         },
         err => {
             if (btn) btn.classList.remove('animate-pulse');
-            let msg = 'Gagal mendeteksi lokasi GPS. Pastikan izin lokasi aktif pada peramban HP Anda.';
+            let msg = 'Gagal mendeteksi lokasi GPS. Pastikan izin lokasi aktif pada peramban Anda.';
             if (err.code === err.PERMISSION_DENIED) {
-                msg = 'Izin lokasi ditolak peramban. Aktifkan izin GPS pada browser lalu coba lagi.';
+                msg = 'Izin lokasi ditolak browser. Aktifkan izin lokasi lalu klik lagi, atau pilih titik manual di peta.';
+            }
+            setLiveGpsBadge('idle', 'Mode Pilih Manual');
+            if (typeof window.showJageToast === 'function') {
+                window.showJageToast('warning', 'Lokasi Live Tidak Aktif', msg, 4800);
             }
             setGpsDetectStatus(msg, false);
         },
@@ -800,89 +951,203 @@ function placeMapCard() {
     }
 }
 
-// Preview & Kompresi Otomatis Upload Foto (agar tidak gagal batas upload_max_filesize PHP 2MB)
-function handlePhotoPreview(e) {
-    const input = e.target;
-    const file = input.files && input.files[0];
-    const previewContainer = document.getElementById('photo-preview-container');
-    const previewImg = document.getElementById('photo-preview-img');
-    const uploadPrompt = document.getElementById('photo-upload-prompt');
-    const fileNameSpan = document.getElementById('photo-file-name');
-    const statusSpan = document.getElementById('photo-file-status');
+// Multi-Foto (Wajib 1, Maks. 3) + Kompresi Otomatis per Foto
+const MAX_LAPOR_PHOTOS = 3;
+let laporSelectedPhotos = []; // [{ file, dataUrl, compressed }]
 
-    if (!file || !file.type.startsWith('image/')) return;
-
-    const formatKb = (bytes) => bytes >= 1024 * 1024
+function formatPhotoSize(bytes) {
+    return bytes >= 1024 * 1024
         ? (bytes / (1024 * 1024)).toFixed(2) + ' MB'
         : Math.max(1, Math.round(bytes / 1024)) + ' KB';
-
-    const showPreview = (dataUrl, finalFile, compressed) => {
-        if (previewImg) previewImg.src = dataUrl;
-        if (previewContainer) previewContainer.classList.remove('hidden');
-        if (uploadPrompt) uploadPrompt.classList.add('hidden');
-        if (fileNameSpan) fileNameSpan.textContent = finalFile.name;
-        if (statusSpan) {
-            statusSpan.textContent = compressed
-                ? `✓ Foto dikompres otomatis & siap diunggah (${formatKb(finalFile.size)})`
-                : `✓ Foto siap diunggah (${formatKb(finalFile.size)})`;
-        }
-    };
-
-    const reader = new FileReader();
-    reader.onload = function(event) {
-        const rawDataUrl = event.target.result;
-        if (file.size <= 1400 * 1024 || typeof DataTransfer === 'undefined') {
-            showPreview(rawDataUrl, file, false);
-            return;
-        }
-
-        const img = new Image();
-        img.onload = function() {
-            try {
-                const maxDim = 1600;
-                const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
-                const w = Math.max(1, Math.round(img.width * scale));
-                const h = Math.max(1, Math.round(img.height * scale));
-                const canvas = document.createElement('canvas');
-                canvas.width = w;
-                canvas.height = h;
-                const ctx = canvas.getContext('2d');
-                ctx.fillStyle = '#FFFFFF';
-                ctx.fillRect(0, 0, w, h);
-                ctx.drawImage(img, 0, 0, w, h);
-                canvas.toBlob((blob) => {
-                    if (!blob || blob.size >= file.size) {
-                        showPreview(rawDataUrl, file, false);
-                        return;
-                    }
-                    const baseName = file.name.replace(/\.[^.]+$/, '') || 'foto-banjir';
-                    const compressedFile = new File([blob], baseName + '.jpg', { type: 'image/jpeg', lastModified: Date.now() });
-                    const dt = new DataTransfer();
-                    dt.items.add(compressedFile);
-                    input.files = dt.files;
-                    showPreview(canvas.toDataURL('image/jpeg', 0.82), compressedFile, true);
-                }, 'image/jpeg', 0.82);
-            } catch (_) {
-                showPreview(rawDataUrl, file, false);
-            }
-        };
-        img.onerror = function() {
-            showPreview(rawDataUrl, file, false);
-        };
-        img.src = rawDataUrl;
-    };
-    reader.readAsDataURL(file);
 }
 
-function removeSelectedPhoto(e) {
-    e.stopPropagation();
-    e.preventDefault();
+function setLaporPhotoError(message) {
+    const errEl = document.getElementById('photo-client-error');
+    if (!errEl) return;
+    if (message) {
+        errEl.textContent = message;
+        errEl.classList.remove('hidden');
+    } else {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+    }
+}
+
+function triggerLaporPhotoPicker() {
     const input = document.getElementById('photo-input');
-    const previewContainer = document.getElementById('photo-preview-container');
-    const uploadPrompt = document.getElementById('photo-upload-prompt');
-    if (input) input.value = '';
-    if (previewContainer) previewContainer.classList.add('hidden');
-    if (uploadPrompt) uploadPrompt.classList.remove('hidden');
+    if (!input) return;
+    input.value = '';
+    input.click();
+}
+
+function syncLaporPhotoInput() {
+    const input = document.getElementById('photo-input');
+    if (!input || typeof DataTransfer === 'undefined') return;
+    const dt = new DataTransfer();
+    laporSelectedPhotos.forEach((item) => dt.items.add(item.file));
+    input.files = dt.files;
+}
+
+function renderLaporPhotoGrid() {
+    const prompt = document.getElementById('photo-upload-prompt');
+    const container = document.getElementById('photo-preview-container');
+    const grid = document.getElementById('photo-preview-grid');
+    const status = document.getElementById('photo-count-status');
+    const dropzone = document.getElementById('dropzone-container');
+    if (!grid || !container || !prompt) return;
+
+    if (laporSelectedPhotos.length === 0) {
+        container.classList.add('hidden');
+        prompt.classList.remove('hidden');
+        grid.innerHTML = '';
+        if (dropzone) dropzone.classList.remove('border-emerald-400/70');
+        return;
+    }
+
+    prompt.classList.add('hidden');
+    container.classList.remove('hidden');
+    if (dropzone) dropzone.classList.add('border-emerald-400/70');
+
+    grid.innerHTML = '';
+    laporSelectedPhotos.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'relative rounded-xl overflow-hidden border border-[#DCE3EC] bg-white shadow-2xs group/thumb';
+        card.innerHTML = `
+            <div class="aspect-[4/3] w-full bg-slate-100 overflow-hidden">
+                <img src="${item.dataUrl}" alt="Foto ${idx + 1}" class="w-full h-full object-cover">
+            </div>
+            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[9.5px] font-bold ${idx === 0 ? 'bg-[#162A45]/90 text-white' : 'bg-white/90 text-[#162A45] border border-[#DCE3EC]'}">
+                ${idx === 0 ? 'Utama' : 'Foto ' + (idx + 1)}
+            </span>
+            <button type="button"
+                    onclick="removeSelectedPhoto(${idx})"
+                    title="Hapus foto ${idx + 1}"
+                    class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-950/70 hover:bg-red-600 text-white text-[11px] font-bold flex items-center justify-center transition cursor-pointer">
+                ✕
+            </button>
+            <div class="px-2 py-1 text-[9.5px] text-[#5A6B82] font-medium truncate bg-white border-t border-[#EEF2F6]">
+                ${formatPhotoSize(item.file.size)}${item.compressed ? ' · Kompres' : ''}
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+
+    if (laporSelectedPhotos.length < MAX_LAPOR_PHOTOS) {
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.onclick = triggerLaporPhotoPicker;
+        addBtn.className = 'aspect-[4/3] w-full h-full min-h-[86px] rounded-xl border-2 border-dashed border-[#CBD5E1] hover:border-[#F26513] bg-white/80 hover:bg-[#FFF7F2] text-[#5A6B82] hover:text-[#EA580C] flex flex-col items-center justify-center gap-1 transition cursor-pointer p-2';
+        addBtn.innerHTML = `
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span class="text-[10.5px] font-bold">Tambah Foto</span>
+            <span class="text-[9.5px] opacity-80">(${laporSelectedPhotos.length}/${MAX_LAPOR_PHOTOS})</span>
+        `;
+        grid.appendChild(addBtn);
+    }
+
+    if (status) {
+        status.textContent = `✓ ${laporSelectedPhotos.length} dari ${MAX_LAPOR_PHOTOS} foto bukti siap diunggah`;
+    }
+}
+
+function processSingleLaporPhoto(file) {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const rawDataUrl = event.target.result;
+            if (file.size <= 1400 * 1024 || typeof DataTransfer === 'undefined') {
+                resolve({ file, dataUrl: rawDataUrl, compressed: false });
+                return;
+            }
+            const img = new Image();
+            img.onload = function() {
+                try {
+                    const maxDim = 1600;
+                    const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+                    const w = Math.max(1, Math.round(img.width * scale));
+                    const h = Math.max(1, Math.round(img.height * scale));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    canvas.toBlob((blob) => {
+                        if (!blob || blob.size >= file.size) {
+                            resolve({ file, dataUrl: rawDataUrl, compressed: false });
+                            return;
+                        }
+                        const baseName = file.name.replace(/\.[^.]+$/, '') || 'foto-banjir';
+                        const compressedFile = new File([blob], baseName + '.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+                        resolve({ file: compressedFile, dataUrl: canvas.toDataURL('image/jpeg', 0.82), compressed: true });
+                    }, 'image/jpeg', 0.82);
+                } catch (_) {
+                    resolve({ file, dataUrl: rawDataUrl, compressed: false });
+                }
+            };
+            img.onerror = () => resolve({ file, dataUrl: rawDataUrl, compressed: false });
+            img.src = rawDataUrl;
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+    });
+}
+
+async function addLaporPhotoFiles(fileList) {
+    const incoming = Array.from(fileList || []).filter((f) => f && f.type && f.type.startsWith('image/'));
+    if (!incoming.length) {
+        setLaporPhotoError('Pilih file gambar yang valid (JPG, PNG, atau WEBP).');
+        return;
+    }
+
+    const remaining = MAX_LAPOR_PHOTOS - laporSelectedPhotos.length;
+    if (remaining <= 0) {
+        setLaporPhotoError('Maksimal 3 foto bukti lapangan sudah terpenuhi.');
+        return;
+    }
+
+    const toProcess = incoming.slice(0, remaining);
+    if (incoming.length > remaining) {
+        setLaporPhotoError(`Maksimal ${MAX_LAPOR_PHOTOS} foto per laporan. Hanya ${remaining} foto tambahan yang dimasukkan.`);
+    } else {
+        setLaporPhotoError('');
+    }
+
+    for (const file of toProcess) {
+        const processed = await processSingleLaporPhoto(file);
+        if (processed) {
+            laporSelectedPhotos.push(processed);
+        }
+    }
+    syncLaporPhotoInput();
+    renderLaporPhotoGrid();
+}
+
+function handlePhotoPreview(e) {
+    const files = e.target && e.target.files ? e.target.files : [];
+    if (!files.length) return;
+    addLaporPhotoFiles(files);
+}
+
+function removeSelectedPhoto(index) {
+    laporSelectedPhotos.splice(index, 1);
+    syncLaporPhotoInput();
+    renderLaporPhotoGrid();
+    if (laporSelectedPhotos.length === 0) {
+        setLaporPhotoError('Minimal 1 foto kondisi lapangan wajib diunggah sebagai bukti.');
+    } else {
+        setLaporPhotoError('');
+    }
+}
+
+function clearAllSelectedPhotos() {
+    laporSelectedPhotos = [];
+    syncLaporPhotoInput();
+    renderLaporPhotoGrid();
+    setLaporPhotoError('Minimal 1 foto kondisi lapangan wajib diunggah sebagai bukti.');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -946,6 +1211,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         reportMarker.on('dragend', () => {
             lastMapPickAt = Date.now();
+            lockManualLocation('Lokasi Pilihan Manual');
             const lngLat = reportMarker.getLngLat();
             if (updateCoords(lngLat.lat, lngLat.lng, false, { flash: true })) {
                 detectAndSyncVillage(lngLat.lat, lngLat.lng, 'pin peta');
@@ -959,6 +1225,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             lastMapPickAt = Date.now();
+            lockManualLocation('Lokasi Pilihan Manual');
             const searchInput = document.getElementById('village-select_search');
             if (searchInput && document.activeElement === searchInput) {
                 searchInput.blur();
@@ -978,6 +1245,7 @@ document.addEventListener('DOMContentLoaded', () => {
         miniMap.on('load', async () => {
             miniMap.resize();
             window.registerJageFloodPinIcons(miniMap);
+            startLaporLiveLocation();
 
             if (Array.isArray(laporRasterBounds) && laporRasterBounds.length === 4) {
                 miniMap.addSource('lapor-kerawanan-raster', {
@@ -1145,6 +1413,7 @@ document.addEventListener('DOMContentLoaded', () => {
             flash: false,
         });
         if (ok) {
+            lockManualLocation('Lokasi Pilihan Manual');
             if (miniMap) {
                 miniMap.flyTo({ center: [lng, lat], zoom: Math.max(miniMap.getZoom(), 14), speed: 1.25 });
             }
@@ -1215,6 +1484,45 @@ document.addEventListener('DOMContentLoaded', () => {
             if (miniMap) miniMap.resize();
         }, 200);
     });
+    const miniMapBox = document.getElementById('mini-map')?.parentElement;
+    if (miniMapBox && typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => {
+            if (miniMap) miniMap.resize();
+        }).observe(miniMapBox);
+    }
+
+    const dropzone = document.getElementById('dropzone-container');
+    if (dropzone) {
+        ['dragenter', 'dragover'].forEach((evt) => {
+            dropzone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dropzone.classList.add('border-[#F26513]', 'bg-[#FFF7F2]');
+            });
+        });
+        ['dragleave', 'drop'].forEach((evt) => {
+            dropzone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('border-[#F26513]', 'bg-[#FFF7F2]');
+            });
+        });
+        dropzone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files : [];
+            if (files.length) addLaporPhotoFiles(files);
+        });
+    }
+
+    const laporForm = document.querySelector('form[action*="lapor"]');
+    if (laporForm) {
+        laporForm.addEventListener('submit', (e) => {
+            if (laporSelectedPhotos.length < 1) {
+                e.preventDefault();
+                setLaporPhotoError('Minimal 1 foto kondisi lapangan wajib diunggah sebagai bukti kejadian.');
+                dropzone?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            syncLaporPhotoInput();
+        });
+    }
 });
 </script>
 @endpush
