@@ -17,6 +17,8 @@ class BmkgWeatherService
     public const STAMET_SINGKAWANG_URL = 'https://stamet-singkawang.bmkg.go.id/#prakiraan-cuaca';
     public const STAMET_NOWCAST_API = 'https://stamet-singkawang.bmkg.go.id/api_nowcasting.php';
     public const HIMAWARI_KALBAR_IMG = 'https://inderaja.bmkg.go.id/IMAGE/HIMA/H08_EH_Kalbar.png';
+    public const HIMAWARI_INTERACTIVE_URL = 'https://satellite.bmkg.go.id/#7.2/1.40/109.32';
+    public const WINDY_SAMBAS_EMBED_URL = 'https://embed.windy.com/embed2.html?lat=-0.250&lon=110.900&detailLat=1.360&detailLon=109.300&zoom=7&level=surface&overlay=rain&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1';
 
     /**
      * Buat klien HTTP dengan verifikasi TLS penuh (mendukung XAMPP Windows yang belum mengatur curl.cainfo).
