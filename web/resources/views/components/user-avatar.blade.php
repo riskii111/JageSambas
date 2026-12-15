@@ -15,7 +15,7 @@
 <div @if($uid) data-avatar-user-id="{{ $uid }}" @endif
      class="{{ $sizeClass }} {{ $bgClass }} {{ $extraClass }} flex items-center justify-center font-extrabold overflow-hidden shrink-0 select-none">
     @if($uid)
-        <img class="user-avatar-img w-full h-full object-cover object-top bg-slate-100 hidden"
+        <img class="user-avatar-img w-full h-full object-cover object-center bg-slate-100 hidden"
              src=""
              alt="{{ $displayName }}"
              onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');">

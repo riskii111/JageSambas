@@ -1440,7 +1440,7 @@
                     <div id="modal-preview-avatar"
                          class="w-24 h-24 rounded-full bg-[#162A45] text-white border border-[#E2E8F0] flex items-center justify-center text-2xl font-bold overflow-hidden relative select-none">
                         <img id="modal-preview-img"
-                             class="w-full h-full object-cover object-top bg-[#F5F7FA] hidden"
+                             class="w-full h-full object-cover object-center bg-[#F5F7FA] hidden"
                              src=""
                              alt="Pratinjau foto profil"
                              onerror="this.classList.add('hidden'); document.getElementById('modal-preview-initial')?.classList.remove('hidden');">
@@ -1771,16 +1771,20 @@
                 const img = new Image();
                 img.onload = function() {
                     try {
-                        const maxDim = 256;
-                        const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
-                        const w = Math.max(1, Math.round(img.width * scale));
-                        const h = Math.max(1, Math.round(img.height * scale));
+                        const iw = img.naturalWidth || img.width || 1;
+                        const ih = img.naturalHeight || img.height || 1;
+                        const side = Math.min(iw, ih);
+                        const sx = Math.max(0, Math.round((iw - side) / 2));
+                        const sy = Math.max(0, Math.round((ih - side) / 2));
+                        const size = Math.min(256, side);
                         const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
+                        canvas.width = size;
+                        canvas.height = size;
                         const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
-                        applyPreview(canvas.toDataURL('image/jpeg', 0.85));
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, size, size);
+                        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+                        applyPreview(canvas.toDataURL('image/jpeg', 0.88));
                     } catch (_) {
                         applyPreview(rawDataUrl);
                     }

@@ -46,7 +46,7 @@
 
             <!-- Avatar Inisial / Foto Profil (PP) -->
             <div class="w-8 h-8 rounded-lg {{ $avatarCls }} flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0 header-avatar-badge">
-                <img class="w-full h-full object-cover object-top bg-slate-100 hidden header-avatar-img"
+                <img class="w-full h-full object-cover object-center bg-slate-100 hidden header-avatar-img"
                      src=""
                      alt="PP"
                      onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');">
@@ -75,7 +75,7 @@
             <!-- Info Ringkas Akun -->
             <div class="px-4 py-3 border-b {{ $dropdownHeaderCls }} rounded-t-xl flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl {{ $avatarCls }} flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0 header-avatar-badge">
-                    <img class="w-full h-full object-cover object-top bg-slate-100 hidden header-avatar-img"
+                    <img class="w-full h-full object-cover object-center bg-slate-100 hidden header-avatar-img"
                          src=""
                          alt="PP"
                          onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');">

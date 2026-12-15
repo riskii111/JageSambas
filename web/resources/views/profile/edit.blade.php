@@ -106,7 +106,7 @@
                         title="Ganti Foto Profil"
                         aria-label="Ganti Foto Profil"
                         class="w-16 h-16 rounded-full bg-[#F26513] text-white ring-2 ring-[#FDBA74]/85 flex items-center justify-center text-lg font-extrabold overflow-hidden relative group shrink-0 cursor-pointer header-avatar-badge focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                    <img class="w-full h-full object-cover object-top bg-[#F5F7FA] hidden header-avatar-img"
+                    <img class="w-full h-full object-cover object-center bg-[#F5F7FA] hidden header-avatar-img"
                          src=""
                          alt="Foto profil {{ $user->name }}"
                          onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');">
