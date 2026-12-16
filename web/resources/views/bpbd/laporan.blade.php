@@ -36,7 +36,7 @@
                     <p class="text-[11px] text-[#5A6B82] mt-0.5">Filter lintas kecamatan, pantau foto bukti, atau lakukan override status resmi BPBD</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2">
                 @if(request('q') || request('district_id') || request('village_id') || request('status') || request('period') || request('start_date') || request('end_date'))
                     <a href="{{ route('bpbd.laporan') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-xs font-bold text-[#162A45] transition-all">
                         <span>↺ Reset Filter</span>

@@ -36,6 +36,10 @@
 
 <div class="space-y-4 w-full">
 
+    @if(session('success'))
+        <script>try { localStorage.removeItem('jagesambas_lapor_draft_{{ auth()->id() }}'); } catch (_) {}</script>
+    @endif
+
     <!-- 1. TOP HEADER BAR -->
     <header class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0 flex-1">

@@ -554,8 +554,13 @@ class VillageOperatorController extends Controller
     public function exportCsv(Request $request): StreamedResponse
     {
         $village = $this->operatorVillage($request);
-        $startDate = $request->input('start_date');
-        $endDate = $request->input('end_date');
+        $periodRange = VillageFloodImpact::resolvePeriodRange(
+            $request->input('period'),
+            $request->input('start_date'),
+            $request->input('end_date')
+        );
+        $startDate = $periodRange['start_date'];
+        $endDate = $periodRange['end_date'];
         $status = $request->input('status');
 
         $query = FloodReport::with(['reporter', 'verifier'])

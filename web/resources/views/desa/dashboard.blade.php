@@ -854,12 +854,12 @@
                     </div>
                     @if($activeImpact)
                         <button type="submit" form="desa-resolve-impact-form"
-                                class="h-9 px-3.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white text-xs font-extrabold transition-colors cursor-pointer shrink-0">
+                                class="w-full sm:w-auto h-9 px-3.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white text-xs font-extrabold transition-colors cursor-pointer shrink-0">
                             Tandai Surut / Selesai
                         </button>
                     @endif
                     <button type="submit"
-                            class="h-9 px-4 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-extrabold transition-colors cursor-pointer shrink-0">
+                            class="w-full sm:w-auto h-9 px-4 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-extrabold transition-colors cursor-pointer shrink-0">
                         Simpan Kesiapsiagaan Desa
                     </button>
                 </div>

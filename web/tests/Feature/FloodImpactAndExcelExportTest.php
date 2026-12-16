@@ -468,6 +468,69 @@ class FloodImpactAndExcelExportTest extends TestCase
         $this->assertSame(0, $this->pemangkatKota->fresh()->affected_people_count);
     }
 
+    public function test_csv_exports_honor_period_preset_and_dockerfile_and_lapor_draft_are_ready(): void
+    {
+        $oldReport = FloodReport::create([
+            'report_code' => 'JSB-OLD-001',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.22,
+            'longitude' => 109.17,
+            'water_level' => 'selutut',
+            'description' => 'Laporan 20 hari lalu yang tidak boleh masuk CSV hari ini',
+            'status' => FloodReport::STATUS_TERVERIFIKASI,
+            'verified_by' => $this->operatorTebas->id,
+            'verified_at' => now()->subDays(20),
+        ]);
+        $oldReport->forceFill([
+            'created_at' => now('Asia/Jakarta')->subDays(20),
+            'updated_at' => now('Asia/Jakarta')->subDays(20),
+        ])->saveQuietly();
+
+        $todayReport = FloodReport::create([
+            'report_code' => 'JSB-TODAY-001',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.22,
+            'longitude' => 109.17,
+            'water_level' => 'sepinggang',
+            'description' => 'Laporan hari ini untuk uji filter period CSV',
+            'status' => FloodReport::STATUS_TERVERIFIKASI,
+            'verified_by' => $this->operatorTebas->id,
+            'verified_at' => now(),
+        ]);
+        $todayReport->forceFill([
+            'created_at' => now('Asia/Jakarta'),
+            'updated_at' => now('Asia/Jakarta'),
+        ])->saveQuietly();
+
+        $desaCsv = $this->actingAs($this->operatorTebas)
+            ->get(route('desa.rekap.csv', ['period' => 'today']));
+        $desaCsv->assertOk();
+        $desaCsvBody = $desaCsv->streamedContent();
+        $this->assertStringContainsString('JSB-TODAY-001', $desaCsvBody);
+        $this->assertStringNotContainsString('JSB-OLD-001', $desaCsvBody);
+
+        $bpbdCsv = $this->actingAs($this->adminBpbd)
+            ->get(route('bpbd.rekap.csv', ['period' => 'today']));
+        $bpbdCsv->assertOk();
+        $bpbdCsvBody = $bpbdCsv->streamedContent();
+        $this->assertStringContainsString('JSB-TODAY-001', $bpbdCsvBody);
+        $this->assertStringNotContainsString('JSB-OLD-001', $bpbdCsvBody);
+
+        // Pastikan Dockerfile menyertakan ekstensi zip untuk ZipArchive Excel (.xlsx)
+        $dockerfile = file_get_contents(base_path('Dockerfile'));
+        $this->assertIsString($dockerfile);
+        $this->assertMatchesRegularExpression('/docker-php-ext-install[^\n]*\bzip\b/', $dockerfile);
+
+        // Pastikan halaman lapor warga menyertakan auto-simpan draft offline
+        $this->actingAs($this->warga)
+            ->get(route('warga.lapor'))
+            ->assertOk()
+            ->assertSee('lapor-draft-banner', false)
+            ->assertSee('jagesambas_lapor_draft_', false);
+    }
+
     /**
      * @return array<string, string>
      */

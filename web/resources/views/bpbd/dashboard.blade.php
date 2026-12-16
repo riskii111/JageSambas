@@ -105,15 +105,15 @@
             </div>
             <div class="grid grid-cols-3 gap-2 text-center">
                 <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/80 py-2 px-1.5">
-                    <span class="text-[9.5px] font-bold text-emerald-700 block whitespace-nowrap">Darat Lancar</span>
+                    <span class="text-[9px] sm:text-[9.5px] leading-tight font-bold text-emerald-700 block sm:whitespace-nowrap">Darat Lancar</span>
                     <strong class="text-sm font-black text-emerald-800 font-mono-num">{{ number_format($foLancar, 0, ',', '.') }}</strong>
                 </div>
                 <div class="rounded-xl bg-amber-50/70 border border-amber-200/80 py-2 px-1.5">
-                    <span class="text-[9.5px] font-bold text-amber-800 block whitespace-nowrap">Terbatas</span>
+                    <span class="text-[9px] sm:text-[9.5px] leading-tight font-bold text-amber-800 block sm:whitespace-nowrap">Terbatas</span>
                     <strong class="text-sm font-black text-amber-900 font-mono-num">{{ number_format($foTerbatas, 0, ',', '.') }}</strong>
                 </div>
                 <div class="rounded-xl bg-red-50/70 border border-red-200/80 py-2 px-1.5">
-                    <span class="text-[9.5px] font-bold text-red-700 block whitespace-nowrap">Wajib Perahu</span>
+                    <span class="text-[9px] sm:text-[9.5px] leading-tight font-bold text-red-700 block sm:whitespace-nowrap">Wajib Perahu</span>
                     <strong class="text-sm font-black text-red-800 font-mono-num">{{ number_format($foWajibPerahu, 0, ',', '.') }}</strong>
                 </div>
             </div>
@@ -141,7 +141,7 @@
                     {{ number_format((int) $foVuln['grand_total'], 0, ',', '.') }} Jiwa · {{ $foVuln['villages_reported'] }} Desa
                 </span>
             </div>
-            <div class="grid grid-cols-4 gap-1.5 text-center">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center">
                 <div class="rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] py-2 px-1">
                     <span class="text-[9.5px] font-bold text-[#5A6B82] block whitespace-nowrap">Lansia</span>
                     <strong class="text-sm font-black text-[#162A45] font-mono-num">{{ number_format((int) $foVuln['elderly'], 0, ',', '.') }}</strong>
@@ -191,9 +191,9 @@
                     <strong class="text-sm font-black text-[#162A45] font-mono-num">{{ number_format((int) $foImpact['people'], 0, ',', '.') }}</strong>
                 </div>
             </div>
-            <div class="pt-2 border-t border-[#F1F5F9] flex items-center justify-between gap-2">
+            <div class="pt-2 border-t border-[#F1F5F9] flex flex-wrap items-center justify-between gap-2">
                 <span class="text-[10.5px] text-[#5A6B82] truncate">Agregat aktif (masuk Sheet 1 Excel)</span>
-                <div class="flex items-center gap-2.5 shrink-0">
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
                     <a href="{{ route('bpbd.laporan') }}" class="text-[10.5px] font-extrabold text-[#162A45] hover:text-[#EA580C] hover:underline whitespace-nowrap">Rekap Tanggal →</a>
                     <a href="#bpbd-kontrol-desa" class="text-[10.5px] font-extrabold text-[#EA580C] hover:underline whitespace-nowrap">Edit per Desa ↓</a>
                 </div>

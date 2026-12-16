@@ -154,7 +154,7 @@
                     <span class="px-2.5 py-0.5 rounded-full bg-[#F8F9FB] border border-[#E5E9F0] text-[#5A6B82] font-bold">Belum ada kejadian aktif tercatat</span>
                 @endif
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 @if($activeImpact)
                     <form method="POST" action="{{ route('desa.dampak.resolve', $activeImpact) }}" class="inline">
                         @csrf

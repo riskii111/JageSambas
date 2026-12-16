@@ -1,78 +1,115 @@
 # JageSambas
 
-Aplikasi WebGIS mitigasi, pemantauan kerawanan spasial, dan pelaporan kejadian banjir Kabupaten Sambas berbasis **Laravel 12** + **PostgreSQL/PostGIS** (dengan dukungan *fallback* SQLite lokal).
+Aplikasi **WebGIS & Sistem Peringatan Dini Banjir Kabupaten Sambas** berbasis **Laravel 12**, **PostgreSQL/PostGIS** (dengan *fallback* SQLite lokal), **Tailwind CSS v4 (Vite)**, dan **MapLibre GL JS**.
 
-## Struktur Repositori Publik
-- `web/` — Aplikasi web responsif Laravel (Desktop & Mobile) dengan 4 role (`Publik`, `Warga`, `Operator Desa`, `Admin BPBD`), migrasi spasial PostGIS, seeder 19 kecamatan & 193 desa, layer peta kerawanan MapLibre, scheduler prakiraan BMKG, serta pengujian RBAC & privasi.
+Dirancang untuk mendigitalisasi alur kesiapsiagaan, pelaporan cepat warga, verifikasi perangkat desa, rute evakuasi berbasis kondisi jalan, hingga rekapitulasi dampak resmi **BPBD Kabupaten Sambas** secara transparan dan aman terhadap privasi (*non-PII* di area publik).
 
 ---
 
-## Panduan Setup Tim (Riski, Hanan & Dea)
+## Fitur Utama
 
-### 1. Clone & Buat Branch Sendiri
-Jangan langsung edit di branch `main`. Clone repo lalu buat branch kerja masing-masing:
+1. **4 Peran & Kontrol Akses (RBAC Ketat):**
+   - **Publik:** Peta kerawanan spasial 193 desa, overlay KRB resmi BPBD 2024–2028, riwayat kejadian banjir (2017–sekarang), prakiraan cuaca *real-time* non-blocking, pasang surut BIG Ina-Tide PMKT Pemangkat, banjir kiriman 3 hari ke depan, rute evakuasi jalan nyata (OSRM + penanda akses darat/perahu), & Asisten BPBD.
+   - **Warga:** Lapor banjir cepat 1–3 foto dengan deteksi desa otomatis, pratinjau peta interaktif, dan **auto-simpan draft offline** (`localStorage`) jika sinyal lapangan terputus.
+   - **Operator Desa (Terkunci 1 Desa Tugas):** Antrean verifikasi laporan warga (termasuk estimasi kedalaman terukur), manajemen posko evakuasi, pembaruan **Status Akses Jalan** (`Darat Lancar` / `Akses Terbatas` / `Wajib Perahu`), **Profil Kelompok Rentan Non-PII**, catatan **Dampak Banjir Per Tanggal** (`Rumah`, `KK`, `Jiwa`, `Pengungsi`, `Aktif` / `Selesai Surut`), filter periode (`Hari Ini`, `7 Hari`, `Bulan Ini`, `Tahun Ini`, `Semua`), Cetak Kop Resmi, & Ekspor **CSV / Excel (`.xlsx`) 2 sheet**.
+   - **Admin BPBD (Kabupaten Sambas):** Dashboard komando Pusdalops, penetapan status siaga resmi (`Normal`, `Waspada`, `Siaga`, `Awas`), broadcast peringatan dini massal (Email + Web Push VAPID + Queue Worker), manajemen akun petugas & audit log, manajemen model AI, koreksi dampak per desa/tanggal, filter periode, & Ekspor **CSV / Excel (`.xlsx`) 2 sheet** tingkat kabupaten.
 
+2. **Mesin Prediksi & Cuaca Berlapis:**
+   - **Spasial Kerawanan:** Model Machine Learning (`RF-v2.0-FABDEM120m`) + overlay KRB BPBD 2024–2028 di 19 kecamatan & 193 desa.
+   - **Banjir Kiriman (`t+1..t+3`):** Inferensi murni PHP dari model **LSTM-v1.1** menggunakan data debit sungai **Copernicus GloFAS v4** & curah hujan hulu DAS Sambas (dengan fallback baseline lokal otomatis jika offline).
+   - **Ketahanan Cuaca:** Cache SWR lokal + **Live API BMKG** sebagai sumber utama + **Live Open-Meteo** otomatis sebagai cadangan (*Tier-2 Backup*) saat BMKG mengalami gangguan.
+   - **Hidrologi & Pasang Surut:** Konstanta harmonik **BIG Ina-Tide PMKT Pemangkat** aktif dan slot **Pos Duga Air BWSK I** (siap diaktifkan via *feature flag* begitu data TMA resmi tersedia).
+
+---
+
+## Prasyarat Sistem
+
+- **PHP 8.3+** dengan ekstensi aktif: `pdo_pgsql` / `pgsql` (untuk PostgreSQL/Supabase) atau `pdo_sqlite` / `sqlite3` (lokal), `zip` (wajib untuk **Ekspor Excel `.xlsx`**), `gd`, `exif`, `mbstring`, `bcmath`, `openssl`.
+- **Composer 2+**
+- **Node.js 20+ & npm** (untuk build Vite + Tailwind CSS v4)
+
+---
+
+## Panduan Setup Lokal (Tim Pengembang: Riski, Hanan & Dea)
+
+### 1. Clone & Buat Branch Kerja
 ```powershell
 git clone https://github.com/riskii111/JageSambas.git
 cd JageSambas
 
-# Contoh untuk Hanan:
-git checkout -b feat/hanan-fitur
-
-# Contoh untuk Dea:
-git checkout -b feat/dea-fitur
+# Buat branch kerja masing-masing sebelum mengedit
+git checkout -b feat/nama-fitur
 ```
 
-### 2. Aktifkan Driver PostgreSQL di PHP (XAMPP)
-Agar Laravel dapat terhubung ke database Cloud PostgreSQL + PostGIS (Supabase):
-1. Buka file `C:\xampp\php\php.ini`.
-2. Cari dan hapus tanda titik koma (`;`) di depan dua baris berikut:
-   ```ini
-   extension=pdo_pgsql
-   extension=pgsql
-   ```
-3. Simpan file lalu buka ulang terminal.
+### 2. Aktifkan Ekstensi PHP di `php.ini` (Windows / XAMPP)
+Pastikan baris berikut tidak bertanda `;` di `C:\xampp\php\php.ini`:
+```ini
+extension=zip
+extension=gd
+extension=exif
+extension=pdo_pgsql
+extension=pgsql
+extension=pdo_sqlite
+extension=sqlite3
+```
 
-### 3. Konfigurasi `.env` (Koneksi Cloud Supabase PostGIS Bersama)
+### 3. Instal Dependensi, Build Frontend & Konfigurasi `.env`
 ```powershell
 cd web
 copy .env.example .env
 composer install
+npm install
+npm run build
 php artisan key:generate
 php artisan storage:link
-```
-Lalu buka `web/.env` dan sesuaikan bagian database memakai kredensial **Session Pooler (port 5432)** Supabase tim *(minta password database tim di grup)*:
-```env
-DB_CONNECTION=pgsql
-DB_HOST=HOST_SESSION_POOLER_SUPABASE
-DB_PORT=5432
-DB_DATABASE=postgres
-DB_USERNAME=postgres.PROJECT_REF
-DB_PASSWORD=[PASSWORD-DATABASE-TIM]
-DB_SSLMODE=require
+php artisan jagesambas:generate-vapid-keys --write
 ```
 
-> **Penting:** Karena database Supabase dipakai bersama, **jangan** menjalankan `php artisan migrate:fresh --seed` lagi ke database cloud jika migrasi awal sudah terisi (kecuali tim sepakat melakukan reset data bersama). Langsung jalankan aplikasi:
+### 4. Konfigurasi Database & Migrasi
+- **Mode SQLite Lokal (Cepat / Offline):**
+  Pastikan `DB_CONNECTION=sqlite` di `web/.env`, lalu jalankan:
+  ```powershell
+  php artisan migrate --seed
+  ```
+- **Mode Cloud Supabase PostgreSQL + PostGIS (Tim):**
+  Isi `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT=5432`, `DB_DATABASE=postgres`, `DB_USERNAME`, `DB_PASSWORD`, `DB_SSLMODE=require` pada `web/.env`.
+  > **Penting:** Untuk database cloud bersama, jalankan **`php artisan migrate --force`** (jangan `migrate:fresh` kecuali sepakat reset tim).
+
+### 5. Jalankan Aplikasi & Pengetesan
 ```powershell
+php artisan optimize:clear
 php artisan serve
 ```
 Buka di browser: `http://127.0.0.1:8000`
 
-*(Untuk pengembangan offline sepenuhnya, `web/.env` bisa diarahkan sementara ke `DB_CONNECTION=sqlite` dan menjalankan `php artisan migrate:fresh --seed` pada `database/database.sqlite` lokal.)*
+Jalankan seluruh rangkaian test otomatis (aman karena menggunakan SQLite `:memory:` di `phpunit.xml`):
+```powershell
+php artisan test
+```
 
-### 4. Sinkronisasi Cuaca BMKG & Pengujian Otomatis
-- Mengambil prakiraan cuaca 193 desa dari API BMKG (terjadwal otomatis tiap 3 jam):
-  ```powershell
-  php artisan jagesambas:fetch-bmkg
-  ```
-- Menjalankan seluruh pengujian (aman memakai SQLite `:memory:` sesuai `phpunit.xml`, tidak mengubah isi Supabase):
-  ```powershell
-  php artisan test
-  ```
+---
 
-### 5. Daftar 3 Akun Demo (Password: `password`)
+## Deployment Produksi (Docker Multi-Role)
+
+Repositori sudah menyediakan `web/Dockerfile` dan [`docker-compose.yml`](./docker-compose.yml) untuk menjalankan **3 kontainer aplikasi** secara terpisah (`web`, `worker`, `scheduler`) + `redis`:
+
+- **`web`:** Nginx + PHP-FPM 8.3 (otomatis menjalankan `storage:link`, cache konfigurasi/route/view, dan migrasi saat `RUN_MIGRATIONS=true`).
+- **`worker`:** Menjalankan `php artisan queue:work` untuk sinkronisasi cuaca BMKG dan pengiriman broadcast BPBD massal (>50 penerima).
+- **`scheduler`:** Menjalankan `php artisan schedule:work` untuk 5 jadwal di [`web/routes/console.php`](./web/routes/console.php) (sinkron BMKG per 30 menit, LSTM GloFAS per 6 jam, auto-resolve laporan >72 jam per jam, BIG Tide mingguan, prune data harian).
+
+```bash
+# Menggunakan database eksternal (mis. Supabase PostGIS)
+docker compose up -d --build
+
+# Atau sertakan PostgreSQL + PostGIS lokal dari Docker
+docker compose --profile local-db up -d --build
+```
+
+---
+
+## Akun Demo (Non-Produksi, Password: `password`)
+
 - **Warga Pelapor:** `warga@jagesambas.test`
 - **Operator Desa (Tebas Kuala):** `operator.tebas@jagesambas.test`
 - **Admin BPBD (Kab. Sambas):** `bpbd@jagesambas.test`
-
-*(Role **Publik** dapat langsung membuka `http://127.0.0.1:8000` tanpa login.)*
+- **Publik:** Langsung buka `http://127.0.0.1:8000` tanpa login.

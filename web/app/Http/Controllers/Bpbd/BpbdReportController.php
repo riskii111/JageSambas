@@ -348,14 +348,22 @@ class BpbdReportController extends Controller
 
     public function exportCsv(Request $request): StreamedResponse
     {
+        $periodRange = VillageFloodImpact::resolvePeriodRange(
+            $request->input('period'),
+            $request->input('start_date'),
+            $request->input('end_date')
+        );
+        $startDate = $periodRange['start_date'];
+        $endDate = $periodRange['end_date'];
+
         $query = FloodReport::with(['village.district', 'reporter', 'verifier'])
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
             ->when($request->filled('district_id'), function ($q) use ($request) {
                 $q->whereHas('village', fn ($vq) => $vq->where('district_id', $request->integer('district_id')));
             })
             ->when($request->filled('village_id'), fn ($q) => $q->where('village_id', $request->integer('village_id')))
-            ->when($request->filled('start_date'), fn ($q) => $q->whereDate('created_at', '>=', $request->string('start_date')))
-            ->when($request->filled('end_date'), fn ($q) => $q->whereDate('created_at', '<=', $request->string('end_date')))
+            ->when($startDate, fn ($q) => $q->whereDate('created_at', '>=', $startDate))
+            ->when($endDate, fn ($q) => $q->whereDate('created_at', '<=', $endDate))
             ->orderBy('id');
 
         return response()->streamDownload(function () use ($query): void {

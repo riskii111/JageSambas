@@ -112,8 +112,13 @@
             border-radius: 0 !important;
             box-shadow: none !important;
             padding: 0 !important;
-            margin: 0 !important;
+            margin: 0 0 10px 0 !important;
             background: #ffffff !important;
+        }
+
+        .print-impact-section {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
         }
 
         .print-table-wrap {
@@ -384,7 +389,7 @@
     </div>
 
     <!-- 4B. RIWAYAT & RINGKASAN DAMPAK BANJIR DESA PER TANGGAL (REKAP EXCEL & CETAK) -->
-    <div class="bg-white border border-[#E5E9F0] rounded-2xl p-4 shadow-2xs space-y-3 print-table-card">
+    <div class="bg-white border border-[#E5E9F0] rounded-2xl p-4 shadow-2xs space-y-3 print-table-card print-impact-section">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
                 <p class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider">Riwayat Dampak Banjir Desa ({{ $periodLabel ?? 'Seluruh Periode' }})</p>

@@ -90,6 +90,16 @@
         <!-- KOLOM KIRI (lg:col-span-7): KARTU FORM UTAMA -->
         <!-- ========================================== -->
         <div class="lg:col-span-7 bg-white border border-[#E5E9F0] rounded-3xl p-5 md:p-6 shadow-2xs space-y-4">
+
+            <!-- Indikator Auto-Simpan Draft Offline -->
+            <div id="lapor-draft-banner"
+                 class="hidden rounded-2xl bg-sky-50 border border-sky-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <span id="lapor-draft-status" class="font-bold text-sky-900">Draft lokal tersimpan otomatis di perangkat ini.</span>
+                <button type="button" onclick="clearLaporDraft(true)"
+                        class="text-[10.5px] font-extrabold text-sky-800 hover:text-red-700 underline cursor-pointer">
+                    Hapus Draft
+                </button>
+            </div>
             
             <!-- Desa Lokasi Kejadian (Pencarian Desa Khusus Kab. Sambas) -->
             <div>
@@ -1513,6 +1523,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const laporForm = document.querySelector('form[action*="lapor"]');
     if (laporForm) {
+        initLaporOfflineDraft(laporForm);
         laporForm.addEventListener('submit', (e) => {
             if (laporSelectedPhotos.length < 1) {
                 e.preventDefault();
@@ -1524,5 +1535,109 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
+const LAPOR_DRAFT_STORAGE_KEY = 'jagesambas_lapor_draft_{{ auth()->id() }}';
+let laporDraftTimer = null;
+
+function clearLaporDraft(resetFields = false) {
+    try {
+        localStorage.removeItem(LAPOR_DRAFT_STORAGE_KEY);
+    } catch (_) {}
+    const banner = document.getElementById('lapor-draft-banner');
+    if (banner) banner.classList.add('hidden');
+
+    if (resetFields) {
+        const dusunEl = document.getElementById('dusun-input');
+        const rtRwEl = document.getElementById('rtrw-input');
+        const descEl = document.getElementById('description-input');
+        if (dusunEl) dusunEl.value = '';
+        if (rtRwEl) rtRwEl.value = '';
+        if (descEl) descEl.value = '';
+    }
+}
+
+function saveLaporDraft(form) {
+    try {
+        const dusun = document.getElementById('dusun-input')?.value || '';
+        const rtRw = document.getElementById('rtrw-input')?.value || '';
+        const description = document.getElementById('description-input')?.value || '';
+        const checkedWater = form.querySelector('input[name="water_level"]:checked');
+        const waterLevel = checkedWater ? checkedWater.value : '';
+
+        if (!dusun.trim() && !rtRw.trim() && !description.trim()) {
+            localStorage.removeItem(LAPOR_DRAFT_STORAGE_KEY);
+            document.getElementById('lapor-draft-banner')?.classList.add('hidden');
+            return;
+        }
+
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+
+        localStorage.setItem(LAPOR_DRAFT_STORAGE_KEY, JSON.stringify({
+            dusun,
+            rt_rw: rtRw,
+            water_level: waterLevel,
+            description,
+            saved_at: Date.now(),
+            saved_hhmm: `${hh}:${mm}`,
+        }));
+
+        const banner = document.getElementById('lapor-draft-banner');
+        const statusEl = document.getElementById('lapor-draft-status');
+        if (banner && statusEl) {
+            statusEl.textContent = `Draft lokal tersimpan (${hh}:${mm}) — isian teks aman jika sinyal terputus.`;
+            banner.classList.remove('hidden');
+        }
+    } catch (_) {}
+}
+
+function initLaporOfflineDraft(form) {
+    const hasValidationErrors = {{ $errors->any() ? 'true' : 'false' }};
+    if (!hasValidationErrors) {
+        try {
+            const raw = localStorage.getItem(LAPOR_DRAFT_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                const ageMs = Date.now() - Number(parsed.saved_at || 0);
+                if (ageMs >= 0 && ageMs <= 86400000) {
+                    const dusunEl = document.getElementById('dusun-input');
+                    const rtRwEl = document.getElementById('rtrw-input');
+                    const descEl = document.getElementById('description-input');
+
+                    if (dusunEl && !dusunEl.value && parsed.dusun) dusunEl.value = parsed.dusun;
+                    if (rtRwEl && !rtRwEl.value && parsed.rt_rw) rtRwEl.value = parsed.rt_rw;
+                    if (descEl && !descEl.value && parsed.description) descEl.value = parsed.description;
+                    if (parsed.water_level) {
+                        const radio = form.querySelector(`input[name="water_level"][value="${CSS.escape(String(parsed.water_level))}"]`);
+                        if (radio) radio.checked = true;
+                    }
+
+                    if (parsed.dusun || parsed.rt_rw || parsed.description) {
+                        const banner = document.getElementById('lapor-draft-banner');
+                        const statusEl = document.getElementById('lapor-draft-status');
+                        if (banner && statusEl) {
+                            statusEl.textContent = `Draft offline dipulihkan (${parsed.saved_hhmm || 'baru saja'}) — silakan lengkapi foto bukti sebelum mengirim.`;
+                            banner.classList.remove('hidden');
+                        }
+                    }
+                } else {
+                    localStorage.removeItem(LAPOR_DRAFT_STORAGE_KEY);
+                }
+            }
+        } catch (_) {}
+    }
+
+    ['dusun-input', 'rtrw-input', 'description-input'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('input', () => {
+            clearTimeout(laporDraftTimer);
+            laporDraftTimer = setTimeout(() => saveLaporDraft(form), 300);
+        });
+    });
+
+    form.querySelectorAll('input[name="water_level"]').forEach((radio) => {
+        radio.addEventListener('change', () => saveLaporDraft(form));
+    });
+}
 </script>
 @endpush
