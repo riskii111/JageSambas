@@ -27,11 +27,8 @@ class MapCacheService
 
         foreach ([
             'public_map_districts_v1',
-            'district_latest_weather_map_v3',
             'published_susceptibility_model_v1',
-            'bpbd_weather_rows_v3',
             'assistant_ref_districts_v1',
-            'assistant_ref_villages_v2',
             'public_map_district_centroids_v2',
         ] as $legacyKey) {
             Cache::forget($legacyKey);
@@ -49,118 +46,86 @@ class MapCacheService
         });
     }
 
-    public function getLatestWeatherByDistrict(): array
-    {
-        $ver = $this->cacheVersion();
-
-        return Cache::remember("public_map_district_weather_v{$ver}", 120, function (): array {
-            $driver = DB::connection()->getDriverName();
-
-            if ($driver === 'pgsql') {
-                $rows = DB::select(
-                    'SELECT DISTINCT ON (v.district_id)
-                        wo.village_id,
-                        v.district_id,
-                        wo.weather_condition,
-                        wo.rainfall_mm,
-                        wo.temperature_c,
-                        wo.humidity_pct,
-                        wo.forecast_time,
-                        wo.source,
-                        wo.fetched_at
-                    FROM weather_observations wo
-                    INNER JOIN villages v ON v.id = wo.village_id
-                    WHERE v.district_id IS NOT NULL
-                    ORDER BY v.district_id, wo.forecast_time DESC, wo.id DESC'
-                );
-            } else {
-                $rows = DB::select(
-                    'SELECT
-                        wo.village_id,
-                        v.district_id,
-                        wo.weather_condition,
-                        wo.rainfall_mm,
-                        wo.temperature_c,
-                        wo.humidity_pct,
-                        wo.forecast_time,
-                        wo.source,
-                        wo.fetched_at
-                    FROM weather_observations wo
-                    INNER JOIN villages v ON v.id = wo.village_id
-                    INNER JOIN (
-                        SELECT v2.district_id, MAX(wo2.forecast_time) AS max_forecast_time
-                        FROM weather_observations wo2
-                        INNER JOIN villages v2 ON v2.id = wo2.village_id
-                        WHERE v2.district_id IS NOT NULL
-                        GROUP BY v2.district_id
-                    ) latest ON latest.district_id = v.district_id AND latest.max_forecast_time = wo.forecast_time
-                    ORDER BY wo.id DESC'
-                );
-            }
-
-            $map = [];
-            foreach ($rows as $row) {
-                $districtId = $row->district_id !== null ? (int) $row->district_id : null;
-                if ($districtId !== null && ! isset($map[$districtId])) {
-                    $map[$districtId] = $this->formatWeatherRow($row);
-                }
-            }
-
-            return $map;
-        });
-    }
-
     public function getLatestWeatherByVillage(): array
     {
         $ver = $this->cacheVersion();
 
         return Cache::remember("public_map_village_weather_v{$ver}", 120, function (): array {
-            $driver = DB::connection()->getDriverName();
+            $now = now();
+            $nowTs = $now->timestamp;
+            $recentCutoff = $now->copy()->subHours(2);
 
-            if ($driver === 'pgsql') {
-                $rows = DB::select(
-                    'SELECT DISTINCT ON (wo.village_id)
-                        wo.village_id,
-                        v.district_id,
-                        wo.weather_condition,
-                        wo.rainfall_mm,
-                        wo.temperature_c,
-                        wo.humidity_pct,
-                        wo.forecast_time,
-                        wo.source,
-                        wo.fetched_at
-                    FROM weather_observations wo
-                    INNER JOIN villages v ON v.id = wo.village_id
-                    ORDER BY wo.village_id, wo.forecast_time DESC, wo.id DESC'
-                );
-            } else {
-                $rows = DB::select(
-                    'SELECT
-                        wo.village_id,
-                        v.district_id,
-                        wo.weather_condition,
-                        wo.rainfall_mm,
-                        wo.temperature_c,
-                        wo.humidity_pct,
-                        wo.forecast_time,
-                        wo.source,
-                        wo.fetched_at
-                    FROM weather_observations wo
-                    INNER JOIN (
-                        SELECT village_id, MAX(forecast_time) AS max_forecast_time
-                        FROM weather_observations
-                        GROUP BY village_id
-                    ) latest ON latest.village_id = wo.village_id AND latest.max_forecast_time = wo.forecast_time
-                    INNER JOIN villages v ON v.id = wo.village_id
-                    ORDER BY wo.id DESC'
-                );
+            $columns = [
+                'wo.id',
+                'wo.village_id',
+                'v.district_id',
+                'wo.weather_condition',
+                'wo.rainfall_mm',
+                'wo.temperature_c',
+                'wo.humidity_pct',
+                'wo.forecast_time',
+                'wo.source',
+                'wo.fetched_at',
+            ];
+
+            // Utamakan slot saat ini / mendatang (>= now - 2 jam) yang paling dekat dengan now()
+            $recentRows = DB::table('weather_observations as wo')
+                ->join('villages as v', 'v.id', '=', 'wo.village_id')
+                ->select($columns)
+                ->where('wo.forecast_time', '>=', $recentCutoff)
+                ->orderByDesc('wo.fetched_at')
+                ->orderByDesc('wo.id')
+                ->get();
+
+            $bestRecent = [];
+            foreach ($recentRows as $row) {
+                $villageId = (int) $row->village_id;
+                $forecastTs = Carbon::parse((string) $row->forecast_time)->timestamp;
+                $diff = abs($forecastTs - $nowTs);
+                $fetchedTs = $row->fetched_at ? Carbon::parse((string) $row->fetched_at)->timestamp : 0;
+                $rowId = (int) $row->id;
+
+                if (! isset($bestRecent[$villageId])) {
+                    $bestRecent[$villageId] = ['diff' => $diff, 'fetched' => $fetchedTs, 'id' => $rowId, 'row' => $row];
+                    continue;
+                }
+
+                $cur = $bestRecent[$villageId];
+                if (
+                    $diff < $cur['diff']
+                    || ($diff === $cur['diff'] && $fetchedTs > $cur['fetched'])
+                    || ($diff === $cur['diff'] && $fetchedTs === $cur['fetched'] && $rowId > $cur['id'])
+                ) {
+                    $bestRecent[$villageId] = ['diff' => $diff, 'fetched' => $fetchedTs, 'id' => $rowId, 'row' => $row];
+                }
             }
 
             $map = [];
-            foreach ($rows as $row) {
+            foreach ($bestRecent as $villageId => $picked) {
+                $map[$villageId] = $this->formatWeatherRow($picked['row'], $now);
+            }
+
+            // Fallback ke slot lampau terbaru bila desa hanya memiliki observasi lebih lama dari 2 jam lalu
+            $latestPastSub = DB::table('weather_observations')
+                ->selectRaw('village_id, MAX(forecast_time) AS max_forecast_time')
+                ->where('forecast_time', '<', $recentCutoff)
+                ->groupBy('village_id');
+
+            $pastRows = DB::table('weather_observations as wo')
+                ->join('villages as v', 'v.id', '=', 'wo.village_id')
+                ->joinSub($latestPastSub, 'latest_past', function ($join): void {
+                    $join->on('latest_past.village_id', '=', 'wo.village_id')
+                        ->on('latest_past.max_forecast_time', '=', 'wo.forecast_time');
+                })
+                ->select($columns)
+                ->orderByDesc('wo.fetched_at')
+                ->orderByDesc('wo.id')
+                ->get();
+
+            foreach ($pastRows as $row) {
                 $villageId = (int) $row->village_id;
                 if (! isset($map[$villageId])) {
-                    $map[$villageId] = $this->formatWeatherRow($row);
+                    $map[$villageId] = $this->formatWeatherRow($row, $now);
                 }
             }
 
@@ -234,8 +199,16 @@ class MapCacheService
         });
     }
 
-    private function formatWeatherRow(object $row): array
+    private function formatWeatherRow(object $row, ?Carbon $now = null): array
     {
+        $now ??= now();
+        $forecastDt = $row->forecast_time !== null && $row->forecast_time !== ''
+            ? Carbon::parse((string) $row->forecast_time)
+            : null;
+        $fetchedDt = $row->fetched_at !== null && $row->fetched_at !== ''
+            ? Carbon::parse((string) $row->fetched_at)
+            : null;
+
         return [
             'village_id' => (int) $row->village_id,
             'district_id' => $row->district_id !== null ? (int) $row->district_id : null,
@@ -243,18 +216,16 @@ class MapCacheService
             'rainfall_mm' => (float) $row->rainfall_mm,
             'temperature_c' => $row->temperature_c !== null ? (float) $row->temperature_c : null,
             'humidity_pct' => $row->humidity_pct !== null ? (int) $row->humidity_pct : null,
-            'forecast_time' => $this->toIso8601($row->forecast_time),
+            'forecast_time' => $forecastDt?->toIso8601String(),
+            'forecast_time_wib' => $forecastDt
+                ? $forecastDt->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') . ' WIB'
+                : null,
             'source' => $row->source,
-            'fetched_at' => $this->toIso8601($row->fetched_at),
+            'fetched_at' => $fetchedDt?->toIso8601String(),
+            'fetched_at_wib' => $fetchedDt
+                ? $fetchedDt->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') . ' WIB'
+                : null,
+            'is_stale' => $fetchedDt === null || $fetchedDt->lt($now->copy()->subHours(3)),
         ];
-    }
-
-    private function toIso8601(mixed $value): ?string
-    {
-        if ($value === null || $value === '') {
-            return null;
-        }
-
-        return Carbon::parse((string) $value)->toIso8601String();
     }
 }

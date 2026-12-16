@@ -60,7 +60,7 @@ class FetchBmkgWeatherCommand extends Command
                         try {
                             $forecastTime = ! empty($item['utc_datetime'])
                                 ? Carbon::parse((string) $item['utc_datetime'], 'UTC')->utc()
-                                : (string) $item['local_datetime'];
+                                : Carbon::parse((string) $item['local_datetime'], 'Asia/Jakarta')->utc();
                         } catch (\Throwable) {
                             continue;
                         }

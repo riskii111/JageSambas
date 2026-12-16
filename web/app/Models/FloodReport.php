@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\MapCacheService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
@@ -239,18 +240,8 @@ class FloodReport extends Model
 
     public static function flushPublicCaches(?int $villageId = null): void
     {
-        Cache::forget('public_map_villages_v3_0');
-        Cache::forget('public_map_villages_v4_0');
-        Cache::forget('public_map_districts_v2');
-        Cache::forget('public_map_districts_v3');
-        Cache::forget('public_map_district_centroids_v1');
+        app(MapCacheService::class)->flushPublicMapCache();
         Cache::forget('public_map_district_centroids_v2');
-        if ($villageId) {
-            Cache::forget("public_map_villages_v3_{$villageId}");
-            Cache::forget("public_map_villages_v4_{$villageId}");
-        }
-        Cache::forget('assistant_ref_villages_v1');
-        Cache::forget('assistant_ref_villages_v2');
         Cache::forget('assistant_ref_districts_v1');
     }
 }

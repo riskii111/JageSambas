@@ -588,7 +588,7 @@ const reportsData = {
             mapUrl: {!! json_encode($r->village_id ? route('public.map', ['village_id' => $r->village_id]) : route('public.map'), JSON_UNESCAPED_SLASHES) !!},
             photos: {!! json_encode($r->photoItems('Foto Laporan ' . $r->report_code . ' · Desa ' . ($r->village?->name ?? 'Sambas')), JSON_UNESCAPED_SLASHES) !!},
             editUrl: {!! json_encode($r->status === \App\Models\FloodReport::STATUS_PERBAIKAN ? route('warga.laporan.edit', $r) : '', JSON_UNESCAPED_SLASHES) !!},
-            deleteUrl: {!! json_encode($r->status !== \App\Models\FloodReport::STATUS_SELESAI ? route('warga.laporan.destroy', $r) : '', JSON_UNESCAPED_SLASHES) !!}
+            deleteUrl: {!! json_encode(auth()->user()?->can('delete', $r) ? route('warga.laporan.destroy', $r) : '', JSON_UNESCAPED_SLASHES) !!}
         },
     @endforeach
 };

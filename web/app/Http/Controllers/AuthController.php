@@ -3,15 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
-use App\Models\District;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\Village;
 use App\Notifications\OtpVerificationNotification;
+use App\Services\MapCacheService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
@@ -92,7 +91,7 @@ class AuthController extends Controller
         return redirect()->intended(route($candidate->homeRouteName()));
     }
 
-    public function showRegister(Request $request): View
+    public function showRegister(Request $request, MapCacheService $mapCache): View
     {
         $requestedRole = (string) $request->query('role', User::ROLE_WARGA);
         $initialRole = in_array($requestedRole, [
@@ -101,11 +100,7 @@ class AuthController extends Controller
             User::ROLE_ADMIN_BPBD,
         ], true) ? $requestedRole : User::ROLE_WARGA;
 
-        $districts = Cache::remember('districts_with_villages_slim_v1', 3600, function () {
-            return District::with(['villages' => fn ($q) => $q->select(['id', 'district_id', 'code_adm4', 'name'])->orderBy('name')])
-                ->orderBy('name')
-                ->get();
-        });
+        $districts = $mapCache->getDistrictsWithVillages();
 
         return view('auth.register', compact('districts', 'initialRole'));
     }

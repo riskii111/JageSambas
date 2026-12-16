@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Village;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class SpatialVillageService
@@ -16,17 +17,46 @@ class SpatialVillageService
     /**
      * Kembalikan koordinat bounding raster kerawanan ML Sambas dari metadata model.
      */
-    public static function rasterBounds(): array
+    public static function rasterBounds(?string $metaPath = null): array
     {
-        $metaPath = public_path('data/model_metadata_seed.json');
-        $metaJson = is_file($metaPath) ? (json_decode((string) file_get_contents($metaPath), true) ?: []) : [];
-
-        return $metaJson['raster_bounds'] ?? [
+        $defaultBounds = [
             [108.90309, 2.08087],
             [109.75031, 2.08087],
             [109.75031, 0.96402],
             [108.90309, 0.96402],
         ];
+
+        $resolvedPath = $metaPath ?? public_path('data/model_metadata_seed.json');
+        clearstatcache(true, $resolvedPath);
+
+        if (! is_file($resolvedPath)) {
+            return $defaultBounds;
+        }
+
+        $mtime = (int) (filemtime($resolvedPath) ?: 0);
+        $size = (int) (filesize($resolvedPath) ?: 0);
+        $cacheKey = 'spatial_raster_bounds_v1_' . md5($resolvedPath . '|' . $mtime . '|' . $size);
+
+        static $memo = [];
+        if (isset($memo[$cacheKey])) {
+            return $memo[$cacheKey];
+        }
+
+        $bounds = Cache::remember($cacheKey, 3600, static function () use ($resolvedPath, $defaultBounds): array {
+            $raw = @file_get_contents($resolvedPath);
+            if ($raw === false) {
+                return $defaultBounds;
+            }
+
+            $metaJson = json_decode($raw, true);
+            if (! is_array($metaJson) || empty($metaJson['raster_bounds']) || ! is_array($metaJson['raster_bounds'])) {
+                return $defaultBounds;
+            }
+
+            return $metaJson['raster_bounds'];
+        });
+
+        return $memo[$cacheKey] = $bounds;
     }
 
     public function isWithinSambasBounds(float $lat, float $lng): bool
@@ -59,15 +89,32 @@ class SpatialVillageService
             return null;
         }
 
-        if (DB::connection()->getDriverName() === 'pgsql') {
-            return Village::select(Village::LIST_COLUMNS)
+        $driver = DB::connection()->getDriverName();
+        if ($driver === 'pgsql') {
+            $pgVillage = Village::select(Village::LIST_COLUMNS)
                 ->whereRaw(
                     'geom IS NOT NULL AND ST_Contains(geom, ST_SetSRID(ST_MakePoint(?, ?), 4326))',
                     [$lng, $lat]
                 )->with('district')->first();
+
+            if ($pgVillage !== null) {
+                return $pgVillage;
+            }
         }
 
-        $candidates = Village::with('district')->whereNotNull('boundary_geojson')->get();
+        $candidateIds = $this->filterCandidateIdsByBbox(
+            $this->getVillageBoundingBoxes($driver === 'pgsql'),
+            $lng,
+            $lat,
+            1e-9,
+            1e-9
+        );
+
+        if ($candidateIds === []) {
+            return null;
+        }
+
+        $candidates = Village::with('district')->whereIn('id', $candidateIds)->get();
         foreach ($candidates as $village) {
             if ($this->isPointInsideVillage($lat, $lng, $village)) {
                 return $village;
@@ -117,38 +164,95 @@ class SpatialVillageService
         $mPerDegLng = max(1.0, 111320.0 * cos(deg2rad($lat)));
         $latTol = ($maxMeters / $mPerDegLat) + 0.0005;
         $lngTol = ($maxMeters / $mPerDegLng) + 0.0005;
+        $limit = max(1, $limit);
 
-        $candidates = Village::with('district')->whereNotNull('boundary_geojson')->get();
         $nearby = [];
+        $driver = DB::connection()->getDriverName();
 
-        foreach ($candidates as $village) {
-            if ($excludeVillageId !== null && $village->id === $excludeVillageId) {
-                continue;
+        if ($driver === 'pgsql') {
+            $degTol = max($latTol, $lngTol);
+            $sql = 'SELECT v.id, v.name, d.name AS district_name, v.code_adm4,
+                    ROUND(ST_Distance(v.geom::geography, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography)) AS distance_m
+                FROM villages v
+                LEFT JOIN districts d ON d.id = v.district_id
+                WHERE v.geom IS NOT NULL';
+            $bindings = [$lng, $lat];
+
+            if ($excludeVillageId !== null) {
+                $sql .= ' AND v.id <> ?';
+                $bindings[] = $excludeVillageId;
             }
 
-            $geom = json_decode((string) $village->boundary_geojson, true);
-            if (! is_array($geom) || ! isset($geom['type'], $geom['coordinates'])) {
-                continue;
-            }
+            $sql .= ' AND v.geom && ST_Expand(ST_SetSRID(ST_MakePoint(?, ?), 4326), ?)
+                AND ST_DWithin(v.geom::geography, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography, ?)
+                ORDER BY distance_m ASC, v.name ASC
+                LIMIT ?';
+            $bindings[] = $lng;
+            $bindings[] = $lat;
+            $bindings[] = $degTol;
+            $bindings[] = $lng;
+            $bindings[] = $lat;
+            $bindings[] = $maxMeters;
+            $bindings[] = $limit;
 
-            $minDist = $this->minDistanceToGeoJsonMeters(
-                $lng,
-                $lat,
-                $geom,
-                $lngTol,
-                $latTol,
-                $mPerDegLng,
-                $mPerDegLat
-            );
-
-            if ($minDist <= $maxMeters) {
+            foreach (DB::select($sql, $bindings) as $row) {
                 $nearby[] = [
-                    'id' => (int) $village->id,
-                    'name' => (string) $village->name,
-                    'district_name' => $village->district?->name,
-                    'code_adm4' => (string) $village->code_adm4,
-                    'distance_m' => (int) round($minDist),
+                    'id' => (int) $row->id,
+                    'name' => (string) $row->name,
+                    'district_name' => $row->district_name !== null ? (string) $row->district_name : null,
+                    'code_adm4' => (string) $row->code_adm4,
+                    'distance_m' => (int) round((float) $row->distance_m),
                 ];
+            }
+
+            $hasMissingGeom = Village::query()
+                ->whereNull('geom')
+                ->whereNotNull('boundary_geojson')
+                ->when($excludeVillageId !== null, fn ($q) => $q->where('id', '!=', $excludeVillageId))
+                ->exists();
+
+            if (! $hasMissingGeom) {
+                return $nearby;
+            }
+        }
+
+        $candidateIds = $this->filterCandidateIdsByBbox(
+            $this->getVillageBoundingBoxes($driver === 'pgsql'),
+            $lng,
+            $lat,
+            $lngTol,
+            $latTol,
+            $excludeVillageId
+        );
+
+        if ($candidateIds !== []) {
+            $candidates = Village::with('district')->whereIn('id', $candidateIds)->get();
+
+            foreach ($candidates as $village) {
+                $geom = json_decode((string) $village->boundary_geojson, true);
+                if (! is_array($geom) || ! isset($geom['type'], $geom['coordinates'])) {
+                    continue;
+                }
+
+                $minDist = $this->minDistanceToGeoJsonMeters(
+                    $lng,
+                    $lat,
+                    $geom,
+                    $lngTol,
+                    $latTol,
+                    $mPerDegLng,
+                    $mPerDegLat
+                );
+
+                if ($minDist <= $maxMeters) {
+                    $nearby[] = [
+                        'id' => (int) $village->id,
+                        'name' => (string) $village->name,
+                        'district_name' => $village->district?->name,
+                        'code_adm4' => (string) $village->code_adm4,
+                        'distance_m' => (int) round($minDist),
+                    ];
+                }
             }
         }
 
@@ -158,7 +262,152 @@ class SpatialVillageService
             return $cmp !== 0 ? $cmp : strcmp($a['name'], $b['name']);
         });
 
-        return array_slice($nearby, 0, max(1, $limit));
+        return array_slice($nearby, 0, $limit);
+    }
+
+    /**
+     * Muat bounding box ringkas per desa (cache-backed) agar pencarian SQLite/non-PostGIS tidak mendekode 10 MB GeoJSON berulang kali.
+     *
+     * @return array<int, array{0: float, 1: float, 2: float, 3: float}>
+     */
+    private function getVillageBoundingBoxes(bool $onlyNullGeom = false): array
+    {
+        $statsQuery = DB::table('villages')->whereNotNull('boundary_geojson');
+        if ($onlyNullGeom) {
+            $statsQuery->whereNull('geom');
+        }
+
+        $stats = $statsQuery->selectRaw(
+            'COUNT(*) AS cnt, MAX(id) AS max_id, MAX(updated_at) AS max_upd, COALESCE(SUM(LENGTH(boundary_geojson)), 0) AS sum_len'
+        )->first();
+
+        $count = (int) ($stats->cnt ?? 0);
+        if ($count === 0) {
+            return [];
+        }
+
+        $cacheKey = 'spatial_village_bboxes_v1_' . md5(implode('|', [
+            DB::connection()->getDriverName(),
+            $onlyNullGeom ? 'nullgeom' : 'all',
+            $count,
+            (int) ($stats->max_id ?? 0),
+            (string) ($stats->max_upd ?? ''),
+            (int) ($stats->sum_len ?? 0),
+        ]));
+
+        return Cache::remember($cacheKey, 3600, function () use ($onlyNullGeom): array {
+            $bboxes = [];
+
+            Village::query()
+                ->select(['id', 'boundary_geojson'])
+                ->whereNotNull('boundary_geojson')
+                ->when($onlyNullGeom, fn ($q) => $q->whereNull('geom'))
+                ->orderBy('id')
+                ->chunkById(25, function ($rows) use (&$bboxes): void {
+                    foreach ($rows as $row) {
+                        $geom = json_decode((string) $row->boundary_geojson, true);
+                        if (! is_array($geom)) {
+                            continue;
+                        }
+                        $box = $this->extractGeoJsonBounds($geom);
+                        if ($box !== null) {
+                            $bboxes[(int) $row->id] = $box;
+                        }
+                    }
+                });
+
+            return $bboxes;
+        });
+    }
+
+    /**
+     * @param  array<int, array{0: float, 1: float, 2: float, 3: float}>  $bboxes
+     * @return array<int, int>
+     */
+    private function filterCandidateIdsByBbox(
+        array $bboxes,
+        float $lng,
+        float $lat,
+        float $lngTol,
+        float $latTol,
+        ?int $excludeVillageId = null
+    ): array {
+        $ids = [];
+        foreach ($bboxes as $vid => $box) {
+            if ($excludeVillageId !== null && $vid === $excludeVillageId) {
+                continue;
+            }
+            if (
+                $lng >= $box[0] - $lngTol
+                && $lng <= $box[2] + $lngTol
+                && $lat >= $box[1] - $latTol
+                && $lat <= $box[3] + $latTol
+            ) {
+                $ids[] = $vid;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * @return array{0: float, 1: float, 2: float, 3: float}|null
+     */
+    private function extractGeoJsonBounds(array $geom): ?array
+    {
+        $type = $geom['type'] ?? null;
+        $coords = $geom['coordinates'] ?? null;
+        if (! is_array($coords)) {
+            return null;
+        }
+
+        $rings = [];
+        if ($type === 'Polygon' && ! empty($coords[0]) && is_array($coords[0])) {
+            $rings[] = $coords[0];
+        } elseif ($type === 'MultiPolygon') {
+            foreach ($coords as $polygon) {
+                if (! empty($polygon[0]) && is_array($polygon[0])) {
+                    $rings[] = $polygon[0];
+                }
+            }
+        }
+
+        if ($rings === []) {
+            return null;
+        }
+
+        $minX = INF;
+        $minY = INF;
+        $maxX = -INF;
+        $maxY = -INF;
+
+        foreach ($rings as $ring) {
+            foreach ($ring as $pt) {
+                if (! is_array($pt) || ! isset($pt[0], $pt[1])) {
+                    continue;
+                }
+                $x = (float) $pt[0];
+                $y = (float) $pt[1];
+                if ($x < $minX) {
+                    $minX = $x;
+                }
+                if ($x > $maxX) {
+                    $maxX = $x;
+                }
+                if ($y < $minY) {
+                    $minY = $y;
+                }
+                if ($y > $maxY) {
+                    $maxY = $y;
+                }
+            }
+        }
+
+        if (! is_finite($minX) || ! is_finite($minY) || ! is_finite($maxX) || ! is_finite($maxY)) {
+            return null;
+        }
+
+        return [$minX, $minY, $maxX, $maxY];
     }
 
     private function minDistanceToGeoJsonMeters(

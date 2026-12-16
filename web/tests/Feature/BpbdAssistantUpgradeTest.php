@@ -670,4 +670,44 @@ class BpbdAssistantUpgradeTest extends TestCase
         $legacyUrls = array_column($legacyRes->json('actions') ?? [], 'url');
         $this->assertContains('/bpbd/dashboard', $legacyUrls);
     }
+
+    public function test_ai_response_normalizes_raw_latex_math_to_plain_unicode(): void
+    {
+        config(['services.gemini.key' => 'test-key-latex-norm']);
+        config(['services.gemini.model' => 'gemini-3.5-flash-lite']);
+        Cache::flush();
+
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [[
+                    'content' => ['parts' => [[
+                        'text' => 'Belum terdeteksi hujan lebat ($\ge 5$ mm), sinkronisasi ($\le 3$ jam), ROC-AUC $0,814 \pm 0,034$, dan ambang $>150\text{ mm}$ serta rentang \(\approx 10\text{–}30\) cm.',
+                    ]]],
+                ]],
+            ], 200),
+        ]);
+
+        $res = $this->postJson('/api/assistant/ask', [
+            'question' => 'Bagaimana prakiraan hujan di Sambas?',
+        ])->assertOk();
+
+        $answer = (string) $res->json('answer');
+        $this->assertStringNotContainsString('$', $answer);
+        $this->assertStringNotContainsString('\ge', $answer);
+        $this->assertStringNotContainsString('\le', $answer);
+        $this->assertStringNotContainsString('\pm', $answer);
+        $this->assertStringNotContainsString('\text', $answer);
+        $this->assertStringNotContainsString('\approx', $answer);
+        $this->assertStringContainsString('≥ 5 mm', $answer);
+        $this->assertStringContainsString('≤ 3 jam', $answer);
+        $this->assertStringContainsString('0,814 ± 0,034', $answer);
+        $this->assertStringContainsString('>150 mm', $answer);
+        $this->assertStringContainsString('≈ 10–30 cm', $answer);
+
+        Http::assertSent(function ($request): bool {
+            $sysText = (string) ($request->data()['systemInstruction']['parts'][0]['text'] ?? '');
+
+            return str_contains($sysText, 'DILARANG menggunakan sintaks LaTeX');
+        });
+    }
 }

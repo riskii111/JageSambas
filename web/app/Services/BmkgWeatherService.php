@@ -448,11 +448,9 @@ class BmkgWeatherService
 
                 if ($villageSaved > 0) {
                     $succeeded++;
-                    if ($village->district_id) {
-                        WeatherObservation::whereHas('village', fn ($q) => $q->where('district_id', $village->district_id))
-                            ->where('fetched_at', '<', $syncStartedAt)
-                            ->delete();
-                    }
+                    WeatherObservation::where('village_id', $village->id)
+                        ->where('fetched_at', '<', $syncStartedAt)
+                        ->delete();
                 }
             } catch (\Throwable $e) {
                 if ($onWarning) {
@@ -614,9 +612,7 @@ class BmkgWeatherService
     public static function flushWeatherCaches(): void
     {
         Cache::forget('district_current_weather_map_v1');
-        Cache::forget('district_latest_weather_map_v3');
-        Cache::forget('bpbd_weather_rows_v3');
-        Cache::forget('public_map_villages_v3_0');
         Cache::forget('bmkg_kalbar_nowcast_v1');
+        app(MapCacheService::class)->flushPublicMapCache();
     }
 }

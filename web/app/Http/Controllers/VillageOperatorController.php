@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ManagesEvacuationPosts;
 use App\Models\AuditLog;
 use App\Models\EvacuationPost;
 use App\Models\FloodReport;
@@ -27,6 +28,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class VillageOperatorController extends Controller
 {
+    use ManagesEvacuationPosts;
+
     public function __construct(
         private readonly MapCacheService $mapCache,
         private readonly BmkgWeatherService $bmkg,
@@ -98,7 +101,7 @@ class VillageOperatorController extends Controller
             $waterCounts[] = (int) ($waterRaw[$key] ?? 0);
         }
 
-        $rasterBounds = \App\Services\SpatialVillageService::rasterBounds();
+        $rasterBounds = SpatialVillageService::rasterBounds();
         $publishedModel = $this->mapCache->getPublishedModel();
 
         // Ramalan cuaca real-time BMKG khusus desa tugas operator
@@ -405,7 +408,7 @@ class VillageOperatorController extends Controller
             abort(403, 'Operator Desa tidak diizinkan mengubah posko desa lain.');
         }
 
-        $data = $this->validatePosko($request, isUpdate: true);
+        $data = $this->validatePosko($request, requireVillage: null, isUpdate: true);
 
         $evacuationPost->update([
             'name' => $data['name'] ?? $evacuationPost->name,
@@ -632,59 +635,5 @@ class VillageOperatorController extends Controller
         }
 
         return $village->load('district');
-    }
-
-    private function validatePosko(Request $request, bool $isUpdate = false): array
-    {
-        $coordRules = SpatialVillageService::coordinateRules();
-        $nameRule = ['required', 'string', 'max:150'];
-
-        if ($isUpdate) {
-            array_unshift($nameRule, 'sometimes');
-            if (isset($coordRules['latitude']) && is_array($coordRules['latitude'])) {
-                array_unshift($coordRules['latitude'], 'sometimes');
-            }
-            if (isset($coordRules['longitude']) && is_array($coordRules['longitude'])) {
-                array_unshift($coordRules['longitude'], 'sometimes');
-            }
-        }
-
-        return $request->validate(array_merge([
-            'name' => $nameRule,
-            'address' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:40'],
-            'capacity' => ['required', 'integer', 'min:1'],
-            'occupancy' => ['required', 'integer', 'min:0', 'lte:capacity'],
-            'status' => ['required', 'in:aktif,penuh,nonaktif'],
-            'facilities' => ['nullable'],
-        ], $coordRules), [
-            'latitude.between' => 'Koordinat lintang posko harus berada di wilayah Kabupaten Sambas.',
-            'longitude.between' => 'Koordinat bujur posko harus berada di wilayah Kabupaten Sambas.',
-            'occupancy.lte' => 'Jumlah pengungsi terisi tidak boleh melebihi kapasitas posko.',
-        ]);
-    }
-
-    private function parseFacilities(mixed $raw): array
-    {
-        if (is_array($raw)) {
-            return array_values(array_filter(array_map(fn ($v) => trim((string) $v), $raw), fn ($v) => $v !== ''));
-        }
-
-        if (is_string($raw)) {
-            return array_values(array_filter(array_map('trim', explode(',', $raw)), fn ($v) => $v !== ''));
-        }
-
-        return [];
-    }
-
-    private function sanitizeCsvCell(?string $value): string
-    {
-        $str = trim(preg_replace('/\s*\R\s*/u', ' ', (string) ($value ?? '')) ?? '');
-        $str = str_replace(['–', '—', '“', '”', '’', '‘'], ['-', '-', '"', '"', "'", "'"], $str);
-        if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
-            return "'" . $str;
-        }
-
-        return $str;
     }
 }
