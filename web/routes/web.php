@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Bpbd\BpbdModelAiController;
+use App\Http\Controllers\Bpbd\BpbdOperatorController;
+use App\Http\Controllers\Bpbd\BpbdPoskoController;
+use App\Http\Controllers\Bpbd\BpbdReportController;
 use App\Http\Controllers\BpbdAdminController;
 use App\Http\Controllers\CitizenReportController;
 use App\Http\Controllers\NotificationController;
@@ -21,7 +25,9 @@ Route::get('/api/spatial/detect-village', [PublicMapController::class, 'detectVi
 Route::get('/api/public/village-weather/{village}', [PublicMapController::class, 'villageWeather'])
     ->middleware('throttle:public-api')
     ->name('public.village-weather');
-Route::get('/foto-laporan/{floodReport}', [CitizenReportController::class, 'showPhoto'])->name('reports.photo');
+Route::get('/foto-laporan/{floodReport}', [CitizenReportController::class, 'showPhoto'])
+    ->middleware('throttle:photo-view')
+    ->name('reports.photo');
 Route::get('/posko-evakuasi', [PublicMapController::class, 'poskoIndex'])->name('posko.index');
 Route::get('/panduan-siaga', [PublicMapController::class, 'panduanIndex'])->name('panduan.index');
 Route::post('/api/assistant/ask', [PublicMapController::class, 'askAssistant'])
@@ -54,7 +60,7 @@ Route::middleware('guest')->group(function () {
 
 Route::get('/csrf-refresh', function () {
     return response()->json(['token' => csrf_token()]);
-})->name('csrf.refresh');
+})->middleware('throttle:csrf-refresh')->name('csrf.refresh');
 
 Route::get('/logout', function () {
     return redirect()->route(auth()->check() ? 'dashboard' : 'public.map');
@@ -79,7 +85,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/notifikasi/{id}/buka', [NotificationController::class, 'open'])->name('notifications.open');
     Route::patch('/notifikasi/{id}/baca', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
-    Route::get('/api/notifikasi/ringkasan', [NotificationController::class, 'summary'])->name('notifications.summary');
+    Route::get('/api/notifikasi/ringkasan', [NotificationController::class, 'summary'])
+        ->middleware('throttle:auth-api')
+        ->name('notifications.summary');
 });
 
 // 2. Role Warga Pelapor
@@ -97,10 +105,14 @@ Route::middleware(['auth', 'role:warga'])->group(function () {
 // 3. Role Operator Desa (Terkunci 1 Desa)
 Route::prefix('desa')->name('desa.')->middleware(['auth', 'role:operator_desa'])->group(function () {
     Route::get('/dashboard', [VillageOperatorController::class, 'dashboard'])->name('dashboard');
-    Route::get('/api/pending-alerts', [VillageOperatorController::class, 'pendingAlerts'])->name('pending-alerts');
+    Route::get('/api/pending-alerts', [VillageOperatorController::class, 'pendingAlerts'])
+        ->middleware('throttle:auth-api')
+        ->name('pending-alerts');
     Route::get('/verifikasi', [VillageOperatorController::class, 'verifikasiIndex'])->name('verifikasi');
     Route::patch('/verifikasi/{floodReport}', [VillageOperatorController::class, 'verifikasiUpdate'])->name('verifikasi.update');
-    Route::post('/verifikasi/{floodReport}/tindakan', [VillageOperatorController::class, 'sendActionNotification'])->name('verifikasi.action-notify');
+    Route::post('/verifikasi/{floodReport}/tindakan', [VillageOperatorController::class, 'sendActionNotification'])
+        ->middleware('throttle:officer-action')
+        ->name('verifikasi.action-notify');
     Route::get('/posko', [VillageOperatorController::class, 'poskoIndex'])->name('posko');
     Route::post('/posko', [VillageOperatorController::class, 'poskoStore'])->name('posko.store');
     Route::patch('/posko/{evacuationPost}', [VillageOperatorController::class, 'poskoUpdate'])->name('posko.update');
@@ -114,24 +126,26 @@ Route::prefix('bpbd')->name('bpbd.')->middleware(['auth', 'role:admin_bpbd'])->g
     Route::get('/dashboard', [BpbdAdminController::class, 'dashboard'])->name('dashboard');
     Route::post('/bmkg/sync', [BpbdAdminController::class, 'syncBmkg'])->name('bmkg.sync');
     Route::get('/peta', [BpbdAdminController::class, 'peta'])->name('peta');
-    Route::get('/laporan', [BpbdAdminController::class, 'laporan'])->name('laporan');
-    Route::patch('/laporan/{floodReport}/verifikasi', [BpbdAdminController::class, 'verifyOverride'])->name('laporan.verify');
-    Route::get('/posko', [BpbdAdminController::class, 'poskoIndex'])->name('posko');
-    Route::post('/posko', [BpbdAdminController::class, 'poskoStore'])->name('posko.store');
-    Route::patch('/posko/{evacuationPost}', [BpbdAdminController::class, 'poskoUpdate'])->name('posko.update');
-    Route::delete('/posko/{evacuationPost}', [BpbdAdminController::class, 'poskoDestroy'])->name('posko.destroy');
-    Route::patch('/status-siaga/{village}', [BpbdAdminController::class, 'updateAlertStatus'])->name('status-siaga.update');
-    Route::get('/model-ai', [BpbdAdminController::class, 'modelAi'])->name('model-ai');
-    Route::post('/model-ai', [BpbdAdminController::class, 'storeModel'])->name('model-ai.store');
-    Route::post('/model-ai/{model}/publish', [BpbdAdminController::class, 'publishModel'])->name('model-ai.publish');
-    Route::get('/operator', [BpbdAdminController::class, 'operators'])->name('operator');
-    Route::get('/operator/tambah', [BpbdAdminController::class, 'createOperator'])->name('operator.create');
-    Route::post('/operator', [BpbdAdminController::class, 'storeOperator'])->name('operator.store');
-    Route::patch('/operator/registration-codes', [BpbdAdminController::class, 'updateRegistrationCode'])->name('operator.registration-code');
-    Route::patch('/operator/{user}', [BpbdAdminController::class, 'updateOperator'])->name('operator.update');
-    Route::patch('/operator/{user}/toggle-active', [BpbdAdminController::class, 'toggleOperatorActive'])->name('operator.toggle');
-    Route::patch('/operator/{user}/reset-password', [BpbdAdminController::class, 'resetOperatorPassword'])->name('operator.reset-password');
+    Route::get('/laporan', [BpbdReportController::class, 'laporan'])->name('laporan');
+    Route::patch('/laporan/{floodReport}/verifikasi', [BpbdReportController::class, 'verifyOverride'])->name('laporan.verify');
+    Route::get('/posko', [BpbdPoskoController::class, 'poskoIndex'])->name('posko');
+    Route::post('/posko', [BpbdPoskoController::class, 'poskoStore'])->name('posko.store');
+    Route::patch('/posko/{evacuationPost}', [BpbdPoskoController::class, 'poskoUpdate'])->name('posko.update');
+    Route::delete('/posko/{evacuationPost}', [BpbdPoskoController::class, 'poskoDestroy'])->name('posko.destroy');
+    Route::patch('/status-siaga/{village}', [BpbdReportController::class, 'updateAlertStatus'])->name('status-siaga.update');
+    Route::get('/model-ai', [BpbdModelAiController::class, 'modelAi'])->name('model-ai');
+    Route::post('/model-ai', [BpbdModelAiController::class, 'storeModel'])->name('model-ai.store');
+    Route::post('/model-ai/{model}/publish', [BpbdModelAiController::class, 'publishModel'])->name('model-ai.publish');
+    Route::get('/operator', [BpbdOperatorController::class, 'operators'])->name('operator');
+    Route::get('/operator/tambah', [BpbdOperatorController::class, 'createOperator'])->name('operator.create');
+    Route::post('/operator', [BpbdOperatorController::class, 'storeOperator'])->name('operator.store');
+    Route::patch('/operator/registration-codes', [BpbdOperatorController::class, 'updateRegistrationCode'])->name('operator.registration-code');
+    Route::patch('/operator/{user}', [BpbdOperatorController::class, 'updateOperator'])->name('operator.update');
+    Route::patch('/operator/{user}/toggle-active', [BpbdOperatorController::class, 'toggleOperatorActive'])->name('operator.toggle');
+    Route::patch('/operator/{user}/reset-password', [BpbdOperatorController::class, 'resetOperatorPassword'])->name('operator.reset-password');
     Route::get('/audit-log', [BpbdAdminController::class, 'auditLog'])->name('audit-log');
-    Route::get('/rekap/csv', [BpbdAdminController::class, 'exportCsv'])->name('rekap.csv');
-    Route::post('/notifikasi/kirim', [BpbdAdminController::class, 'broadcastNotification'])->name('notifikasi.broadcast');
+    Route::get('/rekap/csv', [BpbdReportController::class, 'exportCsv'])->name('rekap.csv');
+    Route::post('/notifikasi/kirim', [BpbdAdminController::class, 'broadcastNotification'])
+        ->middleware('throttle:officer-action')
+        ->name('notifikasi.broadcast');
 });

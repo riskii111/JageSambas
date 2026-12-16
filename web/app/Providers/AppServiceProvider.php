@@ -67,6 +67,22 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by('ip:' . $request->ip());
         });
 
+        RateLimiter::for('photo-view', function (Request $request) {
+            return Limit::perMinute(120)->by((string) ($request->user()?->id ?: $request->ip()));
+        });
+
+        RateLimiter::for('csrf-refresh', function (Request $request) {
+            return Limit::perMinute(30)->by($request->ip());
+        });
+
+        RateLimiter::for('auth-api', function (Request $request) {
+            return Limit::perMinute(60)->by('user:' . ($request->user()?->id ?: $request->ip()));
+        });
+
+        RateLimiter::for('officer-action', function (Request $request) {
+            return Limit::perMinute(30)->by('user:' . ($request->user()?->id ?: $request->ip()));
+        });
+
         Gate::policy(FloodReport::class, FloodReportPolicy::class);
         Gate::policy(EvacuationPost::class, EvacuationPostPolicy::class);
     }

@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Services\MapCacheService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Cache;
 
 class FloodReport extends Model
 {
@@ -207,7 +206,5 @@ class FloodReport extends Model
     public static function flushPublicCaches(?int $villageId = null): void
     {
         app(MapCacheService::class)->flushPublicMapCache();
-        Cache::forget('public_map_district_centroids_v2');
-        Cache::forget('assistant_ref_districts_v1');
     }
 }

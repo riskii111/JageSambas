@@ -39,12 +39,26 @@ class NotificationController extends Controller
             OperatorFieldActionNotification::class,
         ];
 
-        $baseQuery = $user->notifications();
+        $ewPlaceholders = implode(', ', array_fill(0, count($earlyWarningTypes), '?'));
+        $reportPlaceholders = implode(', ', array_fill(0, count($reportTypes), '?'));
+
+        $agg = $user->notifications()
+            ->reorder()
+            ->toBase()
+            ->selectRaw(
+                "COUNT(*) AS all_count,
+                 COALESCE(SUM(CASE WHEN read_at IS NULL THEN 1 ELSE 0 END), 0) AS unread_count,
+                 COALESCE(SUM(CASE WHEN type IN ({$ewPlaceholders}) THEN 1 ELSE 0 END), 0) AS early_warning_count,
+                 COALESCE(SUM(CASE WHEN type IN ({$reportPlaceholders}) THEN 1 ELSE 0 END), 0) AS report_count",
+                [...$earlyWarningTypes, ...$reportTypes]
+            )
+            ->first();
+
         $counts = [
-            'all' => (clone $baseQuery)->count(),
-            'unread' => $user->unreadNotifications()->count(),
-            'early_warning' => (clone $baseQuery)->whereIn('type', $earlyWarningTypes)->count(),
-            'report' => (clone $baseQuery)->whereIn('type', $reportTypes)->count(),
+            'all' => (int) ($agg->all_count ?? 0),
+            'unread' => (int) ($agg->unread_count ?? 0),
+            'early_warning' => (int) ($agg->early_warning_count ?? 0),
+            'report' => (int) ($agg->report_count ?? 0),
         ];
 
         $query = $user->notifications()->latest();
@@ -146,7 +160,7 @@ class NotificationController extends Controller
                     'title' => (string) ($data['title'] ?? 'Pemberitahuan Baru'),
                     'message' => (string) ($data['message'] ?? ''),
                     'category_label' => $categoryLabel,
-                    'level' => (string) ($data['level'] ?? 'info'),
+                    'level' => (string) ($data['severity'] ?? $data['level'] ?? 'info'),
                     'is_unread' => $n->read_at === null,
                     'time_ago' => $n->created_at?->diffForHumans() ?? '',
                     'time_wib' => $n->created_at?->copy()->timezone('Asia/Jakarta')->translatedFormat('d M, H:i') . ' WIB',

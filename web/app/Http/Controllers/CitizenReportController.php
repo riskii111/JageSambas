@@ -7,7 +7,9 @@ use App\Models\AuditLog;
 use App\Models\FloodReport;
 use App\Models\User;
 use App\Models\Village;
+use App\Notifications\FloodReportStatusChangedNotification;
 use App\Notifications\FloodReportSubmittedNotification;
+use App\Notifications\OperatorFieldActionNotification;
 use App\Services\CitizenReportExtractorService;
 use App\Services\MapCacheService;
 use App\Services\SpatialVillageService;
@@ -105,68 +107,76 @@ class CitizenReportController extends Controller
                 ->withErrors(['photos' => 'Maksimal 3 foto bukti lapangan yang dapat diunggah.']);
         }
 
+        $disk = config('filesystems.reports_disk', 'local');
+        $errorKey = $request->hasFile('photos') ? 'photos' : 'photo';
         $storedPhotoPaths = [];
-        foreach ($uploadedPhotos as $file) {
-            $storedPhotoPaths[] = $this->storeSanitizedPhoto($file);
-        }
-        $photoPath = $storedPhotoPaths[0] ?? null;
 
-        $deterministicExtraction = $this->extractor->extractDeterministic($data['description'], $data['water_level']);
-        $deterministicExtraction['photo_paths'] = $storedPhotoPaths;
-        $inputDusun = trim((string) ($data['dusun'] ?? ''));
-        $inputRtRw = trim((string) ($data['rt_rw'] ?? ''));
-        if ($inputDusun !== '') {
-            $deterministicExtraction['dusun'] = $inputDusun;
-            $deterministicExtraction['dusun_source'] = 'citizen_input';
-        }
-        if ($inputRtRw !== '') {
-            $deterministicExtraction['rt_rw'] = $inputRtRw;
-            $deterministicExtraction['rt_rw_source'] = 'citizen_input';
-        }
+        try {
+            foreach ($uploadedPhotos as $file) {
+                $storedPhotoPaths[] = $this->storeSanitizedPhoto($file, $errorKey);
+            }
+            $photoPath = $storedPhotoPaths[0] ?? null;
 
-        $report = DB::transaction(function () use ($request, $selectedVillage, $lat, $lng, $data, $photoPath, $deterministicExtraction) {
-            // Deteksi awal potensi duplikat (~250m & 3 jam terakhir di desa yang sama)
-            $isDuplicateSuspected = FloodReport::where('village_id', $selectedVillage->id)
-                ->where('status', '!=', FloodReport::STATUS_DITOLAK)
-                ->where('created_at', '>=', now()->subHours(3))
-                ->whereRaw('ABS(latitude - ?) < 0.0025 AND ABS(longitude - ?) < 0.0025', [$lat, $lng])
-                ->exists();
-
-            do {
-                $reportCode = 'JS-' . now()->format('Y') . '-' . strtoupper(Str::random(5));
-            } while (FloodReport::where('report_code', $reportCode)->exists());
-
-            $report = FloodReport::create([
-                'report_code' => $reportCode,
-                'user_id' => $request->user()->id,
-                'village_id' => $selectedVillage->id,
-                'latitude' => $lat,
-                'longitude' => $lng,
-                'water_level' => $data['water_level'],
-                'description' => $data['description'],
-                'photo_path' => $photoPath,
-                'ai_extracted_json' => $deterministicExtraction,
-                'is_duplicate_suspected' => $isDuplicateSuspected,
-                'status' => FloodReport::STATUS_MENUNGGU,
-            ]);
-
-            if (DB::connection()->getDriverName() === 'pgsql') {
-                DB::statement(
-                    'UPDATE flood_reports SET geom = ST_SetSRID(ST_MakePoint(?, ?), 4326) WHERE id = ?',
-                    [$lng, $lat, $report->id]
-                );
+            $deterministicExtraction = $this->extractor->extractDeterministic($data['description'], $data['water_level']);
+            $deterministicExtraction['photo_paths'] = $storedPhotoPaths;
+            $inputDusun = trim((string) ($data['dusun'] ?? ''));
+            $inputRtRw = trim((string) ($data['rt_rw'] ?? ''));
+            if ($inputDusun !== '') {
+                $deterministicExtraction['dusun'] = $inputDusun;
+                $deterministicExtraction['dusun_source'] = 'citizen_input';
+            }
+            if ($inputRtRw !== '') {
+                $deterministicExtraction['rt_rw'] = $inputRtRw;
+                $deterministicExtraction['rt_rw_source'] = 'citizen_input';
             }
 
-            AuditLog::record(
-                $request->user()->id,
-                'create_report',
-                "Mengirim laporan banjir {$report->report_code}",
-                $report,
-                ['village_id' => $report->village_id, 'duplicate_suspected' => $isDuplicateSuspected]
-            );
+            $report = DB::transaction(function () use ($request, $selectedVillage, $lat, $lng, $data, $photoPath, $deterministicExtraction) {
+                // Deteksi awal potensi duplikat (~250m & 3 jam terakhir di desa yang sama)
+                $isDuplicateSuspected = FloodReport::where('village_id', $selectedVillage->id)
+                    ->where('status', '!=', FloodReport::STATUS_DITOLAK)
+                    ->where('created_at', '>=', now()->subHours(3))
+                    ->whereRaw('ABS(latitude - ?) < 0.0025 AND ABS(longitude - ?) < 0.0025', [$lat, $lng])
+                    ->exists();
 
-            return $report;
-        });
+                do {
+                    $reportCode = 'JS-' . now()->format('Y') . '-' . strtoupper(Str::random(5));
+                } while (FloodReport::where('report_code', $reportCode)->exists());
+
+                $report = FloodReport::create([
+                    'report_code' => $reportCode,
+                    'user_id' => $request->user()->id,
+                    'village_id' => $selectedVillage->id,
+                    'latitude' => $lat,
+                    'longitude' => $lng,
+                    'water_level' => $data['water_level'],
+                    'description' => $data['description'],
+                    'photo_path' => $photoPath,
+                    'ai_extracted_json' => $deterministicExtraction,
+                    'is_duplicate_suspected' => $isDuplicateSuspected,
+                    'status' => FloodReport::STATUS_MENUNGGU,
+                ]);
+
+                if (DB::connection()->getDriverName() === 'pgsql') {
+                    DB::statement(
+                        'UPDATE flood_reports SET geom = ST_SetSRID(ST_MakePoint(?, ?), 4326) WHERE id = ?',
+                        [$lng, $lat, $report->id]
+                    );
+                }
+
+                AuditLog::record(
+                    $request->user()->id,
+                    'create_report',
+                    "Mengirim laporan banjir {$report->report_code}",
+                    $report,
+                    ['village_id' => $report->village_id, 'duplicate_suspected' => $isDuplicateSuspected]
+                );
+
+                return $report;
+            });
+        } catch (\Throwable $e) {
+            $this->deleteStoredPhotos($disk, $storedPhotoPaths);
+            throw $e;
+        }
 
         ExtractCitizenReportJob::dispatch($report->id);
         $this->notifyVillageOperators($report);
@@ -282,70 +292,73 @@ class CitizenReportController extends Controller
                 ->withErrors(['photos' => 'Maksimal 3 foto bukti lapangan yang dapat disimpan per laporan.']);
         }
 
+        $errorKey = $request->hasFile('photos') ? 'photos' : 'photo';
         $newStoredPaths = [];
-        foreach ($uploadedPhotos as $file) {
-            $newStoredPaths[] = $this->storeSanitizedPhoto($file);
-        }
 
-        $finalPhotoPaths = array_values(array_slice(array_merge($keptPhotos, $newStoredPaths), 0, FloodReport::MAX_PHOTOS));
-        $removedPhotoPaths = array_values(array_diff($existingPhotos, $finalPhotoPaths));
-        $photoPath = $finalPhotoPaths[0] ?? null;
-
-        $deterministicExtraction = $this->extractor->extractDeterministic($data['description'], $data['water_level']);
-        $deterministicExtraction['photo_paths'] = $finalPhotoPaths;
-        $inputDusun = trim((string) ($data['dusun'] ?? ''));
-        $inputRtRw = trim((string) ($data['rt_rw'] ?? ''));
-        if ($inputDusun !== '') {
-            $deterministicExtraction['dusun'] = $inputDusun;
-            $deterministicExtraction['dusun_source'] = 'citizen_input';
-        }
-        if ($inputRtRw !== '') {
-            $deterministicExtraction['rt_rw'] = $inputRtRw;
-            $deterministicExtraction['rt_rw_source'] = 'citizen_input';
-        }
-        if (! empty($floodReport->verifier_note)) {
-            $deterministicExtraction['previous_verifier_note'] = $floodReport->verifier_note;
-        }
-
-        DB::transaction(function () use ($request, $floodReport, $selectedVillage, $lat, $lng, $data, $photoPath, $deterministicExtraction): void {
-            $floodReport->update([
-                'village_id' => $selectedVillage->id,
-                'latitude' => $lat,
-                'longitude' => $lng,
-                'water_level' => $data['water_level'],
-                'description' => $data['description'],
-                'photo_path' => $photoPath,
-                'ai_extracted_json' => $deterministicExtraction,
-                'status' => FloodReport::STATUS_MENUNGGU,
-                'verifier_note' => null,
-                'verified_by' => null,
-                'verified_at' => null,
-                'resolved_at' => null,
-                'resolved_by' => null,
-            ]);
-
-            if (DB::connection()->getDriverName() === 'pgsql') {
-                DB::statement(
-                    'UPDATE flood_reports SET geom = ST_SetSRID(ST_MakePoint(?, ?), 4326) WHERE id = ?',
-                    [$lng, $lat, $floodReport->id]
-                );
+        try {
+            foreach ($uploadedPhotos as $file) {
+                $newStoredPaths[] = $this->storeSanitizedPhoto($file, $errorKey);
             }
 
-            AuditLog::record(
-                $request->user()->id,
-                'revise_report',
-                "Mengirim ulang revisi laporan banjir {$floodReport->report_code}",
-                $floodReport,
-                ['village_id' => $selectedVillage->id]
-            );
-        });
+            $finalPhotoPaths = array_values(array_slice(array_merge($keptPhotos, $newStoredPaths), 0, FloodReport::MAX_PHOTOS));
+            $removedPhotoPaths = array_values(array_diff($existingPhotos, $finalPhotoPaths));
+            $photoPath = $finalPhotoPaths[0] ?? null;
+
+            $deterministicExtraction = $this->extractor->extractDeterministic($data['description'], $data['water_level']);
+            $deterministicExtraction['photo_paths'] = $finalPhotoPaths;
+            $inputDusun = trim((string) ($data['dusun'] ?? ''));
+            $inputRtRw = trim((string) ($data['rt_rw'] ?? ''));
+            if ($inputDusun !== '') {
+                $deterministicExtraction['dusun'] = $inputDusun;
+                $deterministicExtraction['dusun_source'] = 'citizen_input';
+            }
+            if ($inputRtRw !== '') {
+                $deterministicExtraction['rt_rw'] = $inputRtRw;
+                $deterministicExtraction['rt_rw_source'] = 'citizen_input';
+            }
+            if (! empty($floodReport->verifier_note)) {
+                $deterministicExtraction['previous_verifier_note'] = $floodReport->verifier_note;
+            }
+
+            DB::transaction(function () use ($request, $floodReport, $selectedVillage, $lat, $lng, $data, $photoPath, $deterministicExtraction): void {
+                $floodReport->update([
+                    'village_id' => $selectedVillage->id,
+                    'latitude' => $lat,
+                    'longitude' => $lng,
+                    'water_level' => $data['water_level'],
+                    'description' => $data['description'],
+                    'photo_path' => $photoPath,
+                    'ai_extracted_json' => $deterministicExtraction,
+                    'status' => FloodReport::STATUS_MENUNGGU,
+                    'verifier_note' => null,
+                    'verified_by' => null,
+                    'verified_at' => null,
+                    'resolved_at' => null,
+                    'resolved_by' => null,
+                ]);
+
+                if (DB::connection()->getDriverName() === 'pgsql') {
+                    DB::statement(
+                        'UPDATE flood_reports SET geom = ST_SetSRID(ST_MakePoint(?, ?), 4326) WHERE id = ?',
+                        [$lng, $lat, $floodReport->id]
+                    );
+                }
+
+                AuditLog::record(
+                    $request->user()->id,
+                    'revise_report',
+                    "Mengirim ulang revisi laporan banjir {$floodReport->report_code}",
+                    $floodReport,
+                    ['village_id' => $selectedVillage->id]
+                );
+            });
+        } catch (\Throwable $e) {
+            $this->deleteStoredPhotos($disk, $newStoredPaths);
+            throw $e;
+        }
 
         ExtractCitizenReportJob::dispatch($floodReport->id);
-        foreach ($removedPhotoPaths as $oldPath) {
-            if ($oldPath && Storage::disk($disk)->exists($oldPath)) {
-                Storage::disk($disk)->delete($oldPath);
-            }
-        }
+        $this->deleteStoredPhotos($disk, $removedPhotoPaths);
         $this->notifyVillageOperators($floodReport->fresh(), true);
 
         return redirect()
@@ -371,6 +384,11 @@ class CitizenReportController extends Controller
 
             // Bersihkan notifikasi terkait laporan yang sudah dihapus agar operator tidak membuka tautan kosong
             DB::table('notifications')
+                ->whereIn('type', [
+                    FloodReportSubmittedNotification::class,
+                    FloodReportStatusChangedNotification::class,
+                    OperatorFieldActionNotification::class,
+                ])
                 ->where('data', 'like', '%"report_code":"' . $reportCode . '"%')
                 ->delete();
 
@@ -389,14 +407,9 @@ class CitizenReportController extends Controller
         });
 
         $disk = config('filesystems.reports_disk', 'local');
-        foreach ($photoPaths as $path) {
-            if ($path && Storage::disk($disk)->exists($path)) {
-                Storage::disk($disk)->delete($path);
-            }
-        }
+        $this->deleteStoredPhotos($disk, $photoPaths);
 
         $this->mapCache->flushPublicMapCache();
-        FloodReport::flushPublicCaches($villageId);
 
         return redirect()
             ->route('warga.laporan-saya')
@@ -486,10 +499,24 @@ class CitizenReportController extends Controller
     }
 
     /**
+     * Hapus daftar path foto dari disk privat bila file masih tersimpan.
+     *
+     * @param list<string> $paths
+     */
+    private function deleteStoredPhotos(string $disk, array $paths): void
+    {
+        foreach ($paths as $path) {
+            if ($path && Storage::disk($disk)->exists($path)) {
+                Storage::disk($disk)->delete($path);
+            }
+        }
+    }
+
+    /**
      * Render ulang foto dengan GD ke disk privat agar seluruh metadata EXIF (GPS/perangkat) terhapus,
      * dengan auto-rotate EXIF, resize maks 1600px, serta fallback aman bila ekstensi GD tidak tersedia.
      */
-    private function storeSanitizedPhoto(UploadedFile $file): string
+    private function storeSanitizedPhoto(UploadedFile $file, string $errorKey = 'photos'): string
     {
         $disk = config('filesystems.reports_disk', 'local');
         $tempPath = $file->getRealPath();
@@ -497,7 +524,7 @@ class CitizenReportController extends Controller
 
         if ($raw === false || $raw === '') {
             throw ValidationException::withMessages([
-                'photo' => 'Berkas foto tidak dapat dibaca atau kosong. Silakan unggah ulang foto yang valid.',
+                $errorKey => 'Berkas foto tidak dapat dibaca atau kosong. Silakan unggah ulang foto yang valid.',
             ]);
         }
 
@@ -547,7 +574,7 @@ class CitizenReportController extends Controller
                     $filename = 'reports/' . Str::uuid() . '.jpg';
                     if (! Storage::disk($disk)->put($filename, $cleanBinary)) {
                         throw ValidationException::withMessages([
-                            'photo' => 'Gagal menyimpan file foto ke penyimpanan server. Silakan coba lagi.',
+                            $errorKey => 'Gagal menyimpan file foto ke penyimpanan server. Silakan coba lagi.',
                         ]);
                     }
 
@@ -567,7 +594,7 @@ class CitizenReportController extends Controller
         $fallbackFilename = 'reports/' . Str::uuid() . '.' . $ext;
         if (! Storage::disk($disk)->put($fallbackFilename, $raw)) {
             throw ValidationException::withMessages([
-                'photo' => 'Gagal menyimpan file foto ke penyimpanan server. Silakan coba lagi.',
+                $errorKey => 'Gagal menyimpan file foto ke penyimpanan server. Silakan coba lagi.',
             ]);
         }
 
