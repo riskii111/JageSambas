@@ -4,8 +4,40 @@
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
+@source '../../public/js/**/*.js';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+@theme static {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-forest-900: #0F2A1D;
+    --color-forest-800: #1D3B2C;
+    --color-forest-700: #375534;
+    --color-forest-500: #6B9071;
+    --color-forest-300: #AEC3B0;
+    --color-forest-100: #E3EED4;
+    --color-forest-50: #F5F9F2;
+
+    --color-ocean-900: #04202E;
+    --color-ocean-800: #0A3C55;
+    --color-ocean-700: #0F5E83;
+    --color-ocean-600: #1786B4;
+    --color-ocean-500: #4FB3DA;
+    --color-ocean-300: #98D5EE;
+    --color-ocean-100: #E1F2FA;
+}
+
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
 }

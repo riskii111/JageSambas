@@ -171,8 +171,12 @@
                     </span>
                     <button type="button"
                             onclick="geolocateMe()"
-                            class="px-2.5 py-1 rounded-lg bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] text-[11px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1 shadow-2xs">
-                        <span>📍 Deteksi Lokasi Saya (GPS)</span>
+                            class="px-2.5 py-1 rounded-lg bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] text-[11px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span>Deteksi Lokasi Saya (GPS)</span>
                     </button>
                 </div>
             </div>
@@ -265,8 +269,8 @@
                         class="px-2.5 py-1 rounded-xl text-xs font-bold border border-sky-700/30 bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer">
                     Posko
                 </button>
-                <button type="button" id="btn-route-nearest" onclick="routeToNearestPost()"
-                        class="px-2.5 py-1 rounded-xl text-xs font-bold border border-sky-600/30 bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer">
+                <button type="button" id="btn-route-nearest" onclick="toggleNearestPostRoute()" aria-pressed="false"
+                        class="px-2.5 py-1 rounded-xl text-xs font-bold border border-[#AEC3B0]/70 bg-[#F8FAF9] text-[#0F2A1D] hover:bg-[#E3EED4] transition-colors cursor-pointer">
                     Rute Posko Terdekat
                 </button>
             </div>
@@ -291,8 +295,11 @@
         </div>
 
         <!-- Banner Non-Blocking Status Auto-GPS (Di Bawah Peta agar Tidak Menutupi Peta di Mobile) -->
-        <div id="gps-auto-banner" class="hidden w-full bg-[#F8FAF9] border border-[#AEC3B0]/60 rounded-2xl px-3 py-2 text-[11px] text-[#0F2A1D] flex items-center gap-2">
-            <span id="gps-auto-banner-text" class="flex-1 leading-snug font-semibold"></span>
+        <div id="gps-auto-banner" class="hidden w-full bg-[#F8FAF9] border border-[#AEC3B0]/60 rounded-2xl px-3 py-2 text-[11px] text-[#0F2A1D] flex flex-wrap items-center gap-2">
+            <span id="gps-auto-banner-text" class="flex-1 min-w-[180px] leading-snug font-semibold"></span>
+            <a id="gps-auto-village-link" href="#" class="hidden px-2.5 py-1 rounded-lg bg-[#F26513] hover:bg-[#D9530A] text-white text-[10px] font-bold shrink-0 transition-colors">
+                Buka Info Desa Ini →
+            </a>
             <button type="button" id="gps-auto-zoom-btn" class="hidden px-2.5 py-1 rounded-lg bg-[#0F2A1D] text-[#E3EED4] text-[10px] font-bold shrink-0 cursor-pointer">
                 Zoom ke GPS Saya
             </button>
@@ -308,28 +315,43 @@
             <p id="evac-route-target" class="font-extrabold text-[#0F2A1D] leading-snug"></p>
             <p id="evac-route-origin" class="hidden text-[10.5px] font-semibold text-slate-600"></p>
             <p id="evac-route-meta" class="font-semibold text-sky-700"></p>
+            <div id="evac-route-sikon" class="hidden rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold leading-snug"></div>
+            <div id="evac-route-choices" class="hidden rounded-xl bg-white/90 border border-sky-200/80 px-2.5 py-2 space-y-1.5">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Pilihan Posko Terdekat (Jarak Jalan)</p>
+                <div id="evac-route-choices-list" class="flex flex-wrap gap-1.5"></div>
+            </div>
             <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-sky-200/70">
                 <button type="button" id="btn-sim-evac" onclick="toggleEvacSimulation()"
                         class="px-2.5 py-1 rounded-lg bg-[#0F2A1D] hover:bg-[#375534] text-white text-[11px] font-bold transition-colors cursor-pointer">
                     ▶ Simulasi Gerak
                 </button>
                 <button type="button" id="btn-live-gps" onclick="toggleLiveGpsTracking()"
-                        class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-[11px] font-bold transition-colors cursor-pointer">
-                    📡 Lacak GPS
+                        class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-[11px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
+                    </svg>
+                    <span data-gps-watch-label>Lacak GPS</span>
                 </button>
                 <a id="evac-gmaps-link"
                    href="https://www.google.com/maps/dir/?api=1&destination=1.363290,109.325049&travelmode=driving&dir_action=navigate"
                    target="_blank"
                    rel="noopener noreferrer"
-                   class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors">
-                    🗺️ Rute Google Maps ↗
+                   class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors inline-flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                    </svg>
+                    <span>Rute Google Maps ↗</span>
                 </a>
                 <a id="evac-streetview-link"
                    href="https://www.google.com/maps/search/?api=1&query=1.363290,109.325049"
                    target="_blank"
                    rel="noopener noreferrer"
-                   class="px-2.5 py-1 rounded-lg bg-[#0F766E] hover:bg-[#0D9488] text-white text-[11px] font-bold transition-colors">
-                    📍 Google Maps &amp; 360° ↗
+                   class="px-2.5 py-1 rounded-lg bg-[#0F766E] hover:bg-[#0D9488] text-white text-[11px] font-bold transition-colors inline-flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span>Google Maps &amp; 360° ↗</span>
                 </a>
             </div>
         </div>
@@ -1239,6 +1261,28 @@ const initialGpsCoords = @json($initGpsLat !== null && $initGpsLng !== null ? [(
 const initialMapCenter = @json($initCenter);
 const initialMapZoom = @json($initZoom);
 
+const PIN_POPUP_OFFSET = {
+    top: [0, 12],
+    'top-left': [0, 12],
+    'top-right': [0, 12],
+    bottom: [0, -44],
+    'bottom-left': [0, -44],
+    'bottom-right': [0, -44],
+    left: [22, -20],
+    right: [-22, -20],
+};
+
+const GPS_POPUP_OFFSET = {
+    top: [0, 20],
+    'top-left': [0, 20],
+    'top-right': [0, 20],
+    bottom: [0, -48],
+    'bottom-left': [0, -48],
+    'bottom-right': [0, -48],
+    left: [62, -6],
+    right: [-62, -6],
+};
+
 function placeOrUpdateUserGpsMarker(lng, lat, popupHtml) {
     if (isFinite(Number(lat)) && isFinite(Number(lng))) {
         window.jageLastKnownGps = { lat: Number(lat), lng: Number(lng), ts: Date.now() };
@@ -1251,7 +1295,11 @@ function placeOrUpdateUserGpsMarker(lng, lat, popupHtml) {
             if (existingPopup) {
                 existingPopup.setHTML(popupHtml);
             } else {
-                userGpsMarker.setPopup(new maplibregl.Popup({ offset: 15 }).setHTML(popupHtml));
+                const gpsPopup = new maplibregl.Popup({ offset: GPS_POPUP_OFFSET }).setHTML(popupHtml);
+                gpsPopup.on('open', () => {
+                    if (typeof window.closeAllMapPopups === 'function') window.closeAllMapPopups(true, gpsPopup);
+                });
+                userGpsMarker.setPopup(gpsPopup);
             }
         }
     } else {
@@ -1270,21 +1318,35 @@ function placeOrUpdateUserGpsMarker(lng, lat, popupHtml) {
             el.style.cursor = 'pointer';
             el.innerHTML = '<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><span class="animate-ping" style="position:absolute;inset:0;border-radius:9999px;background:#38BDF8;opacity:0.55;"></span><span style="position:relative;width:16px;height:16px;border-radius:9999px;background:#2563EB;border:3px solid #FFFFFF;box-shadow:0 2px 8px rgba(15,23,42,0.55);"></span></div>';
         }
+        const gpsPopup = new maplibregl.Popup({ offset: GPS_POPUP_OFFSET }).setHTML(
+            popupHtml || '<div style="font-size:12px;font-weight:700;color:#0F2A1D;">Lokasi Anda Saat Ini</div>'
+        );
+        gpsPopup.on('open', () => {
+            if (typeof window.closeAllMapPopups === 'function') window.closeAllMapPopups(true, gpsPopup);
+        });
         userGpsMarker = new maplibregl.Marker({ element: el, anchor: 'center' })
             .setLngLat([lng, lat])
-            .setPopup(new maplibregl.Popup({ offset: 15 }).setHTML(
-                popupHtml || '<div style="font-size:12px;font-weight:700;color:#0F2A1D;">📍 Lokasi Anda Saat Ini</div>'
-            ))
+            .setPopup(gpsPopup)
             .addTo(window.jageMap);
     }
 }
 
-function showGpsBanner(msg, showZoomCoords = null) {
+function showGpsBanner(msg, showZoomCoords = null, villageLinkUrl = null) {
     const banner = document.getElementById('gps-auto-banner');
     const txtEl = document.getElementById('gps-auto-banner-text');
+    const villageLink = document.getElementById('gps-auto-village-link');
     const zoomBtn = document.getElementById('gps-auto-zoom-btn');
     if (!banner || !txtEl) return;
     txtEl.textContent = msg;
+    if (villageLink) {
+        if (villageLinkUrl) {
+            villageLink.href = villageLinkUrl;
+            villageLink.classList.remove('hidden');
+        } else {
+            villageLink.href = '#';
+            villageLink.classList.add('hidden');
+        }
+    }
     if (zoomBtn) {
         if (showZoomCoords) {
             zoomBtn.classList.remove('hidden');
@@ -1329,7 +1391,26 @@ function escapeMapPopup(v) {
         .replace(/"/g, '&quot;');
 }
 
-function geolocateMe() {
+let geolocateInFlight = false;
+
+function requestCurrentGeoFastFirst() {
+    return new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(
+            resolve,
+            () => {
+                navigator.geolocation.getCurrentPosition(
+                    resolve,
+                    reject,
+                    { enableHighAccuracy: true, timeout: 6000, maximumAge: 15000 }
+                );
+            },
+            { enableHighAccuracy: false, timeout: 4000, maximumAge: 30000 }
+        );
+    });
+}
+
+async function geolocateMe() {
+    if (geolocateInFlight) return;
     const btn = document.getElementById('btn-lokasi-saya');
     if (!window.isSecureContext && !['localhost', '127.0.0.1'].includes(location.hostname)) {
         alert('Browser HP memblokir GPS pada alamat HTTP non-HTTPS (misal IP LAN). Buka web melalui HTTPS / localhost, atau pilih desa secara manual di kotak pencarian.');
@@ -1340,68 +1421,86 @@ function geolocateMe() {
         return;
     }
 
-    if (btn) {
-        btn.classList.add('animate-pulse');
-    }
+    geolocateInFlight = true;
+    if (btn) btn.classList.add('animate-pulse');
+    showGpsBanner('Mendeteksi lokasi GPS Anda...');
 
-    navigator.geolocation.getCurrentPosition(
-        async (position) => {
-            if (btn) btn.classList.remove('animate-pulse');
-            const { latitude, longitude } = position.coords;
-            const insideSambas = await SambasMapGuard.isPointInSambasAsync(longitude, latitude);
-            if (!insideSambas) {
-                SambasMapGuard.notifyOutsideSambas('Lokasi GPS Anda terdeteksi di luar wilayah Kabupaten Sambas. Peta hanya menampilkan area Kabupaten Sambas.');
-                showGpsBanner('📍 Lokasi GPS Anda di luar Kab. Sambas — peta tetap menampilkan Kab. Sambas.', [longitude, latitude]);
-                return;
-            }
+    try {
+        const position = await requestCurrentGeoFastFirst();
+        const { latitude, longitude } = position.coords;
+        window.jageLastKnownGps = { lat: latitude, lng: longitude, ts: Date.now() };
 
-            let popupHtml = `<div style="font-size:12px;color:#0F2A1D;"><strong>📍 Lokasi GPS Anda</strong><br><span style="font-family:monospace;font-size:11px;">${latitude.toFixed(5)}, ${longitude.toFixed(5)}</span></div>`;
-            let outsideSambas = false;
+        const insideSambas = await SambasMapGuard.isPointInSambasAsync(longitude, latitude);
+        if (!insideSambas) {
+            SambasMapGuard.notifyOutsideSambas('Lokasi GPS Anda terdeteksi di luar wilayah Kabupaten Sambas. Peta hanya menampilkan area Kabupaten Sambas.');
+            showGpsBanner('Lokasi GPS Anda di luar Kab. Sambas — peta tetap menampilkan Kab. Sambas. Pilih desa di kotak pencarian atau klik titik di peta Sambas untuk simulasi.', null, null);
+            return;
+        }
 
+        const quickPopupHtml = `<div style="font-size:12px;color:#0F2A1D;"><strong>Lokasi GPS Anda</strong><br><span style="font-family:monospace;font-size:11px;">${latitude.toFixed(5)}, ${longitude.toFixed(5)}</span></div>`;
+        if (window.jageMap) {
+            window.jageMap.flyTo({
+                center: [longitude, latitude],
+                zoom: 14,
+                speed: 1.4
+            });
+            placeOrUpdateUserGpsMarker(longitude, latitude, quickPopupHtml);
+        }
+
+        if (window.activeEvacRoute && isFinite(Number(window.activeEvacRoute.destLat)) && isFinite(Number(window.activeEvacRoute.destLng))) {
+            window.clearClickedOriginPoint();
+            window.drawEvacRouteTo(
+                window.activeEvacRoute.destLng,
+                window.activeEvacRoute.destLat,
+                window.activeEvacRoute.destName,
+                {
+                    startLng: longitude,
+                    startLat: latitude,
+                    originLabel: 'Lokasi GPS Anda',
+                    skipFitBounds: true,
+                }
+            );
+        }
+
+        (async () => {
             try {
                 const res = await fetch(`/api/spatial/detect-village?lat=${encodeURIComponent(latitude)}&lng=${encodeURIComponent(longitude)}`);
                 const info = await res.json();
                 if (res.ok && info.found) {
                     const gpsUrl = `/?village_id=${info.village_id}&from_gps=1&gps_lat=${latitude.toFixed(6)}&gps_lng=${longitude.toFixed(6)}`;
-                    popupHtml = `
+                    const richPopupHtml = `
                         <div style="font-size:12px;color:#0F2A1D;line-height:1.45;">
-                            <strong>📍 Lokasi Anda Saat Ini</strong><br>
+                            <strong>Lokasi Anda Saat Ini</strong><br>
                             <span>Desa <strong>${escapeMapPopup(info.village_name)}</strong>, Kec. ${escapeMapPopup(info.district_name)}</span><br>
                             <a href="${gpsUrl}" style="display:inline-block;margin-top:6px;padding:4px 8px;border-radius:8px;background:#0F2A1D;color:#E3EED4;font-weight:700;font-size:11px;text-decoration:none;">Buka Info Desa Ini →</a>
                         </div>
                     `;
+                    if (userGpsMarker) {
+                        userGpsMarker.getPopup()?.setHTML(richPopupHtml);
+                    }
+                    showGpsBanner(`Lokasi terdeteksi di Desa ${info.village_name}, Kec. ${info.district_name}.`, [longitude, latitude], gpsUrl);
                 } else {
-                    outsideSambas = true;
-                    showGpsBanner('📍 Lokasi GPS Anda di luar Kab. Sambas — peta tetap menampilkan Kab. Sambas.', [longitude, latitude]);
+                    showGpsBanner('Lokasi GPS Anda di luar poligon desa Sambas — menampilkan area Kab. Sambas.', null, null);
                 }
-            } catch (e) {
-                // Tetap tampilkan marker koordinat jika gagal cek spasial
+            } catch (_) {
+                document.getElementById('gps-auto-banner')?.classList.add('hidden');
             }
-
-            if (window.jageMap && !outsideSambas) {
-                window.jageMap.flyTo({
-                    center: [longitude, latitude],
-                    zoom: 14,
-                    speed: 1.2
-                });
-                placeOrUpdateUserGpsMarker(longitude, latitude, popupHtml);
-                userGpsMarker?.togglePopup();
-            }
-        },
-        (error) => {
-            if (btn) btn.classList.remove('animate-pulse');
-            let pesan = 'Tidak dapat mendeteksi lokasi GPS.';
-            if (error.code === error.PERMISSION_DENIED) {
-                pesan = 'Izin akses lokasi ditolak oleh peramban. Aktifkan izin lokasi di pengaturan browser HP Anda.';
-            } else if (error.code === error.POSITION_UNAVAILABLE) {
-                pesan = 'Informasi lokasi perangkat tidak tersedia saat ini (pastikan GPS HP aktif).';
-            } else if (error.code === error.TIMEOUT) {
-                pesan = 'Waktu permintaan deteksi lokasi habis.';
-            }
-            alert(pesan);
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
+        })();
+    } catch (error) {
+        let pesan = 'Tidak dapat mendeteksi lokasi GPS.';
+        if (error && error.code === error.PERMISSION_DENIED) {
+            pesan = 'Izin akses lokasi ditolak oleh peramban. Aktifkan izin lokasi di pengaturan browser HP Anda.';
+        } else if (error && error.code === error.POSITION_UNAVAILABLE) {
+            pesan = 'Informasi lokasi perangkat tidak tersedia saat ini (pastikan GPS HP aktif).';
+        } else if (error && error.code === error.TIMEOUT) {
+            pesan = 'Waktu permintaan deteksi lokasi habis.';
+        }
+        document.getElementById('gps-auto-banner')?.classList.add('hidden');
+        alert(pesan);
+    } finally {
+        geolocateInFlight = false;
+        if (btn) btn.classList.remove('animate-pulse');
+    }
 }
 
 function autoLocateOnLoad() {
@@ -1423,7 +1522,7 @@ function autoLocateOnLoad() {
                     window.location.replace(`/?village_id=${info.village_id}&from_gps=1&gps_lat=${latitude.toFixed(6)}&gps_lng=${longitude.toFixed(6)}`);
                     return;
                 } else {
-                    showGpsBanner('📍 Lokasi GPS Anda di luar Kab. Sambas — peta tetap menampilkan Kab. Sambas.', [longitude, latitude]);
+                    showGpsBanner('Lokasi GPS Anda di luar Kab. Sambas — peta tetap menampilkan Kab. Sambas. Gunakan kotak pencarian desa atau klik titik di peta untuk simulasi.', null, null);
                 }
             } catch (_) {
                 // Diam saat gagal memeriksa batas wilayah agar tidak mengganggu peta
@@ -1473,6 +1572,36 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.jageFloodMarkers = [];
     window.jagePoskoMarkers = [];
     window.jagePdaMarkers = [];
+    window.jageActivePopup = null;
+    let suppressPopupCloseOriginClear = false;
+    window.closeAllMapPopups = function (preserveClickedOrigin = false, exceptPopup = null) {
+        if (preserveClickedOrigin) suppressPopupCloseOriginClear = true;
+        try {
+            if (window.jageActivePopup && window.jageActivePopup !== exceptPopup) {
+                const prev = window.jageActivePopup;
+                window.jageActivePopup = null;
+                try { prev.remove(); } catch (_) {}
+            }
+            const markerGroups = [
+                userGpsMarker ? [userGpsMarker] : [],
+                window.jagePoskoMarkers || [],
+                window.jageFloodMarkers || [],
+                window.jagePdaMarkers || [],
+            ];
+            markerGroups.forEach(group => {
+                group.forEach(m => {
+                    if (m && typeof m.getPopup === 'function') {
+                        const pop = m.getPopup();
+                        if (pop && pop !== exceptPopup && typeof pop.isOpen === 'function' && pop.isOpen()) {
+                            m.togglePopup();
+                        }
+                    }
+                });
+            });
+        } finally {
+            suppressPopupCloseOriginClear = false;
+        }
+    };
     window.kerawananVisible = false;
     window.villagePointsVisible = true;
     window.floodMarkersVisible = true;
@@ -1482,7 +1611,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const rasterBounds = @json($rasterBounds);
 
     if (isFromGps && Array.isArray(initialGpsCoords)) {
-        const currentVillagePopup = `<div style="font-size:12px;color:#0F2A1D;line-height:1.45;"><strong>📍 Lokasi Anda Saat Ini</strong><br><span>Desa {{ addslashes($selectedVillage?->name ?? '-') }}, Kec. {{ addslashes($selectedVillage?->district?->name ?? '-') }}</span></div>`;
+        const currentVillagePopup = `<div style="font-size:11.5px;color:#0F2A1D;line-height:1.4;"><strong>Lokasi Anda Saat Ini</strong><br><span>Desa {{ addslashes($selectedVillage?->name ?? '-') }}, Kec. {{ addslashes($selectedVillage?->district?->name ?? '-') }}</span></div>`;
         placeOrUpdateUserGpsMarker(initialGpsCoords[0], initialGpsCoords[1], currentVillagePopup);
     }
 
@@ -1759,7 +1888,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                     : '';
 
                 const weatherSlotId = 'pop-weather-poly-' + (vId || Date.now());
-                const clickPopup = new maplibregl.Popup({ offset: 14 })
+                window.closeAllMapPopups(true);
+                const clickPopup = new maplibregl.Popup({ offset: PIN_POPUP_OFFSET })
                     .setLngLat(e.lngLat)
                     .setHTML(`
                         <div class="jage-pop">
@@ -1767,7 +1897,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                                 <p class="jage-pop-title">Desa ${escapeMapPopup(p.desa)}</p>
                                 <p class="jage-pop-sub">Kec. ${escapeMapPopup(p.kecamatan)} · Elevasi ${p.elevasi_m ?? '-'} m</p>
                             </div>
-                            <div class="jage-pop-stat" style="display:flex;flex-direction:column;gap:4px;">
+                            <div class="jage-pop-stat" style="display:flex;flex-direction:column;gap:3px;">
                                 <div class="jage-pop-stat-row">
                                     <span style="color:#64748B;font-weight:600;">Cuaca Hari Ini</span>
                                     <span id="${weatherSlotId}" style="color:#0284C7;font-weight:800;text-align:right;">Memuat...</span>
@@ -1786,22 +1916,23 @@ document.addEventListener('DOMContentLoaded', async () => {
                                 </div>
                             </div>
                             ${histSrc}
-                            <p style="font-size:10px;color:#0284C7;font-weight:700;margin-top:5px;">📍 Titik klik: ${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</p>
-                            <p style="font-size:9.5px;color:#64748B;margin-top:2px;">Batas desa resmi BIG Skala 1:10.000 (Edisi 2026).</p>
+                            <p style="font-size:10px;color:#0284C7;font-weight:700;margin-top:4px;">Titik klik: ${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</p>
                             ${huluWarn}
                             <div class="jage-pop-actions">
                                 ${detailLink}
-                                <button type="button" onclick="routeFromCurrentClickedPoint()" class="jage-pop-btn jage-pop-btn--gmaps">🧭 Rute Posko</button>
-                                <a href="${gmPlaceClickUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv" style="grid-column:1 / -1;">📍 Google Maps &amp; 360° ↗</a>
+                                <button type="button" onclick="routeFromCurrentClickedPoint()" class="jage-pop-btn jage-pop-btn--gmaps">Rute Posko</button>
+                                <a href="${gmPlaceClickUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv" style="grid-column:1 / -1;">Google Maps &amp; 360° ↗</a>
                             </div>
                         </div>
                     `)
                     .addTo(map);
+                window.jageActivePopup = clickPopup;
                 if (vId && typeof window.hydratePopupVillageWeather === 'function') {
                     window.hydratePopupVillageWeather(vId, weatherSlotId);
                 }
                 clickPopup.on('close', () => {
-                    if (!window.activeEvacRoute) {
+                    if (window.jageActivePopup === clickPopup) window.jageActivePopup = null;
+                    if (!window.activeEvacRoute && !suppressPopupCloseOriginClear) {
                         window.clearClickedOriginPoint();
                     }
                 });
@@ -1832,7 +1963,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 window.setClickedOriginPoint(clickLng, clickLat, null, 'Titik pilihan di peta');
                 const gmPlaceClickUrl = window.jageGoogleMapsPlaceUrl(clickLat, clickLng);
 
-                const freePopup = new maplibregl.Popup({ offset: 14 })
+                window.closeAllMapPopups(true);
+                const freePopup = new maplibregl.Popup({ offset: PIN_POPUP_OFFSET })
                     .setLngLat(e.lngLat)
                     .setHTML(`
                         <div class="jage-pop">
@@ -1840,16 +1972,18 @@ document.addEventListener('DOMContentLoaded', async () => {
                                 <p class="jage-pop-title">Titik Pilihan di Peta</p>
                                 <p class="jage-pop-sub" style="font-family:monospace;">${clickLat.toFixed(6)}, ${clickLng.toFixed(6)}</p>
                             </div>
-                            <p style="font-size:10px;color:#64748B;margin-top:4px;">Cek lokasi di Google Maps / 360° atau cari posko terdekat dari titik ini.</p>
+                            <p style="font-size:10px;color:#64748B;margin-top:4px;">Buka Google Maps / 360° atau cari posko terdekat dari titik ini.</p>
                             <div class="jage-pop-actions">
-                                <button type="button" onclick="routeFromCurrentClickedPoint()" class="jage-pop-btn jage-pop-btn--primary">🧭 Cari Posko Terdekat</button>
-                                <a href="${gmPlaceClickUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv" style="grid-column:1 / -1;">📍 Google Maps &amp; 360° ↗</a>
+                                <button type="button" onclick="routeFromCurrentClickedPoint()" class="jage-pop-btn jage-pop-btn--primary">Cari Posko Terdekat</button>
+                                <a href="${gmPlaceClickUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv" style="grid-column:1 / -1;">Google Maps &amp; 360° ↗</a>
                             </div>
                         </div>
                     `)
                     .addTo(map);
+                window.jageActivePopup = freePopup;
                 freePopup.on('close', () => {
-                    if (!window.activeEvacRoute) {
+                    if (window.jageActivePopup === freePopup) window.jageActivePopup = null;
+                    if (!window.activeEvacRoute && !suppressPopupCloseOriginClear) {
                         window.clearClickedOriginPoint();
                     }
                 });
@@ -1980,7 +2114,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             const gmPlaceUrl = window.jageGoogleMapsPlaceUrl(coords[1], coords[0]);
             window.highlightVillagePolygon(p.code_adm4 || '');
             const pinWeatherId = 'pop-weather-pin-' + (p.id || Date.now());
-            new maplibregl.Popup({ offset: 16 })
+            window.closeAllMapPopups(true);
+            const pinPopup = new maplibregl.Popup({ offset: 16 })
                 .setLngLat(coords)
                 .setHTML(`
                     <div class="jage-pop">
@@ -1988,7 +2123,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                             <p class="jage-pop-title">Desa ${escapeMapPopup(p.name)}</p>
                             <p class="jage-pop-sub">Kec. ${escapeMapPopup(p.district)}, Sambas</p>
                         </div>
-                        <div class="jage-pop-stat" style="display:flex;flex-direction:column;gap:4px;">
+                        <div class="jage-pop-stat" style="display:flex;flex-direction:column;gap:3px;">
                             <div class="jage-pop-stat-row">
                                 <span style="color:#64748B;font-weight:600;">Cuaca Hari Ini</span>
                                 <span id="${pinWeatherId}" style="color:#0284C7;font-weight:800;text-align:right;">Memuat...</span>
@@ -2006,15 +2141,18 @@ document.addEventListener('DOMContentLoaded', async () => {
                                 <span style="color:#0F172A;font-weight:700;text-align:right;">${escapeMapPopup(p.alert_label)}</span>
                             </div>
                         </div>
-                        <p style="font-size:9.5px;color:#64748B;margin-top:5px;">Penanda desa terdampak banjir (Rekap BPBD 2017–Sekarang).</p>
                         <div class="jage-pop-actions">
                             <a href="/?village_id=${p.id}" class="jage-pop-btn jage-pop-btn--primary" style="grid-column:auto;">Detail Desa →</a>
-                            <button type="button" onclick="routeFromClickedPoint(${Number(coords[0])}, ${Number(coords[1])}, ${Number(p.id) || 'null'})" class="jage-pop-btn jage-pop-btn--gmaps">🧭 Rute Posko</button>
-                            <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv" style="grid-column:1 / -1;">📍 Google Maps &amp; 360° ↗</a>
+                            <button type="button" onclick="routeFromClickedPoint(${Number(coords[0])}, ${Number(coords[1])}, ${Number(p.id) || 'null'})" class="jage-pop-btn jage-pop-btn--gmaps">Rute Posko</button>
+                            <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv" style="grid-column:1 / -1;">Google Maps &amp; 360° ↗</a>
                         </div>
                     </div>
                 `)
                 .addTo(window.jageMap);
+            window.jageActivePopup = pinPopup;
+            pinPopup.on('close', () => {
+                if (window.jageActivePopup === pinPopup) window.jageActivePopup = null;
+            });
             if (p.id && typeof window.hydratePopupVillageWeather === 'function') {
                 window.hydratePopupVillageWeather(p.id, pinWeatherId);
             }
@@ -2174,11 +2312,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     window.toggleLiveGpsTracking = function () {
         const gpsBtn = document.getElementById('btn-live-gps');
+        const setGpsLbl = (txt) => {
+            if (!gpsBtn) return;
+            const span = gpsBtn.querySelector('[data-gps-watch-label]');
+            if (span) span.textContent = txt;
+            else gpsBtn.textContent = txt;
+        };
         if (gpsWatchId !== null) {
             navigator.geolocation.clearWatch(gpsWatchId);
             gpsWatchId = null;
             if (gpsBtn) {
-                gpsBtn.textContent = '📡 Lacak GPS';
+                setGpsLbl('Lacak GPS');
                 gpsBtn.classList.remove('bg-emerald-600', 'text-white');
                 gpsBtn.classList.add('bg-sky-100', 'text-sky-800');
             }
@@ -2189,7 +2333,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             return;
         }
         if (gpsBtn) {
-            gpsBtn.textContent = '📡 GPS Aktif (Stop)';
+            setGpsLbl('GPS Aktif (Stop)');
             gpsBtn.classList.remove('bg-sky-100', 'text-sky-800');
             gpsBtn.classList.add('bg-emerald-600', 'text-white');
         }
@@ -2200,10 +2344,33 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (window.jageMap) {
                     placeOrUpdateUserGpsMarker(longitude, latitude);
                     if (window.activeEvacRoute && !simTimer) {
-                        const km = haversineKm([longitude, latitude], [window.activeEvacRoute.destLng, window.activeEvacRoute.destLat]).toFixed(2);
+                        const active = window.activeEvacRoute;
+                        const km = haversineKm([longitude, latitude], [active.destLng, active.destLat]).toFixed(2);
                         const eta = Math.max(1, Math.round((parseFloat(km) / 30) * 60));
                         const metaEl = document.getElementById('evac-route-meta');
+                        const originEl = document.getElementById('evac-route-origin');
+                        const gmapsLink = document.getElementById('evac-gmaps-link');
+                        if (originEl) {
+                            originEl.textContent = `Dari: Lokasi GPS Anda (${latitude.toFixed(5)}, ${longitude.toFixed(5)})`;
+                            originEl.classList.remove('hidden');
+                        }
+                        if (gmapsLink) {
+                            gmapsLink.href = buildGoogleMapsDirUrl(active.destLat, active.destLng, { lat: latitude, lng: longitude });
+                        }
                         if (metaEl) metaEl.textContent = `Jarak GPS langsung: ${km} km · ~${eta} menit ke posko`;
+
+                        const movedKm = (isFinite(Number(active.startLat)) && isFinite(Number(active.startLng)))
+                            ? haversineKm([active.startLng, active.startLat], [longitude, latitude])
+                            : Infinity;
+                        if (movedKm >= 0.04 && (Date.now() - lastLiveRouteRedrawTs) >= 4000) {
+                            lastLiveRouteRedrawTs = Date.now();
+                            window.drawEvacRouteTo(active.destLng, active.destLat, active.destName, {
+                                startLng: longitude,
+                                startLat: latitude,
+                                originLabel: 'Lokasi GPS Anda',
+                                skipFitBounds: true,
+                            });
+                        }
                     }
                 }
             },
@@ -2213,12 +2380,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                     gpsWatchId = null;
                 }
                 if (gpsBtn) {
-                    gpsBtn.textContent = '📡 Lacak GPS';
+                    setGpsLbl('Lacak GPS');
                     gpsBtn.classList.remove('bg-emerald-600', 'text-white');
                     gpsBtn.classList.add('bg-sky-100', 'text-sky-800');
                 }
             },
-            { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+            { enableHighAccuracy: false, maximumAge: 10000, timeout: 8000 }
         );
     };
 
@@ -2240,7 +2407,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (window.clickedPointMarker) {
             window.clickedPointMarker.setLngLat([nLng, nLat]);
         } else {
-            window.clickedPointMarker = new maplibregl.Marker({ color: '#0284C7' })
+            window.clickedPointMarker = new maplibregl.Marker({ color: '#0F766E' })
                 .setLngLat([nLng, nLat])
                 .addTo(window.jageMap);
         }
@@ -2256,6 +2423,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     window.routeFromCurrentClickedPoint = function () {
         if (!window.clickedOriginPoint) return;
+        window.closeAllMapPopups(true);
         window.routeToNearestPost({
             startLng: window.clickedOriginPoint.lng,
             startLat: window.clickedOriginPoint.lat,
@@ -2270,6 +2438,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const vId = villageId !== null && villageId !== undefined && !isNaN(Number(villageId)) ? Number(villageId) : null;
         const matched = vId !== null ? (window.jageVillages || []).find(v => Number(v.id) === vId) : null;
         const originLabel = matched ? ('Desa ' + matched.name) : 'Titik pilihan di peta';
+        window.closeAllMapPopups(true);
         window.setClickedOriginPoint(nLng, nLat, vId, originLabel);
         window.routeToNearestPost({
             startLng: nLng,
@@ -2279,20 +2448,274 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     };
 
+    let activeRouteFetchCtrl = null;
+    let routeRequestSeq = 0;
+    let lastLiveRouteRedrawTs = 0;
+    const routeOsrmCache = new Map();
+
+    function isDermagaPost(post) {
+        const text = `${post?.post_category || ''} ${post?.name || ''}`;
+        return /dermaga|pos\s*perahu|pelabuhan/i.test(text);
+    }
+
+    function supportsBoatAccess(post) {
+        return isDermagaPost(post) || /perahu|speedboat|bandong/i.test(String(post?.access_mode || ''));
+    }
+
+    function shortPostChipName(name) {
+        return String(name || 'Posko')
+            .replace(/^(Pos\s+(?:Komando(?:\s+PDB)?|Pendukung|Pendamping)|Posko(?:\s+Utama)?)\s*[—–-]\s*/i, '')
+            .trim() || String(name || 'Posko');
+    }
+
+    function resolveOriginRoadStatus(effectiveVillageId, refLng, refLat) {
+        const villages = Array.isArray(window.jageVillages) ? window.jageVillages : [];
+        let matched = effectiveVillageId !== null && effectiveVillageId !== undefined
+            ? villages.find(v => Number(v.id) === Number(effectiveVillageId))
+            : null;
+        if (!matched && isFinite(refLng) && isFinite(refLat)) {
+            let bestKm = 5.0;
+            for (const v of villages) {
+                if (v.latitude === null || v.latitude === undefined || v.longitude === null || v.longitude === undefined) continue;
+                const dKm = haversineKm([refLng, refLat], [Number(v.longitude), Number(v.latitude)]);
+                if (dKm <= bestKm) {
+                    bestKm = dKm;
+                    matched = v;
+                }
+            }
+        }
+        if (matched) {
+            return {
+                status: String(matched.road_access_status || 'lancar'),
+                note: String(matched.road_access_note || ''),
+                villageName: String(matched.name || ''),
+            };
+        }
+        return {
+            status: String(@json($selectedVillage?->road_access_status ?: \App\Models\Village::ROAD_ACCESS_LANCAR)),
+            note: String(@json($selectedVillage?->road_access_note ?? '')),
+            villageName: String(@json($selectedVillage?->name ?? '')),
+        };
+    }
+
+    function resolvePostVillageRoadStatus(post) {
+        const villages = Array.isArray(window.jageVillages) ? window.jageVillages : [];
+        const matched = post?.village_id !== null && post?.village_id !== undefined
+            ? villages.find(v => Number(v.id) === Number(post.village_id))
+            : null;
+        return {
+            status: String(matched?.road_access_status || 'lancar'),
+            note: String(matched?.road_access_note || ''),
+            villageName: String(matched?.name || post?.village_name || ''),
+        };
+    }
+
+    function roadAccessBadgeText(status) {
+        if (status === 'wajib_perahu') return 'Wajib Perahu (Darat Terputus)';
+        if (status === 'terbatas') return 'Terbatas (Waspada Genangan)';
+        return 'Lancar';
+    }
+
+    function buildSikonInfo(originRoad, post, isRecommended) {
+        const safeOrigin = originRoad || { status: 'lancar', note: '', villageName: '' };
+        const destRoad = resolvePostVillageRoadStatus(post);
+        let tone = isRecommended ? 'emerald' : 'sky';
+        if (safeOrigin.status === 'wajib_perahu' || destRoad.status === 'wajib_perahu') {
+            tone = 'red';
+        } else if (safeOrigin.status === 'terbatas' || destRoad.status === 'terbatas') {
+            tone = 'amber';
+        }
+        const originPart = `Asal${safeOrigin.villageName ? ' (' + safeOrigin.villageName + ')' : ''}: ${roadAccessBadgeText(safeOrigin.status)}`;
+        const destPart = `Tujuan${destRoad.villageName ? ' (' + destRoad.villageName + ')' : ''}: ${roadAccessBadgeText(destRoad.status)}`;
+        const typePart = isDermagaPost(post) ? 'Dermaga / Pos Perairan' : (post?.post_category || 'Posko Darat');
+        const extraNote = destRoad.note || safeOrigin.note;
+        return {
+            tone,
+            text: `Kondisi Akses — ${originPart} · ${destPart} · ${typePart}.${extraNote ? ' Catatan: ' + extraNote : ''}`,
+        };
+    }
+
+    async function rankCandidatesWithOsrmTable(originLng, originLat, candidates, timeoutMs = 3500, signal = null) {
+        const coords = [
+            [originLng, originLat],
+            ...candidates.map(c => [c.p.longitude, c.p.latitude]),
+        ].map(pt => `${pt[0]},${pt[1]}`).join(';');
+        const url = `https://router.project-osrm.org/table/v1/driving/${coords}?sources=0&annotations=distance,duration`;
+        try {
+            const json = await fetchJsonWithTimeout(url, timeoutMs, signal);
+            if (json && json.code === 'Ok' && Array.isArray(json.distances?.[0])) {
+                return candidates.map((c, idx) => {
+                    const distM = Number(json.distances[0][idx + 1]);
+                    const durS = Number(json.durations?.[0]?.[idx + 1]);
+                    if (isFinite(distM) && distM > 0) {
+                        const osrmKm = distM / 1000;
+                        if (osrmKm <= Math.max(4.0, c.km * 3.0)) {
+                            return {
+                                ...c,
+                                sortKm: osrmKm,
+                                estMin: isFinite(durS) ? Math.max(1, Math.round(durS / 60)) : Math.max(2, Math.round((osrmKm / 25) * 60)),
+                                usedOsrm: true,
+                            };
+                        }
+                    }
+                    return {
+                        ...c,
+                        sortKm: c.km,
+                        estMin: Math.max(2, Math.round((c.km / 20) * 60)),
+                        usedOsrm: false,
+                    };
+                }).sort((a, b) => a.sortKm - b.sortKm);
+            }
+        } catch (err) {
+            // Fallback garis lurus bila OSRM /table/ timeout atau offline
+        }
+        return candidates
+            .map(c => ({ ...c, sortKm: c.km, estMin: Math.max(2, Math.round((c.km / 20) * 60)), usedOsrm: false }))
+            .sort((a, b) => a.sortKm - b.sortKm);
+    }
+
+    function renderRouteSikonAndChoices(sikonInfo, routeChoices, activePostId) {
+        const sikonEl = document.getElementById('evac-route-sikon');
+        if (sikonEl) {
+            sikonEl.classList.remove(
+                'bg-emerald-50', 'border-emerald-200', 'text-emerald-800',
+                'bg-amber-50', 'border-amber-200', 'text-amber-900',
+                'bg-red-50', 'border-red-200', 'text-red-800',
+                'bg-sky-50', 'border-sky-200', 'text-sky-900'
+            );
+            if (sikonInfo && sikonInfo.text) {
+                const toneMap = {
+                    emerald: ['bg-emerald-50', 'border-emerald-200', 'text-emerald-800'],
+                    amber: ['bg-amber-50', 'border-amber-200', 'text-amber-900'],
+                    red: ['bg-red-50', 'border-red-200', 'text-red-800'],
+                    sky: ['bg-sky-50', 'border-sky-200', 'text-sky-900'],
+                };
+                const cls = toneMap[sikonInfo.tone] || toneMap.sky;
+                sikonEl.classList.add(...cls);
+                sikonEl.textContent = sikonInfo.text;
+                sikonEl.classList.remove('hidden');
+            } else {
+                sikonEl.textContent = '';
+                sikonEl.classList.add('hidden');
+            }
+        }
+
+        const choicesBox = document.getElementById('evac-route-choices');
+        const choicesHeading = choicesBox?.querySelector('p');
+        const choicesList = document.getElementById('evac-route-choices-list');
+        if (choicesBox && choicesList) {
+            choicesList.replaceChildren();
+            if (choicesHeading) {
+                choicesHeading.textContent = routeChoices?.heading || 'Pilihan Posko Terdekat (Jarak Jalan)';
+            }
+            const items = Array.isArray(routeChoices?.items) ? routeChoices.items : [];
+            const minItems = routeChoices?.allowSingleItem ? 1 : 2;
+            if (items.length >= minItems) {
+                items.forEach((item) => {
+                    const isSelected = Number(item.p.id) === Number(activePostId);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = isSelected
+                        ? 'px-2.5 py-1 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer bg-[#162A45] text-white border-[#162A45]'
+                        : 'px-2.5 py-1 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer bg-sky-50 hover:bg-sky-100 text-[#0F2A1D] border-sky-200';
+                    const suffix = item.isPrimary ? ' · Utama' : (item.isWater ? ' · Dermaga' : '');
+                    btn.textContent = item.customLabel || `${shortPostChipName(item.p.name)} (${item.sortKm.toFixed(2)} km${suffix})`;
+                    btn.addEventListener('click', () => {
+                        if (isSelected) return;
+                        const nextChoices = routeChoices.followUpChoices || routeChoices;
+                        window.drawEvacRouteTo(item.p.longitude, item.p.latitude, item.p.name, {
+                            ...(routeChoices.baseOpts || {}),
+                            originRoad: routeChoices.originRoad,
+                            sikonInfo: buildSikonInfo(routeChoices.originRoad, item.p, item.isPrimary),
+                            routeChoices: nextChoices,
+                            activePostId: item.p.id,
+                        });
+                    });
+                    choicesList.appendChild(btn);
+                });
+                choicesBox.classList.remove('hidden');
+            } else {
+                choicesBox.classList.add('hidden');
+            }
+        }
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs = 3500, signalOverride = null) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        if (signalOverride) {
+            if (signalOverride.aborted) {
+                ctrl.abort();
+            } else {
+                signalOverride.addEventListener('abort', () => ctrl.abort(), { once: true });
+            }
+        }
+        try {
+            const res = await fetch(url, { signal: ctrl.signal });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.json();
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    function syncRouteToggleBtn(isActive, isLoading = false) {
+        const btn = document.getElementById('btn-route-nearest');
+        if (!btn) return;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        btn.textContent = isLoading ? 'Mencari Rute...' : 'Rute Posko Terdekat';
+        btn.classList.toggle('bg-[#F26513]', isActive);
+        btn.classList.toggle('border-[#F26513]', isActive);
+        btn.classList.toggle('hover:bg-[#D9530A]', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('bg-[#F8FAF9]', !isActive);
+        btn.classList.toggle('border-[#AEC3B0]/70', !isActive);
+        btn.classList.toggle('hover:bg-[#E3EED4]', !isActive);
+        btn.classList.toggle('text-[#0F2A1D]', !isActive);
+    }
+
+    window.toggleNearestPostRoute = function () {
+        const panel = document.getElementById('evac-route-panel');
+        const isShowing = Boolean(window.activeEvacRoute) || (panel && !panel.classList.contains('hidden'));
+        if (isShowing) {
+            window.clearEvacRoute();
+            return;
+        }
+        window.clearClickedOriginPoint();
+        window.routeToNearestPost();
+    };
+
     window.clearEvacRoute = function () {
+        routeRequestSeq++;
+        if (activeRouteFetchCtrl) {
+            try { activeRouteFetchCtrl.abort(); } catch (_) {}
+            activeRouteFetchCtrl = null;
+        }
         window.stopEvacSimulation();
         window.clearClickedOriginPoint();
         window.activeEvacRoute = null;
         if (window.jageMap && window.jageMap.getSource('evac-route')) {
             window.jageMap.getSource('evac-route').setData({ type: 'FeatureCollection', features: [] });
         }
+        if (window.jageMap && window.jageMap.getSource('evac-route-connector')) {
+            window.jageMap.getSource('evac-route-connector').setData({ type: 'FeatureCollection', features: [] });
+        }
         document.getElementById('evac-route-origin')?.classList.add('hidden');
+        renderRouteSikonAndChoices(null, null, null);
         document.getElementById('evac-route-panel')?.classList.add('hidden');
+        syncRouteToggleBtn(false, false);
     };
 
     window.drawEvacRouteTo = async function (destLng, destLat, destName, opts = {}) {
         if (!window.jageMap) return;
+        window.closeAllMapPopups(true);
+        const mySeq = ++routeRequestSeq;
+        if (activeRouteFetchCtrl) {
+            try { activeRouteFetchCtrl.abort(); } catch (_) {}
+        }
+        activeRouteFetchCtrl = new AbortController();
         window.stopEvacSimulation();
+
         let startLng = {{ $selectedVillage?->longitude ?? 109.304 }};
         let startLat = {{ $selectedVillage?->latitude ?? 1.362 }};
         let originLabel = null;
@@ -2313,7 +2736,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             startLat = ll.lat;
             originLabel = 'Lokasi GPS Anda';
             customOrigin = { lat: startLat, lng: startLng };
+        } else if (window.jageLastKnownGps && isFinite(Number(window.jageLastKnownGps.lat)) && isFinite(Number(window.jageLastKnownGps.lng))) {
+            startLng = Number(window.jageLastKnownGps.lng);
+            startLat = Number(window.jageLastKnownGps.lat);
+            originLabel = 'Lokasi GPS Anda';
+            customOrigin = { lat: startLat, lng: startLng };
         }
+
+        const cacheKey = `${startLng.toFixed(4)},${startLat.toFixed(4)}->${Number(destLng).toFixed(4)},${Number(destLat).toFixed(4)}`;
+        const cachedRoute = routeOsrmCache.get(cacheKey);
+        syncRouteToggleBtn(true, !opts.skipFitBounds && !opts.precomputedRoute && !cachedRoute);
 
         const straightKm = haversineKm([startLng, startLat], [destLng, destLat]);
         let routeGeom = { type: 'LineString', coordinates: [[startLng, startLat], [destLng, destLat]] };
@@ -2322,28 +2754,52 @@ document.addEventListener('DOMContentLoaded', async () => {
         let modeNote = 'Estimasi garis lurus';
         let isDirectFallback = true;
 
-        try {
-            const url = `https://router.project-osrm.org/route/v1/driving/${startLng},${startLat};${destLng},${destLat}?overview=full&geometries=geojson`;
-            const res = await fetch(url);
-            const json = await res.json();
-            if (json.code === 'Ok' && json.routes?.length) {
-                const osrmKm = json.routes[0].distance / 1000;
-                // Tolak detour OSRM yang tidak wajar akibat jalan lokal/penyeberangan belum tersambung di OSM
-                if (osrmKm <= Math.max(4.0, straightKm * 3.0)) {
-                    routeGeom = json.routes[0].geometry;
-                    distKm = osrmKm.toFixed(2);
-                    etaMin = Math.max(1, Math.round(json.routes[0].duration / 60));
-                    modeNote = 'Jaringan jalan OSRM';
-                    isDirectFallback = false;
-                } else {
-                    distKm = straightKm.toFixed(2);
-                    etaMin = Math.max(2, Math.round((straightKm / 15) * 60));
-                    modeNote = 'Jarak lurus — jalan OSM terputus, gunakan akses lokal/perahu';
-                    isDirectFallback = true;
+        const readyRoute = (opts && opts.precomputedRoute && opts.precomputedRoute.geometry)
+            ? opts.precomputedRoute
+            : cachedRoute;
+
+        if (readyRoute && readyRoute.geometry) {
+            routeGeom = readyRoute.geometry;
+            distKm = readyRoute.distKm;
+            etaMin = readyRoute.etaMin;
+            modeNote = readyRoute.modeNote || 'Jaringan jalan OSRM';
+            isDirectFallback = Boolean(readyRoute.isDirectFallback);
+        } else {
+            try {
+                const url = `https://router.project-osrm.org/route/v1/driving/${startLng},${startLat};${destLng},${destLat}?overview=full&geometries=geojson`;
+                const json = await fetchJsonWithTimeout(url, 6000, activeRouteFetchCtrl.signal);
+                if (mySeq !== routeRequestSeq) return;
+                if (json.code === 'Ok' && json.routes?.length) {
+                    const osrmKm = json.routes[0].distance / 1000;
+                    // Tolak detour OSRM yang tidak wajar akibat jalan lokal/penyeberangan belum tersambung di OSM
+                    if (osrmKm <= Math.max(4.0, straightKm * 3.0)) {
+                        routeGeom = json.routes[0].geometry;
+                        distKm = osrmKm.toFixed(2);
+                        etaMin = Math.max(1, Math.round(json.routes[0].duration / 60));
+                        modeNote = 'Jaringan jalan OSRM';
+                        isDirectFallback = false;
+                        if (routeOsrmCache.size >= 40) {
+                            const oldestKey = routeOsrmCache.keys().next().value;
+                            if (oldestKey) routeOsrmCache.delete(oldestKey);
+                        }
+                        routeOsrmCache.set(cacheKey, {
+                            geometry: routeGeom,
+                            distKm,
+                            etaMin,
+                            modeNote,
+                            isDirectFallback: false,
+                        });
+                    } else {
+                        distKm = straightKm.toFixed(2);
+                        etaMin = Math.max(2, Math.round((straightKm / 15) * 60));
+                        modeNote = 'Jarak lurus — jalan OSM terputus, gunakan akses lokal/perahu';
+                        isDirectFallback = true;
+                    }
                 }
+            } catch (err) {
+                if (mySeq !== routeRequestSeq) return;
+                // Fallback garis lurus bila OSRM timeout (>6 detik) atau offline
             }
-        } catch (err) {
-            // Fallback garis lurus bila OSRM offline
         }
 
         if (!distKm || Number(distKm) === 0) {
@@ -2363,24 +2819,81 @@ document.addEventListener('DOMContentLoaded', async () => {
                 id: 'evac-route-casing',
                 type: 'line',
                 source: 'evac-route',
-                paint: { 'line-color': '#FFFFFF', 'line-width': 7, 'line-opacity': 0.9 }
+                layout: { 'line-join': 'round', 'line-cap': 'round' },
+                paint: { 'line-color': '#FFFFFF', 'line-width': 7.5, 'line-opacity': 0.95 }
             });
             window.jageMap.addLayer({
                 id: 'evac-route-line',
                 type: 'line',
                 source: 'evac-route',
+                layout: { 'line-join': 'round', 'line-cap': 'round' },
                 paint: {
-                    'line-color': '#0284C7',
-                    'line-width': 4,
+                    'line-color': '#F26513',
+                    'line-width': 4.5,
                     'line-dasharray': isDirectFallback ? [2, 2] : [1, 0]
                 }
             });
         }
-
         const coords = routeGeom.coordinates;
-        window.activeEvacRoute = { coords, distKm, etaMin, modeNote, destName, destLng, destLat };
-        const bounds = coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]));
-        window.jageMap.fitBounds(bounds, { padding: 60, maxZoom: 15 });
+        const startGapKm = (!isDirectFallback && Array.isArray(coords) && coords.length >= 2)
+            ? haversineKm([startLng, startLat], coords[0])
+            : 0;
+        const endGapKm = (!isDirectFallback && Array.isArray(coords) && coords.length >= 2)
+            ? haversineKm(coords[coords.length - 1], [destLng, destLat])
+            : 0;
+
+        const connectorFeatures = [];
+        const simCoords = Array.isArray(coords) ? coords.slice() : [];
+        if (startGapKm > 0.025 && startGapKm <= 0.08) {
+            connectorFeatures.push({
+                type: 'Feature',
+                geometry: { type: 'LineString', coordinates: [[startLng, startLat], coords[0]] },
+            });
+            simCoords.unshift([startLng, startLat]);
+        }
+        if (endGapKm > 0.025 && endGapKm <= 0.08) {
+            connectorFeatures.push({
+                type: 'Feature',
+                geometry: { type: 'LineString', coordinates: [coords[coords.length - 1], [destLng, destLat]] },
+            });
+            simCoords.push([destLng, destLat]);
+        }
+        if (!isDirectFallback && startGapKm > 0.08) {
+            const offRoadLabel = startGapKm >= 1
+                ? `${startGapKm.toFixed(1)} km`
+                : `${Math.round(startGapKm * 1000)} m`;
+            modeNote = `${modeNote} · titik asal ~${offRoadLabel} dari jalan OSM, gunakan Rute Google Maps untuk gang/jalan lokal`;
+        }
+        const connectorFc = { type: 'FeatureCollection', features: connectorFeatures };
+        if (window.jageMap.getSource('evac-route-connector')) {
+            window.jageMap.getSource('evac-route-connector').setData(connectorFc);
+        } else {
+            window.jageMap.addSource('evac-route-connector', { type: 'geojson', data: connectorFc });
+            window.jageMap.addLayer({
+                id: 'evac-route-connector-line',
+                type: 'line',
+                source: 'evac-route-connector',
+                layout: { 'line-join': 'round', 'line-cap': 'round' },
+                paint: {
+                    'line-color': '#F26513',
+                    'line-width': 3,
+                    'line-dasharray': [1.5, 2],
+                    'line-opacity': 0.9,
+                },
+            });
+        }
+        if (window.jageMap.getLayer('evac-route-connector-line')) window.jageMap.moveLayer('evac-route-connector-line');
+        if (window.jageMap.getLayer('evac-route-casing')) window.jageMap.moveLayer('evac-route-casing');
+        if (window.jageMap.getLayer('evac-route-line')) window.jageMap.moveLayer('evac-route-line');
+        if (window.jageMap.getLayer('village-points-circle')) window.jageMap.moveLayer('village-points-circle');
+
+        window.activeEvacRoute = { coords: simCoords, distKm, etaMin, modeNote, destName, destLng, destLat, startLng, startLat, originLabel };
+        if (!opts.skipFitBounds) {
+            const bounds = coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]));
+            bounds.extend([startLng, startLat]);
+            bounds.extend([destLng, destLat]);
+            window.jageMap.fitBounds(bounds, { padding: 60, maxZoom: 15 });
+        }
 
         document.getElementById('btn-sim-evac')?.classList.remove('hidden');
         document.getElementById('btn-live-gps')?.classList.remove('hidden');
@@ -2413,6 +2926,14 @@ document.addEventListener('DOMContentLoaded', async () => {
             rangeWarn = ' · ⚠ Jarak >10 km (pastikan akses aman)';
         }
         document.getElementById('evac-route-meta').textContent = `${distKm} km · ~${etaMin} menit (${modeNote})${rangeWarn}`;
+        const matchedDestPost = (window.jagePosts || []).find(p =>
+            p.latitude !== null && p.longitude !== null
+            && Math.abs(Number(p.longitude) - Number(destLng)) < 1e-4
+            && Math.abs(Number(p.latitude) - Number(destLat)) < 1e-4
+        ) || null;
+        const effectiveSikon = opts?.sikonInfo
+            || (matchedDestPost ? buildSikonInfo(opts?.originRoad || resolveOriginRoadStatus(window.clickedOriginPoint?.villageId ?? null, startLng, startLat), matchedDestPost, false) : null);
+        renderRouteSikonAndChoices(effectiveSikon, opts?.routeChoices || null, opts?.activePostId ?? matchedDestPost?.id ?? null);
         const gmapsLink = document.getElementById('evac-gmaps-link');
         if (gmapsLink) {
             gmapsLink.href = buildGoogleMapsDirUrl(destLat, destLng, customOrigin);
@@ -2422,10 +2943,19 @@ document.addEventListener('DOMContentLoaded', async () => {
             svLink.href = window.jageGoogleMapsPlaceUrl(destLat, destLng);
         }
         panel?.classList.remove('hidden');
+        syncRouteToggleBtn(true, false);
     };
 
     window.routeToNearestPost = async function (opts = {}) {
         if (!window.jagePosts.length) return;
+        window.closeAllMapPopups(true);
+        const mySeq = ++routeRequestSeq;
+        if (activeRouteFetchCtrl) {
+            try { activeRouteFetchCtrl.abort(); } catch (_) {}
+        }
+        activeRouteFetchCtrl = new AbortController();
+        syncRouteToggleBtn(true, true);
+
         let refLng = {{ $selectedVillage?->longitude ?? 109.304 }};
         let refLat = {{ $selectedVillage?->latitude ?? 1.362 }};
         let effectiveVillageId = {{ $selectedVillage?->id ?? 'null' }};
@@ -2445,6 +2975,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             refLng = ll.lng;
             refLat = ll.lat;
             effectiveOriginLabel = 'Lokasi GPS Anda';
+        } else if (window.jageLastKnownGps && isFinite(Number(window.jageLastKnownGps.lat)) && isFinite(Number(window.jageLastKnownGps.lng))) {
+            refLng = Number(window.jageLastKnownGps.lng);
+            refLat = Number(window.jageLastKnownGps.lat);
+            effectiveOriginLabel = 'Lokasi GPS Anda';
         }
 
         let refVillageCenter = [{{ $selectedVillage?->longitude ?? 109.304 }}, {{ $selectedVillage?->latitude ?? 1.362 }}];
@@ -2459,27 +2993,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             ? { isAutoRecommend: true, startLng: refLng, startLat: refLat, originLabel: effectiveOriginLabel }
             : { isAutoRecommend: true };
 
-        // Prioritas #1: Posko aktif di desa yang sama (bila titik acuan masih di sekitar desa tersebut)
-        const distFromSelectedKm = haversineKm([refLng, refLat], refVillageCenter);
-        const sameVillagePosts = (effectiveVillageId !== null && distFromSelectedKm <= 10.0)
-            ? window.jagePosts.filter(p => Number(p.village_id) === Number(effectiveVillageId) && p.latitude !== null && p.longitude !== null)
-            : [];
-
-        if (sameVillagePosts.length > 0) {
-            const bestSame = sameVillagePosts
-                .map(p => ({ p, km: haversineKm([refLng, refLat], [p.longitude, p.latitude]) }))
-                .sort((a, b) => a.km - b.km)[0].p;
-            window.drawEvacRouteTo(bestSame.longitude, bestSame.latitude, bestSame.name, routeOpts);
-            return;
-        }
-
-        // Prioritas #2: Cari dari seluruh posko aktif (Resmi + Kandidat OSM) dalam radius <= 10 km
         const allRanked = window.jagePosts
-            .filter(p => p.latitude !== null && p.longitude !== null)
+            .filter(p => String(p.status || '').toLowerCase() !== 'nonaktif' && p.latitude !== null && p.longitude !== null)
             .map(p => ({ p, km: haversineKm([refLng, refLat], [p.longitude, p.latitude]) }))
             .sort((a, b) => a.km - b.km);
 
-        if (!allRanked.length) return;
+        if (!allRanked.length) {
+            syncRouteToggleBtn(false, false);
+            return;
+        }
 
         const withinRadius = allRanked.filter(item => item.km <= 10.0);
         if (!withinRadius.length) {
@@ -2487,6 +3009,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             window.activeEvacRoute = null;
             if (window.jageMap && window.jageMap.getSource('evac-route')) {
                 window.jageMap.getSource('evac-route').setData({ type: 'FeatureCollection', features: [] });
+            }
+            if (window.jageMap && window.jageMap.getSource('evac-route-connector')) {
+                window.jageMap.getSource('evac-route-connector').setData({ type: 'FeatureCollection', features: [] });
             }
             const nearest = allRanked[0];
             document.getElementById('evac-route-target').textContent = 'Belum Ada Posko Terdaftar (≤ 10 km)';
@@ -2502,6 +3027,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             document.getElementById('evac-route-meta').textContent =
                 `Posko terdekat (${nearest.p.name}) berjarak ${nearest.km.toFixed(1)} km (>10 km). Evakuasi mandiri ke kantor desa / dataran tinggi terdekat, hubungi Pusdalops BPBD (0821-4930-0028), atau klik pin posko biru di peta bila ingin rute manual.`;
+            renderRouteSikonAndChoices(null, null, null);
             document.getElementById('btn-sim-evac')?.classList.add('hidden');
             document.getElementById('btn-live-gps')?.classList.add('hidden');
             document.getElementById('evac-gmaps-link')?.classList.add('hidden');
@@ -2511,37 +3037,134 @@ document.addEventListener('DOMContentLoaded', async () => {
                 placeFallbackLink.classList.remove('hidden');
             }
             document.getElementById('evac-route-panel')?.classList.remove('hidden');
+            syncRouteToggleBtn(true, false);
             return;
         }
 
-        const topCandidates = withinRadius.slice(0, 3);
-        let best = topCandidates[0].p;
-        try {
-            const results = await Promise.allSettled(
-                topCandidates.map(async ({ p, km: straightKm }) => {
-                    const url = `https://router.project-osrm.org/route/v1/driving/${refLng},${refLat};${p.longitude},${p.latitude}?overview=false`;
-                    const res = await fetch(url);
-                    const json = await res.json();
-                    if (json.code === 'Ok' && json.routes?.length) {
-                        const osrmKm = json.routes[0].distance / 1000;
-                        const effectiveKm = osrmKm > Math.max(4.0, straightKm * 3.0) ? straightKm : osrmKm;
-                        return { p, effectiveKm };
-                    }
-                    throw new Error('no route');
-                })
-            );
-            let minKm = Infinity;
-            results.forEach(r => {
-                if (r.status === 'fulfilled' && r.value.effectiveKm < minKm) {
-                    minKm = r.value.effectiveKm;
-                    best = r.value.p;
+        const road = resolveOriginRoadStatus(effectiveVillageId, refLng, refLat);
+        const dermagaPosts = withinRadius.filter(item => isDermagaPost(item.p));
+        const boatPosts = [
+            ...dermagaPosts,
+            ...withinRadius.filter(item => !isDermagaPost(item.p) && supportsBoatAccess(item.p)),
+        ];
+        const landPosts = withinRadius.filter(item => !isDermagaPost(item.p));
+        const preferWater = road.status === 'wajib_perahu';
+        const primaryPool = preferWater
+            ? (boatPosts.length ? boatPosts : landPosts)
+            : (landPosts.length ? landPosts : dermagaPosts);
+        const altPool = preferWater
+            ? (boatPosts.length ? landPosts.filter(x => !supportsBoatAccess(x.p)) : [])
+            : (landPosts.length ? dermagaPosts : []);
+
+        const distFromSelectedKm = haversineKm([refLng, refLat], refVillageCenter);
+        const sameVillagePosts = (effectiveVillageId !== null && distFromSelectedKm <= 10.0)
+            ? primaryPool.filter(item => Number(item.p.village_id) === Number(effectiveVillageId))
+            : [];
+        const otherPrimary = (effectiveVillageId !== null && distFromSelectedKm <= 10.0)
+            ? primaryPool.filter(item => Number(item.p.village_id) !== Number(effectiveVillageId))
+            : primaryPool;
+        const primaryCandidates = [...sameVillagePosts, ...otherPrimary].slice(0, 3);
+        const altCandidate = altPool.length > 0 ? altPool[0] : null;
+
+        const uniqueMap = new Map();
+        primaryCandidates.forEach(c => uniqueMap.set(String(c.p.id), c));
+        if (altCandidate) uniqueMap.set(String(altCandidate.p.id), altCandidate);
+
+        const evaluated = await rankCandidatesWithOsrmTable(
+            refLng,
+            refLat,
+            Array.from(uniqueMap.values()),
+            3500,
+            activeRouteFetchCtrl.signal
+        );
+        if (mySeq !== routeRequestSeq) return;
+
+        const evaluatedById = new Map(evaluated.map(item => [String(item.p.id), item]));
+        const bestPrimary = primaryCandidates
+            .map(c => evaluatedById.get(String(c.p.id)) || { ...c, sortKm: c.km, usedOsrm: false })
+            .sort((a, b) => a.sortKm - b.sortKm)[0];
+
+        const remainingOthers = evaluated
+            .filter(item => String(item.p.id) !== String(bestPrimary.p.id))
+            .slice(0, 2);
+
+        const routeChoices = {
+            originRoad: road,
+            baseOpts: routeOpts,
+            items: [bestPrimary, ...remainingOthers].map((item, idx) => ({
+                p: item.p,
+                sortKm: item.sortKm,
+                isPrimary: idx === 0,
+                isWater: isDermagaPost(item.p),
+            })),
+        };
+
+        const isSameVillageBest = effectiveVillageId !== null && Number(bestPrimary.p.village_id) === Number(effectiveVillageId);
+        if (!isSameVillageBest && bestPrimary.sortKm > 6.0) {
+            window.stopEvacSimulation();
+            window.activeEvacRoute = null;
+            if (window.jageMap && window.jageMap.getSource('evac-route')) {
+                window.jageMap.getSource('evac-route').setData({ type: 'FeatureCollection', features: [] });
+            }
+            if (window.jageMap && window.jageMap.getSource('evac-route-connector')) {
+                window.jageMap.getSource('evac-route-connector').setData({ type: 'FeatureCollection', features: [] });
+            }
+            document.getElementById('evac-route-target').textContent = 'Belum Ada Posko Resmi Terdaftar (≤ 6 km)';
+            const originEl = document.getElementById('evac-route-origin');
+            if (originEl) {
+                if (effectiveOriginLabel) {
+                    originEl.textContent = `Dari: ${effectiveOriginLabel} (${refLat.toFixed(5)}, ${refLng.toFixed(5)})`;
+                    originEl.classList.remove('hidden');
+                } else {
+                    originEl.textContent = '';
+                    originEl.classList.add('hidden');
                 }
-            });
-        } catch (_) {
-            // Gunakan kandidat Haversine terdekat jika OSRM offline
+            }
+            document.getElementById('evac-route-meta').textContent =
+                `Posko terdaftar terdekat (${bestPrimary.p.name}) berjarak ${bestPrimary.sortKm.toFixed(1)} km di desa lain. Utamakan evakuasi mandiri ke Kantor Desa / sekolah / tempat ibadah di dataran tinggi terdekat, atau hubungi Pusdalops BPBD (0821-4930-0028). Operator Desa dapat mendaftarkan posko desa di Dashboard Operator.`;
+            const originTone = road.status === 'wajib_perahu' ? 'red' : (road.status === 'terbatas' ? 'amber' : 'sky');
+            renderRouteSikonAndChoices(
+                {
+                    tone: originTone,
+                    text: `Kondisi Akses — Asal${road.villageName ? ' (' + road.villageName + ')' : ''}: ${roadAccessBadgeText(road.status)}.${road.note ? ' Catatan: ' + road.note : ''}`,
+                },
+                {
+                    originRoad: road,
+                    baseOpts: routeOpts,
+                    heading: 'Opsi Tambahan (Lintas Desa > 6 km)',
+                    allowSingleItem: true,
+                    followUpChoices: routeChoices,
+                    items: [{
+                        p: bestPrimary.p,
+                        sortKm: bestPrimary.sortKm,
+                        isPrimary: true,
+                        isWater: isDermagaPost(bestPrimary.p),
+                        customLabel: `Tetap Lihat Rute ke ${shortPostChipName(bestPrimary.p.name)} (${bestPrimary.sortKm.toFixed(1)} km)`,
+                    }],
+                },
+                null
+            );
+            document.getElementById('btn-sim-evac')?.classList.add('hidden');
+            document.getElementById('btn-live-gps')?.classList.add('hidden');
+            document.getElementById('evac-gmaps-link')?.classList.add('hidden');
+            const placeFallbackLink = document.getElementById('evac-streetview-link');
+            if (placeFallbackLink) {
+                placeFallbackLink.href = window.jageGoogleMapsPlaceUrl(refLat, refLng);
+                placeFallbackLink.classList.remove('hidden');
+            }
+            document.getElementById('evac-route-panel')?.classList.remove('hidden');
+            syncRouteToggleBtn(true, false);
+            return;
         }
 
-        window.drawEvacRouteTo(best.longitude, best.latitude, best.name, routeOpts);
+        const sikonInfo = buildSikonInfo(road, bestPrimary.p, true);
+        window.drawEvacRouteTo(bestPrimary.p.longitude, bestPrimary.p.latitude, bestPrimary.p.name, {
+            ...routeOpts,
+            originRoad: road,
+            sikonInfo,
+            routeChoices,
+            activePostId: bestPrimary.p.id,
+        });
     };
 
     window.riverLayerVisible = false;
@@ -2652,24 +3275,26 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (floodCountEl) floodCountEl.textContent = String(verifiedReports.length);
 
         verifiedReports.forEach(r => {
+            const floodPop = new maplibregl.Popup({ offset: PIN_POPUP_OFFSET }).setHTML(
+                `<div class="jage-pop">
+                    <div class="jage-pop-head">
+                        <span class="jage-pop-badge jage-pop-badge--flood">Banjir Terverifikasi</span>
+                        <p class="jage-pop-title">Desa ${escapeMapPopup(r.village_name)}</p>
+                        <p class="jage-pop-sub">Kode: ${escapeMapPopup(r.report_code ?? '-')}</p>
+                    </div>
+                    <div class="jage-pop-stat">
+                        <div class="jage-pop-stat-row">
+                            <span style="color:#64748B;font-weight:600;">Tinggi Air</span>
+                            <span style="color:#7C3AED;font-weight:800;">${escapeMapPopup(r.water_level_label)}</span>
+                        </div>
+                        ${r.verified_depth_label ? `<div class="jage-pop-stat-row" style="margin-top:4px;"><span style="color:#64748B;font-weight:600;">Terukur Lapangan</span><span style="color:#0F766E;font-weight:800;">${escapeMapPopup(r.verified_depth_label)}</span></div>` : ''}
+                    </div>
+                </div>`
+            );
+            floodPop.on('open', () => window.closeAllMapPopups(true, floodPop));
             const marker = new maplibregl.Marker({ color: '#9333EA' })
                 .setLngLat([r.longitude, r.latitude])
-                .setPopup(new maplibregl.Popup({ offset: 25 }).setHTML(
-                    `<div class="jage-pop">
-                        <div class="jage-pop-head">
-                            <span class="jage-pop-badge jage-pop-badge--flood">Banjir Terverifikasi</span>
-                            <p class="jage-pop-title">Desa ${escapeMapPopup(r.village_name)}</p>
-                            <p class="jage-pop-sub">Kode: ${escapeMapPopup(r.report_code ?? '-')}</p>
-                        </div>
-                        <div class="jage-pop-stat">
-                            <div class="jage-pop-stat-row">
-                                <span style="color:#64748B;font-weight:600;">Tinggi Air</span>
-                                <span style="color:#7C3AED;font-weight:800;">${escapeMapPopup(r.water_level_label)}</span>
-                            </div>
-                            ${r.verified_depth_label ? `<div class="jage-pop-stat-row" style="margin-top:4px;"><span style="color:#64748B;font-weight:600;">Terukur Lapangan</span><span style="color:#0F766E;font-weight:800;">${escapeMapPopup(r.verified_depth_label)}</span></div>` : ''}
-                        </div>
-                    </div>`
-                ))
+                .setPopup(floodPop)
                 .addTo(map);
             window.jageFloodMarkers.push(marker);
         });
@@ -2688,32 +3313,34 @@ document.addEventListener('DOMContentLoaded', async () => {
             const pct = Math.min(100, Math.round((occ / cap) * 100));
             const gmapsHref = buildGoogleMapsDirUrl(p.latitude, p.longitude);
             const gmPlaceHref = window.jageGoogleMapsPlaceUrl(p.latitude, p.longitude);
+            const poskoPop = new maplibregl.Popup({ offset: PIN_POPUP_OFFSET }).setHTML(
+                `<div class="jage-pop">
+                    <div class="jage-pop-head">
+                        ${badgeOfficial}
+                        <p class="jage-pop-title">${escapeMapPopup(p.name)}</p>
+                        <p class="jage-pop-sub">${escapeMapPopup(p.post_category || 'Posko Evakuasi')} · Status: ${escapeMapPopup(p.status)}</p>
+                    </div>
+                    <div class="jage-pop-stat">
+                        <div class="jage-pop-stat-row">
+                            <span style="color:#64748B;font-weight:600;">Kapasitas</span>
+                            <span style="color:#0284C7;font-weight:800;">${occ}/${p.capacity} Jiwa</span>
+                        </div>
+                        <div class="jage-pop-bar"><span style="width:${pct}%;"></span></div>
+                    </div>
+                    <div class="jage-pop-actions">
+                        <button type="button" onclick="drawEvacRouteTo(${p.longitude}, ${p.latitude}, '${safeName}')" class="jage-pop-btn jage-pop-btn--primary" style="grid-column:auto;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+                            <span>Rute di Peta</span>
+                        </button>
+                        <a href="${gmapsHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">Rute Maps ↗</a>
+                        <a href="${gmPlaceHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv" style="grid-column:1 / -1;">Google Maps &amp; 360° ↗</a>
+                    </div>
+                </div>`
+            );
+            poskoPop.on('open', () => window.closeAllMapPopups(true, poskoPop));
             const marker = new maplibregl.Marker({ color: '#0284C7' })
                 .setLngLat([p.longitude, p.latitude])
-                .setPopup(new maplibregl.Popup({ offset: 25 }).setHTML(
-                    `<div class="jage-pop">
-                        <div class="jage-pop-head">
-                            ${badgeOfficial}
-                            <p class="jage-pop-title">${escapeMapPopup(p.name)}</p>
-                            <p class="jage-pop-sub">${escapeMapPopup(p.post_category || 'Posko Evakuasi')} · Status: ${escapeMapPopup(p.status)}</p>
-                        </div>
-                        <div class="jage-pop-stat">
-                            <div class="jage-pop-stat-row">
-                                <span style="color:#64748B;font-weight:600;">Kapasitas</span>
-                                <span style="color:#0284C7;font-weight:800;">${occ}/${p.capacity} Jiwa</span>
-                            </div>
-                            <div class="jage-pop-bar"><span style="width:${pct}%;"></span></div>
-                        </div>
-                        <div class="jage-pop-actions">
-                            <button type="button" onclick="drawEvacRouteTo(${p.longitude}, ${p.latitude}, '${safeName}')" class="jage-pop-btn jage-pop-btn--primary" style="grid-column:auto;">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
-                                <span>Rute di Peta</span>
-                            </button>
-                            <a href="${gmapsHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">🗺️ Rute Maps ↗</a>
-                            <a href="${gmPlaceHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv" style="grid-column:1 / -1;">📍 Google Maps &amp; 360° ↗</a>
-                        </div>
-                    </div>`
-                ))
+                .setPopup(poskoPop)
                 .addTo(map);
             window.jagePoskoMarkers.push(marker);
         });
@@ -2728,19 +3355,21 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const thText = (th.waspada || th.siaga || th.awas)
                     ? `Waspada ${th.waspada ?? '-'} · Siaga ${th.siaga ?? '-'} · Awas ${th.awas ?? '-'} cm`
                     : 'Ambang TMA belum tersedia';
+                const pdaPop = new maplibregl.Popup({ offset: 14 }).setHTML(
+                    `<div style="font-size:11px;line-height:1.4;color:#0F2A1D;">
+                        <span style="display:inline-block;margin-bottom:2px;padding:1px 6px;border-radius:6px;background:#0D9488;color:#fff;font-size:9.5px;font-weight:700;">Pos Duga Air BWSK I</span><br>
+                        <strong>${escapeMapPopup(st.name)}</strong> (${escapeMapPopup(st.station_code)})<br>
+                        <span style="color:#6B9071;">${escapeMapPopup(st.river)} · Zona ${escapeMapPopup(st.das_zone)}</span>
+                        <hr style="margin:4px 0;border-color:#E3EED4;">
+                        <div><strong>Periode:</strong> ${escapeMapPopup(st.observation_period || '-')}</div>
+                        <div><strong>TMA Maks/Min:</strong> ${st.max_tma_cm ?? '-'} / ${st.min_tma_cm ?? '-'} cm</div>
+                        <div><strong>Ambang:</strong> ${escapeMapPopup(thText)}</div>
+                    </div>`
+                );
+                pdaPop.on('open', () => window.closeAllMapPopups(true, pdaPop));
                 const pdaMarker = new maplibregl.Marker({ element: pdaEl })
                     .setLngLat([st.longitude, st.latitude])
-                    .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(
-                        `<div style="font-size:11.5px;line-height:1.45;color:#0F2A1D;">
-                            <span style="display:inline-block;margin-bottom:2px;padding:1px 6px;border-radius:6px;background:#0D9488;color:#fff;font-size:10px;font-weight:700;">Pos Duga Air BWSK I</span><br>
-                            <strong>${escapeMapPopup(st.name)}</strong> (${escapeMapPopup(st.station_code)})<br>
-                            <span style="color:#6B9071;">${escapeMapPopup(st.river)} · Zona ${escapeMapPopup(st.das_zone)}</span>
-                            <hr style="margin:4px 0;border-color:#E3EED4;">
-                            <div><strong>Periode:</strong> ${escapeMapPopup(st.observation_period || '-')}</div>
-                            <div><strong>TMA Maks/Min:</strong> ${st.max_tma_cm ?? '-'} / ${st.min_tma_cm ?? '-'} cm</div>
-                            <div><strong>Ambang:</strong> ${escapeMapPopup(thText)}</div>
-                        </div>`
-                    ))
+                    .setPopup(pdaPop)
                     .addTo(map);
                 window.jagePdaMarkers.push(pdaMarker);
             });

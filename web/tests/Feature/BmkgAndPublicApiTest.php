@@ -197,4 +197,68 @@ class BmkgAndPublicApiTest extends TestCase
         $this->assertStringNotContainsString('1.2248123', $rawJson);
         $this->assertStringNotContainsString('Ibu Siti', $rawJson);
     }
+
+    public function test_realtime_forecast_always_returns_four_slots_on_stale_db_and_live_cache_fallback(): void
+    {
+        WeatherObservation::where('village_id', $this->oldestFetched->id)->delete();
+        for ($h = 0; $h < 6; $h++) {
+            WeatherObservation::create([
+                'village_id' => $this->oldestFetched->id,
+                'forecast_time' => now('Asia/Jakarta')->subDays(5)->startOfDay()->addHours($h * 3),
+                'weather_condition' => 'Cerah Berawan',
+                'rainfall_mm' => 0.5,
+                'temperature_c' => 27.0,
+                'humidity_pct' => 86,
+                'source' => 'BMKG',
+                'fetched_at' => now()->subDays(5),
+            ]);
+        }
+
+        $service = app(\App\Services\BmkgWeatherService::class);
+        $fallback = $service->getRealtimeVillageForecast($this->oldestFetched);
+
+        $this->assertFalse($fallback['is_live']);
+        $this->assertCount(4, $fallback['today_slots']);
+
+        config(['services.bmkg.allow_live_village_in_tests' => true]);
+        \Illuminate\Support\Facades\Cache::flush();
+
+        $baseHour = now('Asia/Jakarta')->startOfHour();
+        $cuacaSlots = [];
+        for ($i = 0; $i < 6; $i++) {
+            $cuacaSlots[] = [
+                'local_datetime' => $baseHour->copy()->addHours($i * 3)->format('Y-m-d H:i:s'),
+                'weather_desc' => 'Hujan Ringan',
+                'tp' => 1.5,
+                't' => 26 + ($i % 3),
+                'hu' => 90,
+            ];
+        }
+
+        $shouldFail = false;
+        Http::fake(function () use (&$shouldFail, $cuacaSlots) {
+            if ($shouldFail) {
+                return Http::response(['error' => 'timeout'], 503);
+            }
+
+            return Http::response([
+                'data' => [[
+                    'cuaca' => [$cuacaSlots],
+                ]],
+            ], 200);
+        });
+
+        $live = $service->getRealtimeVillageForecast($this->oldestFetched);
+        $this->assertTrue($live['is_live']);
+        $this->assertCount(4, $live['today_slots']);
+
+        // Simulate short 30m cache expiring while 6h stale cache remains available and BMKG fails
+        \Illuminate\Support\Facades\Cache::forget('bmkg_village_live_v1_' . $this->oldestFetched->code_adm4);
+        $shouldFail = true;
+
+        $staleLive = $service->getRealtimeVillageForecast($this->oldestFetched);
+        $this->assertFalse($staleLive['is_live']);
+        $this->assertSame('Cache BMKG Hari Ini', $staleLive['source']);
+        $this->assertCount(4, $staleLive['today_slots']);
+    }
 }

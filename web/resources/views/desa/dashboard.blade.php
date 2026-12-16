@@ -242,8 +242,11 @@
             <div id="desa-gps-banner" class="hidden absolute top-3 left-3 max-w-sm bg-white/95 backdrop-blur-md border border-[#F26513]/50 rounded-2xl px-3 py-2 shadow-md z-10 text-[11px] text-[#162A45] flex items-center gap-2">
                 <span id="desa-gps-banner-text" class="flex-1 leading-snug font-semibold"></span>
                 <button type="button" id="btn-desa-gps-watch" onclick="desaGpsToggleWatch()"
-                        class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800 text-[10px] font-bold shrink-0 cursor-pointer transition-colors">
-                    📡 Lacak Live
+                        class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800 text-[10px] font-bold shrink-0 cursor-pointer transition-colors inline-flex items-center gap-1">
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
+                    </svg>
+                    <span data-gps-watch-label>Lacak Live</span>
                 </button>
                 <button type="button" onclick="desaGpsStopAndHide()" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button>
             </div>

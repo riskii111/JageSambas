@@ -5,6 +5,7 @@ COPY package*.json ./
 RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 COPY vite.config.js ./
 COPY resources ./resources
+COPY public/js ./public/js
 RUN npm run build
 
 # Stage 2: Production PHP 8.3-FPM + Nginx runtime

@@ -23,9 +23,9 @@ class BmkgWeatherService
     /**
      * Buat klien HTTP dengan verifikasi TLS penuh (mendukung XAMPP Windows yang belum mengatur curl.cainfo).
      */
-    private function bmkgHttp(int $timeout = 4): \Illuminate\Http\Client\PendingRequest
+    private function bmkgHttp(int $timeout = 5): \Illuminate\Http\Client\PendingRequest
     {
-        $client = Http::timeout($timeout);
+        $client = Http::connectTimeout(min(3, $timeout))->timeout($timeout);
 
         $configured = trim((string) ini_get('curl.cainfo')) ?: trim((string) ini_get('openssl.cafile'));
         if ($configured !== '' && is_file($configured)) {
@@ -70,15 +70,52 @@ class BmkgWeatherService
     }
 
     /**
+     * Pilih 1 slot terdekat dengan waktu sekarang serta jendela maksimal 4 kotak berurutan.
+     *
+     * @param  array<int, array<string, mixed>>  $slots
+     * @return array{0: ?array<string, mixed>, 1: array<int, array<string, mixed>>}
+     */
+    private function selectFourForecastWindow(array $slots, int $nowTs): array
+    {
+        if ($slots === []) {
+            return [null, []];
+        }
+
+        $bestIdx = 0;
+        $bestDiff = PHP_INT_MAX;
+        foreach ($slots as $idx => $slot) {
+            $diff = abs(((int) ($slot['timestamp'] ?? 0)) - $nowTs);
+            if ($diff < $bestDiff) {
+                $bestDiff = $diff;
+                $bestIdx = $idx;
+            }
+        }
+
+        $current = $slots[$bestIdx];
+        $current['is_current'] = true;
+
+        $sliceStart = max(0, min($bestIdx, count($slots) - 4));
+        $window = array_slice($slots, $sliceStart, 4);
+        foreach ($window as $i => &$slot) {
+            $slot['is_current'] = ($i === ($bestIdx - $sliceStart));
+        }
+        unset($slot);
+
+        return [$current, $window];
+    }
+
+    /**
      * Ambil prakiraan cuaca real-time hari ini langsung dari API BMKG untuk 1 desa (cached 30 menit).
-     * Otomatis fallback aman ke data observasi lokal bila offline atau saat unit test.
+     * Otomatis memakai cache hari ini (6 jam) atau fallback arsip observasi lokal (tetap 4 kotak) bila offline.
      */
     public function getRealtimeVillageForecast(Village $village): array
     {
         $adm4 = trim((string) ($village->code_adm4 ?? ''));
         $nowWib = now('Asia/Jakarta');
+        $allowLive = $adm4 !== '' && (! app()->runningUnitTests() || config('services.bmkg.allow_live_village_in_tests', false));
+        $staleCacheKey = 'bmkg_village_live_stale_v1_' . $adm4;
 
-        if ($adm4 !== '' && (! app()->runningUnitTests() || config('services.bmkg.allow_live_village_in_tests', false))) {
+        if ($allowLive) {
             $cacheKey = 'bmkg_village_live_v1_' . $adm4;
             $cached = Cache::get($cacheKey);
             if (is_array($cached) && ! empty($cached['current'])) {
@@ -89,7 +126,7 @@ class BmkgWeatherService
             if (! Cache::has($failKey)) {
                 try {
                     $baseUrl = trim((string) config('services.bmkg.base_url', 'https://api.bmkg.go.id/publik/prakiraan-cuaca'));
-                    $response = $this->bmkgHttp(4)->get($baseUrl, ['adm4' => $adm4]);
+                    $response = $this->bmkgHttp(5)->get($baseUrl, ['adm4' => $adm4]);
 
                     if ($response->successful()) {
                         $payload = $response->json();
@@ -129,46 +166,46 @@ class BmkgWeatherService
                         if ($parsed !== []) {
                             usort($parsed, fn (array $a, array $b) => $a['timestamp'] <=> $b['timestamp']);
 
-                            // Slot paling dekat dengan waktu sekarang
-                            $bestIdx = 0;
-                            $bestDiff = PHP_INT_MAX;
-                            $nowTs = $nowWib->timestamp;
-                            foreach ($parsed as $idx => $slot) {
-                                $diff = abs($slot['timestamp'] - $nowTs);
-                                if ($diff < $bestDiff) {
-                                    $bestDiff = $diff;
-                                    $bestIdx = $idx;
-                                }
-                            }
-
-                            $current = $parsed[$bestIdx];
-                            $current['is_current'] = true;
-
-                            // Ambil maksimal 4 slot prakiraan mulai dari slot saat ini ke depan
-                            $upcoming = array_slice($parsed, $bestIdx, 4);
-                            foreach ($upcoming as $i => &$upSlot) {
-                                $upSlot['is_current'] = ($i === 0);
-                            }
-                            unset($upSlot);
+                            [$current, $upcoming] = $this->selectFourForecastWindow($parsed, $nowWib->timestamp);
+                            $fetchedAtWib = $nowWib->translatedFormat('d M Y, H:i') . ' WIB';
 
                             $result = [
                                 'is_live' => true,
                                 'is_stale' => false,
                                 'source' => 'BMKG Real-Time (api.bmkg.go.id)',
-                                'fetched_at_wib' => $nowWib->translatedFormat('d M Y, H:i') . ' WIB',
+                                'fetched_at_wib' => $fetchedAtWib,
                                 'current' => $current,
                                 'today_slots' => $upcoming,
                             ];
 
                             Cache::put($cacheKey, $result, 1800);
+                            Cache::put($staleCacheKey, [
+                                'parsed' => $parsed,
+                                'fetched_at_wib' => $fetchedAtWib,
+                            ], 21600);
 
                             return $result;
                         }
                     }
 
-                    Cache::put($failKey, true, 180);
+                    Cache::put($failKey, true, 60);
                 } catch (\Throwable) {
-                    Cache::put($failKey, true, 180);
+                    Cache::put($failKey, true, 60);
+                }
+            }
+
+            $staleLive = Cache::get($staleCacheKey);
+            if (is_array($staleLive) && ! empty($staleLive['parsed']) && is_array($staleLive['parsed'])) {
+                [$staleCurrent, $staleUpcoming] = $this->selectFourForecastWindow($staleLive['parsed'], $nowWib->timestamp);
+                if ($staleCurrent !== null) {
+                    return [
+                        'is_live' => false,
+                        'is_stale' => true,
+                        'source' => 'Cache BMKG Hari Ini',
+                        'fetched_at_wib' => $staleLive['fetched_at_wib'] ?? null,
+                        'current' => $staleCurrent,
+                        'today_slots' => $staleUpcoming,
+                    ];
                 }
             }
         }
@@ -207,25 +244,7 @@ class BmkgWeatherService
             ];
         })->values()->all();
 
-        $currentFallback = null;
-        if ($fallbackSlots !== []) {
-            $bestIdx = 0;
-            $bestDiff = PHP_INT_MAX;
-            $nowTs = $nowWib->timestamp;
-            foreach ($fallbackSlots as $idx => $slot) {
-                $diff = abs($slot['timestamp'] - $nowTs);
-                if ($diff < $bestDiff) {
-                    $bestDiff = $diff;
-                    $bestIdx = $idx;
-                }
-            }
-            $currentFallback = $fallbackSlots[$bestIdx];
-            $currentFallback['is_current'] = true;
-            $fallbackSlots = array_slice($fallbackSlots, $bestIdx, 4);
-            if (isset($fallbackSlots[0])) {
-                $fallbackSlots[0]['is_current'] = true;
-            }
-        }
+        [$currentFallback, $fallbackWindow] = $this->selectFourForecastWindow($fallbackSlots, $nowWib->timestamp);
 
         return [
             'is_live' => false,
@@ -233,7 +252,7 @@ class BmkgWeatherService
             'source' => 'Arsip Lokal BMKG',
             'fetched_at_wib' => null,
             'current' => $currentFallback,
-            'today_slots' => $fallbackSlots,
+            'today_slots' => $fallbackWindow,
         ];
     }
 
