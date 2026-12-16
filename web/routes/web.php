@@ -113,6 +113,7 @@ Route::prefix('desa')->name('desa.')->middleware(['auth', 'role:operator_desa'])
 Route::prefix('bpbd')->name('bpbd.')->middleware(['auth', 'role:admin_bpbd'])->group(function () {
     Route::get('/dashboard', [BpbdAdminController::class, 'dashboard'])->name('dashboard');
     Route::post('/bmkg/sync', [BpbdAdminController::class, 'syncBmkg'])->name('bmkg.sync');
+    Route::post('/lstm/sync', [BpbdAdminController::class, 'syncLstm'])->name('lstm.sync');
     Route::get('/peta', [BpbdAdminController::class, 'peta'])->name('peta');
     Route::get('/laporan', [BpbdAdminController::class, 'laporan'])->name('laporan');
     Route::patch('/laporan/{floodReport}/verifikasi', [BpbdAdminController::class, 'verifyOverride'])->name('laporan.verify');

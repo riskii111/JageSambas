@@ -1272,8 +1272,8 @@ class JageSambasRbacTest extends TestCase
         $initialHtml = $this->get('/')->assertOk()->getContent();
         $this->assertStringContainsString('data-vs-allowempty="1"', $initialHtml);
         $this->assertMatchesRegularExpression('/id="public-map-village_search"\s+value=""/', $initialHtml);
-        $this->assertStringContainsString('<h2 class="text-xl font-extrabold text-[#0F2A1D]">Kabupaten Sambas</h2>', $initialHtml);
-        $this->assertStringNotContainsString('<h2 class="text-xl font-extrabold text-[#0F2A1D]">Desa Tebas Kuala</h2>', $initialHtml);
+        $this->assertMatchesRegularExpression('/<h2[^>]*>\s*Kabupaten Sambas\s*<\/h2>/', $initialHtml);
+        $this->assertDoesNotMatchRegularExpression('/<h2[^>]*>\s*Desa Tebas Kuala\s*<\/h2>/', $initialHtml);
         $this->assertStringContainsString('village-points-circle', $initialHtml);
         $this->assertStringContainsString('toggleVillagePointsLayer', $initialHtml);
         $this->assertStringContainsString('autoLocateOnLoad', $initialHtml);

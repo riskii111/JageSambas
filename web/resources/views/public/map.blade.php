@@ -538,6 +538,42 @@
                         </p>
                     @endif
 
+                    @if(!empty($lstmForecast['horizons']))
+                        @php
+                            $lfPubCode = strtolower((string) ($lstmForecast['overall_status_code'] ?? 'normal'));
+                            $lfPubBadge = match($lfPubCode) {
+                                'awas' => 'bg-red-50 text-red-700 border-red-200',
+                                'siaga' => 'bg-orange-50 text-orange-700 border-orange-200',
+                                'waspada' => 'bg-amber-50 text-amber-800 border-amber-200',
+                                default => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                            };
+                        @endphp
+                        <div class="rounded-2xl bg-[#F8FAF9] border border-[#AEC3B0]/30 p-2.5 space-y-1.5">
+                            <div class="flex items-center justify-between gap-1.5 text-[10px]">
+                                <span class="font-bold text-[#0F2A1D] truncate">Banjir Kiriman 3 Hari (LSTM · GloFAS)</span>
+                                <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold border uppercase shrink-0 {{ $lfPubBadge }}">
+                                    {{ strtoupper($lfPubCode) }}
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1 text-center text-[9.5px]">
+                                @foreach($lstmForecast['horizons'] as $hz)
+                                    @php
+                                        $hCls = match(strtolower((string) ($hz['status_code'] ?? 'normal'))) {
+                                            'awas' => 'bg-red-50 border-red-200 text-red-700',
+                                            'siaga' => 'bg-orange-50 border-orange-200 text-orange-700',
+                                            'waspada' => 'bg-amber-50 border-amber-200 text-amber-800',
+                                            default => 'bg-white border-[#AEC3B0]/40 text-[#0F2A1D]',
+                                        };
+                                    @endphp
+                                    <div class="rounded-lg border px-1 py-1 {{ $hCls }}">
+                                        <span class="font-extrabold block">{{ $hz['horizon_label'] }}</span>
+                                        <span class="font-bold uppercase">{{ $hz['status_code'] }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="pt-2 border-t border-[#AEC3B0]/25 space-y-1.5">
                         <div class="flex items-center justify-between gap-2 text-[10px]">
                             <span class="text-[#6B9071] font-bold">Peringatan Dini Kalbar</span>
@@ -700,6 +736,42 @@
                         </div>
                     @endif
 
+                    @if(!empty($lstmForecast['horizons']))
+                        @php
+                            $lfPubCode = strtolower((string) ($lstmForecast['overall_status_code'] ?? 'normal'));
+                            $lfPubBadge = match($lfPubCode) {
+                                'awas' => 'bg-red-50 text-red-700 border-red-200',
+                                'siaga' => 'bg-orange-50 text-orange-700 border-orange-200',
+                                'waspada' => 'bg-amber-50 text-amber-800 border-amber-200',
+                                default => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                            };
+                        @endphp
+                        <div class="rounded-2xl bg-[#F8FAF9] border border-[#AEC3B0]/30 p-2.5 space-y-1.5">
+                            <div class="flex items-center justify-between gap-1.5 text-[10px]">
+                                <span class="font-bold text-[#0F2A1D] truncate">Banjir Kiriman 3 Hari (LSTM · GloFAS)</span>
+                                <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold border uppercase shrink-0 {{ $lfPubBadge }}">
+                                    {{ strtoupper($lfPubCode) }}
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1 text-center text-[9.5px]">
+                                @foreach($lstmForecast['horizons'] as $hz)
+                                    @php
+                                        $hCls = match(strtolower((string) ($hz['status_code'] ?? 'normal'))) {
+                                            'awas' => 'bg-red-50 border-red-200 text-red-700',
+                                            'siaga' => 'bg-orange-50 border-orange-200 text-orange-700',
+                                            'waspada' => 'bg-amber-50 border-amber-200 text-amber-800',
+                                            default => 'bg-white border-[#AEC3B0]/40 text-[#0F2A1D]',
+                                        };
+                                    @endphp
+                                    <div class="rounded-lg border px-1 py-1 {{ $hCls }}">
+                                        <span class="font-extrabold block">{{ $hz['horizon_label'] }}</span>
+                                        <span class="font-bold uppercase">{{ $hz['status_code'] }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="pt-2 border-t border-[#AEC3B0]/25 space-y-1.5">
                         <div class="flex items-center justify-between gap-2 text-[10px]">
                             <span class="text-[#6B9071] font-bold">Peringatan Dini Kalbar</span>
@@ -838,6 +910,12 @@
                                     <span class="text-[#5A6B82]"> · Terakhir {{ $histLatest }}</span>
                                 @endif
                             </p>
+                            @if(!empty($selectedVillageDepth['max_depth_cm']))
+                                <p class="text-[11px] font-semibold text-[#0F2A1D] bg-[#F8FAF9] border border-[#AEC3B0]/40 rounded-xl px-2.5 py-1.5">
+                                    Rekor Genangan BPBD 2024–2025: <strong>{{ $selectedVillageDepth['depth_label'] }}</strong>
+                                    <span class="text-[#5A6B82] font-normal">({{ $selectedVillageDepth['waves_count'] }} gelombang · maks {{ number_format((float) ($selectedVillageDepth['peak_houses_flooded'] ?? 0), 0, ',', '.') }} rumah)</span>
+                                </p>
+                            @endif
                         @else
                             <p class="text-[11.5px] text-[#5A6B82] leading-relaxed">
                                 Belum ada kejadian banjir tercatat pada arsip BPBD 2017–2025 maupun laporan terverifikasi untuk desa ini.

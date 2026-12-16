@@ -58,6 +58,8 @@ return [
         'enable_bwsk_layer' => env('JAGESAMBAS_ENABLE_BWSK_LAYER', true),
         'big_wms_url' => env('BIG_PASUT_WMS_URL', 'https://srgi.big.go.id/spatial_service/pasut_raster/wms'),
         'big_station_url' => env('BIG_PASUT_STATION_URL', 'https://srgi.big.go.id/api/pasut/stations/single/PMKT'),
+        'glofas_api_url' => env('GLOFAS_API_URL', 'https://flood-api.open-meteo.com/v1/flood'),
+        'open_meteo_weather_url' => env('OPEN_METEO_WEATHER_URL', 'https://api.open-meteo.com/v1/forecast'),
     ],
 
 ];

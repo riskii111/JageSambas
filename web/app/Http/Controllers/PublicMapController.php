@@ -9,8 +9,10 @@ use App\Models\Village;
 use App\Models\WeatherObservation;
 use App\Services\BigTideService;
 use App\Services\BmkgWeatherService;
+use App\Services\BpbdEventArchiveService;
 use App\Services\BpbdKnowledgeAssistantService;
 use App\Services\BwskHydrologyService;
+use App\Services\LstmFloodForecastService;
 use App\Services\MapCacheService;
 use App\Services\SpatialVillageService;
 use Illuminate\Http\JsonResponse;
@@ -26,7 +28,12 @@ class PublicMapController extends Controller
         private readonly BigTideService $bigTide,
         private readonly BwskHydrologyService $bwsk,
         private readonly MapCacheService $mapCache,
-    ) {}
+        private ?LstmFloodForecastService $lstm = null,
+        private ?BpbdEventArchiveService $bpbdArchive = null,
+    ) {
+        $this->lstm ??= app(LstmFloodForecastService::class);
+        $this->bpbdArchive ??= app(BpbdEventArchiveService::class);
+    }
 
     public function index(Request $request): View
     {
@@ -102,6 +109,10 @@ class PublicMapController extends Controller
         $kalbarNowcast = $this->bmkg->fetchKalbarNowcast();
         $coastalTide = $this->bigTide->getCurrentSummary();
         $bwskHydrology = $this->bwsk->publicPayload();
+        $lstmForecast = $this->lstm->publicSummary();
+        $selectedVillageDepth = $selectedVillage
+            ? $this->bpbdArchive->villageProfileByAdm4($selectedVillage->code_adm4)
+            : null;
 
         $activeWaterLevels = $selectedVillage
             ? FloodReport::activeOnMap()
@@ -215,6 +226,8 @@ class PublicMapController extends Controller
             'kalbarNowcast' => $kalbarNowcast,
             'coastalTide' => $coastalTide,
             'bwskHydrology' => $bwskHydrology,
+            'lstmForecast' => $lstmForecast,
+            'selectedVillageDepth' => $selectedVillageDepth,
             'activePosts' => $activePosts,
             'nearestPosts' => $nearestPosts,
             'publishedModel' => $publishedModel,

@@ -16,8 +16,10 @@ use App\Notifications\FloodReportStatusChangedNotification;
 use App\Notifications\VillageAlertEscalatedNotification;
 use App\Services\BigTideService;
 use App\Services\BmkgWeatherService;
+use App\Services\BpbdEventArchiveService;
 use App\Services\BwskHydrologyService;
 use App\Services\ClimatologyDataService;
+use App\Services\LstmFloodForecastService;
 use App\Services\MapCacheService;
 use App\Services\SpatialVillageService;
 use Illuminate\Http\RedirectResponse;
@@ -40,6 +42,8 @@ class BpbdAdminController extends Controller
         ClimatologyDataService $climatology,
         BigTideService $bigTide,
         BwskHydrologyService $bwsk,
+        LstmFloodForecastService $lstm,
+        BpbdEventArchiveService $bpbdArchive,
     ): View {
         $villages = Village::select(Village::LIST_COLUMNS)
             ->with('district')
@@ -80,6 +84,8 @@ class BpbdAdminController extends Controller
         $climatologyBundle = $climatology->getDashboardBundle();
         $coastalTide = $bigTide->getCurrentSummary();
         $bwskHydrology = $bwsk->publicPayload();
+        $lstmForecast = $lstm->getForecastBundle();
+        $bpbdDepthSummary = $bpbdArchive->summary();
 
         $liveYearsByVillage = $this->mapCache->getVerifiedFloodYearsByVillage();
         $villageHistories = $villages
@@ -99,7 +105,9 @@ class BpbdAdminController extends Controller
             'kalbarNowcast',
             'climatologyBundle',
             'coastalTide',
-            'bwskHydrology'
+            'bwskHydrology',
+            'lstmForecast',
+            'bpbdDepthSummary'
         ));
     }
 
@@ -158,6 +166,33 @@ class BpbdAdminController extends Controller
         return redirect()
             ->route('bpbd.dashboard')
             ->with('success', 'Sinkronisasi cuaca BMKG dijadwalkan di latar belakang dan akan memperbarui data 19 kecamatan.');
+    }
+
+    public function syncLstm(Request $request, LstmFloodForecastService $lstm): RedirectResponse
+    {
+        try {
+            $bundle = $lstm->refreshLiveForecast();
+            AuditLog::record(
+                $request->user()->id,
+                'bpbd_sync_lstm_forecast',
+                "Admin BPBD memperbarui prakiraan banjir kiriman LSTM t+1..t+3 (origin {$bundle['origin_date']}, status {$bundle['overall_status_code']})",
+                null,
+                [
+                    'origin_date' => $bundle['origin_date'],
+                    'overall_status_code' => $bundle['overall_status_code'],
+                    'overall_risk_pct' => $bundle['overall_risk_pct'],
+                ]
+            );
+            $this->mapCache->flushPublicMapCache();
+
+            return redirect()
+                ->route('bpbd.dashboard')
+                ->with('success', "Prakiraan LSTM banjir kiriman 3 hari diperbarui (Origin {$bundle['origin_date']} · Status " . strtoupper($bundle['overall_status_code']) . ').');
+        } catch (\Throwable $e) {
+            return redirect()
+                ->route('bpbd.dashboard')
+                ->with('info', 'Sinkronisasi live Copernicus GloFAS belum berhasil; sistem tetap memakai baseline lokal (' . $e->getMessage() . ').');
+        }
     }
 
     public function verifyOverride(Request $request, FloodReport $floodReport): RedirectResponse
@@ -252,8 +287,10 @@ class BpbdAdminController extends Controller
         return back()->with('success', "Status siaga resmi {$village->name} diperbarui.");
     }
 
-    public function modelAi(): View
-    {
+    public function modelAi(
+        LstmFloodForecastService $lstm,
+        BpbdEventArchiveService $bpbdArchive,
+    ): View {
         $models = SusceptibilityModel::with('publisher')->latest()->get();
         $publishedModel = $models->firstWhere('status', 'published') ?? $models->first();
 
@@ -274,7 +311,20 @@ class BpbdAdminController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('bpbd.model-ai', compact('models', 'publishedModel', 'krbValidation', 'bpbdValidation', 'krbVillages'));
+        $lstmModel = $lstm->modelEvaluationPayload();
+        $lstmForecast = $lstm->getForecastBundle();
+        $bpbdEventsSummary = $bpbdArchive->summary();
+
+        return view('bpbd.model-ai', compact(
+            'models',
+            'publishedModel',
+            'krbValidation',
+            'bpbdValidation',
+            'krbVillages',
+            'lstmModel',
+            'lstmForecast',
+            'bpbdEventsSummary'
+        ));
     }
 
     public function storeModel(Request $request): RedirectResponse

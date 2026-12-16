@@ -121,6 +121,116 @@
         </form>
     </div>
 
+    @if(!empty($lstmForecast))
+        @php
+            $lfCode = strtolower((string) ($lstmForecast['overall_status_code'] ?? 'normal'));
+            $lfBadge = match($lfCode) {
+                'awas' => 'bg-red-100 text-red-800 border-red-300',
+                'siaga' => 'bg-orange-100 text-orange-800 border-orange-300',
+                'waspada' => 'bg-amber-100 text-amber-800 border-amber-300',
+                default => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+            };
+            $lfIsLive = !empty($lstmForecast['is_live']);
+            $topDepthVillages = array_slice($bpbdDepthSummary['top_deepest_villages'] ?? [], 0, 5);
+        @endphp
+        <!-- 2D. PRAKIRAAN BANJIR KIRIMAN 3 HARI (MODEL LSTM + COPERNICUS GLOFAS V4) -->
+        <div class="bg-white border border-[#E5E9F0] rounded-3xl p-5 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#F5F7FA]">
+                <div class="space-y-0.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-sm font-extrabold text-[#162A45]">Prakiraan Banjir Kiriman 3 Hari (Model LSTM t+1..t+3)</h2>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border {{ $lfIsLive ? 'bg-sky-50 text-sky-800 border-sky-200' : 'bg-amber-50 text-amber-900 border-amber-200' }}">
+                            {{ $lfIsLive ? 'Live Copernicus GloFAS v4' : 'Baseline Arsip 2025' }}
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border {{ $lfBadge }}">
+                            {{ strtoupper($lfCode) }} · Indeks {{ number_format((float) ($lstmForecast['overall_risk_pct'] ?? 0), 1, ',', '.') }}%
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-[#5A6B82]">
+                        Origin data: <strong>{{ $lstmForecast['origin_date'] ?? '-' }}</strong> · Sinkron: {{ $lstmForecast['fetched_at_wib'] ?? '-' }} · {{ $lstmForecast['headline_advisory'] ?? '' }}
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a href="{{ route('bpbd.model-ai') }}"
+                       class="px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#F8F9FB] hover:bg-[#F5F7FA] text-[#162A45] text-xs font-bold transition-colors">
+                        Detail Evaluasi &amp; Hindcast
+                    </a>
+                    <form method="POST" action="{{ route('bpbd.lstm.sync') }}">
+                        @csrf
+                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-all shadow-xs cursor-pointer">
+                            Perbarui LSTM
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                @foreach(($lstmForecast['horizons'] ?? []) as $hz)
+                    @php
+                        $hzCode = strtolower((string) ($hz['status_code'] ?? 'normal'));
+                        $hzPill = match($hzCode) {
+                            'awas' => 'bg-red-100 text-red-800 border-red-300',
+                            'siaga' => 'bg-orange-100 text-orange-800 border-orange-300',
+                            'waspada' => 'bg-amber-100 text-amber-800 border-amber-300',
+                            default => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                        };
+                        $hilir = $hz['stations']['hilir_sambas_besar'] ?? [];
+                        $selakau = $hz['stations']['das_selakau'] ?? [];
+                    @endphp
+                    <div class="rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0] p-3.5 space-y-2 text-xs">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#5A6B82]">{{ $hz['horizon_label'] }} · {{ $hz['target_date_label'] ?? $hz['target_date'] }}</span>
+                                <p class="font-extrabold text-[#162A45] text-[13px] mt-0.5">{{ strtoupper($hzCode) }} ({{ number_format((float) ($hz['risk_score_pct'] ?? 0), 1, ',', '.') }}%)</p>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border uppercase {{ $hzPill }}">
+                                {{ number_format((float) ($hz['effective_ratio'] ?? 0) * 100, 0) }}% P90
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#E5E9F0] text-[11px]">
+                            <div>
+                                <span class="text-[#5A6B82] block text-[10px]">Hilir Sambas Besar</span>
+                                <strong class="text-[#162A45] font-mono">{{ number_format((float) ($hilir['predicted_m3s'] ?? 0), 1, ',', '.') }} m&sup3;/s</strong>
+                            </div>
+                            <div>
+                                <span class="text-[#5A6B82] block text-[10px]">DAS Selakau</span>
+                                <strong class="text-[#162A45] font-mono">{{ number_format((float) ($selakau['predicted_m3s'] ?? 0), 1, ',', '.') }} m&sup3;/s</strong>
+                            </div>
+                        </div>
+                        <p class="text-[10.5px] text-[#5A6B82]">
+                            Pasut Pemangkat maks <strong class="text-[#162A45]">{{ number_format((float) ($hz['tide_max_m'] ?? 0), 2, ',', '.') }} m</strong>
+                            @if(!empty($hz['compound_tide_risk'])) · <span class="text-amber-800 font-bold">Risiko tahanan muara</span> @endif
+                        </p>
+                    </div>
+                @endforeach
+            </div>
+
+            @if(!empty($lstmForecast['stations_current']))
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]">
+                    @foreach($lstmForecast['stations_current'] as $stCur)
+                        <div class="rounded-xl bg-white border border-[#E5E9F0] px-2.5 py-2">
+                            <span class="text-[10px] text-[#5A6B82] font-semibold block truncate">{{ $stCur['name'] }}</span>
+                            <span class="font-extrabold text-[#162A45] font-mono">{{ number_format((float) ($stCur['latest_m3s'] ?? 0), 1, ',', '.') }} m&sup3;/s</span>
+                            <span class="text-[10px] text-[#64748B] block">{{ number_format((float) ($stCur['ratio_p90'] ?? 0) * 100, 0) }}% P90 ({{ number_format((float) ($stCur['p90_m3s'] ?? 0), 0, ',', '.') }})</span>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
+            @if(!empty($topDepthVillages))
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F5F7FA] text-[11px] text-[#5A6B82]">
+                    <span>
+                        <strong class="text-[#162A45]">Referensi Genangan BPBD 2024–2025 ({{ $bpbdDepthSummary['summary']['villages_with_depth_readings'] ?? 51 }} desa berangka cm):</strong>
+                        @foreach($topDepthVillages as $tdv)
+                            {{ $tdv['name'] }} (<strong class="text-[#162A45]">{{ number_format((float) $tdv['max_depth_cm'], 0) }} cm</strong>)@if(!$loop->last), @endif
+                        @endforeach
+                    </span>
+                    <span class="text-[10.5px]">Proksi GloFAS v4 · Pos Duga Air BWSK I tetap siap plug-and-play</span>
+                </div>
+            @endif
+        </div>
+    @endif
+
     @if(!empty($floodHistory))
         @php
             $histSummary = $floodHistory['summary'] ?? [];

@@ -12,6 +12,8 @@ use App\Notifications\FloodReportStatusChangedNotification;
 use App\Notifications\OperatorFieldActionNotification;
 use App\Services\BigTideService;
 use App\Services\BmkgWeatherService;
+use App\Services\BpbdEventArchiveService;
+use App\Services\LstmFloodForecastService;
 use App\Services\MapCacheService;
 use App\Services\SpatialVillageService;
 use Illuminate\Http\JsonResponse;
@@ -29,7 +31,12 @@ class VillageOperatorController extends Controller
         private readonly MapCacheService $mapCache,
         private readonly BmkgWeatherService $bmkg,
         private readonly BigTideService $bigTide,
-    ) {}
+        private ?LstmFloodForecastService $lstm = null,
+        private ?BpbdEventArchiveService $bpbdArchive = null,
+    ) {
+        $this->lstm ??= app(LstmFloodForecastService::class);
+        $this->bpbdArchive ??= app(BpbdEventArchiveService::class);
+    }
 
     public function dashboard(Request $request): View
     {
@@ -126,6 +133,8 @@ class VillageOperatorController extends Controller
 
         $kalbarNowcast = $this->bmkg->fetchKalbarNowcast();
         $coastalTide = $village->is_coastal ? $this->bigTide->getCurrentSummary() : null;
+        $lstmForecast = $this->lstm->publicSummary();
+        $villageDepthProfile = $this->bpbdArchive->villageProfileByAdm4($village->code_adm4);
 
         return view('desa.dashboard', compact(
             'village',
@@ -140,7 +149,9 @@ class VillageOperatorController extends Controller
             'realtimeForecast',
             'weatherMeta',
             'kalbarNowcast',
-            'coastalTide'
+            'coastalTide',
+            'lstmForecast',
+            'villageDepthProfile'
         ));
     }
 

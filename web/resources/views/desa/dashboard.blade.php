@@ -478,8 +478,41 @@
                                     Tahun terdampak: <strong class="text-[#162A45]">{{ implode(', ', $desaHistYears) }}</strong>
                                 </p>
                             @endif
+                            @if(!empty($villageDepthProfile['max_depth_cm']))
+                                <p class="text-[9.5px] text-[#162A45] leading-snug">
+                                    Genangan BPBD 2024–2025: <strong>{{ $villageDepthProfile['depth_label'] }}</strong> (maks {{ $villageDepthProfile['peak_houses_flooded'] }} rumah)
+                                </p>
+                            @endif
                         </div>
                     </div>
+
+                    @if(!empty($lstmForecast['horizons']))
+                        @php
+                            $lfDesaCode = strtolower((string) ($lstmForecast['overall_status_code'] ?? 'normal'));
+                            $lfDesaBadge = match($lfDesaCode) {
+                                'awas' => 'bg-red-50 text-red-700 border-red-200',
+                                'siaga' => 'bg-orange-50 text-orange-700 border-orange-200',
+                                'waspada' => 'bg-amber-50 text-amber-800 border-amber-200',
+                                default => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                            };
+                        @endphp
+                        <div class="rounded-xl bg-slate-50/90 border border-slate-200/80 p-2.5 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10.5px] font-bold text-slate-600 truncate">Banjir Kiriman 3 Hari (LSTM)</span>
+                                <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold border uppercase shrink-0 {{ $lfDesaBadge }}">
+                                    {{ strtoupper($lfDesaCode) }} ({{ number_format((float) ($lstmForecast['overall_risk_pct'] ?? 0), 0) }}%)
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1 text-center text-[9.5px]">
+                                @foreach($lstmForecast['horizons'] as $hz)
+                                    <div class="rounded-lg bg-white border border-slate-200/80 px-1 py-1">
+                                        <span class="font-extrabold text-[#162A45] block">{{ $hz['horizon_label'] }}</span>
+                                        <span class="font-bold uppercase text-slate-600">{{ $hz['status_code'] }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Peringatan Dini & Citra Satelit BMKG (Langsung Terlihat) -->

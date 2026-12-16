@@ -37,7 +37,12 @@ class BpbdKnowledgeAssistantService
         private readonly BigTideService $bigTide,
         private readonly BwskHydrologyService $bwsk,
         private readonly MapCacheService $mapCache,
-    ) {}
+        private ?LstmFloodForecastService $lstm = null,
+        private ?BpbdEventArchiveService $bpbdArchive = null,
+    ) {
+        $this->lstm ??= app(LstmFloodForecastService::class);
+        $this->bpbdArchive ??= app(BpbdEventArchiveService::class);
+    }
 
     /**
      * Jawab pertanyaan kebencanaan warga/petugas secara terarah (grounded) pada modul resmi BPBD
@@ -274,6 +279,7 @@ class BpbdKnowledgeAssistantService
         $kalbarNowcast = $this->bmkg->fetchKalbarNowcast();
         $coastalTide = $this->bigTide->getCurrentSummary();
         $bwskHydrology = $this->bwsk->publicPayload();
+        $lstmForecast = $this->lstm->publicSummary();
         $upstreamHeavySummary = $this->resolveUpstreamHeavySummary($districts, $districtWeatherMap);
 
         // Batch fetch non-PII selaras peta publik (terverifikasi, belum surut, <=72 jam)
@@ -390,6 +396,7 @@ class BpbdKnowledgeAssistantService
                 'bpbd_flood_years_count' => (int) ($v->bpbd_flood_years_count ?? 0),
                 'bpbd_flood_years' => is_array($v->bpbd_flood_years_json) ? $v->bpbd_flood_years_json : [],
                 'bpbd_flood_types' => $v->bpbd_flood_types,
+                'bpbd_depth_2024_2025' => $this->bpbdArchive->villageProfileByAdm4($v->code_adm4),
                 'elevasi_m' => $v->elevasi_m,
                 'jarak_sungai_m' => $v->jarak_sungai_m,
                 'is_coastal' => $v->is_coastal,
@@ -498,6 +505,17 @@ class BpbdKnowledgeAssistantService
             . (! empty($bwskHydrology['enabled'])
                 ? "{$bwskHydrology['stations_count']} stasiun resmi aktif."
                 : 'Belum aktif (menunggu rilis data resmi BWSK I).');
+        if ($lstmForecast && ! empty($lstmForecast['horizons'])) {
+            $hSummaryParts = array_map(static function (array $hz): string {
+                $hilirM3 = $hz['stations']['hilir_sambas_besar']['predicted_m3s'] ?? '-';
+                $selakauM3 = $hz['stations']['das_selakau']['predicted_m3s'] ?? '-';
+
+                return "{$hz['horizon_label']} ({$hz['target_date']}): " . strtoupper((string) $hz['status_code']) . " {$hz['risk_score_pct']}% [Hilir {$hilirM3} m3/s, Selakau {$selakauM3} m3/s]";
+            }, $lstmForecast['horizons']);
+            $lines[] = "- Prakiraan Banjir Kiriman 3 Hari Model LSTM ({$lstmForecast['model_version']}, proksi Copernicus GloFAS v4): "
+                . 'Status puncak ' . strtoupper((string) $lstmForecast['overall_status_code']) . " ({$lstmForecast['overall_risk_pct']}%) | "
+                . implode('; ', $hSummaryParts) . '.';
+        }
 
         if (! empty($heavyRainDistricts)) {
             $items = array_map(
@@ -567,6 +585,10 @@ class BpbdKnowledgeAssistantService
                 } else {
                     $lines[] = '  Riwayat Banjir BPBD (2017–2025): Belum tercatat di rekap kabupaten 2017–2025.';
                 }
+                if (! empty($mv['bpbd_depth_2024_2025']['max_depth_cm'])) {
+                    $dProf = $mv['bpbd_depth_2024_2025'];
+                    $lines[] = "  Catatan Genangan Lapangan BPBD 2024–2025: tinggi air {$dProf['depth_label']} ({$dProf['waves_count']} gelombang, maks {$dProf['peak_houses_flooded']} rumah terdampak).";
+                }
                 $lines[] = "  Zona & Moda Evakuasi: {$mv['guidance']['zone_label']} — {$mv['guidance']['evacuation_mode']}";
 
                 if (! empty($mv['posts'])) {
@@ -616,6 +638,7 @@ class BpbdKnowledgeAssistantService
             'kalbar_nowcast' => $kalbarNowcast,
             'coastal_tide' => $coastalTide,
             'bwsk_pda' => $bwskHydrology,
+            'lstm_forecast' => $lstmForecast,
             'total_villages' => $totalVillages,
             'total_active_posts' => $totalActivePosts,
             'total_verified_reports' => $totalVerifiedReports,
@@ -1495,6 +1518,9 @@ class BpbdKnowledgeAssistantService
         if ($hasLocationMatch) {
             $sources[] = 'Rekap Kejadian Bencana BPBD 2017–2025';
         }
+        if (preg_match('/\b(lstm|glofas|debit|banjir\s+kiriman|3\s*hari|t\+1|prediksi|genangan|tma|sepantai|gayung\s+bersambut|sijang)\b/iu', $q)) {
+            $sources[] = 'Model LSTM Temporal & Copernicus GloFAS v4';
+        }
 
         return array_values(array_unique($sources));
     }
@@ -1521,12 +1547,15 @@ class BpbdKnowledgeAssistantService
                 $histLine = ($mv['bpbd_flood_years_count'] ?? 0) > 0
                     ? "{$mv['bpbd_flood_years_count']} tahun (" . implode(', ', $mv['bpbd_flood_years'] ?? []) . ')'
                     : 'belum tercatat pada rekap kabupaten 2017–2025';
+                $depthLine = ! empty($mv['bpbd_depth_2024_2025']['max_depth_cm'])
+                    ? "\n• Catatan Genangan BPBD 2024–2025: {$mv['bpbd_depth_2024_2025']['depth_label']} (maks {$mv['bpbd_depth_2024_2025']['peak_houses_flooded']} rumah)"
+                    : '';
                 $parts[] = "**Desa {$mv['name']} (Kec. {$mv['district']}):** Kerawanan ML "
                     . ($mv['susceptibility_level'] ?? 'belum dianalisis')
                     . ', KRB Risiko ' . ($mv['krb_risiko_kelas'] ?? '-')
                     . ", Cuaca BMKG {$weatherStr}, Laporan Terverifikasi {$mv['verified_reports_count']}.\n"
                     . "• Status Sistem: {$mv['system_alert']['label']} — {$mv['system_alert']['reason']}\n"
-                    . "• Riwayat Banjir BPBD (2017–2025): {$histLine}\n"
+                    . "• Riwayat Banjir BPBD (2017–2025): {$histLine}{$depthLine}\n"
                     . "• Moda Evakuasi: {$mv['guidance']['evacuation_mode']}\n"
                     . "• Posko terkait: {$postNames}";
             }
@@ -1604,6 +1633,14 @@ class BpbdKnowledgeAssistantService
                     ? "Saat ini terpantau hujan lebat di **{$live['upstream_heavy_summary']}**."
                     : 'Saat ini belum terdeteksi hujan lebat (>=50 mm) di hulu Subah & Sajingan Besar.';
                 $text .= ' ' . $upstreamStatus;
+            }
+            if ($section['id'] === 'lstm_glofas_tma' && ! empty($live['lstm_forecast']['horizons'])) {
+                $lf = $live['lstm_forecast'];
+                $hBits = array_map(
+                    static fn (array $hz): string => "{$hz['horizon_label']} ({$hz['target_date_label']}): **" . strtoupper((string) $hz['status_code']) . "** ({$hz['risk_score_pct']}%)",
+                    $lf['horizons']
+                );
+                $text .= "\n• **Prakiraan LSTM Terkini (Origin {$lf['origin_date']}):** " . implode(' · ', $hBits) . '.';
             }
             $parts[] = $text;
         }
