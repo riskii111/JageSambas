@@ -713,9 +713,11 @@ class BmkgWeatherService
      */
     public function dispatchEarlyWarningNotifications(): int
     {
-        $cutoff = now()->subHours(6);
+        $now = now();
+        $cutoff = $now->copy()->subHours(6);
         $heavyRows = WeatherObservation::with('village.district')
             ->where('fetched_at', '>=', $cutoff)
+            ->whereBetween('forecast_time', [$now->copy()->subHours(2), $now->copy()->addHours(24)])
             ->where('rainfall_mm', '>=', 50)
             ->orderByDesc('rainfall_mm')
             ->get()
@@ -728,6 +730,15 @@ class BmkgWeatherService
         $bpbdAdmins = User::where('role', User::ROLE_ADMIN_BPBD)
             ->where('is_active', true)
             ->get();
+
+        $villageIds = $heavyRows->pluck('village_id')->filter()->unique();
+        $localUsersByVillage = $villageIds->isNotEmpty()
+            ? User::where('is_active', true)
+                ->whereIn('village_id', $villageIds)
+                ->whereIn('role', [User::ROLE_OPERATOR_DESA, User::ROLE_WARGA])
+                ->get()
+                ->groupBy('village_id')
+            : collect();
 
         $sentVillages = 0;
 
@@ -745,10 +756,7 @@ class BmkgWeatherService
                 continue;
             }
 
-            $localUsers = User::where('is_active', true)
-                ->where('village_id', $village->id)
-                ->whereIn('role', [User::ROLE_OPERATOR_DESA, User::ROLE_WARGA])
-                ->get();
+            $localUsers = $localUsersByVillage->get($village->id, collect());
 
             $recipients = $bpbdAdmins->merge($localUsers)->unique('id');
             if ($recipients->isEmpty()) {
