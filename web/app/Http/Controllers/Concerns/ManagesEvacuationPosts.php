@@ -69,4 +69,37 @@ trait ManagesEvacuationPosts
 
         return $str;
     }
+
+    /**
+     * Hilangkan angka nol di depan (mis. "05" -> "5", "00" -> "0") agar input dari field number
+     * tidak ditolak aturan validasi integer Laravel.
+     *
+     * @param  array<int, string>  $fields
+     */
+    private function normalizeNumericInputs(Request $request, array $fields): void
+    {
+        $merged = [];
+        foreach ($fields as $field) {
+            if (! $request->exists($field)) {
+                continue;
+            }
+            $raw = $request->input($field);
+            if (! is_string($raw)) {
+                continue;
+            }
+            $trimmed = trim($raw);
+            if ($trimmed === '') {
+                $merged[$field] = null;
+                continue;
+            }
+            if (preg_match('/^\d+$/', $trimmed) === 1) {
+                $stripped = ltrim($trimmed, '0');
+                $merged[$field] = $stripped === '' ? '0' : $stripped;
+            }
+        }
+
+        if ($merged !== []) {
+            $request->merge($merged);
+        }
+    }
 }

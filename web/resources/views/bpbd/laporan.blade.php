@@ -37,7 +37,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-                @if(request('q') || request('district_id') || request('village_id') || request('status') || request('start_date') || request('end_date'))
+                @if(request('q') || request('district_id') || request('village_id') || request('status') || request('period') || request('start_date') || request('end_date'))
                     <a href="{{ route('bpbd.laporan') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-xs font-bold text-[#162A45] transition-all">
                         <span>↺ Reset Filter</span>
                     </a>
@@ -47,6 +47,12 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
                     </svg>
                     <span>Ekspor CSV</span>
+                </a>
+                <a href="{{ route('bpbd.rekap.excel', request()->query()) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition-all shadow-xs">
+                    <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span>Ekspor Excel (.xlsx)</span>
                 </a>
             </div>
         </div>
@@ -86,11 +92,39 @@
                     </select>
                 </div>
                 <div class="sm:col-span-2 xl:col-span-4 flex items-center gap-1.5">
-                    <input type="date" name="start_date" value="{{ request('start_date') }}" onchange="this.form.submit()" title="Tanggal mulai" class="flex-1 min-w-0 h-9 rounded-xl border border-[#DCE3EC] px-2.5 text-xs font-medium bg-white text-[#162A45] hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
+                    <input type="date" name="start_date" value="{{ $startDate ?? request('start_date') }}" onchange="this.form.submit()" title="Tanggal mulai" class="flex-1 min-w-0 h-9 rounded-xl border border-[#DCE3EC] px-2.5 text-xs font-medium bg-white text-[#162A45] hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
                     <span class="text-[11px] font-bold text-[#5A6B82] shrink-0">–</span>
-                    <input type="date" name="end_date" value="{{ request('end_date') }}" onchange="this.form.submit()" title="Tanggal akhir" class="flex-1 min-w-0 h-9 rounded-xl border border-[#DCE3EC] px-2.5 text-xs font-medium bg-white text-[#162A45] hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
+                    <input type="date" name="end_date" value="{{ $endDate ?? request('end_date') }}" onchange="this.form.submit()" title="Tanggal akhir" class="flex-1 min-w-0 h-9 rounded-xl border border-[#DCE3EC] px-2.5 text-xs font-medium bg-white text-[#162A45] hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
                 </div>
             </form>
+
+            @php
+                $periodPresets = [
+                    'today' => 'Hari Ini',
+                    'week' => '7 Hari',
+                    'month' => 'Bulan Ini',
+                    'year' => 'Tahun Ini',
+                    'all' => 'Semua Periode',
+                ];
+                $periodQueryBase = request()->except('period', 'start_date', 'end_date', 'page');
+                $curPeriod = $activePeriod ?? 'all';
+            @endphp
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E5E9F0]/80 text-[11px] font-bold">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[10.5px] uppercase tracking-wider text-[#5A6B82] mr-1">Periode:</span>
+                    @foreach($periodPresets as $pKey => $pLbl)
+                        @php
+                            $isPActive = $curPeriod === $pKey;
+                            $pUrl = route('bpbd.laporan', $pKey === 'all' ? $periodQueryBase : array_merge($periodQueryBase, ['period' => $pKey]));
+                        @endphp
+                        <a href="{{ $pUrl }}"
+                           class="px-2.5 py-1 rounded-lg border transition-colors {{ $isPActive ? 'bg-[#F26513] text-white border-[#F26513] shadow-2xs' : 'bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]' }}">
+                            {{ $pLbl }}
+                        </a>
+                    @endforeach
+                </div>
+                <span class="text-[10.5px] font-semibold text-[#5A6B82]">{{ $periodLabel ?? 'Seluruh Periode' }}</span>
+            </div>
 
             @php
                 $quickStatuses = [
@@ -118,6 +152,74 @@
                     </a>
                 @endforeach
             </div>
+        </div>
+
+        <!-- Rekap Dampak Wilayah Per Tanggal (Periode Terpilih) -->
+        <div class="rounded-2xl border border-[#E5E9F0] bg-[#F8F9FB] p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-xs font-extrabold text-[#162A45]">Rekap Dampak Banjir Wilayah Per Tanggal ({{ $periodLabel ?? 'Seluruh Periode' }})</h3>
+                    <p class="text-[10.5px] text-[#5A6B82]">Riwayat harian rumah, KK, jiwa terdampak &amp; pengungsi tingkat desa (otomatis masuk Sheet 1 Ekspor Excel)</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold">
+                    <span class="px-2 py-0.5 rounded-lg bg-white border border-[#E5E9F0] text-[#162A45]">{{ number_format((int) ($impactTotals['houses'] ?? 0), 0, ',', '.') }} Rumah</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-white border border-[#E5E9F0] text-[#162A45]">{{ number_format((int) ($impactTotals['kk'] ?? 0), 0, ',', '.') }} KK</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#EA580C]">{{ number_format((int) ($impactTotals['people'] ?? 0), 0, ',', '.') }} Jiwa</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-white border border-[#E5E9F0] text-[#162A45]">{{ number_format((int) ($impactTotals['evacuees'] ?? 0), 0, ',', '.') }} Pengungsi</span>
+                </div>
+            </div>
+            @if(($impactRecords ?? collect())->isNotEmpty())
+                <div class="overflow-x-auto rounded-xl border border-[#E5E9F0] bg-white">
+                    <table class="w-full text-left text-[11px] border-collapse">
+                        <thead>
+                            <tr class="bg-[#F5F7FA] text-[#5A6B82] border-b border-[#E5E9F0] text-[10px] uppercase tracking-wider">
+                                <th class="py-2 px-3 font-extrabold">Tanggal</th>
+                                <th class="py-2 px-3 font-extrabold">Desa / Kec.</th>
+                                <th class="py-2 px-3 font-extrabold text-right">Rumah</th>
+                                <th class="py-2 px-3 font-extrabold text-right">KK</th>
+                                <th class="py-2 px-3 font-extrabold text-right">Jiwa</th>
+                                <th class="py-2 px-3 font-extrabold text-right">Pengungsi</th>
+                                <th class="py-2 px-3 font-extrabold text-center">Status</th>
+                                <th class="py-2 px-3 font-extrabold text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#F1F5F9]">
+                            @foreach($impactRecords as $imp)
+                                <tr class="hover:bg-[#F8F9FB]">
+                                    <td class="py-2 px-3 font-bold text-[#162A45] whitespace-nowrap">{{ $imp->impact_date?->translatedFormat('d M Y') }}</td>
+                                    <td class="py-2 px-3 font-bold text-[#162A45]">Desa {{ $imp->village?->name }} <span class="font-normal text-[#5A6B82]">· Kec. {{ $imp->village?->district?->name }}</span></td>
+                                    <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_houses_count, 0, ',', '.') }}</td>
+                                    <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_kk_count, 0, ',', '.') }}</td>
+                                    <td class="py-2 px-3 text-right font-mono-num font-black text-[#EA580C]">{{ number_format($imp->affected_people_count, 0, ',', '.') }}</td>
+                                    <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->evacuees_count, 0, ',', '.') }}</td>
+                                    <td class="py-2 px-3 text-center whitespace-nowrap">
+                                        @if($imp->status === \App\Models\VillageFloodImpact::STATUS_SELESAI)
+                                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Selesai / Surut</span>
+                                        @else
+                                            <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold">Aktif</span>
+                                        @endif
+                                    </td>
+                                    <td class="py-2 px-3 text-center whitespace-nowrap">
+                                        @if($imp->status === \App\Models\VillageFloodImpact::STATUS_AKTIF)
+                                            <form method="POST" action="{{ route('bpbd.dampak-banjir.resolve', $imp) }}" class="inline">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit" class="px-2 py-0.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white text-[10px] font-bold transition-colors cursor-pointer">
+                                                    Tandai Surut
+                                                </button>
+                                            </form>
+                                        @else
+                                            <span class="text-[10px] text-[#5A6B82]">Arsip</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <p class="text-[11px] text-[#5A6B82]">Belum ada catatan dampak per tanggal pada periode ini. Klik <strong>+ Catat Dampak</strong> pada tabel desa di Dashboard atau tunggu input Operator Desa.</p>
+            @endif
         </div>
 
         <!-- Tabel Laporan Terstruktur -->

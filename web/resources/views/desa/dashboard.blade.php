@@ -688,12 +688,19 @@
             default => 'bg-emerald-50 text-emerald-700 border-emerald-200',
         };
         $desaVulnTotal = $village->totalVulnerableCount();
+        $desaHouses = (int) ($village->affected_houses_count ?? 0);
+        $desaKk = (int) ($village->affected_kk_count ?? 0);
+        $desaPeople = (int) ($village->affected_people_count ?? 0);
+        $desaEvacuees = (int) ($activeImpact?->evacuees_count ?? 0);
+        $desaImpactDate = $activeImpact?->impact_date?->format('Y-m-d') ?? now('Asia/Jakarta')->toDateString();
+        $desaImpactStatus = (string) ($activeImpact?->status ?? \App\Models\VillageFloodImpact::STATUS_AKTIF);
+        $desaImpactNotes = (string) ($activeImpact?->notes ?? '');
     @endphp
     <section class="bg-white border border-slate-200/90 rounded-2xl shadow-2xs p-4 md:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
-                <h2 class="text-sm md:text-base font-extrabold text-[#162A45]">Kesiapsiagaan Lapangan · Akses Jalan &amp; Kelompok Rentan</h2>
-                <p class="text-[11px] text-slate-500">Pembaruan jalur darat/perahu desa &amp; angka agregat prioritas evakuasi (tanpa data pribadi/NIK)</p>
+                <h2 class="text-sm md:text-base font-extrabold text-[#162A45]">Kesiapsiagaan Lapangan · Akses Jalan, Kelompok Rentan &amp; Dampak Desa</h2>
+                <p class="text-[11px] text-slate-500">Pembaruan jalur darat/perahu, kelompok rentan, serta rekap agregat rumah/KK/jiwa terdampak (tanpa NIK)</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 text-[10.5px]">
                 <span class="px-2.5 py-1 rounded-full font-extrabold border {{ $desaRoadBadge }}">
@@ -701,6 +708,9 @@
                 </span>
                 <span class="px-2.5 py-1 rounded-full font-bold bg-[#F8F9FB] text-[#162A45] border border-[#E5E9F0]">
                     Total Rentan: {{ number_format($desaVulnTotal, 0, ',', '.') }} Jiwa
+                </span>
+                <span class="px-2.5 py-1 rounded-full font-bold bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60">
+                    Dampak: {{ number_format($desaHouses, 0, ',', '.') }} Rmh · {{ number_format($desaKk, 0, ',', '.') }} KK · {{ number_format($desaPeople, 0, ',', '.') }} Jiwa
                 </span>
             </div>
         </div>
@@ -744,37 +754,110 @@
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <div>
                         <label for="vuln-elderly" class="block text-[10.5px] font-bold text-slate-700 mb-1">Lansia</label>
-                        <input type="number" id="vuln-elderly" name="vulnerable_elderly_count" min="0" max="50000"
+                        <input type="number" id="vuln-elderly" name="vulnerable_elderly_count" min="0" max="50000" step="1" inputmode="numeric" onfocus="this.select()"
                                value="{{ old('vulnerable_elderly_count', (int) ($village->vulnerable_elderly_count ?? 0)) }}"
                                class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
                     </div>
                     <div>
                         <label for="vuln-toddlers" class="block text-[10.5px] font-bold text-slate-700 mb-1">Balita</label>
-                        <input type="number" id="vuln-toddlers" name="vulnerable_toddlers_count" min="0" max="50000"
+                        <input type="number" id="vuln-toddlers" name="vulnerable_toddlers_count" min="0" max="50000" step="1" inputmode="numeric" onfocus="this.select()"
                                value="{{ old('vulnerable_toddlers_count', (int) ($village->vulnerable_toddlers_count ?? 0)) }}"
                                class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
                     </div>
                     <div>
                         <label for="vuln-pregnant" class="block text-[10.5px] font-bold text-slate-700 mb-1">Ibu Hamil</label>
-                        <input type="number" id="vuln-pregnant" name="vulnerable_pregnant_count" min="0" max="50000"
+                        <input type="number" id="vuln-pregnant" name="vulnerable_pregnant_count" min="0" max="50000" step="1" inputmode="numeric" onfocus="this.select()"
                                value="{{ old('vulnerable_pregnant_count', (int) ($village->vulnerable_pregnant_count ?? 0)) }}"
                                class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
                     </div>
                     <div>
                         <label for="vuln-disabled" class="block text-[10.5px] font-bold text-slate-700 mb-1">Disabilitas</label>
-                        <input type="number" id="vuln-disabled" name="vulnerable_disabled_count" min="0" max="50000"
+                        <input type="number" id="vuln-disabled" name="vulnerable_disabled_count" min="0" max="50000" step="1" inputmode="numeric" onfocus="this.select()"
                                value="{{ old('vulnerable_disabled_count', (int) ($village->vulnerable_disabled_count ?? 0)) }}"
                                class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
                     </div>
                 </div>
-                <div class="flex flex-wrap sm:flex-nowrap items-end gap-2">
-                    <div class="flex-1 min-w-0">
-                        <label for="vuln-notes" class="block text-[11px] font-bold text-slate-700 mb-1">Kebutuhan Evakuasi Khusus <span class="font-normal text-slate-400">(Dusun/RW saja, tanpa NIK)</span></label>
-                        <input type="text" id="vuln-notes" name="vulnerable_notes" maxlength="400"
-                               value="{{ old('vulnerable_notes', $village->vulnerable_notes) }}"
-                               placeholder="Contoh: Dusun Hilir butuh perahu landai & kursi roda"
+                <div>
+                    <label for="vuln-notes" class="block text-[11px] font-bold text-slate-700 mb-1">Kebutuhan Evakuasi Khusus <span class="font-normal text-slate-400">(Dusun/RW saja, tanpa NIK)</span></label>
+                    <input type="text" id="vuln-notes" name="vulnerable_notes" maxlength="400"
+                           value="{{ old('vulnerable_notes', $village->vulnerable_notes) }}"
+                           placeholder="Contoh: Dusun Hilir butuh perahu landai & kursi roda"
+                           class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-3 text-xs text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] outline-none">
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] p-3.5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-extrabold text-[#162A45]">Rekap Dampak Banjir Desa Per Tanggal (Agregat Resmi BPBD · Non-PII)</span>
+                        <p class="text-[10.5px] text-slate-500">Catat per tanggal kejadian (otomatis masuk rekap harian/bulanan/tahunan &amp; tidak ganda per laporan warga)</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        @if($activeImpact)
+                            <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10px] font-extrabold">
+                                Aktif: {{ $activeImpact->impact_date?->translatedFormat('d M Y') }}
+                            </span>
+                        @endif
+                        @if($village->impact_updated_at)
+                            <span class="text-[10px] text-slate-500 font-medium">Update {{ $village->impact_updated_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M, H:i') }} WIB</span>
+                        @endif
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 items-end">
+                    <div>
+                        <label for="impact-date" class="block text-[10.5px] font-bold text-slate-700 mb-1">Tanggal Kejadian</label>
+                        <input type="date" id="impact-date" name="impact_date"
+                               value="{{ old('impact_date', $desaImpactDate) }}"
+                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-semibold text-[#162A45] focus:border-[#F26513] outline-none">
+                    </div>
+                    <div>
+                        <label for="impact-houses" class="block text-[10.5px] font-bold text-slate-700 mb-1">Rumah Terdampak</label>
+                        <input type="number" id="impact-houses" name="affected_houses_count" min="0" max="500000" step="1" inputmode="numeric" onfocus="this.select()"
+                               value="{{ old('affected_houses_count', $desaHouses) }}"
+                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
+                    </div>
+                    <div>
+                        <label for="impact-kk" class="block text-[10.5px] font-bold text-slate-700 mb-1">KK Terdampak</label>
+                        <input type="number" id="impact-kk" name="affected_kk_count" min="0" max="500000" step="1" inputmode="numeric" onfocus="this.select()"
+                               value="{{ old('affected_kk_count', $desaKk) }}"
+                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
+                    </div>
+                    <div>
+                        <label for="impact-people" class="block text-[10.5px] font-bold text-slate-700 mb-1">Jiwa Terdampak</label>
+                        <input type="number" id="impact-people" name="affected_people_count" min="0" max="500000" step="1" inputmode="numeric" onfocus="this.select()"
+                               value="{{ old('affected_people_count', $desaPeople) }}"
+                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
+                    </div>
+                    <div>
+                        <label for="impact-evacuees" class="block text-[10.5px] font-bold text-slate-700 mb-1">Pengungsi (Jiwa)</label>
+                        <input type="number" id="impact-evacuees" name="evacuees_count" min="0" max="500000" step="1" inputmode="numeric" onfocus="this.select()"
+                               value="{{ old('evacuees_count', $desaEvacuees) }}"
+                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
+                    </div>
+                    <div>
+                        <label for="impact-status" class="block text-[10.5px] font-bold text-slate-700 mb-1">Status Kejadian</label>
+                        <select id="impact-status" name="impact_status"
+                                class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2 text-xs font-bold text-[#162A45] focus:border-[#F26513] outline-none">
+                            @foreach(\App\Models\VillageFloodImpact::statusLabels() as $stKey => $stLbl)
+                                <option value="{{ $stKey }}" @selected(old('impact_status', $desaImpactStatus) === $stKey)>{{ $stLbl }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-end gap-2.5">
+                    <div class="flex-1 min-w-[220px]">
+                        <label for="impact-notes" class="block text-[10.5px] font-bold text-slate-700 mb-1">Catatan Dampak Kejadian <span class="font-normal text-slate-400">(Opsional)</span></label>
+                        <input type="text" id="impact-notes" name="impact_notes" maxlength="400"
+                               value="{{ old('impact_notes', $desaImpactNotes) }}"
+                               placeholder="Contoh: Genangan di Dusun Hilir &amp; Pasar Tebas, 20 warga mengungsi ke balai"
                                class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-3 text-xs text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] outline-none">
                     </div>
+                    @if($activeImpact)
+                        <button type="submit" form="desa-resolve-impact-form"
+                                class="h-9 px-3.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white text-xs font-extrabold transition-colors cursor-pointer shrink-0">
+                            Tandai Surut / Selesai
+                        </button>
+                    @endif
                     <button type="submit"
                             class="h-9 px-4 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-extrabold transition-colors cursor-pointer shrink-0">
                         Simpan Kesiapsiagaan Desa
@@ -782,6 +865,12 @@
                 </div>
             </div>
         </form>
+        @if($activeImpact)
+            <form id="desa-resolve-impact-form" method="POST" action="{{ route('desa.dampak.resolve', $activeImpact) }}" class="hidden">
+                @csrf
+                @method('PATCH')
+            </form>
+        @endif
     </section>
 
     <!-- 5. GRAFIK STATISTIK 2 KOLOM SEJAJAR -->

@@ -139,6 +139,77 @@
         </div>
     </header>
 
+    <!-- BAR CATAT CEPAT DAMPAK DESA SAAT MENINJAU LAPORAN WARGA -->
+    <div class="bg-white border border-[#E5E9F0] rounded-2xl p-3.5 shadow-2xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-extrabold text-[#162A45]">Dampak Banjir Desa Aktif:</span>
+                @if($activeImpact)
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#EA580C] font-extrabold font-mono-num">
+                        {{ number_format($activeImpact->affected_houses_count, 0, ',', '.') }} Rmh · {{ number_format($activeImpact->affected_kk_count, 0, ',', '.') }} KK · {{ number_format($activeImpact->affected_people_count, 0, ',', '.') }} Jiwa
+                        @if($activeImpact->evacuees_count > 0) · {{ number_format($activeImpact->evacuees_count, 0, ',', '.') }} Pengungsi @endif
+                    </span>
+                    <span class="text-[11px] text-[#5A6B82]">Tanggal {{ $activeImpact->impact_date?->translatedFormat('d M Y') }}</span>
+                @else
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#F8F9FB] border border-[#E5E9F0] text-[#5A6B82] font-bold">Belum ada kejadian aktif tercatat</span>
+                @endif
+            </div>
+            <div class="flex items-center gap-2">
+                @if($activeImpact)
+                    <form method="POST" action="{{ route('desa.dampak.resolve', $activeImpact) }}" class="inline">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="h-8 px-3 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white text-[11px] font-extrabold transition-colors cursor-pointer">
+                            Tandai Surut / Selesai
+                        </button>
+                    </form>
+                @endif
+                <button type="button"
+                        onclick="document.getElementById('verifikasi-quick-impact-form')?.classList.toggle('hidden')"
+                        class="h-8 px-3 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-[11px] font-extrabold transition-colors cursor-pointer">
+                    Catat / Perbarui Dampak
+                </button>
+            </div>
+        </div>
+
+        <form id="verifikasi-quick-impact-form" method="POST" action="{{ route('desa.dampak.store') }}"
+              class="hidden pt-3 border-t border-[#F1F5F9] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 items-end">
+            @csrf
+            <div>
+                <label for="vq-date" class="block text-[10.5px] font-bold text-[#162A45] mb-1">Tanggal</label>
+                <input type="date" id="vq-date" name="impact_date" value="{{ $activeImpact?->impact_date?->format('Y-m-d') ?? now('Asia/Jakarta')->toDateString() }}"
+                       class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] focus:bg-white px-2.5 text-xs font-semibold text-[#162A45] focus:border-[#F26513] outline-none">
+            </div>
+            <div>
+                <label for="vq-houses" class="block text-[10.5px] font-bold text-[#162A45] mb-1">Rumah</label>
+                <input type="number" id="vq-houses" name="affected_houses_count" min="0" max="500000" step="1" inputmode="numeric" onfocus="this.select()"
+                       value="{{ (int) ($activeImpact?->affected_houses_count ?? $village->affected_houses_count ?? 0) }}"
+                       class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] focus:bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
+            </div>
+            <div>
+                <label for="vq-kk" class="block text-[10.5px] font-bold text-[#162A45] mb-1">KK</label>
+                <input type="number" id="vq-kk" name="affected_kk_count" min="0" max="500000" step="1" inputmode="numeric" onfocus="this.select()"
+                       value="{{ (int) ($activeImpact?->affected_kk_count ?? $village->affected_kk_count ?? 0) }}"
+                       class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] focus:bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
+            </div>
+            <div>
+                <label for="vq-people" class="block text-[10.5px] font-bold text-[#162A45] mb-1">Jiwa</label>
+                <input type="number" id="vq-people" name="affected_people_count" min="0" max="500000" step="1" inputmode="numeric" onfocus="this.select()"
+                       value="{{ (int) ($activeImpact?->affected_people_count ?? $village->affected_people_count ?? 0) }}"
+                       class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] focus:bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
+            </div>
+            <div>
+                <label for="vq-evacuees" class="block text-[10.5px] font-bold text-[#162A45] mb-1">Pengungsi</label>
+                <input type="number" id="vq-evacuees" name="evacuees_count" min="0" max="500000" step="1" inputmode="numeric" onfocus="this.select()"
+                       value="{{ (int) ($activeImpact?->evacuees_count ?? 0) }}"
+                       class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] focus:bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
+            </div>
+            <button type="submit" class="h-9 px-3.5 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white text-xs font-extrabold transition-colors cursor-pointer">
+                Simpan Dampak
+            </button>
+        </form>
+    </div>
+
     <!-- 4 KARTU KPI RINGKASAN ANTREAN -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
         <a href="{{ route('desa.verifikasi') }}"

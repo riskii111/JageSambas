@@ -42,6 +42,10 @@ class Village extends Model
         'vulnerable_disabled_count',
         'vulnerable_notes',
         'vulnerable_updated_at',
+        'affected_houses_count',
+        'affected_kk_count',
+        'affected_people_count',
+        'impact_updated_at',
         'latitude',
         'longitude',
     ];
@@ -79,6 +83,10 @@ class Village extends Model
         'vulnerable_disabled_count',
         'vulnerable_notes',
         'vulnerable_updated_at',
+        'affected_houses_count',
+        'affected_kk_count',
+        'affected_people_count',
+        'impact_updated_at',
         'latitude',
         'longitude',
         'boundary_geojson',
@@ -101,6 +109,10 @@ class Village extends Model
             'vulnerable_pregnant_count' => 'integer',
             'vulnerable_disabled_count' => 'integer',
             'vulnerable_updated_at' => 'datetime',
+            'affected_houses_count' => 'integer',
+            'affected_kk_count' => 'integer',
+            'affected_people_count' => 'integer',
+            'impact_updated_at' => 'datetime',
             'latitude' => 'float',
             'longitude' => 'float',
         ];
@@ -114,6 +126,11 @@ class Village extends Model
     public function floodReports(): HasMany
     {
         return $this->hasMany(FloodReport::class);
+    }
+
+    public function floodImpacts(): HasMany
+    {
+        return $this->hasMany(VillageFloodImpact::class);
     }
 
     public function evacuationPosts(): HasMany
@@ -212,6 +229,14 @@ class Village extends Model
             + max(0, (int) ($this->vulnerable_toddlers_count ?? 0))
             + max(0, (int) ($this->vulnerable_pregnant_count ?? 0))
             + max(0, (int) ($this->vulnerable_disabled_count ?? 0));
+    }
+
+    public function hasReportedFloodImpact(): bool
+    {
+        return max(0, (int) ($this->affected_houses_count ?? 0)) > 0
+            || max(0, (int) ($this->affected_kk_count ?? 0)) > 0
+            || max(0, (int) ($this->affected_people_count ?? 0)) > 0
+            || $this->impact_updated_at !== null;
     }
 
     public const UPSTREAM_DAS_DISTRICTS = ['subah', 'sajingan besar'];

@@ -12,6 +12,7 @@ use App\Models\SusceptibilityModel;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\Village;
+use App\Models\VillageFloodImpact;
 use App\Notifications\BpbdBroadcastNotification;
 use App\Notifications\FloodReportStatusChangedNotification;
 use App\Notifications\VillageAlertEscalatedNotification;
@@ -23,6 +24,7 @@ use App\Services\ClimatologyDataService;
 use App\Services\LstmFloodForecastService;
 use App\Services\MapCacheService;
 use App\Services\SpatialVillageService;
+use App\Services\StyledExcelExportService;
 use App\Services\WebPushService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -116,7 +118,21 @@ class BpbdAdminController extends Controller
             'terbatas_count' => $restrictedVillages->where('road_access_status', Village::ROAD_ACCESS_TERBATAS)->count(),
             'restricted_villages' => $restrictedVillages,
             'vulnerable_totals' => $vulnerableTotals,
+            'impact_totals' => [
+                'houses' => (int) $villages->sum('affected_houses_count'),
+                'kk' => (int) $villages->sum('affected_kk_count'),
+                'people' => (int) $villages->sum('affected_people_count'),
+                'villages_reported' => $villages->filter(fn (Village $v) => $v->hasReportedFloodImpact())->count(),
+                'history_impacts_count' => VillageFloodImpact::count(),
+            ],
         ];
+
+        $activeImpactsByVillage = VillageFloodImpact::where('status', VillageFloodImpact::STATUS_AKTIF)
+            ->orderByDesc('impact_date')
+            ->orderByDesc('id')
+            ->get()
+            ->unique('village_id')
+            ->keyBy('village_id');
 
         return view('bpbd.dashboard', compact(
             'villages',
@@ -132,7 +148,8 @@ class BpbdAdminController extends Controller
             'bwskHydrology',
             'lstmForecast',
             'bpbdDepthSummary',
-            'fieldOpsSummary'
+            'fieldOpsSummary',
+            'activeImpactsByVillage'
         ));
     }
 
@@ -145,6 +162,14 @@ class BpbdAdminController extends Controller
             ->orderBy('name')
             ->get();
 
+        $periodRange = VillageFloodImpact::resolvePeriodRange(
+            $request->input('period'),
+            $request->input('start_date'),
+            $request->input('end_date')
+        );
+        $activePeriod = $periodRange['period'];
+        $startDate = $periodRange['start_date'];
+        $endDate = $periodRange['end_date'];
         $searchQuery = trim((string) $request->input('q', ''));
 
         $reports = FloodReport::with(['village.district', 'reporter'])
@@ -163,11 +188,34 @@ class BpbdAdminController extends Controller
                 $q->whereHas('village', fn ($vq) => $vq->where('district_id', $request->integer('district_id')));
             })
             ->when($request->filled('village_id'), fn ($q) => $q->where('village_id', $request->integer('village_id')))
-            ->when($request->filled('start_date'), fn ($q) => $q->whereDate('created_at', '>=', $request->string('start_date')))
-            ->when($request->filled('end_date'), fn ($q) => $q->whereDate('created_at', '<=', $request->string('end_date')))
+            ->when($startDate, fn ($q) => $q->whereDate('created_at', '>=', $startDate))
+            ->when($endDate, fn ($q) => $q->whereDate('created_at', '<=', $endDate))
             ->latest()
             ->paginate(25)
             ->withQueryString();
+
+        $impactQuery = VillageFloodImpact::with(['village.district', 'recorder'])
+            ->when($request->filled('district_id'), function ($q) use ($request) {
+                $q->whereHas('village', fn ($vq) => $vq->where('district_id', $request->integer('district_id')));
+            })
+            ->when($request->filled('village_id'), fn ($q) => $q->where('village_id', $request->integer('village_id')))
+            ->when($startDate, fn ($q) => $q->whereDate('impact_date', '>=', $startDate))
+            ->when($endDate, fn ($q) => $q->whereDate('impact_date', '<=', $endDate));
+
+        $impactTotals = [
+            'count' => (clone $impactQuery)->count(),
+            'active_count' => (clone $impactQuery)->where('status', VillageFloodImpact::STATUS_AKTIF)->count(),
+            'houses' => (int) (clone $impactQuery)->sum('affected_houses_count'),
+            'kk' => (int) (clone $impactQuery)->sum('affected_kk_count'),
+            'people' => (int) (clone $impactQuery)->sum('affected_people_count'),
+            'evacuees' => (int) (clone $impactQuery)->sum('evacuees_count'),
+        ];
+
+        $impactRecords = $impactQuery
+            ->orderByDesc('impact_date')
+            ->orderByDesc('id')
+            ->limit(100)
+            ->get();
 
         return view('bpbd.laporan', [
             'districts' => $districts,
@@ -176,6 +224,12 @@ class BpbdAdminController extends Controller
             'statusLabels' => FloodReport::statusLabels(),
             'waterLevels' => FloodReport::waterLevelLabels(),
             'depthReferences' => FloodReport::depthReferences(),
+            'activePeriod' => $activePeriod,
+            'periodLabel' => $periodRange['label'],
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'impactRecords' => $impactRecords,
+            'impactTotals' => $impactTotals,
         ]);
     }
 
@@ -367,6 +421,98 @@ class BpbdAdminController extends Controller
         FloodReport::flushPublicCaches($village->id);
 
         return back()->with('success', "Status akses jalan Desa {$village->name} diperbarui menjadi {$village->roadAccessLabel()}.");
+    }
+
+    public function updateFloodImpact(Request $request, Village $village): RedirectResponse
+    {
+        $this->normalizeNumericInputs($request, [
+            'affected_houses_count',
+            'affected_kk_count',
+            'affected_people_count',
+            'evacuees_count',
+        ]);
+
+        $data = $request->validate([
+            'impact_date' => ['nullable', 'date'],
+            'affected_houses_count' => ['required', 'integer', 'min:0', 'max:500000'],
+            'affected_kk_count' => ['required', 'integer', 'min:0', 'max:500000'],
+            'affected_people_count' => ['required', 'integer', 'min:0', 'max:500000'],
+            'evacuees_count' => ['nullable', 'integer', 'min:0', 'max:500000'],
+            'status' => ['nullable', 'in:' . VillageFloodImpact::STATUS_AKTIF . ',' . VillageFloodImpact::STATUS_SELESAI],
+            'notes' => ['nullable', 'string', 'max:400'],
+        ]);
+
+        $impactDate = filled($data['impact_date'] ?? null)
+            ? (string) $data['impact_date']
+            : now('Asia/Jakarta')->toDateString();
+
+        $existingOnDate = VillageFloodImpact::where('village_id', $village->id)
+            ->whereDate('impact_date', $impactDate)
+            ->first();
+
+        $record = VillageFloodImpact::upsertForVillageDate(
+            $village,
+            $impactDate,
+            [
+                'houses' => (int) $data['affected_houses_count'],
+                'kk' => (int) $data['affected_kk_count'],
+                'people' => (int) $data['affected_people_count'],
+                'evacuees' => $request->has('evacuees_count')
+                    ? (int) ($data['evacuees_count'] ?? 0)
+                    : (int) ($existingOnDate?->evacuees_count ?? 0),
+            ],
+            $request->user()->id,
+            (string) ($data['status'] ?? VillageFloodImpact::STATUS_AKTIF),
+            $data['notes'] ?? null,
+        );
+
+        AuditLog::record(
+            $request->user()->id,
+            'bpbd_update_flood_impact',
+            "Admin BPBD memperbarui rekap dampak banjir Desa {$village->name} ({$record->impact_date->format('Y-m-d')}): {$record->affected_houses_count} Rumah, {$record->affected_kk_count} KK, {$record->affected_people_count} Jiwa",
+            $village,
+            [
+                'impact_id' => $record->id,
+                'impact_date' => $record->impact_date->format('Y-m-d'),
+                'status' => $record->status,
+                'affected_houses_count' => $record->affected_houses_count,
+                'affected_kk_count' => $record->affected_kk_count,
+                'affected_people_count' => $record->affected_people_count,
+                'evacuees_count' => $record->evacuees_count,
+            ]
+        );
+
+        $this->mapCache->flushPublicMapCache();
+        FloodReport::flushPublicCaches($village->id);
+
+        return back()->with('success', "Rekap dampak banjir Desa {$village->name} ({$record->impact_date->translatedFormat('d M Y')}) diperbarui ({$record->affected_houses_count} Rumah · {$record->affected_kk_count} KK · {$record->affected_people_count} Jiwa).");
+    }
+
+    public function resolveImpact(Request $request, VillageFloodImpact $impact): RedirectResponse
+    {
+        $impact->load('village');
+        $impact->update([
+            'status' => VillageFloodImpact::STATUS_SELESAI,
+            'resolved_at' => now(),
+            'resolved_by' => $request->user()->id,
+        ]);
+
+        if ($impact->village) {
+            VillageFloodImpact::syncVillageActiveSnapshot($impact->village);
+            $this->mapCache->flushPublicMapCache();
+            FloodReport::flushPublicCaches($impact->village->id);
+        }
+
+        $villageName = $impact->village?->name ?? ('ID ' . $impact->village_id);
+        AuditLog::record(
+            $request->user()->id,
+            'bpbd_resolve_flood_impact',
+            "Admin BPBD menandai dampak banjir Desa {$villageName} tanggal {$impact->impact_date->format('Y-m-d')} selesai / surut",
+            $impact->village,
+            ['impact_id' => $impact->id, 'impact_date' => $impact->impact_date->format('Y-m-d')]
+        );
+
+        return back()->with('success', "Kejadian banjir Desa {$villageName} tanggal {$impact->impact_date->translatedFormat('d M Y')} ditandai Selesai / Surut.");
     }
 
     public function modelAi(
@@ -810,6 +956,128 @@ class BpbdAdminController extends Controller
         }, 'rekap_banjir_jagesambas.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    public function exportExcel(Request $request, StyledExcelExportService $excel): StreamedResponse
+    {
+        $status = $request->input('status');
+        $districtId = $request->filled('district_id') ? $request->integer('district_id') : null;
+        $villageId = $request->filled('village_id') ? $request->integer('village_id') : null;
+        $periodRange = VillageFloodImpact::resolvePeriodRange(
+            $request->input('period'),
+            $request->input('start_date'),
+            $request->input('end_date')
+        );
+        $startDate = $periodRange['start_date'];
+        $endDate = $periodRange['end_date'];
+
+        $reports = FloodReport::with(['village.district', 'reporter', 'verifier'])
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->when($districtId, fn ($q) => $q->whereHas('village', fn ($vq) => $vq->where('district_id', $districtId)))
+            ->when($villageId, fn ($q) => $q->where('village_id', $villageId))
+            ->when($startDate, fn ($q) => $q->whereDate('created_at', '>=', (string) $startDate))
+            ->when($endDate, fn ($q) => $q->whereDate('created_at', '<=', (string) $endDate))
+            ->orderBy('id')
+            ->get();
+
+        $reportStats = [];
+        foreach ($reports->groupBy('village_id') as $vId => $group) {
+            $maxDepth = $group->whereNotNull('verified_depth_cm')->max('verified_depth_cm');
+            $reportStats[(int) $vId] = [
+                'total' => $group->count(),
+                'active' => $group->whereIn('status', [FloodReport::STATUS_TERVERIFIKASI, FloodReport::STATUS_SELESAI])->count(),
+                'max_depth_cm' => $maxDepth !== null ? (int) $maxDepth : null,
+            ];
+        }
+
+        $impactRecords = VillageFloodImpact::with(['village.district'])
+            ->when($districtId, fn ($q) => $q->whereHas('village', fn ($vq) => $vq->where('district_id', $districtId)))
+            ->when($villageId, fn ($q) => $q->where('village_id', $villageId))
+            ->when($startDate, fn ($q) => $q->whereDate('impact_date', '>=', (string) $startDate))
+            ->when($endDate, fn ($q) => $q->whereDate('impact_date', '<=', (string) $endDate))
+            ->orderByDesc('impact_date')
+            ->orderByDesc('id')
+            ->get();
+
+        $candidateVillages = Village::select(Village::LIST_COLUMNS)
+            ->with('district')
+            ->when($districtId, fn ($q) => $q->where('district_id', $districtId))
+            ->when($villageId, fn ($q) => $q->where('id', $villageId))
+            ->get();
+
+        $severityOrder = ['awas' => 1, 'siaga' => 2, 'waspada' => 3, 'normal' => 4];
+        $villagesForSheet = $candidateVillages
+            ->filter(function (Village $v) use ($reportStats, $villageId): bool {
+                if ($villageId !== null) {
+                    return true;
+                }
+
+                return isset($reportStats[$v->id])
+                    || ((string) $v->official_alert_status !== 'normal')
+                    || ((string) ($v->road_access_status ?: Village::ROAD_ACCESS_LANCAR) !== Village::ROAD_ACCESS_LANCAR)
+                    || $v->hasReportedFloodImpact()
+                    || $v->totalVulnerableCount() > 0;
+            })
+            ->sort(function (Village $a, Village $b) use ($severityOrder, $reportStats): int {
+                $sa = $severityOrder[strtolower((string) $a->official_alert_status)] ?? 4;
+                $sb = $severityOrder[strtolower((string) $b->official_alert_status)] ?? 4;
+                if ($sa !== $sb) {
+                    return $sa <=> $sb;
+                }
+                $pa = (int) ($a->affected_people_count ?? 0);
+                $pb = (int) ($b->affected_people_count ?? 0);
+                if ($pa !== $pb) {
+                    return $pb <=> $pa;
+                }
+                $ra = (int) ($reportStats[$a->id]['total'] ?? 0);
+                $rb = (int) ($reportStats[$b->id]['total'] ?? 0);
+                if ($ra !== $rb) {
+                    return $rb <=> $ra;
+                }
+
+                return strcmp(($a->district?->name ?? '') . '|' . $a->name, ($b->district?->name ?? '') . '|' . $b->name);
+            })
+            ->values();
+
+        $filterParts = [];
+        if ($districtId) {
+            $distName = District::where('id', $districtId)->value('name');
+            if ($distName) {
+                $filterParts[] = 'Kecamatan: ' . $distName;
+            }
+        }
+        if ($startDate || $endDate) {
+            $filterParts[] = 'Periode: ' . $periodRange['label'];
+        }
+        if ($status && isset(FloodReport::statusLabels()[$status])) {
+            $filterParts[] = 'Status Laporan: ' . FloodReport::statusLabels()[$status];
+        }
+        $filterSummary = $filterParts !== [] ? implode(' · ', $filterParts) : 'Cakupan: Seluruh Kabupaten Sambas (' . $periodRange['label'] . ')';
+        $subtitle = "{$filterSummary} · Diunduh: " . now()->timezone('Asia/Jakarta')->format('d M Y, H:i') . ' WIB';
+
+        $sheet1 = ($impactRecords->isNotEmpty() || $startDate !== null || $endDate !== null)
+            ? $excel->buildDatedImpactSheet(
+                $impactRecords,
+                $reportStats,
+                'REKAPITULASI DAMPAK BANJIR WILAYAH — BPBD KABUPATEN SAMBAS',
+                $subtitle,
+            )
+            : $excel->buildRegionalImpactSheet(
+                $villagesForSheet,
+                $reportStats,
+                'REKAPITULASI DAMPAK BANJIR WILAYAH — BPBD KABUPATEN SAMBAS',
+                $subtitle,
+            );
+
+        return $excel->downloadResponse([
+            $sheet1,
+            $excel->buildReportsDetailSheet(
+                $reports,
+                'RINCIAN LAPORAN BANJIR WARGA — KABUPATEN SAMBAS',
+                $subtitle,
+                true,
+            ),
+        ], 'rekap_banjir_jagesambas.xlsx');
     }
 
     /**

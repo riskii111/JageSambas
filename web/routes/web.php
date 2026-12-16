@@ -109,6 +109,9 @@ Route::prefix('desa')->name('desa.')->middleware(['auth', 'role:operator_desa'])
     Route::delete('/posko/{evacuationPost}', [VillageOperatorController::class, 'poskoDestroy'])->name('posko.destroy');
     Route::get('/riwayat-rekap', [VillageOperatorController::class, 'rekapIndex'])->name('rekap');
     Route::get('/rekap/csv', [VillageOperatorController::class, 'exportCsv'])->name('rekap.csv');
+    Route::get('/rekap/excel', [VillageOperatorController::class, 'exportExcel'])->name('rekap.excel');
+    Route::post('/dampak-banjir', [VillageOperatorController::class, 'storeImpact'])->name('dampak.store');
+    Route::patch('/dampak-banjir/{impact}/selesai', [VillageOperatorController::class, 'resolveImpact'])->name('dampak.resolve');
     Route::patch('/kesiapsiagaan', [VillageOperatorController::class, 'updatePreparedness'])->name('kesiapsiagaan.update');
 });
 
@@ -126,6 +129,8 @@ Route::prefix('bpbd')->name('bpbd.')->middleware(['auth', 'role:admin_bpbd'])->g
     Route::delete('/posko/{evacuationPost}', [BpbdAdminController::class, 'poskoDestroy'])->name('posko.destroy');
     Route::patch('/status-siaga/{village}', [BpbdAdminController::class, 'updateAlertStatus'])->name('status-siaga.update');
     Route::patch('/akses-jalan/{village}', [BpbdAdminController::class, 'updateRoadAccess'])->name('akses-jalan.update');
+    Route::patch('/dampak-banjir/{village}', [BpbdAdminController::class, 'updateFloodImpact'])->name('dampak-banjir.update');
+    Route::patch('/dampak-banjir/catatan/{impact}/selesai', [BpbdAdminController::class, 'resolveImpact'])->name('dampak-banjir.resolve');
     Route::get('/model-ai', [BpbdAdminController::class, 'modelAi'])->name('model-ai');
     Route::post('/model-ai', [BpbdAdminController::class, 'storeModel'])->name('model-ai.store');
     Route::post('/model-ai/{model}/publish', [BpbdAdminController::class, 'publishModel'])->name('model-ai.publish');
@@ -138,5 +143,6 @@ Route::prefix('bpbd')->name('bpbd.')->middleware(['auth', 'role:admin_bpbd'])->g
     Route::patch('/operator/{user}/reset-password', [BpbdAdminController::class, 'resetOperatorPassword'])->name('operator.reset-password');
     Route::get('/audit-log', [BpbdAdminController::class, 'auditLog'])->name('audit-log');
     Route::get('/rekap/csv', [BpbdAdminController::class, 'exportCsv'])->name('rekap.csv');
+    Route::get('/rekap/excel', [BpbdAdminController::class, 'exportExcel'])->name('rekap.excel');
     Route::post('/notifikasi/kirim', [BpbdAdminController::class, 'broadcastNotification'])->name('notifikasi.broadcast');
 });
