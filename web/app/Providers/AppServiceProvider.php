@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\EvacuationPost;
 use App\Models\FloodReport;
+use App\Models\User;
 use App\Policies\EvacuationPostPolicy;
 use App\Policies\FloodReportPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -28,7 +29,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for('auth-login', function (Request $request) {
-            return Limit::perMinute(10)->by(strtolower((string) $request->input('email')) . '|' . $request->ip());
+            $rawLogin = trim((string) $request->input('email', ''));
+            $identifier = filter_var($rawLogin, FILTER_VALIDATE_EMAIL) !== false
+                ? strtolower($rawLogin)
+                : strtolower((string) (User::normalizePhone($rawLogin) ?? $rawLogin));
+
+            return Limit::perMinute(10)->by($identifier . '|' . $request->ip());
         });
 
         RateLimiter::for('auth-register', function (Request $request) {

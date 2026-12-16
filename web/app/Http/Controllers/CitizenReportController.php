@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -494,7 +495,13 @@ class CitizenReportController extends Controller
         $tempPath = $file->getRealPath();
         $raw = $tempPath ? @file_get_contents($tempPath) : false;
 
-        if ($raw !== false && function_exists('imagecreatefromstring')) {
+        if ($raw === false || $raw === '') {
+            throw ValidationException::withMessages([
+                'photo' => 'Berkas foto tidak dapat dibaca atau kosong. Silakan unggah ulang foto yang valid.',
+            ]);
+        }
+
+        if (function_exists('imagecreatefromstring')) {
             $src = @imagecreatefromstring($raw);
             if ($src !== false) {
                 if (function_exists('exif_read_data') && $tempPath) {
@@ -532,13 +539,17 @@ class CitizenReportController extends Controller
                 imagecopyresampled($clean, $src, 0, 0, 0, 0, $targetW, $targetH, $w, $h);
 
                 ob_start();
-                imagejpeg($clean, null, 82);
+                $encoded = imagejpeg($clean, null, 82);
                 $cleanBinary = ob_get_clean();
                 unset($src, $clean);
 
-                if ($cleanBinary !== false) {
+                if ($encoded && $cleanBinary !== false && $cleanBinary !== '') {
                     $filename = 'reports/' . Str::uuid() . '.jpg';
-                    Storage::disk($disk)->put($filename, $cleanBinary);
+                    if (! Storage::disk($disk)->put($filename, $cleanBinary)) {
+                        throw ValidationException::withMessages([
+                            'photo' => 'Gagal menyimpan file foto ke penyimpanan server. Silakan coba lagi.',
+                        ]);
+                    }
 
                     return $filename;
                 }
@@ -554,7 +565,11 @@ class CitizenReportController extends Controller
         }
 
         $fallbackFilename = 'reports/' . Str::uuid() . '.' . $ext;
-        Storage::disk($disk)->put($fallbackFilename, $raw !== false ? $raw : '');
+        if (! Storage::disk($disk)->put($fallbackFilename, $raw)) {
+            throw ValidationException::withMessages([
+                'photo' => 'Gagal menyimpan file foto ke penyimpanan server. Silakan coba lagi.',
+            ]);
+        }
 
         return $fallbackFilename;
     }

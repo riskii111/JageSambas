@@ -3,25 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
-use App\Models\District;
 use App\Models\User;
+use App\Services\MapCacheService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
-    public function edit(Request $request): View
+    public function edit(Request $request, MapCacheService $mapCache): View
     {
         $user = $request->user()->load('village.district');
 
-        $districts = Cache::remember('districts_with_villages_slim_v1', 3600, function () {
-            return District::with(['villages' => fn ($q) => $q->select(['id', 'district_id', 'code_adm4', 'name'])->orderBy('name')])
-                ->orderBy('name')
-                ->get();
-        });
+        $districts = $mapCache->getDistrictsWithVillages();
 
         return view('profile.edit', compact('user', 'districts'));
     }
@@ -93,7 +88,8 @@ class ProfileController extends Controller
             'password' => $data['password'],
         ]);
 
-        $request->session()->regenerate();
+        $user->revokeActiveSessions();
+        $request->session()->regenerate(true);
 
         AuditLog::record(
             $user->id,

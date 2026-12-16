@@ -8,7 +8,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Throwable;
 
@@ -91,8 +90,9 @@ class PasswordResetController extends Controller
         $status = Password::reset($credentials, function (User $user, string $password): void {
             $user->forceFill([
                 'password' => $password,
-                'remember_token' => Str::random(60),
             ])->save();
+
+            $user->revokeActiveSessions();
 
             AuditLog::record(
                 $user->id,
