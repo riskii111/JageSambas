@@ -401,6 +401,9 @@ class BpbdKnowledgeAssistantService
                 'jarak_sungai_m' => $v->jarak_sungai_m,
                 'is_coastal' => $v->is_coastal,
                 'official_alert_status' => $v->official_alert_status,
+                'road_access_status' => $v->road_access_status ?: Village::ROAD_ACCESS_LANCAR,
+                'road_access_label' => $v->roadAccessLabel(),
+                'road_access_note' => $v->road_access_note,
                 'weather' => $wArr,
                 'verified_reports_count' => $verifiedCount,
                 'system_alert' => $sysAlert,
@@ -590,6 +593,10 @@ class BpbdKnowledgeAssistantService
                     $lines[] = "  Catatan Genangan Lapangan BPBD 2024–2025: tinggi air {$dProf['depth_label']} ({$dProf['waves_count']} gelombang, maks {$dProf['peak_houses_flooded']} rumah terdampak).";
                 }
                 $lines[] = "  Zona & Moda Evakuasi: {$mv['guidance']['zone_label']} — {$mv['guidance']['evacuation_mode']}";
+                if (($mv['road_access_status'] ?? 'lancar') !== Village::ROAD_ACCESS_LANCAR) {
+                    $noteStr = ! empty($mv['road_access_note']) ? " ({$mv['road_access_note']})" : '';
+                    $lines[] = "  Peringatan Akses Jalan Desa: {$mv['road_access_label']}{$noteStr}. Rute kendaraan darat Google Maps berisiko tergenang; prioritaskan akses perahu/dermaga bila wajib perahu.";
+                }
 
                 if (! empty($mv['posts'])) {
                     $postItems = array_map(
@@ -1550,12 +1557,19 @@ class BpbdKnowledgeAssistantService
                 $depthLine = ! empty($mv['bpbd_depth_2024_2025']['max_depth_cm'])
                     ? "\n• Catatan Genangan BPBD 2024–2025: {$mv['bpbd_depth_2024_2025']['depth_label']} (maks {$mv['bpbd_depth_2024_2025']['peak_houses_flooded']} rumah)"
                     : '';
+                $accessWarnLine = ($mv['road_access_status'] ?? 'lancar') !== Village::ROAD_ACCESS_LANCAR
+                    ? "\n• Peringatan Akses Jalan: **{$mv['road_access_label']}**"
+                        . (! empty($mv['road_access_note']) ? " ({$mv['road_access_note']})" : '')
+                        . (($mv['road_access_status'] ?? '') === Village::ROAD_ACCESS_WAJIB_PERAHU
+                            ? ' — Jalur darat berisiko terputus; arahkan evakuasi menuju Dermaga / Pos Perahu terdekat.'
+                            : '.')
+                    : '';
                 $parts[] = "**Desa {$mv['name']} (Kec. {$mv['district']}):** Kerawanan ML "
                     . ($mv['susceptibility_level'] ?? 'belum dianalisis')
                     . ', KRB Risiko ' . ($mv['krb_risiko_kelas'] ?? '-')
                     . ", Cuaca BMKG {$weatherStr}, Laporan Terverifikasi {$mv['verified_reports_count']}.\n"
                     . "• Status Sistem: {$mv['system_alert']['label']} — {$mv['system_alert']['reason']}\n"
-                    . "• Riwayat Banjir BPBD (2017–2025): {$histLine}{$depthLine}\n"
+                    . "• Riwayat Banjir BPBD (2017–2025): {$histLine}{$depthLine}{$accessWarnLine}\n"
                     . "• Moda Evakuasi: {$mv['guidance']['evacuation_mode']}\n"
                     . "• Posko terkait: {$postNames}";
             }

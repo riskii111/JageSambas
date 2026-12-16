@@ -1014,6 +1014,50 @@
                         </span>
                     </div>
 
+                    @php
+                        $pubRoadStatus = (string) ($selectedVillage->road_access_status ?: \App\Models\Village::ROAD_ACCESS_LANCAR);
+                    @endphp
+                    @if($pubRoadStatus === \App\Models\Village::ROAD_ACCESS_WAJIB_PERAHU)
+                        <div class="rounded-2xl bg-red-50 border border-red-200 p-3 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-extrabold text-red-800 uppercase tracking-wide">Akses Darat Terputus — Wajib Perahu</span>
+                                <span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[9.5px] font-extrabold shrink-0">Perairan</span>
+                            </div>
+                            <p class="text-[11px] text-red-900/90 leading-snug">
+                                {{ $selectedVillage->road_access_note ?: 'Jalur kendaraan darat pada Google Maps berisiko tergenang/terputus. Gunakan perahu lokal dan tuju Dermaga / Pos Perahu terdekat.' }}
+                            </p>
+                            @if(!empty($nearestWaterPost['post']))
+                                @php $wPost = $nearestWaterPost['post']; @endphp
+                                <div class="rounded-xl bg-white border border-red-200/80 p-2.5 space-y-1.5">
+                                    <div class="flex items-center justify-between gap-2 text-[11px]">
+                                        <span class="font-extrabold text-[#162A45] truncate">Rekomendasi Dermaga / Pos Perahu: {{ $wPost->name }}</span>
+                                        <span class="font-mono font-bold text-red-700 shrink-0">&plusmn; {{ number_format((float) ($nearestWaterPost['distance_km'] ?? 0), 1, ',', '.') }} km</span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <button type="button"
+                                                onclick="drawEvacRouteTo({{ (float) $wPost->longitude }}, {{ (float) $wPost->latitude }}, '{{ addslashes($wPost->name) }}')"
+                                                class="px-2.5 py-1 rounded-lg bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[10.5px] font-bold transition-colors cursor-pointer">
+                                            Arahkan ke Dermaga
+                                        </button>
+                                        <a href="https://www.google.com/maps/dir/?api=1&destination={{ number_format((float) $wPost->latitude, 6, '.', '') }},{{ number_format((float) $wPost->longitude, 6, '.', '') }}&travelmode=driving&dir_action=navigate"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="px-2.5 py-1 rounded-lg bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[10.5px] font-bold transition-colors">
+                                            Rute Maps Dermaga ↗
+                                        </a>
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                    @elseif($pubRoadStatus === \App\Models\Village::ROAD_ACCESS_TERBATAS)
+                        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 space-y-1">
+                            <span class="text-[11px] font-extrabold text-amber-900 block">Akses Jalan Desa Terbatas</span>
+                            <p class="text-[11px] text-amber-900/90 leading-snug">
+                                {{ $selectedVillage->road_access_note ?: 'Sebagian jalur darat tergenang. Waspadai rute jalan rendah sebelum menuju posko.' }}
+                            </p>
+                        </div>
+                    @endif
+
                     <div class="space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
                             <p class="text-[11.5px] font-extrabold text-[#162A45]">Posko Evakuasi di Desa Ini</p>
@@ -2622,6 +2666,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                                 <span style="color:#64748B;font-weight:600;">Tinggi Air</span>
                                 <span style="color:#7C3AED;font-weight:800;">${escapeMapPopup(r.water_level_label)}</span>
                             </div>
+                            ${r.verified_depth_label ? `<div class="jage-pop-stat-row" style="margin-top:4px;"><span style="color:#64748B;font-weight:600;">Terukur Lapangan</span><span style="color:#0F766E;font-weight:800;">${escapeMapPopup(r.verified_depth_label)}</span></div>` : ''}
                         </div>
                     </div>`
                 ))

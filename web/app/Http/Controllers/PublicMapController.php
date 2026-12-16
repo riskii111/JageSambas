@@ -146,7 +146,8 @@ class PublicMapController extends Controller
             : collect();
 
         $nearestPosts = collect();
-        if ($selectedVillage && $activePosts->isEmpty() && $allActivePosts->isNotEmpty()) {
+        $nearestWaterPost = null;
+        if ($selectedVillage && $allActivePosts->isNotEmpty()) {
             $refLat = ($isFromGps && $gpsLat !== null && $gpsLng !== null)
                 ? $gpsLat
                 : ($selectedVillage->latitude !== null ? (float) $selectedVillage->latitude : null);
@@ -155,15 +156,41 @@ class PublicMapController extends Controller
                 : ($selectedVillage->longitude !== null ? (float) $selectedVillage->longitude : null);
 
             if ($refLat !== null && $refLng !== null) {
-                $nearestPosts = $allActivePosts
-                    ->filter(fn (EvacuationPost $p) => $p->latitude !== null && $p->longitude !== null)
+                if ($activePosts->isEmpty()) {
+                    $nearestPosts = $allActivePosts
+                        ->filter(fn (EvacuationPost $p) => $p->latitude !== null && $p->longitude !== null)
+                        ->map(fn (EvacuationPost $p) => [
+                            'post' => $p,
+                            'distance_km' => $this->haversineKm($refLat, $refLng, (float) $p->latitude, (float) $p->longitude),
+                        ])
+                        ->sortBy('distance_km')
+                        ->take(1)
+                        ->values();
+                }
+
+                $waterPosts = $allActivePosts
+                    ->filter(function (EvacuationPost $p): bool {
+                        if ($p->latitude === null || $p->longitude === null) {
+                            return false;
+                        }
+                        $hay = strtolower(trim(implode(' ', [
+                            (string) $p->access_mode,
+                            (string) $p->post_category,
+                            (string) $p->name,
+                        ])));
+
+                        return str_contains($hay, 'perahu')
+                            || str_contains($hay, 'dermaga')
+                            || str_contains(strtolower((string) $p->access_mode), 'sungai');
+                    })
                     ->map(fn (EvacuationPost $p) => [
                         'post' => $p,
                         'distance_km' => $this->haversineKm($refLat, $refLng, (float) $p->latitude, (float) $p->longitude),
                     ])
                     ->sortBy('distance_km')
-                    ->take(1)
                     ->values();
+
+                $nearestWaterPost = $waterPosts->first();
             }
         }
 
@@ -230,6 +257,7 @@ class PublicMapController extends Controller
             'selectedVillageDepth' => $selectedVillageDepth,
             'activePosts' => $activePosts,
             'nearestPosts' => $nearestPosts,
+            'nearestWaterPost' => $nearestWaterPost,
             'publishedModel' => $publishedModel,
             'rasterBounds' => $rasterBounds,
         ]);
@@ -306,6 +334,9 @@ class PublicMapController extends Controller
                 'flood_history_source' => $hist['source_label'],
                 'bpbd_flood_types' => $v->bpbd_flood_types,
                 'official_alert_status' => $v->official_alert_status,
+                'road_access_status' => $v->road_access_status ?: Village::ROAD_ACCESS_LANCAR,
+                'road_access_label' => $v->roadAccessLabel(),
+                'road_access_note' => $v->road_access_note,
                 'system_alert' => $sysAlert,
                 'weather' => $wArr ? [
                     'condition' => $wArr['weather_condition'],
@@ -333,6 +364,8 @@ class PublicMapController extends Controller
             'longitude' => $this->spatial->roundForPublic((float) $r->longitude),
             'water_level' => $r->water_level,
             'water_level_label' => $r->waterLevelLabel(),
+            'verified_depth_cm' => $r->verified_depth_cm,
+            'verified_depth_label' => $r->verifiedDepthLabel(),
             'photo_url' => $r->photo_path ? route('reports.photo', $r) : null,
             'verified_at' => $r->verified_at?->toIso8601String(),
         ])->values();

@@ -153,6 +153,11 @@
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[11px] text-[#162A45]">
                                         {{ $r->waterLevelLabel() }}
                                     </span>
+                                    @if($r->verified_depth_cm !== null)
+                                        <span class="mt-1 inline-flex items-center px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-[10px] font-bold font-mono-num block w-fit">
+                                            {{ $r->verifiedDepthLabel() }}
+                                        </span>
+                                    @endif
                                 </td>
                                 <td class="py-3.5 px-3 min-w-[220px] max-w-[320px]">
                                     <div class="flex items-center gap-2">
@@ -174,7 +179,18 @@
                                     @endphp
                                     @if($bpbdPhotoCount > 0)
                                         <div class="mt-2 flex flex-wrap items-center gap-2">
-                                            <div class="flex items-center gap-1.5">
+                                            <div class="grid grid-cols-2 gap-1.5">
+                                            <input type="number" name="verified_depth_cm" min="0" max="500" value="{{ $r->verified_depth_cm }}" placeholder="Cm (0-500)"
+                                                   class="h-7 rounded-lg border border-[#DCE3EC] bg-white px-2 text-[10.5px] font-mono-num text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] outline-none">
+                                            <select name="depth_reference"
+                                                    class="h-7 rounded-lg border border-[#DCE3EC] bg-white px-1.5 text-[10.5px] text-[#162A45] focus:border-[#F26513] outline-none">
+                                                <option value="">Patokan...</option>
+                                                @foreach(($depthReferences ?? \App\Models\FloodReport::depthReferences()) as $dRefKey => $dRefLabel)
+                                                    <option value="{{ $dRefKey }}" @selected($r->depth_reference === $dRefKey)>{{ $dRefLabel }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div class="flex items-center gap-1.5">
                                                 @foreach($bpbdPhotoItems as $pIdx => $pItem)
                                                     <button type="button"
                                                             onclick="openPhotoLightbox({{ json_encode($bpbdPhotoItems) }}, {{ $pIdx }})"
@@ -184,7 +200,18 @@
                                                     </button>
                                                 @endforeach
                                             </div>
-                                            <div class="flex items-center gap-1.5">
+                                            <div class="grid grid-cols-2 gap-1.5">
+                                            <input type="number" name="verified_depth_cm" min="0" max="500" value="{{ $r->verified_depth_cm }}" placeholder="Cm (0-500)"
+                                                   class="h-7 rounded-lg border border-[#DCE3EC] bg-white px-2 text-[10.5px] font-mono-num text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] outline-none">
+                                            <select name="depth_reference"
+                                                    class="h-7 rounded-lg border border-[#DCE3EC] bg-white px-1.5 text-[10.5px] text-[#162A45] focus:border-[#F26513] outline-none">
+                                                <option value="">Patokan...</option>
+                                                @foreach(($depthReferences ?? \App\Models\FloodReport::depthReferences()) as $dRefKey => $dRefLabel)
+                                                    <option value="{{ $dRefKey }}" @selected($r->depth_reference === $dRefKey)>{{ $dRefLabel }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div class="flex items-center gap-1.5">
                                                 <button type="button"
                                                         onclick="openPhotoLightbox({{ json_encode($bpbdPhotoItems) }}, 0)"
                                                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF3E8] hover:bg-[#F26513] text-[#EA580C] hover:text-white border border-[#FDBA74]/60 text-[10.5px] font-bold transition cursor-pointer">
@@ -229,6 +256,17 @@
                                                 <option value="{{ $k }}" @selected($r->status === $k)>{{ $lbl }}</option>
                                             @endforeach
                                         </select>
+                                        <div class="grid grid-cols-2 gap-1.5">
+                                            <input type="number" name="verified_depth_cm" min="0" max="500" value="{{ $r->verified_depth_cm }}" placeholder="Cm (0-500)"
+                                                   class="h-7 rounded-lg border border-[#DCE3EC] bg-white px-2 text-[10.5px] font-mono-num text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] outline-none">
+                                            <select name="depth_reference"
+                                                    class="h-7 rounded-lg border border-[#DCE3EC] bg-white px-1.5 text-[10.5px] text-[#162A45] focus:border-[#F26513] outline-none">
+                                                <option value="">Patokan...</option>
+                                                @foreach(($depthReferences ?? \App\Models\FloodReport::depthReferences()) as $dRefKey => $dRefLabel)
+                                                    <option value="{{ $dRefKey }}" @selected($r->depth_reference === $dRefKey)>{{ $dRefLabel }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
                                         <div class="flex items-center gap-1.5">
                                             <input type="text" name="verifier_note" value="{{ $r->verifier_note }}" title="{{ $r->verifier_note }}" placeholder="Catatan BPBD..."
                                                    class="flex-1 min-w-0 h-8 rounded-lg border border-[#DCE3EC] bg-white px-2.5 text-[11px] text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">

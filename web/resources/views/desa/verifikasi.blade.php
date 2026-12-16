@@ -59,6 +59,9 @@
                 'water_level' => $r->water_level,
                 'water_level_label' => $r->waterLevelLabel(),
                 'water_badge_class' => $waterBadgeClass($r->water_level),
+                'verified_depth_cm' => $r->verified_depth_cm,
+                'depth_reference' => $r->depth_reference,
+                'verified_depth_label' => $r->verifiedDepthLabel(),
                 'description' => (string) $r->description,
                 'photos' => $r->photoItems('Foto Laporan ' . $r->report_code . ' · ' . ($r->reporter?->name ?? 'Warga Sambas')),
                 'photo_url' => $r->photo_path ? route('reports.photo', $r) : null,
@@ -87,6 +90,8 @@
         'dusun' => old('dusun'),
         'rt_rw' => old('rt_rw'),
         'water_level' => old('water_level'),
+        'verified_depth_cm' => old('verified_depth_cm'),
+        'depth_reference' => old('depth_reference'),
         'status' => old('status'),
         'verifier_note' => old('verifier_note'),
     ] : null;
@@ -315,6 +320,11 @@
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[10.5px] font-bold {{ $waterBadgeClass($report->water_level) }}">
                                     {{ $report->waterLevelLabel() }}
                                 </span>
+                                @if($report->verified_depth_cm !== null)
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-[10.5px] font-bold font-mono-num">
+                                        {{ $report->verifiedDepthLabel() }}
+                                    </span>
+                                @endif
                                 @if($hasDusun)
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-[#F8F9FB] border border-[#E5E9F0] text-[#162A45] text-[10.5px] font-semibold">
                                         {{ $dusunDisplay }}
@@ -617,6 +627,25 @@
                         </p>
                     </div>
 
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label for="drawer-verified-depth-cm" class="block text-xs font-semibold text-slate-700">Estimasi Kedalaman Terukur (cm) <span class="font-normal text-slate-400">(Opsional)</span></label>
+                            <input type="number" id="drawer-verified-depth-cm" name="verified_depth_cm" min="0" max="500"
+                                   placeholder="Contoh: 45"
+                                   class="w-full h-9 rounded-lg border border-slate-200 px-3 text-xs font-mono-num font-bold text-[#162A45] bg-white placeholder:text-slate-400 focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/15 outline-none transition">
+                        </div>
+                        <div class="space-y-1">
+                            <label for="drawer-depth-reference" class="block text-xs font-semibold text-slate-700">Patokan Ukur Lapangan <span class="font-normal text-slate-400">(Opsional)</span></label>
+                            <select id="drawer-depth-reference" name="depth_reference"
+                                    class="w-full h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-[#162A45] bg-white focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/15 outline-none transition">
+                                <option value="">-- Pilih patokan ukur --</option>
+                                @foreach(($depthReferences ?? \App\Models\FloodReport::depthReferences()) as $dRefKey => $dRefLabel)
+                                    <option value="{{ $dRefKey }}">{{ $dRefLabel }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
                             <label for="drawer-verifier-note" class="block text-xs font-semibold text-slate-700">Catatan untuk Pelapor</label>
@@ -801,6 +830,18 @@
         document.getElementById('drawer-view-dusun').textContent = data.dusun || 'Belum diketahui';
         document.getElementById('drawer-view-rtrw').textContent = data.rt_rw || 'Belum diketahui';
         document.getElementById('drawer-view-water').textContent = data.water_level_label || '-';
+        const depthCmEl = document.getElementById('drawer-verified-depth-cm');
+        const depthRefEl = document.getElementById('drawer-depth-reference');
+        if (depthCmEl) {
+            depthCmEl.value = applyOld && jageOldInputs.verified_depth_cm !== null
+                ? jageOldInputs.verified_depth_cm
+                : (data.verified_depth_cm !== null && data.verified_depth_cm !== undefined ? data.verified_depth_cm : '');
+        }
+        if (depthRefEl) {
+            depthRefEl.value = applyOld && jageOldInputs.depth_reference !== null
+                ? (jageOldInputs.depth_reference || '')
+                : (data.depth_reference || '');
+        }
         document.getElementById('drawer-verifier-note').value = applyOld && jageOldInputs.verifier_note !== null ? jageOldInputs.verifier_note : data.verifier_note;
 
         const targetStatus = applyOld && jageOldInputs.status ? jageOldInputs.status : data.status;

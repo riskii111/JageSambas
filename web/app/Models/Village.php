@@ -9,6 +9,10 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Village extends Model
 {
+    public const ROAD_ACCESS_LANCAR = 'lancar';
+    public const ROAD_ACCESS_TERBATAS = 'terbatas';
+    public const ROAD_ACCESS_WAJIB_PERAHU = 'wajib_perahu';
+
     public const LIST_COLUMNS = [
         'id',
         'district_id',
@@ -29,6 +33,15 @@ class Village extends Model
         'bpbd_flood_years_json',
         'bpbd_flood_types',
         'official_alert_status',
+        'road_access_status',
+        'road_access_note',
+        'road_access_updated_at',
+        'vulnerable_elderly_count',
+        'vulnerable_toddlers_count',
+        'vulnerable_pregnant_count',
+        'vulnerable_disabled_count',
+        'vulnerable_notes',
+        'vulnerable_updated_at',
         'latitude',
         'longitude',
     ];
@@ -57,6 +70,15 @@ class Village extends Model
         'bpbd_flood_years_json',
         'bpbd_flood_types',
         'official_alert_status',
+        'road_access_status',
+        'road_access_note',
+        'road_access_updated_at',
+        'vulnerable_elderly_count',
+        'vulnerable_toddlers_count',
+        'vulnerable_pregnant_count',
+        'vulnerable_disabled_count',
+        'vulnerable_notes',
+        'vulnerable_updated_at',
         'latitude',
         'longitude',
         'boundary_geojson',
@@ -73,6 +95,12 @@ class Village extends Model
             'high_risk_area_pct' => 'float',
             'bpbd_flood_years_count' => 'integer',
             'bpbd_flood_years_json' => 'array',
+            'road_access_updated_at' => 'datetime',
+            'vulnerable_elderly_count' => 'integer',
+            'vulnerable_toddlers_count' => 'integer',
+            'vulnerable_pregnant_count' => 'integer',
+            'vulnerable_disabled_count' => 'integer',
+            'vulnerable_updated_at' => 'datetime',
             'latitude' => 'float',
             'longitude' => 'float',
         ];
@@ -160,6 +188,30 @@ class Village extends Model
             'siaga' => 'Siaga Resmi',
             'awas' => 'Awas',
         ];
+    }
+
+    public static function roadAccessStatuses(): array
+    {
+        return [
+            self::ROAD_ACCESS_LANCAR => 'Darat Lancar',
+            self::ROAD_ACCESS_TERBATAS => 'Akses Terbatas',
+            self::ROAD_ACCESS_WAJIB_PERAHU => 'Wajib Perahu (Darat Putus)',
+        ];
+    }
+
+    public function roadAccessLabel(): string
+    {
+        $status = (string) ($this->road_access_status ?: self::ROAD_ACCESS_LANCAR);
+
+        return self::roadAccessStatuses()[$status] ?? 'Darat Lancar';
+    }
+
+    public function totalVulnerableCount(): int
+    {
+        return max(0, (int) ($this->vulnerable_elderly_count ?? 0))
+            + max(0, (int) ($this->vulnerable_toddlers_count ?? 0))
+            + max(0, (int) ($this->vulnerable_pregnant_count ?? 0))
+            + max(0, (int) ($this->vulnerable_disabled_count ?? 0));
     }
 
     public const UPSTREAM_DAS_DISTRICTS = ['subah', 'sajingan besar'];

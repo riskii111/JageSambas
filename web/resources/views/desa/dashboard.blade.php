@@ -676,6 +676,111 @@
         </div>
     </section>
 
+    <!-- 4B. KESIAPSIAGAAN AKSES JALAN & PROFIL KELOMPOK RENTAN DESA (AGREGAT NON-PII) -->
+    @php
+        $desaRoadStatus = (string) ($village->road_access_status ?: \App\Models\Village::ROAD_ACCESS_LANCAR);
+        $desaRoadBadge = match ($desaRoadStatus) {
+            'wajib_perahu' => 'bg-red-50 text-red-700 border-red-200',
+            'terbatas' => 'bg-amber-50 text-amber-800 border-amber-200',
+            default => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        };
+        $desaVulnTotal = $village->totalVulnerableCount();
+    @endphp
+    <section class="bg-white border border-slate-200/90 rounded-2xl shadow-2xs p-4 md:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+                <h2 class="text-sm md:text-base font-extrabold text-[#162A45]">Kesiapsiagaan Lapangan · Akses Jalan &amp; Kelompok Rentan</h2>
+                <p class="text-[11px] text-slate-500">Pembaruan jalur darat/perahu desa &amp; angka agregat prioritas evakuasi (tanpa data pribadi/NIK)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                <span class="px-2.5 py-1 rounded-full font-extrabold border {{ $desaRoadBadge }}">
+                    {{ $village->roadAccessLabel() }}
+                </span>
+                <span class="px-2.5 py-1 rounded-full font-bold bg-[#F8F9FB] text-[#162A45] border border-[#E5E9F0]">
+                    Total Rentan: {{ number_format($desaVulnTotal, 0, ',', '.') }} Jiwa
+                </span>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ route('desa.kesiapsiagaan.update') }}" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            @csrf
+            @method('PATCH')
+
+            <div class="rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] p-3.5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-[#162A45]">Status Akses Jalan Desa</span>
+                    @if($village->road_access_updated_at)
+                        <span class="text-[10px] text-slate-500 font-medium">Update {{ $village->road_access_updated_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M, H:i') }} WIB</span>
+                    @endif
+                </div>
+                <div>
+                    <label for="desa-road-status" class="block text-[11px] font-bold text-slate-700 mb-1">Kondisi Jalur Darat</label>
+                    <select id="desa-road-status" name="road_access_status"
+                            class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-3 text-xs font-bold text-[#162A45] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none">
+                        @foreach(\App\Models\Village::roadAccessStatuses() as $rKey => $rLbl)
+                            <option value="{{ $rKey }}" @selected(old('road_access_status', $desaRoadStatus) === $rKey)>{{ $rLbl }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="desa-road-note" class="block text-[11px] font-bold text-slate-700 mb-1">Catatan Titik Putus / Arah Dermaga <span class="font-normal text-slate-400">(Opsional)</span></label>
+                    <input type="text" id="desa-road-note" name="road_access_note" maxlength="300"
+                           value="{{ old('road_access_note', $village->road_access_note) }}"
+                           placeholder="Contoh: Jalan poros KM 3 terendam; evakuasi via Dermaga Pasar"
+                           class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-3 text-xs text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none">
+                </div>
+            </div>
+
+            <div class="rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] p-3.5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-[#162A45]">Profil Kelompok Rentan (Agregat Non-PII)</span>
+                    @if($village->vulnerable_updated_at)
+                        <span class="text-[10px] text-slate-500 font-medium">Update {{ $village->vulnerable_updated_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M, H:i') }} WIB</span>
+                    @endif
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div>
+                        <label for="vuln-elderly" class="block text-[10.5px] font-bold text-slate-700 mb-1">Lansia</label>
+                        <input type="number" id="vuln-elderly" name="vulnerable_elderly_count" min="0" max="50000"
+                               value="{{ old('vulnerable_elderly_count', (int) ($village->vulnerable_elderly_count ?? 0)) }}"
+                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
+                    </div>
+                    <div>
+                        <label for="vuln-toddlers" class="block text-[10.5px] font-bold text-slate-700 mb-1">Balita</label>
+                        <input type="number" id="vuln-toddlers" name="vulnerable_toddlers_count" min="0" max="50000"
+                               value="{{ old('vulnerable_toddlers_count', (int) ($village->vulnerable_toddlers_count ?? 0)) }}"
+                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
+                    </div>
+                    <div>
+                        <label for="vuln-pregnant" class="block text-[10.5px] font-bold text-slate-700 mb-1">Ibu Hamil</label>
+                        <input type="number" id="vuln-pregnant" name="vulnerable_pregnant_count" min="0" max="50000"
+                               value="{{ old('vulnerable_pregnant_count', (int) ($village->vulnerable_pregnant_count ?? 0)) }}"
+                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
+                    </div>
+                    <div>
+                        <label for="vuln-disabled" class="block text-[10.5px] font-bold text-slate-700 mb-1">Disabilitas</label>
+                        <input type="number" id="vuln-disabled" name="vulnerable_disabled_count" min="0" max="50000"
+                               value="{{ old('vulnerable_disabled_count', (int) ($village->vulnerable_disabled_count ?? 0)) }}"
+                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
+                    </div>
+                </div>
+                <div class="flex flex-wrap sm:flex-nowrap items-end gap-2">
+                    <div class="flex-1 min-w-0">
+                        <label for="vuln-notes" class="block text-[11px] font-bold text-slate-700 mb-1">Kebutuhan Evakuasi Khusus <span class="font-normal text-slate-400">(Dusun/RW saja, tanpa NIK)</span></label>
+                        <input type="text" id="vuln-notes" name="vulnerable_notes" maxlength="400"
+                               value="{{ old('vulnerable_notes', $village->vulnerable_notes) }}"
+                               placeholder="Contoh: Dusun Hilir butuh perahu landai & kursi roda"
+                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-3 text-xs text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] outline-none">
+                    </div>
+                    <button type="submit"
+                            class="h-9 px-4 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-extrabold transition-colors cursor-pointer shrink-0">
+                        Simpan Kesiapsiagaan Desa
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
     <!-- 5. GRAFIK STATISTIK 2 KOLOM SEJAJAR -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 w-full items-stretch">
         <!-- Grafik Kiri: Tren Jumlah Laporan (7 Hari) -->

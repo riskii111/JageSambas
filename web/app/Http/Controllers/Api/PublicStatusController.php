@@ -91,6 +91,8 @@ class PublicStatusController extends Controller
                     'code_adm4' => $v->code_adm4,
                     'susceptibility_level' => $v->susceptibility_level,
                     'official_alert_status' => $v->official_alert_status,
+                    'road_access_status' => $v->road_access_status ?: Village::ROAD_ACCESS_LANCAR,
+                    'road_access_label' => $v->roadAccessLabel(),
                     'system_alert' => $sysAlert,
                     'latest_weather' => $wArr ? [
                         'condition' => $wArr['weather_condition'],

@@ -216,6 +216,7 @@ class VillageOperatorController extends Controller
             'selectedReport' => $selectedReport,
             'statusLabels' => FloodReport::statusLabels(),
             'waterLevels' => FloodReport::waterLevelLabels(),
+            'depthReferences' => FloodReport::depthReferences(),
             'totalAllReports' => (int) $statusCounts->sum(),
             'statusCounts' => $statusCounts,
         ]);
@@ -232,17 +233,30 @@ class VillageOperatorController extends Controller
         $data = $request->validate([
             'status' => ['required', 'in:' . implode(',', array_keys(FloodReport::statusLabels()))],
             'verifier_note' => ['nullable', 'string', 'max:1000'],
+            'verified_depth_cm' => ['nullable', 'integer', 'min:0', 'max:500'],
+            'depth_reference' => ['nullable', 'in:' . implode(',', array_keys(FloodReport::depthReferences()))],
         ]);
 
         $previousStatus = $floodReport->status;
         $newStatus = $data['status'];
+        $depthCm = isset($data['verified_depth_cm']) && $data['verified_depth_cm'] !== ''
+            ? (int) $data['verified_depth_cm']
+            : null;
+        $depthRef = ! empty($data['depth_reference']) ? (string) $data['depth_reference'] : null;
 
-        DB::transaction(function () use ($request, $floodReport, $village, $data, $newStatus): void {
+        DB::transaction(function () use ($request, $floodReport, $village, $data, $newStatus, $depthCm, $depthRef): void {
             $payload = [
                 'status' => $newStatus,
                 'verifier_note' => $data['verifier_note'] ?? null,
                 'verified_by' => $request->user()->id,
             ];
+
+            if ($request->has('verified_depth_cm')) {
+                $payload['verified_depth_cm'] = $depthCm;
+            }
+            if ($request->has('depth_reference')) {
+                $payload['depth_reference'] = $depthRef;
+            }
 
             if ($newStatus === FloodReport::STATUS_TERVERIFIKASI) {
                 $payload['verified_at'] = $floodReport->verified_at ?? now();
@@ -263,7 +277,12 @@ class VillageOperatorController extends Controller
                 'verify_report',
                 "Mengubah status laporan {$floodReport->report_code} menjadi {$newStatus}",
                 $floodReport,
-                ['village_id' => $village->id, 'status' => $newStatus]
+                [
+                    'village_id' => $village->id,
+                    'status' => $newStatus,
+                    'verified_depth_cm' => $floodReport->verified_depth_cm,
+                    'depth_reference' => $floodReport->depth_reference,
+                ]
             );
         });
 
@@ -520,6 +539,8 @@ class VillageOperatorController extends Controller
                 'Dusun',
                 'RT/RW',
                 'Tinggi Air',
+                'Estimasi Kedalaman (cm)',
+                'Patokan Ukur',
                 'Status',
                 'Latitude',
                 'Longitude',
@@ -540,6 +561,8 @@ class VillageOperatorController extends Controller
                         $this->sanitizeCsvCell($r->ai_extracted_json['dusun'] ?? 'Tidak dicantumkan'),
                         $this->sanitizeCsvCell($r->ai_extracted_json['rt_rw'] ?? 'Tidak dicantumkan'),
                         $this->sanitizeCsvCell($r->waterLevelLabel()),
+                        $this->sanitizeCsvCell($r->verified_depth_cm !== null ? (string) $r->verified_depth_cm : '-'),
+                        $this->sanitizeCsvCell($r->depthReferenceLabel() ?: '-'),
                         $this->sanitizeCsvCell($r->statusLabel()),
                         $this->sanitizeCsvCell(number_format((float) $r->latitude, 6, '.', '')),
                         $this->sanitizeCsvCell(number_format((float) $r->longitude, 6, '.', '')),
@@ -553,6 +576,52 @@ class VillageOperatorController extends Controller
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    public function updatePreparedness(Request $request): RedirectResponse
+    {
+        $village = $this->operatorVillage($request);
+
+        $validated = $request->validate([
+            'road_access_status' => ['required', 'in:' . implode(',', array_keys(Village::roadAccessStatuses()))],
+            'road_access_note' => ['nullable', 'string', 'max:300'],
+            'vulnerable_elderly_count' => ['nullable', 'integer', 'min:0', 'max:50000'],
+            'vulnerable_toddlers_count' => ['nullable', 'integer', 'min:0', 'max:50000'],
+            'vulnerable_pregnant_count' => ['nullable', 'integer', 'min:0', 'max:50000'],
+            'vulnerable_disabled_count' => ['nullable', 'integer', 'min:0', 'max:50000'],
+            'vulnerable_notes' => ['nullable', 'string', 'max:400'],
+        ]);
+
+        $now = now();
+        $village->update([
+            'road_access_status' => $validated['road_access_status'],
+            'road_access_note' => filled($validated['road_access_note'] ?? null) ? trim((string) $validated['road_access_note']) : null,
+            'road_access_updated_at' => $now,
+            'vulnerable_elderly_count' => (int) ($validated['vulnerable_elderly_count'] ?? 0),
+            'vulnerable_toddlers_count' => (int) ($validated['vulnerable_toddlers_count'] ?? 0),
+            'vulnerable_pregnant_count' => (int) ($validated['vulnerable_pregnant_count'] ?? 0),
+            'vulnerable_disabled_count' => (int) ($validated['vulnerable_disabled_count'] ?? 0),
+            'vulnerable_notes' => filled($validated['vulnerable_notes'] ?? null) ? trim((string) $validated['vulnerable_notes']) : null,
+            'vulnerable_updated_at' => $now,
+        ]);
+
+        AuditLog::record(
+            $request->user()->id,
+            'update_village_preparedness',
+            "Operator Desa memperbarui akses jalan ({$village->roadAccessLabel()}) & profil kelompok rentan Desa {$village->name}",
+            $village,
+            [
+                'road_access_status' => $village->road_access_status,
+                'vulnerable_total' => $village->totalVulnerableCount(),
+            ]
+        );
+
+        $this->mapCache->flushPublicMapCache();
+        FloodReport::flushPublicCaches($village->id);
+
+        return redirect()
+            ->route('desa.dashboard')
+            ->with('success', "Data kesiapsiagaan & akses jalan Desa {$village->name} berhasil diperbarui.");
     }
 
     private function operatorVillage(Request $request): Village

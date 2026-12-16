@@ -109,6 +109,7 @@ Route::prefix('desa')->name('desa.')->middleware(['auth', 'role:operator_desa'])
     Route::delete('/posko/{evacuationPost}', [VillageOperatorController::class, 'poskoDestroy'])->name('posko.destroy');
     Route::get('/riwayat-rekap', [VillageOperatorController::class, 'rekapIndex'])->name('rekap');
     Route::get('/rekap/csv', [VillageOperatorController::class, 'exportCsv'])->name('rekap.csv');
+    Route::patch('/kesiapsiagaan', [VillageOperatorController::class, 'updatePreparedness'])->name('kesiapsiagaan.update');
 });
 
 // 4. Role Admin BPBD (Kabupaten Sambas)
@@ -124,6 +125,7 @@ Route::prefix('bpbd')->name('bpbd.')->middleware(['auth', 'role:admin_bpbd'])->g
     Route::patch('/posko/{evacuationPost}', [BpbdAdminController::class, 'poskoUpdate'])->name('posko.update');
     Route::delete('/posko/{evacuationPost}', [BpbdAdminController::class, 'poskoDestroy'])->name('posko.destroy');
     Route::patch('/status-siaga/{village}', [BpbdAdminController::class, 'updateAlertStatus'])->name('status-siaga.update');
+    Route::patch('/akses-jalan/{village}', [BpbdAdminController::class, 'updateRoadAccess'])->name('akses-jalan.update');
     Route::get('/model-ai', [BpbdAdminController::class, 'modelAi'])->name('model-ai');
     Route::post('/model-ai', [BpbdAdminController::class, 'storeModel'])->name('model-ai.store');
     Route::post('/model-ai/{model}/publish', [BpbdAdminController::class, 'publishModel'])->name('model-ai.publish');

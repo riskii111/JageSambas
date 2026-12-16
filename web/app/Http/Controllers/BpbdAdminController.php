@@ -95,6 +95,26 @@ class BpbdAdminController extends Controller
         $allHistoryYears = collect($villageHistories)->flatMap(fn (array $h) => $h['years'])->all();
         $historyEndYear = Village::floodHistoryEndYear($allHistoryYears);
 
+        $restrictedVillages = $villages->filter(fn (Village $v) => ($v->road_access_status ?: Village::ROAD_ACCESS_LANCAR) !== Village::ROAD_ACCESS_LANCAR)->values();
+        $alertVulnerableTotal = $villages
+            ->filter(fn (Village $v) => in_array((string) $v->official_alert_status, ['waspada', 'siaga', 'awas'], true))
+            ->sum(fn (Village $v) => $v->totalVulnerableCount());
+        $vulnerableTotals = [
+            'elderly' => (int) $villages->sum('vulnerable_elderly_count'),
+            'toddlers' => (int) $villages->sum('vulnerable_toddlers_count'),
+            'pregnant' => (int) $villages->sum('vulnerable_pregnant_count'),
+            'disabled' => (int) $villages->sum('vulnerable_disabled_count'),
+            'grand_total' => (int) $villages->sum(fn (Village $v) => $v->totalVulnerableCount()),
+            'villages_reported' => $villages->filter(fn (Village $v) => $v->totalVulnerableCount() > 0 || $v->vulnerable_updated_at !== null)->count(),
+            'alert_vulnerable_total' => (int) $alertVulnerableTotal,
+        ];
+        $fieldOpsSummary = [
+            'wajib_perahu_count' => $restrictedVillages->where('road_access_status', Village::ROAD_ACCESS_WAJIB_PERAHU)->count(),
+            'terbatas_count' => $restrictedVillages->where('road_access_status', Village::ROAD_ACCESS_TERBATAS)->count(),
+            'restricted_villages' => $restrictedVillages,
+            'vulnerable_totals' => $vulnerableTotals,
+        ];
+
         return view('bpbd.dashboard', compact(
             'villages',
             'districts',
@@ -108,7 +128,8 @@ class BpbdAdminController extends Controller
             'coastalTide',
             'bwskHydrology',
             'lstmForecast',
-            'bpbdDepthSummary'
+            'bpbdDepthSummary',
+            'fieldOpsSummary'
         ));
     }
 
@@ -151,6 +172,7 @@ class BpbdAdminController extends Controller
             'reports' => $reports,
             'statusLabels' => FloodReport::statusLabels(),
             'waterLevels' => FloodReport::waterLevelLabels(),
+            'depthReferences' => FloodReport::depthReferences(),
         ]);
     }
 
@@ -204,6 +226,8 @@ class BpbdAdminController extends Controller
             'status' => ['required', 'in:' . implode(',', array_keys(FloodReport::statusLabels()))],
             'water_level' => ['nullable', 'in:' . implode(',', array_keys(FloodReport::waterLevelLabels()))],
             'verifier_note' => ['nullable', 'string', 'max:1000'],
+            'verified_depth_cm' => ['nullable', 'integer', 'min:0', 'max:500'],
+            'depth_reference' => ['nullable', 'in:' . implode(',', array_keys(FloodReport::depthReferences()))],
         ]);
 
         $previousStatus = $floodReport->status;
@@ -216,6 +240,14 @@ class BpbdAdminController extends Controller
                 'verifier_note' => $data['verifier_note'] ?? $floodReport->verifier_note,
                 'verified_by' => $request->user()->id,
             ];
+
+            if ($request->has('verified_depth_cm')) {
+                $rawCm = $data['verified_depth_cm'] ?? null;
+                $payload['verified_depth_cm'] = ($rawCm !== null && $rawCm !== '') ? (int) $rawCm : null;
+            }
+            if ($request->has('depth_reference')) {
+                $payload['depth_reference'] = ! empty($data['depth_reference']) ? (string) $data['depth_reference'] : null;
+            }
 
             if ($newStatus === FloodReport::STATUS_TERVERIFIKASI) {
                 $payload['verified_at'] = $floodReport->verified_at ?? now();
@@ -240,6 +272,8 @@ class BpbdAdminController extends Controller
                     'village_id' => $floodReport->village_id,
                     'previous_status' => $previousStatus,
                     'new_status' => $newStatus,
+                    'verified_depth_cm' => $floodReport->verified_depth_cm,
+                    'depth_reference' => $floodReport->depth_reference,
                 ]
             );
         });
@@ -295,6 +329,41 @@ class BpbdAdminController extends Controller
         }
 
         return back()->with('success', "Status siaga resmi {$village->name} diperbarui.");
+    }
+
+    public function updateRoadAccess(Request $request, Village $village): RedirectResponse
+    {
+        $data = $request->validate([
+            'road_access_status' => ['required', 'in:' . implode(',', array_keys(Village::roadAccessStatuses()))],
+            'road_access_note' => ['nullable', 'string', 'max:300'],
+        ]);
+
+        $previous = (string) ($village->road_access_status ?: Village::ROAD_ACCESS_LANCAR);
+        $next = (string) $data['road_access_status'];
+
+        $village->update([
+            'road_access_status' => $next,
+            'road_access_note' => $request->has('road_access_note')
+                ? (filled($data['road_access_note'] ?? null) ? trim((string) $data['road_access_note']) : null)
+                : $village->road_access_note,
+            'road_access_updated_at' => now(),
+        ]);
+
+        AuditLog::record(
+            $request->user()->id,
+            'bpbd_update_road_access',
+            "Admin BPBD menetapkan akses jalan Desa {$village->name} menjadi {$village->roadAccessLabel()}",
+            $village,
+            [
+                'previous_road_access' => $previous,
+                'new_road_access' => $next,
+            ]
+        );
+
+        $this->mapCache->flushPublicMapCache();
+        FloodReport::flushPublicCaches($village->id);
+
+        return back()->with('success', "Status akses jalan Desa {$village->name} diperbarui menjadi {$village->roadAccessLabel()}.");
     }
 
     public function modelAi(
@@ -688,6 +757,8 @@ class BpbdAdminController extends Controller
                 'Pelapor',
                 'Status',
                 'Tinggi Air',
+                'Estimasi Kedalaman (cm)',
+                'Patokan Ukur',
                 'Latitude',
                 'Longitude',
                 'Deskripsi',
@@ -712,6 +783,8 @@ class BpbdAdminController extends Controller
                         $this->sanitizeCsvCell($r->reporter?->name ?? 'Warga Sambas'),
                         $this->sanitizeCsvCell($r->statusLabel()),
                         $this->sanitizeCsvCell($r->waterLevelLabel()),
+                        $this->sanitizeCsvCell($r->verified_depth_cm !== null ? (string) $r->verified_depth_cm : '-'),
+                        $this->sanitizeCsvCell($r->depthReferenceLabel() ?: '-'),
                         $this->sanitizeCsvCell(number_format((float) $r->latitude, 6, '.', '')),
                         $this->sanitizeCsvCell(number_format((float) $r->longitude, 6, '.', '')),
                         $this->sanitizeCsvCell($r->description),
