@@ -216,7 +216,7 @@ class JageSambasRbacTest extends TestCase
     public function test_big_2026_poltesa_detects_sebayan_and_nearby_border_villages(): void
     {
         $kecSambas = District::create(['code' => '61.01.01', 'name' => 'Sambas']);
-        $seedVillages = collect(json_decode((string) file_get_contents(public_path('data/villages_seed.json')), true) ?: []);
+        $seedVillages = collect(json_decode((string) file_get_contents(database_path('seeders/data/villages_seed.json')), true) ?: []);
 
         $created = [];
         foreach (['61.01.01.2011', '61.01.01.2010', '61.01.01.2024'] as $adm4) {
@@ -318,7 +318,7 @@ class JageSambasRbacTest extends TestCase
     public function test_all_193_village_polygons_have_unique_adm4_codes_and_verified_mapping(): void
     {
         $mapping = json_decode((string) file_get_contents(public_path('data/pemetaan_kode_desa_sambas.json')), true);
-        $villages = json_decode((string) file_get_contents(public_path('data/villages_seed.json')), true);
+        $villages = json_decode((string) file_get_contents(database_path('seeders/data/villages_seed.json')), true);
 
         $this->assertIsArray($mapping);
         $this->assertIsArray($villages);
@@ -1391,7 +1391,7 @@ class JageSambasRbacTest extends TestCase
 
     public function test_precise_osm_village_and_district_coordinates_and_polygon_highlight(): void
     {
-        $villages = json_decode((string) file_get_contents(public_path('data/villages_seed.json')), true);
+        $villages = json_decode((string) file_get_contents(database_path('seeders/data/villages_seed.json')), true);
         $districts = json_decode((string) file_get_contents(public_path('data/districts_seed.json')), true);
 
         $this->assertCount(193, $villages);
@@ -1710,7 +1710,7 @@ class JageSambasRbacTest extends TestCase
 
     public function test_flood_village_pins_smart_routing_hd_satellite_and_street_view_across_all_maps(): void
     {
-        $villages = json_decode((string) file_get_contents(public_path('data/villages_seed.json')), true);
+        $villages = json_decode((string) file_get_contents(database_path('seeders/data/villages_seed.json')), true);
         $this->assertCount(193, $villages);
 
         $tumuk = collect($villages)->firstWhere('name', 'Tumuk Manggis');

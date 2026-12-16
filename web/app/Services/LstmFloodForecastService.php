@@ -2,9 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\User;
+use App\Notifications\LstmFloodWarningNotification;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 
 class LstmFloodForecastService
 {
@@ -100,6 +103,8 @@ class LstmFloodForecastService
             ? array_map('floatval', $options['seed_prior_rain_mm'])
             : [];
         $runningApi = isset($options['seed_api_085']) ? (float) $options['seed_api_085'] : 0.0;
+        $runningSubahApi = isset($options['seed_subah_api_085']) ? (float) $options['seed_subah_api_085'] : 0.0;
+        $runningSajinganApi = isset($options['seed_sajingan_api_085']) ? (float) $options['seed_sajingan_api_085'] : 0.0;
         $seedPrevDischarges = isset($options['seed_prev_discharges']) && is_array($options['seed_prev_discharges'])
             ? $options['seed_prev_discharges']
             : null;
@@ -108,10 +113,16 @@ class LstmFloodForecastService
             $seedPrevDischarges = $priorRows[count($priorRows) - 1]['discharges'] ?? $seedPrevDischarges;
             if (! isset($options['seed_api_085'])) {
                 $runningApi = 0.0;
+                $runningSubahApi = 0.0;
+                $runningSajinganApi = 0.0;
                 foreach ($priorRows as $pr) {
                     $rainVal = max(0.0, (float) ($pr['rain_mm'] ?? 0.0));
+                    $subVal = max(0.0, (float) ($pr['subah_rain_mm'] ?? $rainVal));
+                    $sajVal = max(0.0, (float) ($pr['sajingan_rain_mm'] ?? $rainVal));
                     $priorRain[] = $rainVal;
                     $runningApi = $rainVal + 0.85 * $runningApi;
+                    $runningSubahApi = $subVal + 0.85 * $runningSubahApi;
+                    $runningSajinganApi = $sajVal + 0.85 * $runningSajinganApi;
                 }
             }
         }
@@ -154,6 +165,11 @@ class LstmFloodForecastService
             $rain7d = array_sum(array_slice($rainHist, -7));
             $runningApi = $rain1d + 0.85 * $runningApi;
 
+            $subah1d = max(0.0, (float) ($row['subah_rain_mm'] ?? $rain1d));
+            $sajingan1d = max(0.0, (float) ($row['sajingan_rain_mm'] ?? $rain1d));
+            $runningSubahApi = $subah1d + 0.85 * $runningSubahApi;
+            $runningSajinganApi = $sajingan1d + 0.85 * $runningSajinganApi;
+
             $dateStr = (string) ($row['date'] ?? now('Asia/Jakarta')->toDateString());
             if (isset($row['tide_max_m']) && is_numeric($row['tide_max_m'])) {
                 $tideMaxM = (float) $row['tide_max_m'];
@@ -181,6 +197,12 @@ class LstmFloodForecastService
                 sin($ang),
                 cos($ang),
             ];
+            if ($inputDim >= 19) {
+                $rawVec[] = log1p($subah1d);
+                $rawVec[] = log1p($runningSubahApi);
+                $rawVec[] = log1p($sajingan1d);
+                $rawVec[] = log1p($runningSajinganApi);
+            }
 
             $xNorm = [];
             for ($j = 0; $j < $inputDim; $j++) {
@@ -379,16 +401,19 @@ class LstmFloodForecastService
         $windowDates = array_slice($completePastDates, -15);
         $originDate = $windowDates[count($windowDates) - 1];
 
-        // Ambil curah hujan harian Open-Meteo di koordinat resmi PosMet Paloh (fallback aman 0 mm bila timeout)
+        // Ambil curah hujan harian Open-Meteo untuk Paloh, Subah (Hulu), dan Sajingan dalam 1 panggilan HTTP
         $rainByDate = [];
-        $rainSource = 'Open-Meteo Weather (Grid PosMet Paloh)';
+        $subahRainByDate = [];
+        $sajinganRainByDate = [];
+        $biasFactors = $this->loadUpstreamMonthlyBiasFactors();
+        $rainSource = 'Open-Meteo Weather (Paloh + Hulu Subah/Sajingan Bias-Corrected)';
         try {
-            $rainResp = Http::connectTimeout(6)
-                ->timeout(12)
+            $rainResp = Http::connectTimeout(8)
+                ->timeout(15)
                 ->withHeaders(['User-Agent' => 'JageSambas/1.0'])
                 ->get($weatherUrl, [
-                    'latitude' => 1.7375,
-                    'longitude' => 109.3220,
+                    'latitude' => '1.7375,1.206972,1.625004',
+                    'longitude' => '109.3220,109.563278,109.475006',
                     'daily' => 'precipitation_sum',
                     'past_days' => 21,
                     'forecast_days' => 3,
@@ -396,11 +421,39 @@ class LstmFloodForecastService
                 ]);
             if ($rainResp->successful()) {
                 $rJson = $rainResp->json();
-                $rTimes = (array) ($rJson['daily']['time'] ?? []);
-                $rVals = (array) ($rJson['daily']['precipitation_sum'] ?? []);
-                foreach ($rTimes as $ri => $rds) {
-                    if (is_numeric($rVals[$ri] ?? null)) {
-                        $rainByDate[$rds] = round(max(0.0, (float) $rVals[$ri]), 2);
+                $locRainList = (is_array($rJson) && array_is_list($rJson))
+                    ? $rJson
+                    : (is_array($rJson) && isset($rJson['daily']) ? [$rJson] : []);
+
+                if (! empty($locRainList[0]['daily'])) {
+                    $rTimes = (array) ($locRainList[0]['daily']['time'] ?? []);
+                    $rVals = (array) ($locRainList[0]['daily']['precipitation_sum'] ?? []);
+                    foreach ($rTimes as $ri => $rds) {
+                        if (is_numeric($rVals[$ri] ?? null)) {
+                            $rainByDate[$rds] = round(max(0.0, (float) $rVals[$ri]), 2);
+                        }
+                    }
+                }
+                if (! empty($locRainList[1]['daily'])) {
+                    $sTimes = (array) ($locRainList[1]['daily']['time'] ?? []);
+                    $sVals = (array) ($locRainList[1]['daily']['precipitation_sum'] ?? []);
+                    foreach ($sTimes as $si => $sds) {
+                        if (is_numeric($sVals[$si] ?? null)) {
+                            $mo = (string) (int) substr((string) $sds, 5, 2);
+                            $f = (float) ($biasFactors[$mo] ?? 1.0);
+                            $subahRainByDate[$sds] = round(max(0.0, (float) $sVals[$si]) * $f, 2);
+                        }
+                    }
+                }
+                if (! empty($locRainList[2]['daily'])) {
+                    $sjTimes = (array) ($locRainList[2]['daily']['time'] ?? []);
+                    $sjVals = (array) ($locRainList[2]['daily']['precipitation_sum'] ?? []);
+                    foreach ($sjTimes as $sji => $sjds) {
+                        if (is_numeric($sjVals[$sji] ?? null)) {
+                            $mo = (string) (int) substr((string) $sjds, 5, 2);
+                            $f = (float) ($biasFactors[$mo] ?? 1.0);
+                            $sajinganRainByDate[$sjds] = round(max(0.0, (float) $sjVals[$sji]) * $f, 2);
+                        }
                     }
                 }
             } else {
@@ -413,10 +466,13 @@ class LstmFloodForecastService
         $harmonicData = $this->bigTide->loadHarmonicData();
         $dailyWindow = [];
         foreach ($windowDates as $ds) {
+            $palohRain = $rainByDate[$ds] ?? 0.0;
             $dailyWindow[] = [
                 'date' => $ds,
                 'discharges' => $stationDailyByDate[$ds],
-                'rain_mm' => $rainByDate[$ds] ?? 0.0,
+                'rain_mm' => $palohRain,
+                'subah_rain_mm' => $subahRainByDate[$ds] ?? $palohRain,
+                'sajingan_rain_mm' => $sajinganRainByDate[$ds] ?? $palohRain,
                 'tide_max_m' => $this->dailyMaxTideMeters($ds, $harmonicData),
             ];
         }
@@ -529,6 +585,9 @@ class LstmFloodForecastService
         $computed = $this->predictFromDailyWindow($archiveWindow, $futureTides, $model, [
             'seed_api_085' => $archiveSnap['seed_api_085'] ?? 0.0,
             'seed_prior_rain_mm' => $archiveSnap['seed_prior_rain_mm'] ?? [],
+            'seed_subah_api_085' => $archiveSnap['seed_subah_api_085'] ?? 0.0,
+            'seed_sajingan_api_085' => $archiveSnap['seed_sajingan_api_085'] ?? 0.0,
+            'seed_prev_discharges' => $archiveSnap['seed_prev_discharges'] ?? null,
         ]);
 
         $stationsCurrent = [];
@@ -758,5 +817,101 @@ class LstmFloodForecastService
         }
 
         return 1.0 / (1.0 + exp(-$x));
+    }
+
+    /**
+     * Kirim notifikasi otomatis (In-App + Email Petugas + Web Push PWA) bila LSTM mendeteksi SIAGA atau AWAS.
+     * Menggunakan cooldown cache 12 jam per (status, origin_date) agar tidak spam.
+     *
+     * @param array<string, mixed> $bundle
+     */
+    public function dispatchEscalationAlerts(array $bundle, ?WebPushService $webPush = null): int
+    {
+        $statusCode = strtolower((string) ($bundle['overall_status_code'] ?? 'normal'));
+        if (! in_array($statusCode, ['siaga', 'awas'], true)) {
+            return 0;
+        }
+
+        $originDate = (string) ($bundle['origin_date'] ?? now('Asia/Jakarta')->toDateString());
+        $cooldownKey = "lstm_alert_dispatched:{$statusCode}:{$originDate}";
+        if (! Cache::add($cooldownKey, 1, now()->addHours(12))) {
+            return 0;
+        }
+
+        $dominantStation = (string) ($bundle['horizons'][0]['dominant_station'] ?? 'hilir_sambas_besar');
+        $corridorDistricts = match ($dominantStation) {
+            'das_selakau' => ['selakau', 'selakau timur'],
+            'tengah_sambas' => ['sejangkung', 'sambas', 'sajad', 'sebawi'],
+            default => ['tebas', 'pemangkat', 'teluk keramat', 'sambas', 'sejangkung'],
+        };
+
+        $officers = User::where('is_active', true)
+            ->where(function ($q) use ($statusCode, $corridorDistricts): void {
+                $q->where('role', User::ROLE_ADMIN_BPBD);
+                if ($statusCode === 'awas') {
+                    $q->orWhere('role', User::ROLE_OPERATOR_DESA);
+                } else {
+                    $q->orWhere(function ($oq) use ($corridorDistricts): void {
+                        $oq->where('role', User::ROLE_OPERATOR_DESA)
+                            ->whereHas('village.district', function ($dq) use ($corridorDistricts): void {
+                                $dq->whereIn(\Illuminate\Support\Facades\DB::raw('LOWER(name)'), $corridorDistricts);
+                            });
+                    });
+                }
+            })
+            ->get();
+
+        $summaryPayload = [
+            'overall_status_code' => $statusCode,
+            'overall_risk_pct' => (float) ($bundle['overall_risk_pct'] ?? 0.0),
+            'origin_date' => $originDate,
+            'headline_advisory' => (string) ($bundle['headline_advisory'] ?? ''),
+            'horizons' => (array) ($bundle['horizons'] ?? []),
+        ];
+
+        if ($officers->isNotEmpty()) {
+            Notification::send($officers, new LstmFloodWarningNotification($summaryPayload));
+        }
+
+        try {
+            $pushSvc = $webPush ?? app(WebPushService::class);
+            if ($pushSvc->isConfigured()) {
+                $pushTargets = User::where('is_active', true)->whereHas('pushSubscriptions')->get(['id']);
+                if ($pushTargets->isNotEmpty()) {
+                    $riskTxt = number_format($summaryPayload['overall_risk_pct'], 1, ',', '.');
+                    $pushSvc->sendToUsers($pushTargets, [
+                        'title' => 'Peringatan Dini LSTM ' . strtoupper($statusCode) . " ({$riskTxt}%)",
+                        'body' => mb_substr($summaryPayload['headline_advisory'], 0, 180),
+                        'url' => '/notifikasi?filter=early_warning',
+                        'tag' => "lstm-{$statusCode}-{$originDate}",
+                        'severity' => $statusCode,
+                    ]);
+                }
+            }
+        } catch (\Throwable) {
+            // Kegagalan push eksternal tidak boleh memutus sinkronisasi utama
+        }
+
+        return $officers->count();
+    }
+
+    /**
+     * @return array<string, float>
+     */
+    private function loadUpstreamMonthlyBiasFactors(): array
+    {
+        $path = public_path('data/upstream_rain_era5_staklim_2016_2025.json');
+        if (! is_file($path)) {
+            return [];
+        }
+
+        $mtime = (int) (@filemtime($path) ?: 0);
+
+        return Cache::remember("lstm_upstream_bias:{$mtime}", 900, static function () use ($path): array {
+            $decoded = json_decode((string) file_get_contents($path), true);
+            $factors = $decoded['metadata']['monthly_bias_factors'] ?? [];
+
+            return is_array($factors) ? array_map('floatval', $factors) : [];
+        });
     }
 }

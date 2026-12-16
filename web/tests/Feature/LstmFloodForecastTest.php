@@ -63,6 +63,8 @@ class LstmFloodForecastTest extends TestCase
                 [
                     'seed_api_085' => $pv['seed_api_085'] ?? 0.0,
                     'seed_prior_rain_mm' => $pv['seed_prior_rain_mm'] ?? [],
+                    'seed_subah_api_085' => $pv['seed_subah_api_085'] ?? 0.0,
+                    'seed_sajingan_api_085' => $pv['seed_sajingan_api_085'] ?? 0.0,
                     'seed_prev_discharges' => $pv['seed_prev_discharges'] ?? null,
                 ]
             );
@@ -166,7 +168,7 @@ class LstmFloodForecastTest extends TestCase
         $this->actingAs($admin)
             ->get(route('bpbd.model-ai'))
             ->assertOk()
-            ->assertSee('LSTM-v1.0-GloFAS-BMKG', false)
+            ->assertSee('LSTM-v1.1-GloFAS-BMKG-ERA5', false)
             ->assertSee('Uji Hindcast Gelombang Banjir BPBD 2024–2025', false);
 
         $this->fakeOpenMeteoEndpoints();

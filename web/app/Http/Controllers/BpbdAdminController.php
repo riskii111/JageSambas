@@ -22,6 +22,7 @@ use App\Services\ClimatologyDataService;
 use App\Services\LstmFloodForecastService;
 use App\Services\MapCacheService;
 use App\Services\SpatialVillageService;
+use App\Services\WebPushService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -172,6 +173,7 @@ class BpbdAdminController extends Controller
     {
         try {
             $bundle = $lstm->refreshLiveForecast();
+            $notifiedCount = $lstm->dispatchEscalationAlerts($bundle);
             AuditLog::record(
                 $request->user()->id,
                 'bpbd_sync_lstm_forecast',
@@ -181,6 +183,7 @@ class BpbdAdminController extends Controller
                     'origin_date' => $bundle['origin_date'],
                     'overall_status_code' => $bundle['overall_status_code'],
                     'overall_risk_pct' => $bundle['overall_risk_pct'],
+                    'officers_notified' => $notifiedCount,
                 ]
             );
             $this->mapCache->flushPublicMapCache();
@@ -252,7 +255,7 @@ class BpbdAdminController extends Controller
         return back()->with('success', "Status laporan {$floodReport->report_code} berhasil diperbarui oleh Admin BPBD.");
     }
 
-    public function updateAlertStatus(Request $request, Village $village): RedirectResponse
+    public function updateAlertStatus(Request $request, Village $village, WebPushService $webPush): RedirectResponse
     {
         $data = $request->validate([
             'official_alert_status' => ['required', 'in:' . implode(',', array_keys(Village::alertStatuses()))],
@@ -281,6 +284,13 @@ class BpbdAdminController extends Controller
 
             if ($recipients->isNotEmpty()) {
                 Notification::send($recipients, new VillageAlertEscalatedNotification($village->fresh('district'), $previousStatus, $newStatus));
+                $webPush->sendToUsers($recipients, [
+                    'title' => 'Status Siaga ' . strtoupper($newStatus) . " · Desa {$village->name}",
+                    'body' => "BPBD menetapkan status siaga resmi Desa {$village->name} menjadi " . strtoupper($newStatus) . '.',
+                    'url' => route('public.map', ['village_id' => $village->id], false),
+                    'tag' => "village-alert-{$village->id}",
+                    'severity' => $newStatus,
+                ]);
             }
         }
 
@@ -913,7 +923,7 @@ class BpbdAdminController extends Controller
     /**
      * Kirim notifikasi / peringatan dini manual oleh Admin BPBD.
      */
-    public function broadcastNotification(Request $request): RedirectResponse
+    public function broadcastNotification(Request $request, WebPushService $webPush): RedirectResponse
     {
         $validated = $request->validate([
             'severity' => ['required', Rule::in(['info', 'waspada', 'siaga', 'awas'])],
@@ -963,6 +973,15 @@ class BpbdAdminController extends Controller
                 targetLabel: $targetLabel,
                 actionUrl: $actionUrl,
             ));
+            if (in_array($validated['severity'], ['waspada', 'siaga', 'awas'], true)) {
+                $webPush->sendToUsers($recipients, [
+                    'title' => '[' . strtoupper($validated['severity']) . '] ' . trim($validated['title']),
+                    'body' => mb_substr(trim($validated['message']), 0, 180),
+                    'url' => $actionUrl ?: '/notifikasi',
+                    'tag' => 'bpbd-broadcast',
+                    'severity' => $validated['severity'],
+                ]);
+            }
         }
 
         AuditLog::record(

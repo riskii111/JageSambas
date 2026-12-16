@@ -15,6 +15,7 @@ class FetchLstmForecastCommand extends Command
     {
         try {
             $bundle = $lstm->refreshLiveForecast();
+            $notifiedOfficers = $lstm->dispatchEscalationAlerts($bundle);
             $h1 = $bundle['horizons'][0] ?? null;
             $h1Hilir = $h1['stations']['hilir_sambas_besar']['predicted_m3s'] ?? '-';
             $h1Selakau = $h1['stations']['das_selakau']['predicted_m3s'] ?? '-';
@@ -22,7 +23,7 @@ class FetchLstmForecastCommand extends Command
             $this->info(
                 "Prakiraan LSTM t+1..t+3 berhasil disinkronkan: origin={$bundle['origin_date']} | "
                 . "Status={$bundle['overall_status_code']} ({$bundle['overall_risk_pct']}%) | "
-                . "t+1 Hilir={$h1Hilir} m3/s, Selakau={$h1Selakau} m3/s."
+                . "t+1 Hilir={$h1Hilir} m3/s, Selakau={$h1Selakau} m3/s | Alert terkirim={$notifiedOfficers}."
             );
 
             return self::SUCCESS;

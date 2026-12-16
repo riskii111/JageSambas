@@ -62,4 +62,10 @@ return [
         'open_meteo_weather_url' => env('OPEN_METEO_WEATHER_URL', 'https://api.open-meteo.com/v1/forecast'),
     ],
 
+    'webpush' => [
+        'vapid_public_key' => env('VAPID_PUBLIC_KEY', ''),
+        'vapid_private_key' => env('VAPID_PRIVATE_KEY', ''),
+        'vapid_subject' => env('VAPID_SUBJECT', 'mailto:pusdalops@jagesambas.go.id'),
+    ],
+
 ];

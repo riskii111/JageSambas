@@ -19,7 +19,10 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $dataDir = public_path('data');
-        $villagesSeed = json_decode((string) file_get_contents($dataDir . '/villages_seed.json'), true) ?: [];
+        $villagesSeedPath = is_file(database_path('seeders/data/villages_seed.json'))
+            ? database_path('seeders/data/villages_seed.json')
+            : $dataDir . '/villages_seed.json';
+        $villagesSeed = json_decode((string) file_get_contents($villagesSeedPath), true) ?: [];
         $districtsSeedPath = $dataDir . '/districts_seed.json';
         $districtsSeedList = is_file($districtsSeedPath)
             ? (json_decode((string) file_get_contents($districtsSeedPath), true) ?: [])

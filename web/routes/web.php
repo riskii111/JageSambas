@@ -80,6 +80,8 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::patch('/notifikasi/{id}/baca', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
     Route::get('/api/notifikasi/ringkasan', [NotificationController::class, 'summary'])->name('notifications.summary');
+    Route::post('/api/push/subscribe', [NotificationController::class, 'subscribePush'])->name('notifications.push.subscribe');
+    Route::delete('/api/push/unsubscribe', [NotificationController::class, 'unsubscribePush'])->name('notifications.push.unsubscribe');
 });
 
 // 2. Role Warga Pelapor
