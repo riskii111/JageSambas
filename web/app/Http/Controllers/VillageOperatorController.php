@@ -306,8 +306,6 @@ class VillageOperatorController extends Controller
             }
         }
 
-        FloodReport::flushPublicCaches($village->id);
-
         return redirect()
             ->route('desa.verifikasi')
             ->with('success', "Status laporan {$floodReport->report_code} berhasil diperbarui.");
@@ -433,7 +431,6 @@ class VillageOperatorController extends Controller
         );
 
         $this->mapCache->flushPublicMapCache();
-        FloodReport::flushPublicCaches($village->id);
 
         return redirect()->route('desa.posko')->with('success', "Posko {$evacuationPost->name} berhasil diperbarui.");
     }
