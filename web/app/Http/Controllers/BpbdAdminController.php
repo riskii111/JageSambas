@@ -12,6 +12,7 @@ use App\Models\SusceptibilityModel;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\Village;
+use App\Notifications\BpbdBroadcastNotification;
 use App\Notifications\FloodReportStatusChangedNotification;
 use App\Notifications\VillageAlertEscalatedNotification;
 use App\Services\BigTideService;
@@ -616,7 +617,7 @@ class BpbdAdminController extends Controller
 
     public function exportCsv(Request $request): StreamedResponse
     {
-        $query = FloodReport::with(['village.district', 'verifier'])
+        $query = FloodReport::with(['village.district', 'reporter', 'verifier'])
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
             ->when($request->filled('district_id'), function ($q) use ($request) {
                 $q->whereHas('village', fn ($vq) => $vq->where('district_id', $request->integer('district_id')));
@@ -628,33 +629,47 @@ class BpbdAdminController extends Controller
 
         return response()->streamDownload(function () use ($query): void {
             $handle = fopen('php://output', 'w');
+            // Instruksi pemisah kolom untuk Microsoft Excel (kompatibel regional Indonesia & Inggris)
+            fwrite($handle, "sep=;\r\n");
+
             fputcsv($handle, [
                 'Kode Laporan',
                 'Kecamatan',
                 'Desa',
+                'Pelapor',
                 'Status',
                 'Tinggi Air',
                 'Latitude',
                 'Longitude',
                 'Deskripsi',
-                'Waktu Lapor',
-                'Waktu Verifikasi',
-            ]);
+                'Catatan Verifikasi',
+                'Waktu Lapor (WIB)',
+                'Waktu Verifikasi (WIB)',
+            ], ';', '"', '\\', "\r\n");
 
             $query->chunk(200, function ($reports) use ($handle): void {
                 foreach ($reports as $r) {
+                    $reportedWib = $r->created_at
+                        ? $r->created_at->copy()->timezone('Asia/Jakarta')->format('Y-m-d H:i:s') . ' WIB'
+                        : '';
+                    $verifiedWib = $r->verified_at
+                        ? $r->verified_at->copy()->timezone('Asia/Jakarta')->format('Y-m-d H:i:s') . ' WIB'
+                        : 'Belum Diverifikasi';
+
                     fputcsv($handle, [
                         $this->sanitizeCsvCell($r->report_code),
                         $this->sanitizeCsvCell($r->village?->district?->name),
                         $this->sanitizeCsvCell($r->village?->name),
+                        $this->sanitizeCsvCell($r->reporter?->name ?? 'Warga Sambas'),
                         $this->sanitizeCsvCell($r->statusLabel()),
                         $this->sanitizeCsvCell($r->waterLevelLabel()),
-                        $this->sanitizeCsvCell((string) $r->latitude),
-                        $this->sanitizeCsvCell((string) $r->longitude),
+                        $this->sanitizeCsvCell(number_format((float) $r->latitude, 6, '.', '')),
+                        $this->sanitizeCsvCell(number_format((float) $r->longitude, 6, '.', '')),
                         $this->sanitizeCsvCell($r->description),
-                        $this->sanitizeCsvCell($r->created_at?->toDateTimeString()),
-                        $this->sanitizeCsvCell($r->verified_at?->toDateTimeString()),
-                    ]);
+                        $this->sanitizeCsvCell($r->verifier_note ?: 'Tidak ada'),
+                        $this->sanitizeCsvCell($reportedWib),
+                        $this->sanitizeCsvCell($verifiedWib),
+                    ], ';', '"', '\\', "\r\n");
                 }
             });
 
@@ -810,5 +825,79 @@ class BpbdAdminController extends Controller
         if (! in_array($user->role, [User::ROLE_OPERATOR_DESA, User::ROLE_ADMIN_BPBD], true)) {
             abort(404);
         }
+    }
+
+    /**
+     * Kirim notifikasi / peringatan dini manual oleh Admin BPBD.
+     */
+    public function broadcastNotification(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'severity' => ['required', Rule::in(['info', 'waspada', 'siaga', 'awas'])],
+            'target_scope' => ['required', Rule::in(['all', 'operators', 'district', 'village'])],
+            'district_id' => ['nullable', 'integer', 'exists:districts,id', 'required_if:target_scope,district'],
+            'village_id' => ['nullable', 'integer', 'exists:villages,id', 'required_if:target_scope,village'],
+            'title' => ['required', 'string', 'min:4', 'max:140'],
+            'message' => ['required', 'string', 'min:8', 'max:1000'],
+            'action_url' => ['nullable', 'string', Rule::in(['', '/', '/posko-evakuasi', '/panduan-siaga'])],
+        ]);
+
+        $scope = $validated['target_scope'];
+        $targetLabel = 'Seluruh Pengguna Aktif';
+        $actionUrl = ! empty($validated['action_url']) ? $validated['action_url'] : null;
+
+        $recipientQuery = User::where('is_active', true);
+
+        if ($scope === 'operators') {
+            $recipientQuery->where('role', User::ROLE_OPERATOR_DESA);
+            $targetLabel = 'Seluruh Operator Desa';
+        } elseif ($scope === 'district') {
+            $district = District::findOrFail((int) $validated['district_id']);
+            $villageIds = Village::where('district_id', $district->id)->pluck('id');
+            $recipientQuery->where(function ($q) use ($villageIds) {
+                $q->whereIn('village_id', $villageIds)
+                    ->orWhere('role', User::ROLE_ADMIN_BPBD);
+            });
+            $targetLabel = 'Kec. ' . $district->name;
+        } elseif ($scope === 'village') {
+            $village = Village::with('district')->findOrFail((int) $validated['village_id']);
+            $recipientQuery->where(function ($q) use ($village) {
+                $q->where('village_id', $village->id)
+                    ->orWhere('role', User::ROLE_ADMIN_BPBD);
+            });
+            $targetLabel = 'Desa ' . $village->name . ($village->district ? ' (Kec. ' . $village->district->name . ')' : '');
+            $actionUrl = $actionUrl ?: route('public.map', ['village_id' => $village->id], false);
+        }
+
+        $recipients = $recipientQuery->get();
+
+        if ($recipients->isNotEmpty()) {
+            Notification::send($recipients, new BpbdBroadcastNotification(
+                severity: $validated['severity'],
+                title: trim($validated['title']),
+                message: trim($validated['message']),
+                senderName: $request->user()->name,
+                targetLabel: $targetLabel,
+                actionUrl: $actionUrl,
+            ));
+        }
+
+        AuditLog::record(
+            $request->user()->id,
+            'bpbd_broadcast_notification',
+            "Kirim notifikasi BPBD [{$validated['severity']}] ke {$targetLabel} ({$recipients->count()} penerima): {$validated['title']}",
+            null,
+            [
+                'severity' => $validated['severity'],
+                'target_scope' => $scope,
+                'target_label' => $targetLabel,
+                'recipients_count' => $recipients->count(),
+                'title' => trim($validated['title']),
+            ]
+        );
+
+        return redirect()
+            ->route('notifications.index')
+            ->with('success', "Notifikasi \"{$validated['title']}\" berhasil dikirim ke {$recipients->count()} akun ({$targetLabel}).");
     }
 }

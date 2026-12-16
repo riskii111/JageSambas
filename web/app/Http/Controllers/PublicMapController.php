@@ -127,11 +127,35 @@ class PublicMapController extends Controller
             ? $selectedVillage->evacuationGuidance($systemAlert['ampd_level'] ?? 'normal')
             : null;
 
+        $allActivePosts = EvacuationPost::with(['village' => fn ($q) => $q->select(Village::LIST_COLUMNS)->with('district')])
+            ->where('status', '!=', 'nonaktif')
+            ->get();
+
         $activePosts = $selectedVillage
-            ? EvacuationPost::where('village_id', $selectedVillage->id)
-                ->where('status', '!=', 'nonaktif')
-                ->get()
+            ? $allActivePosts->where('village_id', $selectedVillage->id)->values()
             : collect();
+
+        $nearestPosts = collect();
+        if ($selectedVillage && $activePosts->isEmpty() && $allActivePosts->isNotEmpty()) {
+            $refLat = ($isFromGps && $gpsLat !== null && $gpsLng !== null)
+                ? $gpsLat
+                : ($selectedVillage->latitude !== null ? (float) $selectedVillage->latitude : null);
+            $refLng = ($isFromGps && $gpsLat !== null && $gpsLng !== null)
+                ? $gpsLng
+                : ($selectedVillage->longitude !== null ? (float) $selectedVillage->longitude : null);
+
+            if ($refLat !== null && $refLng !== null) {
+                $nearestPosts = $allActivePosts
+                    ->filter(fn (EvacuationPost $p) => $p->latitude !== null && $p->longitude !== null)
+                    ->map(fn (EvacuationPost $p) => [
+                        'post' => $p,
+                        'distance_km' => $this->haversineKm($refLat, $refLng, (float) $p->latitude, (float) $p->longitude),
+                    ])
+                    ->sortBy('distance_km')
+                    ->take(1)
+                    ->values();
+            }
+        }
 
         $liveYearsByVillage = $this->mapCache->getVerifiedFloodYearsByVillage();
         $selectedFloodHistory = $selectedVillage
@@ -157,7 +181,7 @@ class PublicMapController extends Controller
             'flooded_villages_count' => $floodedVillagesCount,
             'high_risk_villages_count' => $highRiskVillagesCount,
             'active_reports_count' => FloodReport::activeOnMap()->count(),
-            'active_posts_count' => EvacuationPost::where('status', '!=', 'nonaktif')->count(),
+            'active_posts_count' => $allActivePosts->count(),
             'latest_weather' => (! empty($realtimeForecast['is_live']) ? $weatherMeta : null)
                 ?? ($weatherMeta ?? (collect($districtWeatherMap)->first(fn ($w) => ! empty($w)) ?: null)),
         ];
@@ -193,6 +217,7 @@ class PublicMapController extends Controller
             'coastalTide' => $coastalTide,
             'bwskHydrology' => $bwskHydrology,
             'activePosts' => $activePosts,
+            'nearestPosts' => $nearestPosts,
             'publishedModel' => $publishedModel,
             'rasterBounds' => $rasterBounds,
         ]);
@@ -523,5 +548,16 @@ class PublicMapController extends Controller
         );
 
         return response()->json($result);
+    }
+
+    private function haversineKm(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $earthRadiusKm = 6371.0;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+        $a = sin($dLat / 2) ** 2
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+
+        return 2 * $earthRadiusKm * asin(min(1.0, sqrt($a)));
     }
 }

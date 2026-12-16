@@ -25,6 +25,8 @@ class SyncBmkgWeatherJob implements ShouldQueue
     {
         try {
             $res = $bmkg->syncDistrictForecasts(19);
+            $earlyWarningsSent = $bmkg->dispatchEarlyWarningNotifications();
+            $res['early_warnings_sent'] = $earlyWarningsSent;
             BmkgWeatherService::flushWeatherCaches();
             $mapCache->flushPublicMapCache();
 

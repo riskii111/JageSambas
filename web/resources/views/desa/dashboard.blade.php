@@ -21,18 +21,18 @@
 @endpush
 
 @section('content')
-<div class="flex flex-col gap-4 w-full min-w-0 max-w-full pb-20 md:pb-6">
+<div class="flex flex-col gap-4 w-full min-w-0 max-w-full">
 
     <!-- 1. TOP HEADER BAR OPERATOR DESA -->
     <header class="bg-white border border-slate-200/90 rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-[#1A1D2E] text-[#7DE2DF] flex items-center justify-center shrink-0 shadow-xs">
+            <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shrink-0 shadow-xs">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                 </svg>
             </div>
             <div class="min-w-0">
-                <h1 class="text-sm md:text-base font-extrabold text-[#1A1D2E] tracking-tight leading-tight truncate">
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight truncate">
                     Dashboard Pantauan · Desa {{ $village->name }}
                 </h1>
                 <p class="text-[11px] text-slate-500 font-medium leading-snug mt-0.5 truncate">
@@ -46,8 +46,8 @@
                     id="btn-operator-alert-toggle"
                     onclick="toggleOperatorAlertPreference()"
                     title="Aktifkan/matikan notifikasi pop-up & suara saat laporan baru masuk"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-[#35ACBE]/10 text-[#1A1D2E] text-[11px] font-bold transition-colors cursor-pointer">
-                <svg class="w-3.5 h-3.5 text-[#35ACBE]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    class="h-10 inline-flex items-center gap-1.5 px-3 rounded-xl border border-[#E5E9F0] bg-[#F8F9FB] hover:bg-[#FFF3E8] hover:border-[#FDBA74]/80 text-[#162A45] text-[11px] font-bold transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-[#F26513]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                 </svg>
                 <span id="operator-alert-toggle-label" class="hidden sm:inline">Notifikasi Masuk: Aktif</span>
@@ -57,15 +57,15 @@
     </header>
 
     <!-- 2. 4 KARTU KPI RINGKAS SEJAJAR (KLIKABLE LANGSUNG KE ANTREAN / POSKO) -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 w-full items-stretch">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 w-full items-stretch">
         <a href="{{ route('desa.verifikasi', ['status' => 'menunggu_verifikasi']) }}"
-           class="h-full bg-white border border-amber-200/80 hover:border-amber-400 rounded-2xl p-4 shadow-2xs hover:shadow-sm transition-all flex items-center justify-between gap-2 group">
+           class="h-full bg-white border border-[#E5E9F0] hover:border-amber-400 rounded-2xl px-4 py-3.5 shadow-2xs transition-all flex items-center justify-between gap-2 group">
             <div class="min-w-0">
-                <span class="text-[10px] uppercase font-bold text-amber-700 tracking-wider block">Menunggu Verifikasi</span>
-                <span class="text-2xl font-black text-amber-600 mt-0.5 block">{{ $counts['menunggu'] }}</span>
-                <span class="text-[11px] text-slate-500 font-medium block truncate">Perlu ditinjau segera</span>
+                <span class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider block">Menunggu Verifikasi</span>
+                <span class="text-2xl font-black text-amber-600 font-mono-num mt-0.5 block">{{ $counts['menunggu'] }}</span>
+                <span class="text-[10.5px] text-[#5A6B82] font-medium block truncate">Perlu ditinjau segera</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-700 flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -73,27 +73,27 @@
         </a>
 
         <a href="{{ route('desa.verifikasi', ['status' => 'sedang_ditinjau']) }}"
-           class="h-full bg-white border border-sky-200/80 hover:border-sky-400 rounded-2xl p-4 shadow-2xs hover:shadow-sm transition-all flex items-center justify-between gap-2 group">
+           class="h-full bg-white border border-[#E5E9F0] hover:border-[#F26513] rounded-2xl px-4 py-3.5 shadow-2xs transition-all flex items-center justify-between gap-2 group">
             <div class="min-w-0">
-                <span class="text-[10px] uppercase font-bold text-sky-700 tracking-wider block">Sedang Ditinjau</span>
-                <span class="text-2xl font-black text-sky-700 mt-0.5 block">{{ $counts['ditinjau'] }}</span>
-                <span class="text-[11px] text-slate-500 font-medium block truncate">Dalam cek lapangan</span>
+                <span class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider block">Sedang Ditinjau</span>
+                <span class="text-2xl font-black text-[#162A45] font-mono-num mt-0.5 block">{{ $counts['ditinjau'] }}</span>
+                <span class="text-[10.5px] text-[#5A6B82] font-medium block truncate">Dalam cek lapangan</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/60 text-[#EA580C] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
                 </svg>
             </div>
         </a>
 
         <a href="{{ route('desa.verifikasi', ['status' => 'terverifikasi']) }}"
-           class="h-full bg-white border border-emerald-200/80 hover:border-emerald-400 rounded-2xl p-4 shadow-2xs hover:shadow-sm transition-all flex items-center justify-between gap-2 group">
+           class="h-full bg-white border border-[#E5E9F0] hover:border-emerald-400 rounded-2xl px-4 py-3.5 shadow-2xs transition-all flex items-center justify-between gap-2 group">
             <div class="min-w-0">
-                <span class="text-[10px] uppercase font-bold text-emerald-700 tracking-wider block">Terverifikasi Publik</span>
-                <span class="text-2xl font-black text-emerald-700 mt-0.5 block">{{ $counts['terverifikasi'] }}</span>
-                <span class="text-[11px] text-slate-500 font-medium block truncate">Tayang di peta publik</span>
+                <span class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider block">Terverifikasi Publik</span>
+                <span class="text-2xl font-black text-emerald-700 font-mono-num mt-0.5 block">{{ $counts['terverifikasi'] }}</span>
+                <span class="text-[10.5px] text-[#5A6B82] font-medium block truncate">Tayang di peta publik</span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -101,15 +101,15 @@
         </a>
 
         <a href="{{ route('desa.posko') }}"
-           class="h-full bg-white border border-slate-200/90 hover:border-[#35ACBE] rounded-2xl p-4 shadow-2xs hover:shadow-sm transition-all flex items-center justify-between gap-2 group">
+           class="h-full bg-white border border-[#E5E9F0] hover:border-[#162A45]/40 rounded-2xl px-4 py-3.5 shadow-2xs transition-all flex items-center justify-between gap-2 group">
             <div class="min-w-0">
-                <span class="text-[10px] uppercase font-bold text-slate-600 tracking-wider block">Posko Evakuasi Aktif</span>
-                <span class="text-2xl font-black text-[#1A1D2E] mt-0.5 block">{{ $counts['posko_aktif'] }}</span>
-                <span class="text-[11px] text-slate-500 font-medium block truncate">
+                <span class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider block">Posko Evakuasi Aktif</span>
+                <span class="text-2xl font-black text-[#162A45] font-mono-num mt-0.5 block">{{ $counts['posko_aktif'] }}</span>
+                <span class="text-[10.5px] text-[#5A6B82] font-medium block truncate">
                     {{ $counts['posko_aktif'] > 0 ? 'Titik aman di desa ini' : (($counts['posko_kecamatan'] ?? 0) . ' posko aktif di Kec. ' . ($village->district?->name ?? 'sekitar')) }}
                 </span>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-slate-100 border border-slate-200 text-[#1A1D2E] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <div class="w-9 h-9 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] text-[#162A45] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
@@ -125,11 +125,11 @@
         <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
             <div class="flex items-center gap-2.5 min-w-0">
                 <span class="relative flex h-2.5 w-2.5 shrink-0">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#35ACBE] opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#35ACBE]"></span>
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F26513] opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#F26513]"></span>
                 </span>
                 <div class="min-w-0">
-                    <h2 class="text-sm font-extrabold text-[#1A1D2E] tracking-tight truncate">Peta Spasial Pantauan Desa {{ $village->name }}</h2>
+                    <h2 class="text-sm font-extrabold text-[#162A45] tracking-tight truncate">Peta Spasial Pantauan Desa {{ $village->name }}</h2>
                     <p class="text-[11px] text-slate-500 truncate">Kerawanan banjir, titik desa, laporan terverifikasi, posko evakuasi &amp; antrean desa</p>
                 </div>
             </div>
@@ -138,7 +138,7 @@
                     {{ number_format((float)$village->latitude, 4) }}, {{ number_format((float)$village->longitude, 4) }}
                 </span>
                 <a href="{{ route('public.map', ['village_id' => $village->id]) }}" target="_blank"
-                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#35ACBE]/10 hover:bg-[#35ACBE] text-[#0F766E] hover:text-white font-bold transition-colors border border-[#35ACBE]/30">
+                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F26513]/10 hover:bg-[#F26513] text-[#1D3557] hover:text-white font-bold transition-colors border border-[#F26513]/30">
                     <span>Peta Publik</span>
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
@@ -151,11 +151,11 @@
         <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
             <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 font-bold">
                 <button type="button" data-desa-basemap="osm" onclick="setDesaBasemap('osm')"
-                        class="desa-basemap-btn px-2.5 py-1 rounded-lg bg-[#1A1D2E] text-white cursor-pointer transition-colors">
+                        class="desa-basemap-btn px-2.5 py-1 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
                     Default
                 </button>
                 <button type="button" data-desa-basemap="satelit" onclick="setDesaBasemap('satelit')"
-                        class="desa-basemap-btn px-2.5 py-1 rounded-lg text-[#1A1D2E] hover:bg-slate-200/70 cursor-pointer transition-colors">
+                        class="desa-basemap-btn px-2.5 py-1 rounded-lg text-[#162A45] hover:bg-slate-200/70 cursor-pointer transition-colors">
                     Satelit
                 </button>
             </div>
@@ -163,7 +163,7 @@
             <span class="hidden md:inline-block w-px h-5 bg-slate-200 mx-0.5"></span>
 
             <button type="button" id="btn-desa-villages" onclick="toggleDesaVillages()"
-                    class="px-2.5 py-1.5 rounded-xl border border-[#1A1D2E]/30 bg-[#1A1D2E] hover:bg-[#35ACBE] text-white font-bold transition-colors cursor-pointer">
+                    class="px-2.5 py-1.5 rounded-xl border border-[#162A45]/30 bg-[#162A45] hover:bg-[#F26513] text-white font-bold transition-colors cursor-pointer">
                 Desa Banjir
             </button>
             <button type="button" id="btn-desa-floods" onclick="toggleDesaFloods()"
@@ -181,7 +181,7 @@
                         data-jage-dropdown-trigger
                         aria-expanded="false"
                         onclick="jageToggleDropdown('desa-analysis-menu', this)"
-                        class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-200/70 text-[#1A1D2E] font-bold transition-colors cursor-pointer inline-flex items-center gap-1">
+                        class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-200/70 text-[#162A45] font-bold transition-colors cursor-pointer inline-flex items-center gap-1">
                     <span id="desa-analysis-label">Layer Analisis</span>
                     <span>▾</span>
                 </button>
@@ -192,16 +192,16 @@
                         <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Overlay Tematik</p>
                         <div class="grid grid-cols-1 gap-1">
                             <button type="button" data-desa-thematic="raster" onclick="setDesaThematicLayer('raster')"
-                                    class="desa-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#1A1D2E] hover:bg-slate-200/70 cursor-pointer transition-colors">
+                                    class="desa-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#162A45] hover:bg-slate-200/70 cursor-pointer transition-colors">
                                 Raster ML
                             </button>
                             <button type="button" data-desa-thematic="krb" onclick="setDesaThematicLayer('krb')"
-                                    class="desa-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#1A1D2E] hover:bg-slate-200/70 cursor-pointer transition-colors">
+                                    class="desa-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#162A45] hover:bg-slate-200/70 cursor-pointer transition-colors">
                                 KRB BPBD
                             </button>
                             <button type="button" data-desa-thematic="history" onclick="setDesaThematicLayer('history')"
                                     title="Riwayat Banjir 2017–Sekarang (Arsip BPBD 2017–2025 + Kejadian Terverifikasi JageSambas)"
-                                    class="desa-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#1A1D2E] hover:bg-slate-200/70 cursor-pointer transition-colors">
+                                    class="desa-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#162A45] hover:bg-slate-200/70 cursor-pointer transition-colors">
                                 Riwayat Banjir
                             </button>
                         </div>
@@ -210,11 +210,11 @@
                         <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Layer Pendukung</p>
                         <div class="flex flex-wrap gap-1.5 pt-0.5">
                             <button type="button" id="btn-desa-river" onclick="toggleDesaRiver()"
-                                    class="px-2.5 py-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-200/70 text-[#1A1D2E] font-bold transition-colors cursor-pointer">
+                                    class="px-2.5 py-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-200/70 text-[#162A45] font-bold transition-colors cursor-pointer">
                                 Sungai
                             </button>
                             <button type="button" id="btn-desa-das" onclick="toggleDesaDas()"
-                                    class="px-2.5 py-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-200/70 text-[#1A1D2E] font-bold transition-colors cursor-pointer">
+                                    class="px-2.5 py-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-200/70 text-[#162A45] font-bold transition-colors cursor-pointer">
                                 Layer DAS
                             </button>
                         </div>
@@ -231,15 +231,15 @@
                 <button type="button"
                         id="btn-desa-gps-locate"
                         onclick="desaGpsLocate()"
-                        class="w-10 h-10 bg-white hover:bg-[#7DE2DF]/20 text-[#1A1D2E] border border-[#E2E8F0] rounded-xl shadow-md flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer group outline-none"
+                        class="w-10 h-10 bg-white hover:bg-[#FDBA74]/20 text-[#162A45] border border-[#E2E8F0] rounded-xl shadow-md flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer group outline-none"
                         title="Deteksi Lokasi Saya (GPS Real-Time)">
-                    <svg class="w-5 h-5 text-[#35ACBE] group-hover:text-[#1A1D2E] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 text-[#F26513] group-hover:text-[#162A45] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>
                     </svg>
                 </button>
             </div>
             <!-- Banner Status GPS Real-Time Operator -->
-            <div id="desa-gps-banner" class="hidden absolute top-3 left-3 max-w-sm bg-white/95 backdrop-blur-md border border-[#35ACBE]/50 rounded-2xl px-3 py-2 shadow-md z-10 text-[11px] text-[#1A1D2E] flex items-center gap-2">
+            <div id="desa-gps-banner" class="hidden absolute top-3 left-3 max-w-sm bg-white/95 backdrop-blur-md border border-[#F26513]/50 rounded-2xl px-3 py-2 shadow-md z-10 text-[11px] text-[#162A45] flex items-center gap-2">
                 <span id="desa-gps-banner-text" class="flex-1 leading-snug font-semibold"></span>
                 <button type="button" id="btn-desa-gps-watch" onclick="desaGpsToggleWatch()"
                         class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800 text-[10px] font-bold shrink-0 cursor-pointer transition-colors">
@@ -250,10 +250,10 @@
         </div>
 
         <!-- Legenda Multi-Layer -->
-        <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3.5 py-2.5 space-y-2 text-[11px] font-semibold text-[#1A1D2E]">
+        <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3.5 py-2.5 space-y-2 text-[11px] font-semibold text-[#162A45]">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-200/70">
-                <span class="inline-flex items-center gap-2 text-xs font-bold text-[#1A1D2E]">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#35ACBE] shrink-0"></span>
+                <span class="inline-flex items-center gap-2 text-xs font-bold text-[#162A45]">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#F26513] shrink-0"></span>
                     <span>Fokus Wilayah: Desa {{ $village->name }} (Kec. {{ $village->district?->name ?? 'Sambas' }})</span>
                 </span>
                 <span id="desa-legend-note" class="text-[10px] font-normal text-slate-500">
@@ -332,8 +332,8 @@
                 <div class="space-y-2.5">
                     <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
                         <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="w-2 h-2 rounded-full bg-[#35ACBE] shrink-0"></span>
-                            <h2 class="text-xs font-extrabold text-[#1A1D2E] truncate">Ramalan Cuaca Real-Time</h2>
+                            <span class="w-2 h-2 rounded-full bg-[#F26513] shrink-0"></span>
+                            <h2 class="text-xs font-extrabold text-[#162A45] truncate">Ramalan Cuaca Real-Time</h2>
                         </div>
                         @if($isLiveWeather)
                             <span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">
@@ -351,7 +351,7 @@
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <span class="text-[10px] font-semibold text-slate-500 block truncate">Desa {{ $village->name }}</span>
-                                <p class="text-sm font-extrabold text-[#1A1D2E] mt-0.5 leading-snug">
+                                <p class="text-sm font-extrabold text-[#162A45] mt-0.5 leading-snug">
                                     @if($lw)
                                         {{ $displayWeatherText }}
                                     @else
@@ -360,14 +360,14 @@
                                 </p>
                             </div>
                             @if($tempC !== null)
-                                <span class="text-xl font-black text-[#1A1D2E] leading-none shrink-0">{{ $tempC }}°C</span>
+                                <span class="text-xl font-black text-[#162A45] leading-none shrink-0">{{ $tempC }}°C</span>
                             @endif
                         </div>
                         @if($lw)
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] font-semibold text-slate-600">
-                                <span>Hujan: <strong class="text-[#1A1D2E]">{{ number_format((float) $lw->rainfall_mm, 1) }} mm</strong></span>
+                                <span>Hujan: <strong class="text-[#162A45]">{{ number_format((float) $lw->rainfall_mm, 1) }} mm</strong></span>
                                 @if($humPct !== null)
-                                    <span>Kelembapan: <strong class="text-[#1A1D2E]">{{ $humPct }}%</strong></span>
+                                    <span>Kelembapan: <strong class="text-[#162A45]">{{ $humPct }}%</strong></span>
                                 @endif
                             </div>
                         @endif
@@ -383,8 +383,8 @@
                             <span class="text-[10px] font-bold text-slate-500 block px-0.5">Prakiraan Hari Ini (Per 3 Jam)</span>
                             <div class="grid grid-cols-2 gap-1.5">
                                 @foreach($todaySlots as $slot)
-                                    <div class="rounded-xl px-2 py-1.5 border text-center {{ !empty($slot['is_current']) ? 'bg-[#35ACBE]/10 border-[#35ACBE]/40' : 'bg-slate-50/80 border-slate-200/70' }}">
-                                        <span class="block text-[10.5px] font-extrabold {{ !empty($slot['is_current']) ? 'text-[#0F766E]' : 'text-[#1A1D2E]' }}">
+                                    <div class="rounded-xl px-2 py-1.5 border text-center {{ !empty($slot['is_current']) ? 'bg-[#F26513]/10 border-[#F26513]/40' : 'bg-slate-50/80 border-slate-200/70' }}">
+                                        <span class="block text-[10.5px] font-extrabold {{ !empty($slot['is_current']) ? 'text-[#1D3557]' : 'text-[#162A45]' }}">
                                             {{ $slot['time_wib'] }}
                                         </span>
                                         <span class="block text-[10px] font-semibold text-slate-700 truncate mt-0.5" title="{{ $slot['friendly_condition'] }}">
@@ -409,21 +409,21 @@
                         @endphp
                         <div class="rounded-xl bg-slate-50/90 border border-slate-200/80 p-2.5 space-y-1">
                             <div class="flex items-center justify-between gap-1.5 text-[10px]">
-                                <span class="font-bold text-[#1A1D2E] truncate">Pasang Surut · Ina-Tide BIG ({{ $coastalTide['station_code'] }})</span>
+                                <span class="font-bold text-[#162A45] truncate">Pasang Surut · Ina-Tide BIG ({{ $coastalTide['station_code'] }})</span>
                                 <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold border shrink-0 {{ $tideBadgeCls }}">
                                     {{ $coastalTide['status_label'] }}
                                 </span>
                             </div>
                             <p class="text-[10.5px] text-slate-600">
-                                Air: <strong class="text-[#1A1D2E]">{{ number_format((float) $coastalTide['current_height_m'], 2, ',', '.') }} m</strong>
+                                Air: <strong class="text-[#162A45]">{{ number_format((float) $coastalTide['current_height_m'], 2, ',', '.') }} m</strong>
                                 @if(!empty($coastalTide['peak_high']['time_wib']))
                                     · Puncak {{ $coastalTide['peak_high']['time_wib'] }}
                                 @endif
                             </p>
                         </div>
-                    @else
+                    @elseif($village->is_coastal)
                         <p class="text-[10.5px] text-slate-500 px-0.5 leading-snug">
-                            {{ $village->is_coastal ? 'Wilayah pesisir — pantau pasang surut laut saat hujan lebat.' : 'Wilayah pedalaman — tidak terdampak pasang surut laut langsung.' }}
+                            Wilayah pesisir — pantau pasang surut laut saat hujan lebat.
                         </p>
                     @endif
 
@@ -438,14 +438,14 @@
                         <div class="grid grid-cols-2 gap-1.5 text-[10px]">
                             <div>
                                 <span class="text-slate-400 block">Skor ML · Zona Merah</span>
-                                <span class="font-extrabold text-[#1A1D2E]">
+                                <span class="font-extrabold text-[#162A45]">
                                     {{ $village->susceptibility_score !== null ? number_format((float) $village->susceptibility_score, 3) : '-' }}
                                     ({{ $village->high_risk_area_pct !== null ? number_format((float) $village->high_risk_area_pct, 1) . '%' : '-' }})
                                 </span>
                             </div>
                             <div>
                                 <span class="text-slate-400 block">Elevasi · Sungai</span>
-                                <span class="font-extrabold text-[#1A1D2E]">
+                                <span class="font-extrabold text-[#162A45]">
                                     {{ $village->elevasi_m !== null ? number_format((float) $village->elevasi_m, 1) . ' m' : '-' }}
                                     · {{ $village->jarak_sungai_m !== null ? number_format((float) $village->jarak_sungai_m, 0) . ' m' : '-' }}
                                 </span>
@@ -453,7 +453,7 @@
                         </div>
                         @if($village->krb_bahaya_kelas)
                             <p class="text-[9.5px] text-slate-500 pt-1 border-t border-slate-200/70">
-                                KRB BPBD: <strong class="text-[#1A1D2E] uppercase">Bahaya {{ $village->krb_bahaya_kelas }} · Risiko {{ $village->krb_risiko_kelas ?? '-' }}</strong>
+                                KRB BPBD: <strong class="text-[#162A45] uppercase">Bahaya {{ $village->krb_bahaya_kelas }} · Risiko {{ $village->krb_risiko_kelas ?? '-' }}</strong>
                             </p>
                         @endif
                     </div>
@@ -469,17 +469,15 @@
                         <div class="pt-1 border-t border-slate-200/70 space-y-0.5">
                             <div class="flex items-center justify-between gap-1.5 text-[10px]">
                                 <span class="font-bold text-slate-600">Riwayat Banjir (2017–Kini)</span>
-                                <span class="font-extrabold text-[#1A1D2E]">
+                                <span class="font-extrabold text-[#162A45]">
                                     {{ $desaHistCount > 0 ? $desaHistCount . ' Tahun' : 'Belum tercatat' }}
                                 </span>
                             </div>
-                            <p class="text-[9.5px] text-slate-500 leading-snug">
-                                @if($desaHistCount > 0)
-                                    Tahun terdampak: <strong class="text-[#1A1D2E]">{{ implode(', ', $desaHistYears) }}</strong>
-                                @else
-                                    Belum tercatat pada arsip BPBD 2017–2025 maupun kejadian terverifikasi.
-                                @endif
-                            </p>
+                            @if($desaHistCount > 0)
+                                <p class="text-[9.5px] text-slate-500 leading-snug">
+                                    Tahun terdampak: <strong class="text-[#162A45]">{{ implode(', ', $desaHistYears) }}</strong>
+                                </p>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -504,7 +502,7 @@
                         </a>
                         <button type="button"
                                 onclick="openDesaHimawariModal()"
-                                class="w-full min-h-[40px] px-2.5 py-2 rounded-xl bg-[#1A1D2E] hover:bg-[#35ACBE] text-white font-bold shadow-xs hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 transition-all cursor-pointer inline-flex items-center justify-center gap-1 text-center leading-tight">
+                                class="w-full min-h-[40px] px-2.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white font-bold shadow-xs hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 transition-all cursor-pointer inline-flex items-center justify-center gap-1 text-center leading-tight">
                             <span>Satelit Himawari</span>
                         </button>
                     </div>
@@ -517,11 +515,11 @@
     <section class="bg-white border border-slate-200/90 rounded-2xl shadow-2xs w-full min-w-0 overflow-hidden">
         <div class="px-4 md:px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 class="text-sm md:text-base font-extrabold text-[#1A1D2E]">Laporan Warga Terbaru · Desa {{ $village->name }}</h2>
+                <h2 class="text-sm md:text-base font-extrabold text-[#162A45]">Laporan Warga Terbaru · Desa {{ $village->name }}</h2>
                 <p class="text-[11px] text-slate-500">Laporan terbaru khusus wilayah Desa {{ $village->name }} yang menunggu atau sudah ditangani</p>
             </div>
             <a href="{{ route('desa.verifikasi') }}"
-               class="px-3.5 py-2 rounded-xl bg-[#1A1D2E] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors shadow-2xs inline-flex items-center gap-1.5 shrink-0">
+               class="px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-colors shadow-2xs inline-flex items-center gap-1.5 shrink-0">
                 <span>Buka Antrean Verifikasi</span>
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
@@ -545,16 +543,25 @@
                     @forelse($recentReports as $report)
                         <tr class="hover:bg-slate-50/70 transition-colors">
                             <td class="py-3 pl-4 md:pl-5 pr-3 whitespace-nowrap">
+                                @php
+                                    $dashPhotoItems = $report->photoItems('Foto Laporan ' . $report->report_code);
+                                    $dashPhotoCount = count($dashPhotoItems);
+                                @endphp
                                 <div class="flex items-center gap-2.5">
-                                    @if($report->photo_path)
+                                    @if($dashPhotoCount > 0)
                                         <button type="button"
-                                                onclick="openPhotoLightbox({{ json_encode(route('reports.photo', $report)) }}, {{ json_encode(route('reports.photo', [$report, 'download' => 1])) }}, {{ json_encode('Foto Laporan ' . $report->report_code) }})"
-                                                title="Lihat & Unduh Foto"
-                                                class="w-9 h-9 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0 hover:ring-2 hover:ring-[#35ACBE] transition cursor-pointer">
-                                            <img src="{{ route('reports.photo', $report) }}" alt="Foto {{ $report->report_code }}" class="w-full h-full object-cover">
+                                                onclick="openPhotoLightbox({{ json_encode($dashPhotoItems) }}, 0)"
+                                                title="Lihat & Unduh Foto ({{ $dashPhotoCount }})"
+                                                class="relative w-10 h-10 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0 hover:ring-2 hover:ring-[#F26513] transition cursor-pointer">
+                                            <img src="{{ $dashPhotoItems[0]['url'] }}" alt="Foto {{ $report->report_code }}" class="w-full h-full object-cover">
+                                            @if($dashPhotoCount > 1)
+                                                <span class="absolute bottom-0.5 right-0.5 px-1 py-0.5 rounded bg-[#162A45]/90 text-white text-[8.5px] font-bold leading-none">
+                                                    +{{ $dashPhotoCount - 1 }}
+                                                </span>
+                                            @endif
                                         </button>
                                     @else
-                                        <div class="w-9 h-9 rounded-lg border border-slate-200/80 bg-slate-50 text-slate-300 flex items-center justify-center shrink-0" title="Tanpa foto">
+                                        <div class="w-10 h-10 rounded-lg border border-slate-200/80 bg-slate-50 text-slate-300 flex items-center justify-center shrink-0" title="Tanpa foto">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
                                                 <circle cx="12" cy="13" r="3"/>
@@ -562,16 +569,16 @@
                                         </div>
                                     @endif
                                     <div>
-                                        <span class="font-mono font-extrabold text-[#1A1D2E] block">{{ $report->report_code }}</span>
-                                        @if($report->photo_path)
+                                        <span class="font-mono font-extrabold text-[#162A45] block">{{ $report->report_code }}</span>
+                                        @if($dashPhotoCount > 0)
                                             <div class="flex items-center gap-2 mt-0.5 text-[10px] font-bold">
                                                 <button type="button"
-                                                        onclick="openPhotoLightbox({{ json_encode(route('reports.photo', $report)) }}, {{ json_encode(route('reports.photo', [$report, 'download' => 1])) }}, {{ json_encode('Foto Laporan ' . $report->report_code) }})"
-                                                        class="text-[#0F766E] hover:underline cursor-pointer">
-                                                    Lihat
+                                                        onclick="openPhotoLightbox({{ json_encode($dashPhotoItems) }}, 0)"
+                                                        class="text-[#1D3557] hover:underline cursor-pointer">
+                                                    {{ $dashPhotoCount > 1 ? "Lihat ({$dashPhotoCount})" : 'Lihat' }}
                                                 </button>
                                                 <span class="text-slate-300">·</span>
-                                                <a href="{{ route('reports.photo', [$report, 'download' => 1]) }}" download class="text-slate-600 hover:text-[#1A1D2E] hover:underline">
+                                                <a href="{{ $dashPhotoItems[0]['download_url'] }}" download class="text-slate-600 hover:text-[#162A45] hover:underline">
                                                     Unduh
                                                 </a>
                                             </div>
@@ -580,8 +587,18 @@
                                 </div>
                             </td>
                             <td class="py-3 px-3 whitespace-nowrap">
-                                <p class="font-bold text-slate-800">{{ $report->reporter?->name ?? 'Warga' }}</p>
-                                <p class="text-[11px] text-slate-400">{{ $report->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</p>
+                                <div class="flex items-center gap-2">
+                                    @include('components.user-avatar', [
+                                        'userId' => $report->user_id,
+                                        'name' => $report->reporter?->name ?? 'Warga',
+                                        'sizeClass' => 'w-7 h-7 rounded-lg text-[10px]',
+                                        'bgClass' => 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70',
+                                    ])
+                                    <div>
+                                        <p class="font-bold text-slate-800 leading-tight">{{ $report->reporter?->name ?? 'Warga' }}</p>
+                                        <p class="text-[11px] text-slate-400">{{ $report->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</p>
+                                    </div>
+                                </div>
                             </td>
                             <td class="py-3 px-3 font-semibold text-slate-800 whitespace-nowrap">
                                 {{ $report->waterLevelLabel() }}
@@ -606,7 +623,7 @@
                             </td>
                             <td class="py-3 pl-3 pr-4 md:pr-5 text-right whitespace-nowrap">
                                 <a href="{{ route('desa.verifikasi', ['report_id' => $report->id]) }}"
-                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#1A1D2E] text-white text-[11px] font-bold transition-colors shadow-2xs">
+                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors shadow-2xs">
                                     <span>Proses Verifikasi</span>
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
@@ -632,17 +649,17 @@
         <section class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-4">
             <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-8 h-8 rounded-xl bg-[#35ACBE]/10 text-[#0F766E] flex items-center justify-center shrink-0">
+                    <div class="w-8 h-8 rounded-xl bg-[#F26513]/10 text-[#1D3557] flex items-center justify-center shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
                         </svg>
                     </div>
                     <div class="min-w-0">
-                        <h2 class="text-xs md:text-sm font-extrabold text-[#1A1D2E] truncate">Tren Laporan Warga (7 Hari)</h2>
+                        <h2 class="text-xs md:text-sm font-extrabold text-[#162A45] truncate">Tren Laporan Warga (7 Hari)</h2>
                         <p class="text-[11px] text-slate-500 truncate">Frekuensi laporan banjir masuk dalam sepekan terakhir</p>
                     </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-full bg-teal-50 text-[#0F766E] text-[10px] font-bold shrink-0 border border-teal-200">
+                <span class="px-2.5 py-1 rounded-full bg-[#FFF3E8] text-[#EA580C] text-[10px] font-bold shrink-0 border border-[#FDBA74]/70">
                     {{ array_sum($trendCounts) }} Laporan
                 </span>
             </div>
@@ -653,8 +670,8 @@
 
             <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-100">
                 <span>Wilayah Desa {{ $village->name }}</span>
-                <span class="font-bold text-[#0F766E] flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-[#35ACBE]"></span>
+                <span class="font-bold text-[#1D3557] flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#F26513]"></span>
                     Data Terkini
                 </span>
             </div>
@@ -664,13 +681,13 @@
         <section class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-4">
             <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-8 h-8 rounded-xl bg-slate-100 text-[#1A1D2E] flex items-center justify-center shrink-0">
+                    <div class="w-8 h-8 rounded-xl bg-slate-100 text-[#162A45] flex items-center justify-center shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                         </svg>
                     </div>
                     <div class="min-w-0">
-                        <h2 class="text-xs md:text-sm font-extrabold text-[#1A1D2E] truncate">Distribusi Ketinggian Air</h2>
+                        <h2 class="text-xs md:text-sm font-extrabold text-[#162A45] truncate">Distribusi Ketinggian Air</h2>
                         <p class="text-[11px] text-slate-500 truncate">Sebaran kategori kedalaman genangan di desa</p>
                     </div>
                 </div>
@@ -685,7 +702,7 @@
 
             <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-100">
                 <span>Berdasarkan seluruh laporan warga desa</span>
-                <span class="font-bold text-[#1A1D2E]">4 Kategori Kedalaman</span>
+                <span class="font-bold text-[#162A45]">4 Kategori Kedalaman</span>
             </div>
         </section>
     </div>
@@ -737,13 +754,13 @@
 
         // Marker Pusat Desa Tugas Operator
         const el = document.createElement('div');
-        el.className = 'w-6 h-6 rounded-full bg-[#35ACBE] border-2 border-white shadow-lg flex items-center justify-center text-white text-[10px] font-bold';
+        el.className = 'w-6 h-6 rounded-full bg-[#F26513] border-2 border-white shadow-lg flex items-center justify-center text-white text-[10px] font-bold';
         el.innerHTML = '📍';
 
         new maplibregl.Marker({ element: el })
             .setLngLat([villageLng, villageLat])
             .setPopup(new maplibregl.Popup({ offset: 12 }).setHTML(`
-                <p class="font-extrabold text-xs text-[#1A1D2E]">Desa {{ addslashes($village->name) }}</p>
+                <p class="font-extrabold text-xs text-[#162A45]">Desa {{ addslashes($village->name) }}</p>
                 <p class="text-[10px] text-slate-500">Pusat Wilayah Penugasan Operator</p>
             `))
             .addTo(map);
@@ -756,7 +773,7 @@
             btnWatchId: 'btn-desa-gps-watch',
             bannerId: 'desa-gps-banner',
             bannerTextId: 'desa-gps-banner-text',
-            accentColor: '#35ACBE'
+            accentColor: '#F26513'
         });
         window.desaGpsLocate = () => desaGps.locateOnce();
         window.desaGpsToggleWatch = () => desaGps.toggleWatch();
@@ -772,7 +789,7 @@
                 new maplibregl.Marker({ element: marker{{ $rep->id }} })
                     .setLngLat([{{ (float)$rep->longitude }}, {{ (float)$rep->latitude }}])
                     .setPopup(new maplibregl.Popup({ offset: 10 }).setHTML(
-                        `<p class="font-extrabold text-xs text-[#1A1D2E]">${escDesaPopup({!! json_encode($rep->report_code) !!})}</p>` +
+                        `<p class="font-extrabold text-xs text-[#162A45]">${escDesaPopup({!! json_encode($rep->report_code) !!})}</p>` +
                         `<p class="text-[10px] text-amber-700 font-bold">${escDesaPopup({!! json_encode($rep->statusLabel()) !!})} · ${escDesaPopup({!! json_encode($rep->waterLevelLabel()) !!})}</p>` +
                         `<p class="text-[10px] text-slate-500 mt-1">${escDesaPopup({!! json_encode(Str::limit($rep->description, 60)) !!})}</p>`
                     ))
@@ -803,11 +820,11 @@
             if (supportCount > 0) parts.push(`+${supportCount}`);
             const hasAny = parts.length > 0;
             lbl.textContent = hasAny ? `Layer Analisis · ${parts.join(' ')}` : 'Layer Analisis';
-            btn.classList.toggle('bg-[#35ACBE]', hasAny);
+            btn.classList.toggle('bg-[#F26513]', hasAny);
             btn.classList.toggle('text-white', hasAny);
-            btn.classList.toggle('border-[#35ACBE]', hasAny);
+            btn.classList.toggle('border-[#F26513]', hasAny);
             btn.classList.toggle('bg-[#F9FAFB]', !hasAny);
-            btn.classList.toggle('text-[#1A1D2E]', !hasAny);
+            btn.classList.toggle('text-[#162A45]', !hasAny);
             btn.classList.toggle('border-[#E2E8F0]', !hasAny);
         }
 
@@ -826,7 +843,7 @@
             btn.classList.toggle(activeBorder, isActive);
             btn.classList.toggle('text-white', isActive);
             btn.classList.toggle('bg-[#F9FAFB]', !isActive);
-            btn.classList.toggle('text-[#1A1D2E]', !isActive);
+            btn.classList.toggle('text-[#162A45]', !isActive);
             btn.classList.toggle('border-[#E2E8F0]', !isActive);
         }
 
@@ -838,9 +855,9 @@
             });
             document.querySelectorAll('.desa-basemap-btn').forEach(btn => {
                 const active = btn.dataset.desaBasemap === mode;
-                btn.classList.toggle('bg-[#1A1D2E]', active);
+                btn.classList.toggle('bg-[#162A45]', active);
                 btn.classList.toggle('text-white', active);
-                btn.classList.toggle('text-[#1A1D2E]', !active);
+                btn.classList.toggle('text-[#162A45]', !active);
             });
         };
 
@@ -860,9 +877,9 @@
 
             document.querySelectorAll('.desa-thematic-btn').forEach(btn => {
                 const active = btn.dataset.desaThematic === nextMode;
-                btn.classList.toggle('bg-[#35ACBE]', active);
+                btn.classList.toggle('bg-[#F26513]', active);
                 btn.classList.toggle('text-white', active);
-                btn.classList.toggle('text-[#1A1D2E]', !active);
+                btn.classList.toggle('text-[#162A45]', !active);
             });
 
             updateDesaAnalysisMenuLabel();
@@ -902,7 +919,7 @@
             if (!map.getLayer('desa-village-points-circle')) return;
             desaVillagesVisible = !desaVillagesVisible;
             map.setLayoutProperty('desa-village-points-circle', 'visibility', desaVillagesVisible ? 'visible' : 'none');
-            setDesaBtnVisual('btn-desa-villages', desaVillagesVisible, 'bg-[#1A1D2E]', 'border-[#1A1D2E]/30');
+            setDesaBtnVisual('btn-desa-villages', desaVillagesVisible, 'bg-[#162A45]', 'border-[#162A45]/30');
         };
 
         window.toggleDesaFloods = function () {
@@ -1024,14 +1041,14 @@
                     id: 'desa-batas-desa-hit',
                     type: 'fill',
                     source: 'desa-batas-desa',
-                    paint: { 'fill-color': '#1A1D2E', 'fill-opacity': 0.01 }
+                    paint: { 'fill-color': '#162A45', 'fill-opacity': 0.01 }
                 });
                 map.addLayer({
                     id: 'desa-batas-desa-outline',
                     type: 'line',
                     source: 'desa-batas-desa',
                     layout: { visibility: 'none' },
-                    paint: { 'line-color': '#1A1D2E', 'line-width': 0.8, 'line-opacity': 0.28 }
+                    paint: { 'line-color': '#162A45', 'line-width': 0.8, 'line-opacity': 0.28 }
                 });
                 map.addLayer({
                     id: 'desa-batas-desa-selected-casing',
@@ -1217,7 +1234,7 @@
                         const p = f.properties;
                         desaVillageHoverPopup
                             .setLngLat(f.geometry.coordinates)
-                            .setHTML(`<div style="font-size:11px;font-weight:700;color:#1A1D2E;">Desa ${escDesaPopup(p.name)}<br><span style="font-weight:500;color:#64748B;">Kec. ${escDesaPopup(p.district)} · ${window.jageFloodCategoryLabel(p.hist_count)}</span></div>`)
+                            .setHTML(`<div style="font-size:11px;font-weight:700;color:#162A45;">Desa ${escDesaPopup(p.name)}<br><span style="font-weight:500;color:#64748B;">Kec. ${escDesaPopup(p.district)} · ${window.jageFloodCategoryLabel(p.hist_count)}</span></div>`)
                             .addTo(map);
                     });
                     map.on('mouseleave', 'desa-village-points-circle', () => {
@@ -1278,7 +1295,7 @@
                         .setLngLat([r.longitude, r.latitude])
                         .setPopup(new maplibregl.Popup({ offset: 20 }).setHTML(`
                             <div style="font-size:11.5px;line-height:1.45;">
-                                <strong style="color:#1A1D2E;">Desa ${escDesaPopup(r.village_name)}</strong><br>
+                                <strong style="color:#162A45;">Desa ${escDesaPopup(r.village_name)}</strong><br>
                                 <span style="color:#9333EA;font-weight:700;">Banjir Terverifikasi · ${escDesaPopup(r.water_level_label)}</span><br>
                                 <small style="color:#64748B;">Kode: ${escDesaPopup(r.report_code ?? '-')}</small>
                             </div>
@@ -1340,7 +1357,7 @@
             map.resize();
         });
 
-        // 2. Grafik Chart.js 1: Tren Harian (Laguna #35ACBE & Dark Knight #1A1D2E)
+        // 2. Grafik Chart.js 1: Tren Harian (Laguna #F26513 & Dark Knight #162A45)
         const ctxTrend = document.getElementById('trendChart').getContext('2d');
         new Chart(ctxTrend, {
             type: 'line',
@@ -1349,12 +1366,12 @@
                 datasets: [{
                     label: 'Jumlah Laporan',
                     data: {!! json_encode($trendCounts) !!},
-                    borderColor: '#35ACBE',
-                    backgroundColor: 'rgba(53, 172, 190, 0.15)',
+                    borderColor: '#F26513',
+                    backgroundColor: 'rgba(242, 101, 19, 0.15)',
                     borderWidth: 2.5,
                     fill: true,
                     tension: 0.35,
-                    pointBackgroundColor: '#1A1D2E',
+                    pointBackgroundColor: '#162A45',
                     pointBorderColor: '#FFFFFF',
                     pointBorderWidth: 2,
                     pointRadius: 4.5,
@@ -1367,7 +1384,7 @@
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: '#1A1D2E',
+                        backgroundColor: '#162A45',
                         titleColor: '#FFFFFF',
                         bodyColor: '#F9FAFB',
                         padding: 10,
@@ -1388,7 +1405,7 @@
             }
         });
 
-        // 3. Grafik Chart.js 2: Distribusi Ketinggian Air (Laguna #35ACBE & Dark Knight #1A1D2E)
+        // 3. Grafik Chart.js 2: Distribusi Ketinggian Air (Laguna #F26513 & Dark Knight #162A45)
         const ctxWater = document.getElementById('waterChart').getContext('2d');
         new Chart(ctxWater, {
             type: 'bar',
@@ -1398,18 +1415,18 @@
                     label: 'Laporan',
                     data: {!! json_encode($waterCounts) !!},
                     backgroundColor: [
-                        '#35ACBE',
-                        '#1A1D2E',
-                        '#7DE2DF',
-                        '#35ACBE',
-                        '#1A1D2E'
+                        '#F26513',
+                        '#162A45',
+                        '#FDBA74',
+                        '#F26513',
+                        '#162A45'
                     ],
                     hoverBackgroundColor: [
-                        '#1A1D2E',
-                        '#35ACBE',
-                        '#35ACBE',
-                        '#1A1D2E',
-                        '#7DE2DF'
+                        '#162A45',
+                        '#F26513',
+                        '#F26513',
+                        '#162A45',
+                        '#FDBA74'
                     ],
                     borderRadius: 8,
                     maxBarThickness: 48
@@ -1421,7 +1438,7 @@
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: '#1A1D2E',
+                        backgroundColor: '#162A45',
                         titleColor: '#FFFFFF',
                         bodyColor: '#F9FAFB',
                         padding: 10,
@@ -1440,7 +1457,7 @@
                             minRotation: 0,
                             autoSkip: false,
                             font: { size: 10, weight: 'bold', family: "'Plus Jakarta Sans', sans-serif" },
-                            color: '#1A1D2E'
+                            color: '#162A45'
                         },
                         grid: { display: false }
                     }

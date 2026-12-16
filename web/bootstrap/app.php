@@ -25,25 +25,43 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $renderCsrfMismatch = static function (Request $request) {
-            $message = 'Sesi halaman telah diperbarui. Silakan coba kirim ulang.';
-
+        $handleExpiredSession = static function (Request $request) {
             if ($request->expectsJson() || $request->is('api/*')) {
-                return response()->json(['message' => $message], 419);
+                return response()->json([
+                    'message' => 'Sesi halaman telah diperbarui. Silakan ulangi aksi Anda.',
+                ], 419);
             }
 
-            return redirect()->back()
-                ->withInput($request->except(['password', 'password_confirmation', 'current_password']))
-                ->with('error', $message);
+            if ($request->is('logout')) {
+                if (! auth()->check()) {
+                    return redirect()->route('public.map');
+                }
+
+                return redirect()
+                    ->back(fallback: route('public.map'))
+                    ->with('error', 'Sesi halaman baru saja diperbarui. Silakan klik Keluar sekali lagi.');
+            }
+
+            if ($request->is('login')) {
+                return redirect()
+                    ->route('login')
+                    ->withInput($request->only(['email', 'officer_id', 'login_mode']))
+                    ->with('error', 'Sesi halaman masuk telah diperbarui. Silakan klik Masuk kembali.');
+            }
+
+            return redirect()
+                ->back(fallback: route('public.map'))
+                ->withInput($request->except(['password', 'password_confirmation', 'current_password', '_token']))
+                ->with('error', 'Sesi halaman telah diperbarui otomatis. Silakan kirim ulang.');
         };
 
-        $exceptions->render(function (TokenMismatchException $e, Request $request) use ($renderCsrfMismatch) {
-            return $renderCsrfMismatch($request);
+        $exceptions->render(function (TokenMismatchException $e, Request $request) use ($handleExpiredSession) {
+            return $handleExpiredSession($request);
         });
 
-        $exceptions->render(function (HttpExceptionInterface $e, Request $request) use ($renderCsrfMismatch) {
+        $exceptions->render(function (HttpExceptionInterface $e, Request $request) use ($handleExpiredSession) {
             if ($e->getStatusCode() === 419 || $e->getPrevious() instanceof TokenMismatchException) {
-                return $renderCsrfMismatch($request);
+                return $handleExpiredSession($request);
             }
 
             return null;

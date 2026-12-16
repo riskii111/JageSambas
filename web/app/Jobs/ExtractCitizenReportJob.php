@@ -29,6 +29,10 @@ class ExtractCitizenReportJob implements ShouldQueue
 
         $merged = array_merge($existing, $extracted);
 
+        if (isset($existing['photo_paths']) && is_array($existing['photo_paths'])) {
+            $merged['photo_paths'] = $existing['photo_paths'];
+        }
+
         $isManuallyReviewed = $report->verified_by !== null
             || $report->verified_at !== null
             || in_array($report->status, [

@@ -37,14 +37,14 @@
         <div class="lg:col-span-7 space-y-4">
             
             <!-- Pengantar Singkat -->
-            <div class="bg-gradient-to-r from-[#0F2A1D] to-[#375534] rounded-3xl p-4 text-white shadow-md flex items-center justify-between gap-4">
+            <div class="bg-gradient-to-r from-[#162A45] to-[#0F1E33] rounded-3xl p-4 sm:p-5 text-white shadow-sm flex items-center justify-between gap-4">
                 <div class="space-y-1">
-                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[#E3EED4] text-[10px] font-black uppercase tracking-wider">Protokol Mitigasi BNPB &amp; BPBD</span>
-                    <h2 class="text-base font-extrabold tracking-tight">Kesiapsiagaan Menyelamatkan Jiwa &amp; Aset</h2>
-                    <p class="text-xs text-[#AEC3B0] leading-relaxed">Pahami tindakan cepat sebelum, saat, dan sesudah banjir luapan sungai maupun pasang surut di Kabupaten Sambas.</p>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#F26513]/20 border border-[#FDBA74]/40 text-[#FDBA74] text-[10px] font-black uppercase tracking-wider">Protokol Mitigasi BNPB &amp; BPBD</span>
+                    <h2 class="text-base font-extrabold tracking-tight text-white">Kesiapsiagaan Menyelamatkan Jiwa &amp; Aset</h2>
+                    <p class="text-xs text-slate-300 leading-relaxed">Pahami tindakan cepat sebelum, saat, dan sesudah banjir luapan sungai maupun pasang surut di Kabupaten Sambas.</p>
                 </div>
-                <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6 text-[#E3EED4]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6 text-[#FDBA74]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
                     </svg>
@@ -97,7 +97,7 @@
             </div>
 
             <!-- FASE 1: SEBELUM BANJIR (PRABENCANA / KESIAPSIAGAAN) -->
-            <div class="bg-white border-l-4 border-l-amber-500 border border-[#AEC3B0]/40 rounded-3xl p-4 md:p-5 shadow-sm space-y-3.5 hover:shadow-md transition-shadow">
+            <div class="bg-white border border-[#E5E9F0] rounded-3xl p-4 md:p-5 shadow-2xs space-y-3.5">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
                         <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-black text-xs shrink-0">1</span>
@@ -150,7 +150,7 @@
             </div>
 
             <!-- FASE 2: SAAT BANJIR (TANGGAP DARURAT) -->
-            <div class="bg-white border-l-4 border-l-rose-500 border border-[#AEC3B0]/40 rounded-3xl p-4 md:p-5 shadow-sm space-y-3.5 hover:shadow-md transition-shadow">
+            <div class="bg-white border border-[#E5E9F0] rounded-3xl p-4 md:p-5 shadow-2xs space-y-3.5">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
                         <span class="w-7 h-7 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center font-black text-xs shrink-0">2</span>
@@ -203,7 +203,7 @@
             </div>
 
             <!-- FASE 3: SETELAH BANJIR (PEMULIHAN & SANITASI) -->
-            <div class="bg-white border-l-4 border-l-emerald-600 border border-[#AEC3B0]/40 rounded-3xl p-4 md:p-5 shadow-sm space-y-3.5 hover:shadow-md transition-shadow">
+            <div class="bg-white border border-[#E5E9F0] rounded-3xl p-4 md:p-5 shadow-2xs space-y-3.5">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
                         <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-xs shrink-0">3</span>

@@ -16,8 +16,8 @@
         cursor: crosshair;
     }
     @keyframes coordFlash {
-        0% { box-shadow: 0 0 0 3px rgba(105, 191, 239, 0.55); border-color: #151C4B; background-color: #F0F9FF; }
-        100% { box-shadow: 0 0 0 0 rgba(105, 191, 239, 0); }
+        0% { box-shadow: 0 0 0 3px rgba(242, 101, 19, 0.35); border-color: #162A45; background-color: #FFF7F2; }
+        100% { box-shadow: 0 0 0 0 rgba(242, 101, 19, 0); }
     }
     .coord-updated-flash {
         animation: coordFlash 0.65s ease-out;
@@ -28,21 +28,21 @@
 @section('content')
 <div class="space-y-4 w-full">
 
-    <header class="bg-white border border-[#5A7A9A]/25 rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
+    <header class="bg-white border border-[#5A6B82]/25 rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[#151C4B] text-[#69BFEF] flex items-center justify-center shadow-xs shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shadow-xs shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                 </svg>
             </div>
             <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#151C4B] tracking-tight leading-tight">Perbaiki Laporan · {{ $report->report_code }}</h1>
-                <p class="text-[10px] md:text-[11px] text-[#5A7A9A] font-medium leading-none mt-0.5">Perbarui data laporan Anda lalu kirim ulang untuk verifikasi Operator Desa</p>
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight">Perbaiki Laporan · {{ $report->report_code }}</h1>
+                <p class="text-[10px] md:text-[11px] text-[#5A6B82] font-medium leading-none mt-0.5">Perbarui data laporan Anda lalu kirim ulang untuk verifikasi Operator Desa</p>
             </div>
         </div>
 
         <div class="flex items-center gap-2">
-            <a href="{{ route('warga.laporan-saya') }}" class="px-3 py-1.5 rounded-xl border border-[#5A7A9A]/30 text-xs font-bold text-[#151C4B] hover:bg-[#EFF0F0] transition-all">
+            <a href="{{ route('warga.laporan-saya') }}" class="px-3 py-1.5 rounded-xl border border-[#5A6B82]/30 text-xs font-bold text-[#162A45] hover:bg-[#F5F7FA] transition-all">
                 &larr; Kembali
             </a>
             @include('components.profile-badge')
@@ -60,9 +60,9 @@
         @csrf
         @method('PATCH')
 
-        <div class="lg:col-span-7 bg-white border border-[#5A7A9A]/25 rounded-3xl p-5 md:p-6 shadow-sm space-y-4">
+        <div class="lg:col-span-7 bg-white border border-[#5A6B82]/25 rounded-3xl p-5 md:p-6 shadow-sm space-y-4">
             <div>
-                <label for="village-edit-select_search" class="block text-xs font-bold text-[#151C4B] mb-1.5 flex items-center justify-between">
+                <label for="village-edit-select_search" class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between">
                     <span>Desa Lokasi Kejadian (Kab. Sambas)</span>
                     <span class="text-[10px] text-red-600 font-bold">* Wajib</span>
                 </label>
@@ -89,101 +89,123 @@
             @endphp
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label for="dusun-edit-input" class="block text-xs font-bold text-[#151C4B] mb-1.5 flex items-center justify-between">
-                        <span>Dusun</span>
-                        <span class="text-[10px] text-[#5A7A9A] font-medium">Opsional</span>
-                    </label>
+                    <label for="dusun-edit-input" class="block text-xs font-bold text-[#162A45] mb-1.5">Dusun</label>
                     <input id="dusun-edit-input" type="text" name="dusun" maxlength="120" value="{{ old('dusun', $curDusun) }}"
                            placeholder="Contoh: Dusun Mekar Jaya"
-                           class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs text-[#151C4B] bg-[#EFF0F0]/60 focus:bg-white focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 outline-none">
+                           class="w-full rounded-xl border border-[#5A6B82]/35 px-3 py-2 text-xs text-[#162A45] bg-[#F5F7FA]/60 focus:bg-white focus:border-[#162A45] focus:ring-2 focus:ring-[#F26513]/30 outline-none">
                 </div>
                 <div>
-                    <label for="rtrw-edit-input" class="block text-xs font-bold text-[#151C4B] mb-1.5 flex items-center justify-between">
-                        <span>RT / RW</span>
-                        <span class="text-[10px] text-[#5A7A9A] font-medium">Opsional</span>
-                    </label>
+                    <label for="rtrw-edit-input" class="block text-xs font-bold text-[#162A45] mb-1.5">RT / RW</label>
                     <input id="rtrw-edit-input" type="text" name="rt_rw" maxlength="40" value="{{ old('rt_rw', $curRtRw) }}"
                            placeholder="Contoh: RT 02 / RW 01"
-                           class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs text-[#151C4B] bg-[#EFF0F0]/60 focus:bg-white focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 outline-none">
+                           class="w-full rounded-xl border border-[#5A6B82]/35 px-3 py-2 text-xs text-[#162A45] bg-[#F5F7FA]/60 focus:bg-white focus:border-[#162A45] focus:ring-2 focus:ring-[#F26513]/30 outline-none">
                 </div>
             </div>
 
-            <div class="bg-[#EFF0F0]/70 border border-[#5A7A9A]/25 rounded-2xl p-4 space-y-3">
+            <div class="bg-[#F5F7FA]/70 border border-[#5A6B82]/25 rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-[#151C4B]">Koordinat Titik Kejadian (GPS)</span>
-                    <span class="text-[10px] text-[#5A7A9A] font-semibold">Presisi Desimal 6 Angka</span>
+                    <span class="text-xs font-bold text-[#162A45]">Koordinat Titik Kejadian (GPS)</span>
+                    <span class="text-[10px] text-[#5A6B82] font-semibold">Presisi Desimal 6 Angka</span>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label for="lat-input" class="block text-[11px] font-bold text-[#5A7A9A] mb-1">Latitude GPS</label>
+                        <label for="lat-input" class="block text-[11px] font-bold text-[#5A6B82] mb-1">Latitude GPS</label>
                         <input id="lat-input" type="text" inputmode="decimal" name="latitude" value="{{ old('latitude', number_format((float) $report->latitude, 6, '.', '')) }}" required
-                               class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs font-mono font-semibold bg-white text-[#151C4B] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 outline-none">
+                               class="w-full rounded-xl border border-[#5A6B82]/35 px-3 py-2 text-xs font-mono font-semibold bg-white text-[#162A45] focus:border-[#162A45] focus:ring-2 focus:ring-[#F26513]/30 outline-none">
                     </div>
                     <div>
-                        <label for="lng-input" class="block text-[11px] font-bold text-[#5A7A9A] mb-1">Longitude GPS</label>
+                        <label for="lng-input" class="block text-[11px] font-bold text-[#5A6B82] mb-1">Longitude GPS</label>
                         <input id="lng-input" type="text" inputmode="decimal" name="longitude" value="{{ old('longitude', number_format((float) $report->longitude, 6, '.', '')) }}" required
-                               class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs font-mono font-semibold bg-white text-[#151C4B] focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 outline-none">
+                               class="w-full rounded-xl border border-[#5A6B82]/35 px-3 py-2 text-xs font-mono font-semibold bg-white text-[#162A45] focus:border-[#162A45] focus:ring-2 focus:ring-[#F26513]/30 outline-none">
                     </div>
                 </div>
 
-                <p class="text-[10px] text-[#5A7A9A] leading-relaxed">
+                <p class="text-[10px] text-[#5A6B82] leading-relaxed">
                     Klik titik pada peta, geser pin merah, gunakan GPS otomatis, atau ketik/tempel koordinat manual.
                 </p>
 
                 <button type="button" onclick="ambilGps()" id="btn-gps"
-                        class="px-3.5 py-2 rounded-xl bg-[#151C4B] hover:bg-[#24306E] text-white text-xs font-bold transition-all shadow-xs inline-flex items-center gap-1.5 cursor-pointer">
+                        class="px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-all shadow-xs inline-flex items-center gap-1.5 cursor-pointer">
                     <span>Perbarui dari GPS Perangkat</span>
                 </button>
                 <p id="gps-detect-status" class="hidden text-[11px] font-bold rounded-xl px-3 py-2 border"></p>
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-[#151C4B] mb-1.5">Perkiraan Tinggi Air</label>
+                <label class="block text-xs font-bold text-[#162A45] mb-1.5">Perkiraan Tinggi Air</label>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                     @foreach($waterLevels as $key => $label)
-                        <label class="relative flex items-center gap-2 p-2.5 rounded-xl border border-[#5A7A9A]/30 bg-[#EFF0F0]/60 hover:bg-[#69BFEF]/10 cursor-pointer transition-all has-[:checked]:bg-[#69BFEF]/15 has-[:checked]:border-[#151C4B] has-[:checked]:ring-2 has-[:checked]:ring-[#69BFEF]/40">
+                        <label class="relative flex items-center gap-2 p-2.5 rounded-xl border border-[#5A6B82]/30 bg-[#F5F7FA]/60 hover:bg-[#F26513]/10 cursor-pointer transition-all has-[:checked]:bg-[#F26513]/15 has-[:checked]:border-[#162A45] has-[:checked]:ring-2 has-[:checked]:ring-[#F26513]/40">
                             <input type="radio" name="water_level" value="{{ $key }}" @checked(old('water_level', $report->water_level) === $key) class="sr-only">
-                            <span class="text-[11px] font-extrabold text-[#151C4B] leading-tight">{{ $label }}</span>
+                            <span class="text-[11px] font-extrabold text-[#162A45] leading-tight">{{ $label }}</span>
                         </label>
                     @endforeach
                 </div>
             </div>
 
+            @php
+                $existingPhotoPaths = $report->photoPaths();
+                $existingPhotoItems = $report->photoItems('Foto Laporan ' . $report->report_code);
+                $editInitialPhotos = [];
+                foreach ($existingPhotoPaths as $idx => $p) {
+                    $editInitialPhotos[] = [
+                        'path' => $p,
+                        'url' => $existingPhotoItems[$idx]['url'] ?? '',
+                    ];
+                }
+            @endphp
             <div>
-                <label class="block text-xs font-bold text-[#151C4B] mb-1.5">Foto Kondisi Lapangan (Opsional — Unggah baru untuk mengganti)</label>
-                @if($report->photo_path)
-                    <div class="mb-2 flex items-center gap-3 p-2.5 rounded-xl bg-[#EFF0F0] border border-[#5A7A9A]/25">
-                        <img src="{{ route('reports.photo', $report) }}" alt="Foto laporan saat ini" class="w-16 h-12 rounded-lg object-cover border border-[#5A7A9A]/20">
-                        <div class="text-[11px] text-[#5A7A9A]">
-                            <p class="font-bold text-[#151C4B]">Foto saat ini tersimpan</p>
-                            <p>Biarkan kosong jika tidak ingin mengganti foto.</p>
-                        </div>
-                    </div>
-                @endif
-                <input type="file" name="photo" accept="image/*"
-                       class="w-full rounded-xl border border-[#5A7A9A]/35 px-3 py-2 text-xs text-[#151C4B] bg-[#EFF0F0]/50">
+                <label class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between gap-2">
+                    <span>Foto Kondisi Lapangan</span>
+                    <span class="flex items-center gap-2">
+                        <span class="text-[10px] text-[#5A6B82] font-medium">1–3 foto · Maks. 4MB/foto</span>
+                        <span class="text-[10px] text-red-600 font-bold">* Wajib</span>
+                    </span>
+                </label>
+
+                <input type="hidden" name="keep_photos_submitted" value="1">
+                <div id="edit-keep-photos-inputs"></div>
+                <input type="file"
+                       id="edit-photos-input"
+                       name="photos[]"
+                       accept="image/jpeg,image/png,image/webp,image/*"
+                       multiple
+                       onchange="handleEditPhotosSelect(event)"
+                       class="sr-only">
+
+                <div class="rounded-2xl border border-[#DCE3EC] bg-[#F8F9FB] p-3 space-y-2.5">
+                    <div id="edit-photos-grid" class="grid grid-cols-3 gap-2.5"></div>
+                    <p id="edit-photos-status" class="text-[10.5px] font-semibold text-[#5A6B82]"></p>
+                </div>
+                <p id="edit-photos-error" class="hidden mt-1.5 text-[11px] font-semibold text-red-600"></p>
+                @error('photos')
+                    <p class="mt-1.5 text-[11px] font-semibold text-red-600">{{ $message }}</p>
+                @enderror
+                @error('photos.*')
+                    <p class="mt-1.5 text-[11px] font-semibold text-red-600">{{ $message }}</p>
+                @enderror
             </div>
 
             <div>
-                <label for="description-input" class="block text-xs font-bold text-[#151C4B] mb-1.5">Cerita Kondisi di Lapangan</label>
+                <label for="description-input" class="block text-xs font-bold text-[#162A45] mb-1.5">Cerita Kondisi di Lapangan</label>
                 <textarea id="description-input" name="description" rows="4" required
-                          class="w-full rounded-xl border border-[#5A7A9A]/35 px-3.5 py-2.5 text-xs text-[#151C4B] bg-[#EFF0F0]/60 focus:bg-white focus:border-[#151C4B] focus:ring-2 focus:ring-[#69BFEF]/30 outline-none leading-relaxed">{{ old('description', $report->description) }}</textarea>
+                          class="w-full rounded-xl border border-[#5A6B82]/35 px-3.5 py-2.5 text-xs text-[#162A45] bg-[#F5F7FA]/60 focus:bg-white focus:border-[#162A45] focus:ring-2 focus:ring-[#F26513]/30 outline-none leading-relaxed">{{ old('description', $report->description) }}</textarea>
             </div>
 
             <button type="submit"
-                    class="w-full py-3.5 rounded-xl bg-[#151C4B] hover:bg-[#24306E] text-white font-extrabold text-sm shadow-md transition-all cursor-pointer">
+                    class="w-full py-3.5 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white font-extrabold text-sm shadow-md transition-all cursor-pointer">
                 Kirim Ulang Revisi Laporan
             </button>
         </div>
 
         <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-4">
-            <div class="bg-white border border-[#5A7A9A]/25 rounded-3xl p-4 shadow-sm space-y-3">
+            <div class="bg-white border border-[#5A6B82]/25 rounded-3xl p-4 shadow-sm space-y-3">
                 <div>
-                    <h3 class="text-xs font-extrabold text-[#151C4B]">Pratinjau Titik Koordinat</h3>
-                    <p class="text-[10px] text-[#5A7A9A]">Geser pin merah atau klik peta untuk memperbaiki koordinat</p>
+                    <h3 class="text-xs font-extrabold text-[#162A45]">Pratinjau Titik Koordinat</h3>
+                    <p class="text-[10px] text-[#5A6B82]">Geser pin merah atau klik peta untuk memperbaiki koordinat</p>
                 </div>
-                <div class="rounded-2xl overflow-hidden border border-[#5A7A9A]/25 shadow-inner relative h-[260px]">
+                <div class="rounded-2xl overflow-hidden border border-[#5A6B82]/25 shadow-inner relative h-[260px]">
                     <div id="mini-map" class="w-full h-full"></div>
                 </div>
             </div>
@@ -398,6 +420,162 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    renderEditPhotosGrid();
+
+    const editForm = document.querySelector('form[action*="laporan"]');
+    if (editForm) {
+        editForm.addEventListener('submit', (e) => {
+            if (editKeptPhotos.length + editNewPhotos.length < 1) {
+                e.preventDefault();
+                setEditPhotosError('Minimal 1 foto kondisi lapangan wajib tersimpan sebagai bukti kejadian.');
+                return;
+            }
+            syncEditPhotosInputs();
+        });
+    }
 });
+
+const EDIT_MAX_PHOTOS = 3;
+let editKeptPhotos = @json($editInitialPhotos);
+let editNewPhotos = []; // [{ file, dataUrl }]
+
+function setEditPhotosError(msg) {
+    const el = document.getElementById('edit-photos-error');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.classList.toggle('hidden', !msg);
+}
+
+function triggerEditPhotoPicker() {
+    const inp = document.getElementById('edit-photos-input');
+    if (!inp) return;
+    inp.value = '';
+    inp.click();
+}
+
+function syncEditPhotosInputs() {
+    const keepWrap = document.getElementById('edit-keep-photos-inputs');
+    if (keepWrap) {
+        keepWrap.innerHTML = '';
+        editKeptPhotos.forEach((item) => {
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = 'keep_photos[]';
+            hidden.value = item.path;
+            keepWrap.appendChild(hidden);
+        });
+    }
+    const fileInp = document.getElementById('edit-photos-input');
+    if (fileInp && typeof DataTransfer !== 'undefined') {
+        const dt = new DataTransfer();
+        editNewPhotos.forEach((item) => dt.items.add(item.file));
+        fileInp.files = dt.files;
+    }
+}
+
+function renderEditPhotosGrid() {
+    const grid = document.getElementById('edit-photos-grid');
+    const status = document.getElementById('edit-photos-status');
+    if (!grid) return;
+
+    syncEditPhotosInputs();
+    grid.innerHTML = '';
+    const total = editKeptPhotos.length + editNewPhotos.length;
+
+    editKeptPhotos.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'relative rounded-xl overflow-hidden border border-[#DCE3EC] bg-white shadow-2xs';
+        card.innerHTML = `
+            <div class="aspect-[4/3] w-full bg-slate-100 overflow-hidden">
+                <img src="${item.url}" alt="Foto tersimpan ${idx + 1}" class="w-full h-full object-cover">
+            </div>
+            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[9.5px] font-bold bg-[#162A45]/85 text-white">Tersimpan</span>
+            <button type="button"
+                    onclick="removeKeptEditPhoto(${idx})"
+                    title="Hapus foto ini"
+                    class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-950/70 hover:bg-red-600 text-white text-[11px] font-bold flex items-center justify-center transition cursor-pointer">
+                ✕
+            </button>
+        `;
+        grid.appendChild(card);
+    });
+
+    editNewPhotos.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'relative rounded-xl overflow-hidden border border-[#FDBA74] bg-white shadow-2xs';
+        card.innerHTML = `
+            <div class="aspect-[4/3] w-full bg-slate-100 overflow-hidden">
+                <img src="${item.dataUrl}" alt="Foto baru ${idx + 1}" class="w-full h-full object-cover">
+            </div>
+            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[9.5px] font-bold bg-[#F26513] text-white">Baru</span>
+            <button type="button"
+                    onclick="removeNewEditPhoto(${idx})"
+                    title="Hapus foto baru"
+                    class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-950/70 hover:bg-red-600 text-white text-[11px] font-bold flex items-center justify-center transition cursor-pointer">
+                ✕
+            </button>
+        `;
+        grid.appendChild(card);
+    });
+
+    if (total < EDIT_MAX_PHOTOS) {
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.onclick = triggerEditPhotoPicker;
+        addBtn.className = 'aspect-[4/3] w-full h-full min-h-[84px] rounded-xl border-2 border-dashed border-[#CBD5E1] hover:border-[#F26513] bg-white hover:bg-[#FFF7F2] text-[#5A6B82] hover:text-[#EA580C] flex flex-col items-center justify-center gap-1 transition cursor-pointer p-2';
+        addBtn.innerHTML = `
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span class="text-[10.5px] font-bold">Tambah Foto</span>
+            <span class="text-[9.5px] opacity-80">(${total}/${EDIT_MAX_PHOTOS})</span>
+        `;
+        grid.appendChild(addBtn);
+    }
+
+    if (status) {
+        status.textContent = total > 0
+            ? `✓ ${total} dari ${EDIT_MAX_PHOTOS} foto akan tersimpan pada laporan ini.`
+            : 'Belum ada foto terpilih. Unggah minimal 1 foto bukti lapangan.';
+    }
+}
+
+function handleEditPhotosSelect(e) {
+    const incoming = Array.from((e.target && e.target.files) || []).filter((f) => f && f.type && f.type.startsWith('image/'));
+    if (!incoming.length) return;
+    const remaining = EDIT_MAX_PHOTOS - (editKeptPhotos.length + editNewPhotos.length);
+    if (remaining <= 0) {
+        setEditPhotosError('Maksimal 3 foto per laporan sudah terpenuhi.');
+        return;
+    }
+    const batch = incoming.slice(0, remaining);
+    setEditPhotosError(incoming.length > remaining ? `Maksimal ${EDIT_MAX_PHOTOS} foto per laporan. Hanya ${remaining} foto tambahan yang dimasukkan.` : '');
+
+    let pending = batch.length;
+    batch.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            editNewPhotos.push({ file, dataUrl: ev.target.result });
+            if (--pending === 0) renderEditPhotosGrid();
+        };
+        reader.onerror = () => {
+            if (--pending === 0) renderEditPhotosGrid();
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function removeKeptEditPhoto(idx) {
+    editKeptPhotos.splice(idx, 1);
+    renderEditPhotosGrid();
+    setEditPhotosError(editKeptPhotos.length + editNewPhotos.length < 1 ? 'Minimal 1 foto kondisi lapangan wajib tersimpan.' : '');
+}
+
+function removeNewEditPhoto(idx) {
+    editNewPhotos.splice(idx, 1);
+    renderEditPhotosGrid();
+    setEditPhotosError(editKeptPhotos.length + editNewPhotos.length < 1 ? 'Minimal 1 foto kondisi lapangan wajib tersimpan.' : '');
+}
 </script>
 @endpush

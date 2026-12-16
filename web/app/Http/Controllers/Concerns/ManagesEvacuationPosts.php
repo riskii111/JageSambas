@@ -61,7 +61,8 @@ trait ManagesEvacuationPosts
 
     private function sanitizeCsvCell(?string $value): string
     {
-        $str = (string) ($value ?? '');
+        $str = trim(preg_replace('/\s*\R\s*/u', ' ', (string) ($value ?? '')) ?? '');
+        $str = str_replace(['–', '—', '“', '”', '’', '‘'], ['-', '-', '"', '"', "'", "'"], $str);
         if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
             return "'" . $str;
         }
