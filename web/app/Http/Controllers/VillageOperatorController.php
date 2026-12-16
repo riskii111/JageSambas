@@ -108,7 +108,7 @@ class VillageOperatorController extends Controller
         $districtWeatherMap = $this->bmkg->resolveCurrentDistrictWeatherMap();
         $villageWeatherMap = $this->mapCache->getLatestWeatherByVillage();
         $weatherMeta = $districtWeatherMap[$village->district_id] ?? ($villageWeatherMap[$village->id] ?? null);
-        $realtimeForecast = $this->bmkg->getRealtimeVillageForecast($village);
+        $realtimeForecast = $this->bmkg->getRealtimeVillageForecast($village, allowNetwork: false);
 
         if (! empty($realtimeForecast['is_live']) && ! empty($realtimeForecast['current'])) {
             $cur = $realtimeForecast['current'];
@@ -134,7 +134,7 @@ class VillageOperatorController extends Controller
             $village->setRelation('latestWeather', $wArr ? new WeatherObservation($wArr) : null);
         }
 
-        $kalbarNowcast = $this->bmkg->fetchKalbarNowcast();
+        $kalbarNowcast = $this->bmkg->fetchKalbarNowcast(allowNetwork: false);
         $coastalTide = $village->is_coastal ? $this->bigTide->getCurrentSummary() : null;
         $lstmForecast = $this->lstm->publicSummary();
         $villageDepthProfile = $this->bpbdArchive->villageProfileByAdm4($village->code_adm4);

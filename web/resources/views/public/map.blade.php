@@ -426,19 +426,30 @@
                 @endphp
 
                 <!-- Panel Kanan 1: Ramalan Cuaca Real-Time Per Desa (BMKG) -->
-                <div class="bg-white border border-[#AEC3B0]/40 rounded-2xl p-3.5 shadow-xs space-y-2.5">
+                @php
+                    $weatherProvider = $realtimeForecast['provider'] ?? null;
+                @endphp
+                <div id="sidebar-weather-card"
+                     data-weather-village-id="{{ $weatherReferenceVillageId ?? $selectedVillage->id }}"
+                     data-weather-is-live="{{ $isLiveWeather ? '1' : '0' }}"
+                     class="bg-white border border-[#AEC3B0]/40 rounded-2xl p-3.5 shadow-xs space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
                             <h2 class="text-xs font-extrabold text-[#0F2A1D] truncate">Ramalan Cuaca Real-Time</h2>
                         </div>
-                        @if($isLiveWeather)
-                            <span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">
+                        @if($isLiveWeather && $weatherProvider === 'open_meteo')
+                            <span id="sidebar-weather-badge" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-sky-50 text-sky-700 border-sky-200 shrink-0">
+                                <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
+                                <span>Live Open-Meteo</span>
+                            </span>
+                        @elseif($isLiveWeather)
+                            <span id="sidebar-weather-badge" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                 <span>Live BMKG</span>
                             </span>
                         @else
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 {{ $isWeatherStale ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-[#F8FAF9] text-[#375534] border-[#AEC3B0]/40' }}">
+                            <span id="sidebar-weather-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 {{ $isWeatherStale ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-[#F8FAF9] text-[#375534] border-[#AEC3B0]/40' }}">
                                 {{ $isWeatherStale ? 'Arsip Lokal' : 'BMKG' }}
                             </span>
                         @endif
@@ -448,7 +459,7 @@
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <span class="text-[10px] font-semibold text-[#6B9071] block truncate">Desa {{ $selectedVillage->name }}</span>
-                                <p class="text-sm font-extrabold text-[#0F2A1D] leading-snug">
+                                <p id="sidebar-weather-cond" class="text-sm font-extrabold text-[#0F2A1D] leading-snug">
                                     @if($lw)
                                         {{ $displayWeatherText }}
                                     @else
@@ -456,45 +467,35 @@
                                     @endif
                                 </p>
                             </div>
-                            @if($tempC !== null)
-                                <span class="text-xl font-black text-[#0F2A1D] leading-none shrink-0">{{ $tempC }}°C</span>
-                            @endif
+                            <span id="sidebar-weather-temp" class="text-xl font-black text-[#0F2A1D] leading-none shrink-0">{{ $tempC !== null ? $tempC . '°C' : '' }}</span>
                         </div>
-                        @if($lw)
-                            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] font-semibold text-[#375534]">
-                                <span>Hujan: <strong class="text-[#0F2A1D]">{{ number_format((float) $lw->rainfall_mm, 1) }} mm</strong></span>
-                                @if($humPct !== null)
-                                    <span>Kelembapan: <strong class="text-[#0F2A1D]">{{ $humPct }}%</strong></span>
-                                @endif
-                            </div>
-                        @endif
-                        @if($fetchedWib || $forecastWib)
-                            <p class="text-[9.5px] text-[#6B9071]">
-                                {{ $fetchedWib ? 'Diperbarui ' . $fetchedWib : 'Slot ' . $forecastWib }}
-                            </p>
-                        @endif
+                        <div id="sidebar-weather-metrics" class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] font-semibold text-[#375534] {{ $lw ? '' : 'hidden' }}">
+                            <span>Hujan: <strong id="sidebar-weather-rain" class="text-[#0F2A1D]">{{ $lw ? number_format((float) $lw->rainfall_mm, 1) . ' mm' : '-' }}</strong></span>
+                            <span id="sidebar-weather-hum-wrap" class="{{ $humPct !== null ? '' : 'hidden' }}">Kelembapan: <strong id="sidebar-weather-hum" class="text-[#0F2A1D]">{{ $humPct !== null ? $humPct . '%' : '-' }}</strong></span>
+                        </div>
+                        <p id="sidebar-weather-time" class="text-[9.5px] text-[#6B9071] {{ ($fetchedWib || $forecastWib) ? '' : 'hidden' }}">
+                            {{ $fetchedWib ? 'Diperbarui ' . $fetchedWib : ($forecastWib ? 'Slot ' . $forecastWib : '') }}
+                        </p>
                     </div>
 
-                    @if(!empty($todaySlots))
-                        <div class="space-y-1">
-                            <span class="text-[10px] font-bold text-[#6B9071] block px-0.5">Prakiraan Hari Ini (Per 3 Jam)</span>
-                            <div class="grid grid-cols-2 gap-1.5">
-                                @foreach($todaySlots as $slot)
-                                    <div class="rounded-xl px-2 py-1.5 border text-center {{ !empty($slot['is_current']) ? 'bg-sky-50/80 border-sky-200' : 'bg-[#F8FAF9] border-[#AEC3B0]/30' }}">
-                                        <span class="block text-[10px] font-extrabold {{ !empty($slot['is_current']) ? 'text-sky-700' : 'text-[#0F2A1D]' }}">
-                                            {{ $slot['time_wib'] }}
-                                        </span>
-                                        <span class="block text-[10px] font-semibold text-[#0F2A1D]/85 truncate" title="{{ $slot['friendly_condition'] }}">
-                                            {{ $slot['friendly_condition'] }}
-                                        </span>
-                                        <span class="block text-[9.5px] text-[#6B9071] font-medium">
-                                            {{ $slot['temperature_c'] !== null ? round((float) $slot['temperature_c']) . '°' : '-' }} · {{ number_format((float) $slot['rainfall_mm'], 1) }}mm
-                                        </span>
-                                    </div>
-                                @endforeach
-                            </div>
+                    <div id="sidebar-weather-slots-wrap" class="space-y-1 {{ !empty($todaySlots) ? '' : 'hidden' }}">
+                        <span class="text-[10px] font-bold text-[#6B9071] block px-0.5">Prakiraan Hari Ini (Per 3 Jam)</span>
+                        <div id="sidebar-weather-slots" class="grid grid-cols-2 gap-1.5">
+                            @foreach($todaySlots as $slot)
+                                <div class="rounded-xl px-2 py-1.5 border text-center {{ !empty($slot['is_current']) ? 'bg-sky-50/80 border-sky-200' : 'bg-[#F8FAF9] border-[#AEC3B0]/30' }}">
+                                    <span class="block text-[10px] font-extrabold {{ !empty($slot['is_current']) ? 'text-sky-700' : 'text-[#0F2A1D]' }}">
+                                        {{ $slot['time_wib'] }}
+                                    </span>
+                                    <span class="block text-[10px] font-semibold text-[#0F2A1D]/85 truncate" title="{{ $slot['friendly_condition'] }}">
+                                        {{ $slot['friendly_condition'] }}
+                                    </span>
+                                    <span class="block text-[9.5px] text-[#6B9071] font-medium">
+                                        {{ $slot['temperature_c'] !== null ? round((float) $slot['temperature_c']) . '°' : '-' }} · {{ number_format((float) $slot['rainfall_mm'], 1) }}mm
+                                    </span>
+                                </div>
+                            @endforeach
                         </div>
-                    @endif
+                    </div>
 
                     @if($selectedVillage->is_coastal && !empty($coastalTide))
                         @php
@@ -678,19 +679,30 @@
                 @endphp
 
                 <!-- Panel Kanan 1 (Overview Kab. Sambas): Ramalan Cuaca Real-Time (BMKG) -->
-                <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-3.5 shadow-sm space-y-2.5">
+                @php
+                    $kabWeatherProvider = $realtimeForecast['provider'] ?? null;
+                @endphp
+                <div id="sidebar-weather-card"
+                     data-weather-village-id="{{ $weatherReferenceVillageId ?? '' }}"
+                     data-weather-is-live="{{ $isKabLiveWeather ? '1' : '0' }}"
+                     class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-3.5 shadow-sm space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
                             <h2 class="text-xs font-extrabold text-[#0F2A1D] truncate">Ramalan Cuaca Real-Time</h2>
                         </div>
-                        @if($isKabLiveWeather)
-                            <span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">
+                        @if($isKabLiveWeather && $kabWeatherProvider === 'open_meteo')
+                            <span id="sidebar-weather-badge" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-sky-50 text-sky-700 border-sky-200 shrink-0">
+                                <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
+                                <span>Live Open-Meteo</span>
+                            </span>
+                        @elseif($isKabLiveWeather)
+                            <span id="sidebar-weather-badge" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                 <span>Live BMKG</span>
                             </span>
                         @else
-                            <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border shrink-0 {{ $nowcastStatus === 'peringatan' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200' }}">
+                            <span id="sidebar-weather-badge" class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border shrink-0 {{ $nowcastStatus === 'peringatan' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200' }}">
                                 {{ $nowcastStatus === 'peringatan' ? 'Peringatan Dini' : ($nowcastStatus === 'offline' ? 'Rujuk BMKG' : 'Kondusif') }}
                             </span>
                         @endif
@@ -700,7 +712,7 @@
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <span class="text-[10px] font-semibold text-[#6B9071] block truncate">Pusat Kab. Sambas</span>
-                                <p class="text-sm font-extrabold text-[#0F2A1D] leading-snug">
+                                <p id="sidebar-weather-cond" class="text-sm font-extrabold text-[#0F2A1D] leading-snug">
                                     @if(!empty($genWeather))
                                         {{ $kabConditionText }}
                                     @else
@@ -708,45 +720,35 @@
                                     @endif
                                 </p>
                             </div>
-                            @if($kabTempC !== null)
-                                <span class="text-xl font-black text-[#0F2A1D] leading-none shrink-0">{{ $kabTempC }}°C</span>
-                            @endif
+                            <span id="sidebar-weather-temp" class="text-xl font-black text-[#0F2A1D] leading-none shrink-0">{{ $kabTempC !== null ? $kabTempC . '°C' : '' }}</span>
                         </div>
-                        @if(!empty($genWeather))
-                            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] font-semibold text-[#375534]">
-                                <span>Hujan: <strong class="text-[#0F2A1D]">{{ number_format((float) ($genWeather['rainfall_mm'] ?? 0), 1) }} mm</strong></span>
-                                @if($kabHumPct !== null)
-                                    <span>Kelembapan: <strong class="text-[#0F2A1D]">{{ $kabHumPct }}%</strong></span>
-                                @endif
-                            </div>
-                        @endif
-                        @if($kabFetchedWib || $kabForecastWib)
-                            <p class="text-[9.5px] text-[#6B9071]">
-                                {{ $kabFetchedWib ? 'Diperbarui ' . $kabFetchedWib : 'Slot ' . $kabForecastWib }}
-                            </p>
-                        @endif
+                        <div id="sidebar-weather-metrics" class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] font-semibold text-[#375534] {{ !empty($genWeather) ? '' : 'hidden' }}">
+                            <span>Hujan: <strong id="sidebar-weather-rain" class="text-[#0F2A1D]">{{ !empty($genWeather) ? number_format((float) ($genWeather['rainfall_mm'] ?? 0), 1) . ' mm' : '-' }}</strong></span>
+                            <span id="sidebar-weather-hum-wrap" class="{{ $kabHumPct !== null ? '' : 'hidden' }}">Kelembapan: <strong id="sidebar-weather-hum" class="text-[#0F2A1D]">{{ $kabHumPct !== null ? $kabHumPct . '%' : '-' }}</strong></span>
+                        </div>
+                        <p id="sidebar-weather-time" class="text-[9.5px] text-[#6B9071] {{ ($kabFetchedWib || $kabForecastWib) ? '' : 'hidden' }}">
+                            {{ $kabFetchedWib ? 'Diperbarui ' . $kabFetchedWib : ($kabForecastWib ? 'Slot ' . $kabForecastWib : '') }}
+                        </p>
                     </div>
 
-                    @if(!empty($kabTodaySlots))
-                        <div class="space-y-1">
-                            <span class="text-[10px] font-bold text-[#6B9071] block px-0.5">Prakiraan Hari Ini (Per 3 Jam)</span>
-                            <div class="grid grid-cols-2 gap-1.5">
-                                @foreach($kabTodaySlots as $slot)
-                                    <div class="rounded-xl px-2 py-1.5 border text-center {{ !empty($slot['is_current']) ? 'bg-sky-50/80 border-sky-200' : 'bg-[#F8FAF9] border-[#AEC3B0]/30' }}">
-                                        <span class="block text-[10px] font-extrabold {{ !empty($slot['is_current']) ? 'text-sky-700' : 'text-[#0F2A1D]' }}">
-                                            {{ $slot['time_wib'] }}
-                                        </span>
-                                        <span class="block text-[10px] font-semibold text-[#0F2A1D]/85 truncate" title="{{ $slot['friendly_condition'] }}">
-                                            {{ $slot['friendly_condition'] }}
-                                        </span>
-                                        <span class="block text-[9.5px] text-[#6B9071] font-medium">
-                                            {{ $slot['temperature_c'] !== null ? round((float) $slot['temperature_c']) . '°' : '-' }} · {{ number_format((float) $slot['rainfall_mm'], 1) }}mm
-                                        </span>
-                                    </div>
-                                @endforeach
-                            </div>
+                    <div id="sidebar-weather-slots-wrap" class="space-y-1 {{ !empty($kabTodaySlots) ? '' : 'hidden' }}">
+                        <span class="text-[10px] font-bold text-[#6B9071] block px-0.5">Prakiraan Hari Ini (Per 3 Jam)</span>
+                        <div id="sidebar-weather-slots" class="grid grid-cols-2 gap-1.5">
+                            @foreach($kabTodaySlots as $slot)
+                                <div class="rounded-xl px-2 py-1.5 border text-center {{ !empty($slot['is_current']) ? 'bg-sky-50/80 border-sky-200' : 'bg-[#F8FAF9] border-[#AEC3B0]/30' }}">
+                                    <span class="block text-[10px] font-extrabold {{ !empty($slot['is_current']) ? 'text-sky-700' : 'text-[#0F2A1D]' }}">
+                                        {{ $slot['time_wib'] }}
+                                    </span>
+                                    <span class="block text-[10px] font-semibold text-[#0F2A1D]/85 truncate" title="{{ $slot['friendly_condition'] }}">
+                                        {{ $slot['friendly_condition'] }}
+                                    </span>
+                                    <span class="block text-[9.5px] text-[#6B9071] font-medium">
+                                        {{ $slot['temperature_c'] !== null ? round((float) $slot['temperature_c']) . '°' : '-' }} · {{ number_format((float) $slot['rainfall_mm'], 1) }}mm
+                                    </span>
+                                </div>
+                            @endforeach
                         </div>
-                    @endif
+                    </div>
 
                     @if(!empty($coastalTide))
                         <div class="rounded-2xl bg-[#F8FAF9] border border-[#AEC3B0]/30 p-2.5 space-y-0.5">
@@ -3377,6 +3379,116 @@ document.addEventListener('DOMContentLoaded', async () => {
     } catch (e) {
         console.warn('Gagal memuat data peta publik:', e);
     }
+
+    (function hydrateSidebarRealtimeWeather() {
+        const card = document.getElementById('sidebar-weather-card');
+        if (!card) return;
+        const villageId = card.dataset.weatherVillageId;
+        const isLive = card.dataset.weatherIsLive === '1';
+        if (!villageId || isLive) return;
+
+        setTimeout(async () => {
+            try {
+                const res = await fetch(`/api/public/village-weather/${encodeURIComponent(villageId)}`, {
+                    headers: { 'Accept': 'application/json' },
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!data || !data.current) return;
+
+                const cur = data.current;
+                const badgeEl = document.getElementById('sidebar-weather-badge');
+                if (badgeEl && data.is_live) {
+                    const isOpenMeteo = data.provider === 'open_meteo';
+                    badgeEl.className = isOpenMeteo
+                        ? 'inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-sky-50 text-sky-700 border-sky-200 shrink-0'
+                        : 'inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0';
+                    const dot = document.createElement('span');
+                    dot.className = isOpenMeteo
+                        ? 'w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse'
+                        : 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
+                    const txt = document.createElement('span');
+                    txt.textContent = isOpenMeteo ? 'Live Open-Meteo' : 'Live BMKG';
+                    badgeEl.replaceChildren(dot, txt);
+                }
+
+                const condEl = document.getElementById('sidebar-weather-cond');
+                if (condEl) {
+                    condEl.textContent = cur.friendly_condition || cur.weather_condition || condEl.textContent;
+                }
+
+                const tempEl = document.getElementById('sidebar-weather-temp');
+                if (tempEl && cur.temperature_c !== null && cur.temperature_c !== undefined) {
+                    tempEl.textContent = `${Math.round(Number(cur.temperature_c))}°C`;
+                }
+
+                const metricsEl = document.getElementById('sidebar-weather-metrics');
+                if (metricsEl) metricsEl.classList.remove('hidden');
+
+                const rainEl = document.getElementById('sidebar-weather-rain');
+                if (rainEl && cur.rainfall_mm !== null && cur.rainfall_mm !== undefined) {
+                    rainEl.textContent = `${Number(cur.rainfall_mm).toFixed(1)} mm`;
+                }
+
+                const humWrapEl = document.getElementById('sidebar-weather-hum-wrap');
+                const humEl = document.getElementById('sidebar-weather-hum');
+                if (humWrapEl && humEl && cur.humidity_pct !== null && cur.humidity_pct !== undefined) {
+                    humEl.textContent = `${Math.round(Number(cur.humidity_pct))}%`;
+                    humWrapEl.classList.remove('hidden');
+                }
+
+                const timeEl = document.getElementById('sidebar-weather-time');
+                if (timeEl) {
+                    if (data.fetched_at_wib) {
+                        timeEl.textContent = `Diperbarui ${data.fetched_at_wib}`;
+                        timeEl.classList.remove('hidden');
+                    } else if (cur.forecast_time_wib) {
+                        timeEl.textContent = `Slot ${cur.forecast_time_wib}`;
+                        timeEl.classList.remove('hidden');
+                    }
+                }
+
+                const slotsWrap = document.getElementById('sidebar-weather-slots-wrap');
+                const slotsEl = document.getElementById('sidebar-weather-slots');
+                if (slotsWrap && slotsEl && Array.isArray(data.today_slots) && data.today_slots.length > 0) {
+                    slotsEl.replaceChildren();
+                    data.today_slots.forEach(slot => {
+                        const isCur = Boolean(slot.is_current);
+                        const box = document.createElement('div');
+                        box.className = isCur
+                            ? 'rounded-xl px-2 py-1.5 border text-center bg-sky-50/80 border-sky-200'
+                            : 'rounded-xl px-2 py-1.5 border text-center bg-[#F8FAF9] border-[#AEC3B0]/30';
+
+                        const tSpan = document.createElement('span');
+                        tSpan.className = isCur
+                            ? 'block text-[10px] font-extrabold text-sky-700'
+                            : 'block text-[10px] font-extrabold text-[#0F2A1D]';
+                        tSpan.textContent = slot.time_wib || '-';
+
+                        const cSpan = document.createElement('span');
+                        cSpan.className = 'block text-[10px] font-semibold text-[#0F2A1D]/85 truncate';
+                        const condText = slot.friendly_condition || slot.weather_condition || '-';
+                        cSpan.title = condText;
+                        cSpan.textContent = condText;
+
+                        const mSpan = document.createElement('span');
+                        mSpan.className = 'block text-[9.5px] text-[#6B9071] font-medium';
+                        const sTemp = (slot.temperature_c !== null && slot.temperature_c !== undefined)
+                            ? `${Math.round(Number(slot.temperature_c))}°`
+                            : '-';
+                        const sRain = Number(slot.rainfall_mm || 0).toFixed(1);
+                        mSpan.textContent = `${sTemp} · ${sRain}mm`;
+
+                        box.append(tSpan, cSpan, mSpan);
+                        slotsEl.appendChild(box);
+                    });
+                    slotsWrap.classList.remove('hidden');
+                }
+            } catch (_) {
+                // Abaikan bila offline; data arsip lokal tetap tampil
+            }
+        }, 120);
+    })();
 });
 </script>
 @endpush

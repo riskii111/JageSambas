@@ -70,7 +70,7 @@ class BpbdAdminController extends Controller
             ? Cache::remember("bpbd_flood_history_2017_2025:{$historyMtime}", 900, static fn () => json_decode((string) file_get_contents($historyPath), true) ?: null)
             : null;
 
-        $kalbarNowcast = $bmkg->fetchKalbarNowcast();
+        $kalbarNowcast = $bmkg->fetchKalbarNowcast(allowNetwork: false);
         $bmkgStatus = [
             'districts_covered' => count($districtWeather),
             'latest_fetched_wib' => $latestFetchedWib,

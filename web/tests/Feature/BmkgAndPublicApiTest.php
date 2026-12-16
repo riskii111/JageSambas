@@ -261,4 +261,48 @@ class BmkgAndPublicApiTest extends TestCase
         $this->assertSame('Cache BMKG Hari Ini', $staleLive['source']);
         $this->assertCount(4, $staleLive['today_slots']);
     }
+
+    public function test_open_meteo_backup_activates_when_bmkg_has_prolonged_outage(): void
+    {
+        config(['services.bmkg.allow_live_village_in_tests' => true]);
+        \Illuminate\Support\Facades\Cache::flush();
+
+        $baseHour = now('Asia/Jakarta')->startOfDay();
+        $times = [];
+        $temps = [];
+        $hums = [];
+        $precips = [];
+        $codes = [];
+        for ($h = 0; $h < 24; $h++) {
+            $times[] = $baseHour->copy()->addHours($h)->format('Y-m-d\TH:i');
+            $temps[] = 26.0 + ($h % 4);
+            $hums[] = 85;
+            $precips[] = ($h % 3 === 0) ? 1.2 : 0.0;
+            $codes[] = 61;
+        }
+
+        Http::fake(function ($request) use ($times, $temps, $hums, $precips, $codes) {
+            if (str_contains($request->url(), 'api.open-meteo.com')) {
+                return Http::response([
+                    'hourly' => [
+                        'time' => $times,
+                        'temperature_2m' => $temps,
+                        'relative_humidity_2m' => $hums,
+                        'precipitation' => $precips,
+                        'weather_code' => $codes,
+                    ],
+                ], 200);
+            }
+
+            return Http::response(['error' => 'bmkg down'], 503);
+        });
+
+        $service = app(\App\Services\BmkgWeatherService::class);
+        $backup = $service->getRealtimeVillageForecast($this->oldestFetched);
+
+        $this->assertTrue($backup['is_live']);
+        $this->assertSame('open_meteo', $backup['provider']);
+        $this->assertCount(4, $backup['today_slots']);
+        $this->assertSame('Hujan Ringan', $backup['current']['friendly_condition']);
+    }
 }

@@ -76,7 +76,7 @@ class PublicMapController extends Controller
         $weatherMeta = $targetWeatherVillage
             ? ($villageWeatherMap[$targetWeatherVillage->id] ?? ($districtWeatherMap[$targetWeatherVillage->district_id] ?? null))
             : null;
-        $realtimeForecast = $weatherReferenceVillage ? $this->bmkg->getRealtimeVillageForecast($weatherReferenceVillage) : null;
+        $realtimeForecast = $weatherReferenceVillage ? $this->bmkg->getRealtimeVillageForecast($weatherReferenceVillage, allowNetwork: false) : null;
 
         if (! empty($realtimeForecast['is_live']) && ! empty($realtimeForecast['current'])) {
             $cur = $realtimeForecast['current'];
@@ -107,7 +107,7 @@ class PublicMapController extends Controller
         }
 
         $upstreamHeavySummary = $this->mapCache->resolveUpstreamHeavySummary($districts, $districtWeatherMap);
-        $kalbarNowcast = $this->bmkg->fetchKalbarNowcast();
+        $kalbarNowcast = $this->bmkg->fetchKalbarNowcast(allowNetwork: false);
         $coastalTide = $this->bigTide->getCurrentSummary();
         $bwskHydrology = $this->bwsk->publicPayload();
         $lstmForecast = $this->lstm->publicSummary();
@@ -251,6 +251,7 @@ class PublicMapController extends Controller
             'upstreamHeavySummary' => $upstreamHeavySummary,
             'weatherMeta' => $weatherMeta,
             'realtimeForecast' => $realtimeForecast,
+            'weatherReferenceVillageId' => $weatherReferenceVillage?->id,
             'kalbarNowcast' => $kalbarNowcast,
             'coastalTide' => $coastalTide,
             'bwskHydrology' => $bwskHydrology,
@@ -492,6 +493,8 @@ class PublicMapController extends Controller
             'village_id' => $village->id,
             'village_name' => $village->name,
             'is_live' => (bool) ($forecast['is_live'] ?? false),
+            'provider' => $forecast['provider'] ?? null,
+            'source' => $forecast['source'] ?? null,
             'fetched_at_wib' => $forecast['fetched_at_wib'] ?? null,
             'current' => $forecast['current'] ?? null,
             'today_slots' => $forecast['today_slots'] ?? [],
