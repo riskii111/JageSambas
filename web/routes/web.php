@@ -88,6 +88,8 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/api/notifikasi/ringkasan', [NotificationController::class, 'summary'])
         ->middleware('throttle:auth-api')
         ->name('notifications.summary');
+    Route::post('/api/push/subscribe', [NotificationController::class, 'subscribePush'])->name('notifications.push.subscribe');
+    Route::delete('/api/push/unsubscribe', [NotificationController::class, 'unsubscribePush'])->name('notifications.push.unsubscribe');
 });
 
 // 2. Role Warga Pelapor
@@ -119,12 +121,14 @@ Route::prefix('desa')->name('desa.')->middleware(['auth', 'role:operator_desa'])
     Route::delete('/posko/{evacuationPost}', [VillageOperatorController::class, 'poskoDestroy'])->name('posko.destroy');
     Route::get('/riwayat-rekap', [VillageOperatorController::class, 'rekapIndex'])->name('rekap');
     Route::get('/rekap/csv', [VillageOperatorController::class, 'exportCsv'])->name('rekap.csv');
+    Route::patch('/kesiapsiagaan', [VillageOperatorController::class, 'updatePreparedness'])->name('kesiapsiagaan.update');
 });
 
 // 4. Role Admin BPBD (Kabupaten Sambas)
 Route::prefix('bpbd')->name('bpbd.')->middleware(['auth', 'role:admin_bpbd'])->group(function () {
     Route::get('/dashboard', [BpbdAdminController::class, 'dashboard'])->name('dashboard');
     Route::post('/bmkg/sync', [BpbdAdminController::class, 'syncBmkg'])->name('bmkg.sync');
+    Route::post('/lstm/sync', [BpbdAdminController::class, 'syncLstm'])->name('lstm.sync');
     Route::get('/peta', [BpbdAdminController::class, 'peta'])->name('peta');
     Route::get('/laporan', [BpbdReportController::class, 'laporan'])->name('laporan');
     Route::patch('/laporan/{floodReport}/verifikasi', [BpbdReportController::class, 'verifyOverride'])->name('laporan.verify');
@@ -133,6 +137,7 @@ Route::prefix('bpbd')->name('bpbd.')->middleware(['auth', 'role:admin_bpbd'])->g
     Route::patch('/posko/{evacuationPost}', [BpbdPoskoController::class, 'poskoUpdate'])->name('posko.update');
     Route::delete('/posko/{evacuationPost}', [BpbdPoskoController::class, 'poskoDestroy'])->name('posko.destroy');
     Route::patch('/status-siaga/{village}', [BpbdReportController::class, 'updateAlertStatus'])->name('status-siaga.update');
+    Route::patch('/akses-jalan/{village}', [BpbdReportController::class, 'updateRoadAccess'])->name('akses-jalan.update');
     Route::get('/model-ai', [BpbdModelAiController::class, 'modelAi'])->name('model-ai');
     Route::post('/model-ai', [BpbdModelAiController::class, 'storeModel'])->name('model-ai.store');
     Route::post('/model-ai/{model}/publish', [BpbdModelAiController::class, 'publishModel'])->name('model-ai.publish');

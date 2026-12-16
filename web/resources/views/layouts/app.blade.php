@@ -19,38 +19,44 @@
     <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <link rel="stylesheet" href="{{ asset('css/native-polish.css') }}?v={{ @filemtime(public_path('css/native-polish.css')) ?: 1 }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="{{ asset('js/jagesambas-map-helpers.js') }}?v={{ @filemtime(public_path('js/jagesambas-map-helpers.js')) ?: 1 }}"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        forest: {
-                            900: '#0F2A1D',
-                            800: '#1D3B2C',
-                            700: '#375534',
-                            500: '#6B9071',
-                            300: '#AEC3B0',
-                            100: '#E3EED4',
-                            50: '#F5F9F2',
-                        },
-                        ocean: {
-                            900: '#04202E', // Deepest Navy (Небо)
-                            800: '#0A3C55', // Dark Slate Navy
-                            700: '#0F5E83', // Institutional Blue
-                            600: '#1786B4', // Cerulean Blue
-                            500: '#4FB3DA', // Soft Sky
-                            300: '#98D5EE', // Mist Sky
-                            100: '#E1F2FA', // Ice Mist
+    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @else
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            forest: {
+                                900: '#0F2A1D',
+                                800: '#1D3B2C',
+                                700: '#375534',
+                                500: '#6B9071',
+                                300: '#AEC3B0',
+                                100: '#E3EED4',
+                                50: '#F5F9F2',
+                            },
+                            ocean: {
+                                900: '#04202E',
+                                800: '#0A3C55',
+                                700: '#0F5E83',
+                                600: '#1786B4',
+                                500: '#4FB3DA',
+                                300: '#98D5EE',
+                                100: '#E1F2FA',
+                            }
                         }
                     }
                 }
             }
-        }
-    </script>
+        </script>
+    @endif
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             overflow-x: hidden;
@@ -210,20 +216,20 @@
             z-index: 35 !important;
         }
         .maplibregl-popup-content {
-            border-radius: 18px !important;
-            padding: 14px 16px !important;
+            border-radius: 14px !important;
+            padding: 10px 12px !important;
             font-family: 'Plus Jakarta Sans', sans-serif !important;
-            background: rgba(255, 255, 255, 0.98) !important;
+            background: rgba(255, 255, 255, 0.96) !important;
             backdrop-filter: blur(8px);
             border: 1px solid rgba(148, 163, 184, 0.32) !important;
             box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.24), 0 4px 12px -2px rgba(15, 23, 42, 0.08) !important;
-            min-width: 224px;
-            max-width: min(296px, 84vw);
+            min-width: 204px;
+            max-width: min(252px, 78vw);
             color: #0F172A;
             animation: jagePopupIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .maplibregl-popup:not(.lapor-hover-popup) {
-            max-width: min(300px, 86vw) !important;
+            max-width: min(256px, 80vw) !important;
         }
         .maplibregl-popup.lapor-hover-popup .maplibregl-popup-content {
             min-width: 0;
@@ -232,14 +238,14 @@
             box-shadow: 0 10px 22px -8px rgba(15, 23, 42, 0.22) !important;
         }
         .maplibregl-popup-close-button {
-            top: 10px !important;
-            right: 10px !important;
-            width: 26px !important;
-            height: 26px !important;
+            top: 7px !important;
+            right: 7px !important;
+            width: 22px !important;
+            height: 22px !important;
             border-radius: 9999px !important;
             background: #F1F5F9 !important;
             color: #475569 !important;
-            font-size: 17px !important;
+            font-size: 15px !important;
             font-weight: 600 !important;
             line-height: 1 !important;
             display: flex !important;
@@ -275,8 +281,8 @@
             from { opacity: 0; transform: translateY(4px) scale(0.97); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
-        .jage-pop { font-size: 11.5px; line-height: 1.4; color: #0F172A; width: 100%; box-sizing: border-box; }
-        .jage-pop-head { padding-right: 28px; }
+        .jage-pop { font-size: 11px; line-height: 1.35; color: #0F172A; width: 100%; box-sizing: border-box; }
+        .jage-pop-head { padding-right: 24px; }
         .jage-pop-badge {
             display: inline-flex; align-items: center; gap: 4px;
             padding: 2px 8px; border-radius: 9999px;
@@ -287,20 +293,20 @@
         .jage-pop-badge--flood { background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE; }
         .jage-pop-badge--district { background: #F5F7FA; color: #162A45; border: 1px solid #DCE3EC; }
         .jage-pop-badge--pda { background: #FFF3E8; color: #EA580C; border: 1px solid #FDBA74; }
-        .jage-pop-title { font-size: 13px; font-weight: 800; color: #0F172A; line-height: 1.28; margin: 0; }
-        .jage-pop-sub { font-size: 10.5px; color: #64748B; margin-top: 2px; font-weight: 500; }
+        .jage-pop-title { font-size: 12px; font-weight: 800; color: #0F172A; line-height: 1.28; margin: 0; }
+        .jage-pop-sub { font-size: 10px; color: #64748B; margin-top: 2px; font-weight: 500; }
         .jage-pop-stat {
-            margin-top: 7px; padding: 7px 9px; border-radius: 11px;
+            margin-top: 6px; padding: 6px 8px; border-radius: 10px;
             background: #F8FAFC; border: 1px solid #E2E8F0;
         }
-        .jage-pop-stat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10.5px; }
-        .jage-pop-bar { margin-top: 5px; height: 4px; width: 100%; border-radius: 9999px; background: #E2E8F0; overflow: hidden; }
+        .jage-pop-stat-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10px; }
+        .jage-pop-bar { margin-top: 4px; height: 4px; width: 100%; border-radius: 9999px; background: #E2E8F0; overflow: hidden; }
         .jage-pop-bar > span { display: block; height: 100%; border-radius: 9999px; background: linear-gradient(90deg, #0284C7, #38BDF8); }
-        .jage-pop-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; width: 100%; }
+        .jage-pop-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 6px; width: 100%; }
         .jage-pop-btn {
             display: inline-flex; align-items: center; justify-content: center; gap: 4px;
             min-width: 0; max-width: 100%; box-sizing: border-box;
-            padding: 6px 8px; border-radius: 9px; font-size: 10.5px; font-weight: 700; line-height: 1.25;
+            padding: 5px 8px; border-radius: 8px; font-size: 10.5px; font-weight: 700; line-height: 1.25;
             text-decoration: none; text-align: center; border: 1px solid transparent; cursor: pointer;
             transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
             white-space: normal; overflow-wrap: anywhere;
@@ -2238,438 +2244,12 @@
     </script>
     @stack('modals')
     @auth
-        @if(auth()->user()->isOperatorDesa())
-            <!-- Toast Pop-Up Notifikasi Laporan Baru Khusus Operator Desa -->
-            <div id="operator-new-report-toast"
-                 class="hidden fixed top-4 right-4 z-[95] w-[calc(100vw-2rem)] max-w-sm bg-white border border-[#FDBA74]/80 rounded-2xl shadow-2xl p-4 space-y-2.5 animate-fade-in"
-                 role="alert">
-                <div class="flex items-start justify-between gap-2">
-                    <div class="flex items-start gap-2.5 min-w-0">
-                        <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                            </svg>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-xs font-extrabold text-[#162A45]">Laporan Banjir Baru Masuk!</p>
-                            <p id="operator-toast-meta" class="text-[11px] text-[#5A6B82] mt-0.5 leading-snug">-</p>
-                        </div>
-                    </div>
-                    <button type="button"
-                            onclick="document.getElementById('operator-new-report-toast')?.classList.add('hidden')"
-                            class="text-slate-400 hover:text-slate-700 font-bold text-xs cursor-pointer shrink-0"
-                            aria-label="Tutup notifikasi">✕</button>
-                </div>
-                <div class="flex items-center justify-end gap-2">
-                    <button type="button"
-                            onclick="document.getElementById('operator-new-report-toast')?.classList.add('hidden')"
-                            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition cursor-pointer">
-                        Nanti
-                    </button>
-                    <a id="operator-toast-link"
-                       href="{{ route('desa.verifikasi') }}"
-                       class="px-3.5 py-1.5 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white text-[11px] font-extrabold transition shadow-xs">
-                        Periksa Sekarang →
-                    </a>
-                </div>
-            </div>
+        @include('layouts.partials.operator-incoming-alert')
 
-            <script>
-            (function () {
-                const PREF_KEY = 'jagesambas_operator_alerts_enabled';
-                const SEEN_KEY = 'jagesambas_operator_last_pending_id_{{ (int) (auth()->user()->village_id ?? 0) }}';
-                const POLL_URL = "{{ route('desa.pending-alerts') }}";
-
-                function isAlertEnabled() {
-                    const v = localStorage.getItem(PREF_KEY);
-                    return v === null ? true : v === '1';
-                }
-
-                function renderToggleUi() {
-                    const enabled = isAlertEnabled();
-                    const btn = document.getElementById('btn-operator-alert-toggle');
-                    const lbl = document.getElementById('operator-alert-toggle-label');
-                    if (lbl) lbl.textContent = enabled ? 'Notifikasi Masuk: Aktif' : 'Notifikasi Masuk: Nonaktif';
-                    if (btn) {
-                        btn.classList.toggle('bg-[#FFF3E8]', enabled);
-                        btn.classList.toggle('border-[#FDBA74]', enabled);
-                        btn.classList.toggle('text-[#EA580C]', enabled);
-                        btn.classList.toggle('bg-slate-50', !enabled);
-                        btn.classList.toggle('border-slate-200', !enabled);
-                        btn.classList.toggle('text-slate-500', !enabled);
-                    }
-                }
-
-                function playGentleBeep() {
-                    try {
-                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                        if (!AudioCtx) return;
-                        const ctx = new AudioCtx();
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        osc.type = 'sine';
-                        osc.frequency.setValueAtTime(784, ctx.currentTime);
-                        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
-                        osc.start();
-                        osc.stop(ctx.currentTime + 0.36);
-                    } catch (_) {}
-                }
-
-                function updatePendingBadges(count) {
-                    const txt = count > 99 ? '99+' : String(count);
-                    ['operator-pending-badge-icon', 'operator-pending-badge-text', 'operator-pending-badge-mobile'].forEach((id) => {
-                        const el = document.getElementById(id);
-                        if (!el) return;
-                        el.textContent = txt;
-                        el.classList.toggle('hidden', count <= 0);
-                    });
-                }
-
-                function showIncomingToast(latest) {
-                    const toast = document.getElementById('operator-new-report-toast');
-                    const meta = document.getElementById('operator-toast-meta');
-                    const link = document.getElementById('operator-toast-link');
-                    if (!toast || !latest) return;
-                    if (meta) {
-                        meta.textContent = `${latest.report_code} · ${latest.water_level_label} dari ${latest.reporter_name} (${latest.created_at_wib})`;
-                    }
-                    if (link && latest.verify_url) link.href = latest.verify_url;
-                    toast.classList.remove('hidden');
-                    playGentleBeep();
-
-                    if ('Notification' in window && Notification.permission === 'granted') {
-                        try {
-                            new Notification('Laporan Banjir Baru Masuk — JageSambas', {
-                                body: `${latest.report_code} (${latest.water_level_label}) oleh ${latest.reporter_name}`,
-                            });
-                        } catch (_) {}
-                    }
-                }
-
-                window.toggleOperatorAlertPreference = function () {
-                    const next = !isAlertEnabled();
-                    localStorage.setItem(PREF_KEY, next ? '1' : '0');
-                    if (next && 'Notification' in window && Notification.permission === 'default') {
-                        Notification.requestPermission().catch(() => {});
-                    }
-                    renderToggleUi();
-                };
-
-                let initialized = false;
-                async function pollPendingAlerts() {
-                    if (document.hidden) return;
-                    try {
-                        const res = await fetch(POLL_URL, { headers: { 'Accept': 'application/json' } });
-                        if (!res.ok) return;
-                        const data = await res.json();
-                        updatePendingBadges(Number(data.pending_count || 0));
-
-                        const latest = data.latest_pending;
-                        if (latest && latest.id) {
-                            const lastSeen = Number(sessionStorage.getItem(SEEN_KEY) || 0);
-                            if (!initialized && lastSeen === 0) {
-                                sessionStorage.setItem(SEEN_KEY, String(latest.id));
-                            } else if (Number(latest.id) > lastSeen) {
-                                sessionStorage.setItem(SEEN_KEY, String(latest.id));
-                                if (isAlertEnabled()) {
-                                    showIncomingToast(latest);
-                                }
-                            }
-                        }
-                        initialized = true;
-                    } catch (_) {}
-                }
-
-                document.addEventListener('DOMContentLoaded', () => {
-                    renderToggleUi();
-                    pollPendingAlerts();
-                    setInterval(pollPendingAlerts, 15000);
-                });
-            })();
-            </script>
-        @endif
-
-        <!-- POP-UP DROPDOWN NOTIFIKASI HEADER (SEMUA ROLE LOGIN) -->
-        <div id="jage-notif-popover"
-             class="hidden no-print fixed z-[88] w-[360px] max-w-[calc(100vw-1.5rem)] bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl shadow-slate-900/15 overflow-hidden"
-             role="dialog"
-             aria-label="Daftar Notifikasi">
-            <div class="px-4 py-3 bg-[#F8F9FB] border-b border-[#E5E9F0] flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <span class="text-xs font-extrabold text-[#162A45]">Notifikasi</span>
-                    <span id="jage-notif-pop-count" class="hidden px-2 py-0.5 rounded-full bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70 text-[10px] font-bold">0 baru</span>
-                </div>
-                <button type="button"
-                        id="jage-notif-mark-all-btn"
-                        onclick="markAllNotificationsFromPopover()"
-                        class="hidden text-[11px] font-bold text-[#162A45] hover:text-[#F26513] transition-colors cursor-pointer">
-                    Tandai semua dibaca
-                </button>
-            </div>
-
-            <div id="jage-notif-pop-list" class="max-h-[360px] overflow-y-auto divide-y divide-[#EEF2F6]">
-                <div class="px-4 py-8 text-center text-xs text-[#64748B]">Memuat notifikasi...</div>
-            </div>
-
-            <div class="px-4 py-2.5 bg-[#F8F9FB] border-t border-[#E5E9F0] flex items-center justify-between gap-2">
-                <a href="{{ route('notifications.index') }}"
-                   class="w-full text-center text-[11.5px] font-bold text-[#162A45] hover:text-[#F26513] transition-colors inline-flex items-center justify-center gap-1">
-                    <span>{{ (auth()->user()->isOperatorDesa() || auth()->user()->isAdminBpbd()) ? 'Kirim & Kelola Pusat Notifikasi' : 'Lihat Semua Riwayat Notifikasi' }}</span>
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                    </svg>
-                </a>
-            </div>
-        </div>
-
-        <script>
-        (function () {
-            const SUMMARY_URL = "{{ route('notifications.summary') }}";
-            const READ_ALL_URL = "{{ route('notifications.read-all') }}";
-            let activeNotifTrigger = null;
-
-            function escNotif(s) {
-                return String(s ?? '')
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;');
-            }
-
-            function syncNotificationBadges(count) {
-                const txt = count > 99 ? '99+' : String(count);
-                document.querySelectorAll('[data-notif-badge]').forEach((el) => {
-                    el.textContent = txt;
-                    el.classList.toggle('hidden', count <= 0);
-                });
-                document.querySelectorAll('[data-notif-link]').forEach((el) => {
-                    el.title = count > 0 ? `Notifikasi (${count})` : 'Notifikasi';
-                });
-                const popCount = document.getElementById('jage-notif-pop-count');
-                const markAllBtn = document.getElementById('jage-notif-mark-all-btn');
-                if (popCount) {
-                    popCount.textContent = `${count} baru`;
-                    popCount.classList.toggle('hidden', count <= 0);
-                }
-                if (markAllBtn) {
-                    markAllBtn.classList.toggle('hidden', count <= 0);
-                }
-            }
-
-            function renderNotifPopoverItems(items) {
-                const listEl = document.getElementById('jage-notif-pop-list');
-                if (!listEl) return;
-                if (!Array.isArray(items) || items.length === 0) {
-                    listEl.innerHTML = `
-                        <div class="px-5 py-8 text-center space-y-1.5">
-                            <div class="w-9 h-9 rounded-xl bg-[#F5F7FA] border border-[#E5E9F0] text-[#94A3B8] mx-auto flex items-center justify-center">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                                </svg>
-                            </div>
-                            <p class="text-xs font-bold text-[#162A45]">Belum ada notifikasi</p>
-                            <p class="text-[11px] text-[#64748B]">Peringatan dini dan pembaruan laporan akan muncul di sini.</p>
-                        </div>
-                    `;
-                    return;
-                }
-
-                listEl.innerHTML = items.map((item) => {
-                    const unreadBg = item.is_unread ? 'bg-[#FFF9F5] hover:bg-[#FFF3E8]/75' : 'bg-white hover:bg-[#F8F9FB]';
-                    const dot = item.is_unread
-                        ? '<span class="w-2 h-2 rounded-full bg-[#F26513] shrink-0 mt-1.5"></span>'
-                        : '<span class="w-2 h-2 rounded-full bg-slate-200 shrink-0 mt-1.5"></span>';
-                    const catClass = item.level === 'danger' || item.level === 'awas'
-                        ? 'bg-red-50 text-red-700 border-red-200'
-                        : (item.is_unread ? 'bg-[#FFF3E8] text-[#C2410C] border-[#FDBA74]/70' : 'bg-[#F5F7FA] text-[#5A6B82] border-[#E5E9F0]');
-                    return `
-                        <a href="${escNotif(item.open_url)}"
-                           class="block px-4 py-3 ${unreadBg} transition-colors group">
-                            <div class="flex items-start gap-2.5">
-                                ${dot}
-                                <div class="min-w-0 flex-1 space-y-1">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded border text-[9.5px] font-bold uppercase tracking-wide ${catClass}">${escNotif(item.category_label)}</span>
-                                        <span class="text-[10px] text-[#64748B] shrink-0">${escNotif(item.time_ago)}</span>
-                                    </div>
-                                    <p class="text-xs font-extrabold text-[#162A45] group-hover:text-[#F26513] leading-snug transition-colors">${escNotif(item.title)}</p>
-                                    ${item.message ? `<p class="text-[11px] text-[#475569] leading-snug line-clamp-2">${escNotif(item.message)}</p>` : ''}
-                                    <div class="flex items-center justify-between pt-0.5 text-[10px]">
-                                        <span class="text-[#94A3B8]">${escNotif(item.time_wib)}</span>
-                                        <span class="font-bold text-[#162A45] group-hover:text-[#F26513] inline-flex items-center gap-0.5 transition-colors">
-                                            <span>${escNotif(item.target_label)}</span>
-                                            <svg class="w-3 h-3 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </a>
-                    `;
-                }).join('');
-            }
-
-            async function loadNotificationSummary(renderList = false) {
-                try {
-                    const res = await fetch(SUMMARY_URL, { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
-                    if (!res.ok) return;
-                    const data = await res.json();
-                    if (typeof data.unread_count === 'number') {
-                        syncNotificationBadges(data.unread_count);
-                    }
-                    if (renderList && Array.isArray(data.items)) {
-                        renderNotifPopoverItems(data.items);
-                    }
-                } catch (_) {
-                    if (renderList) {
-                        const listEl = document.getElementById('jage-notif-pop-list');
-                        if (listEl) listEl.innerHTML = '<div class="px-4 py-6 text-center text-xs text-red-600">Gagal memuat notifikasi.</div>';
-                    }
-                }
-            }
-
-            function positionNotifPopover(triggerBtn) {
-                const pop = document.getElementById('jage-notif-popover');
-                if (!pop || !triggerBtn) return;
-                const rect = triggerBtn.getBoundingClientRect();
-                const popWidth = Math.min(360, window.innerWidth - 24);
-                let left = rect.right - popWidth;
-                if (left < 12) left = 12;
-                if (left + popWidth > window.innerWidth - 12) left = window.innerWidth - popWidth - 12;
-                const top = Math.min(rect.bottom + 8, window.innerHeight - 120);
-                pop.style.left = `${Math.round(left)}px`;
-                pop.style.top = `${Math.round(top)}px`;
-            }
-
-            window.closeNotifPopover = function() {
-                const pop = document.getElementById('jage-notif-popover');
-                if (pop) pop.classList.add('hidden');
-                if (activeNotifTrigger) {
-                    activeNotifTrigger.setAttribute('aria-expanded', 'false');
-                    activeNotifTrigger = null;
-                }
-            };
-
-            window.toggleNotifPopover = function(e, triggerBtn) {
-                if (e) e.stopPropagation();
-                const pop = document.getElementById('jage-notif-popover');
-                if (!pop) return;
-
-                // Tutup dropdown profil jika sedang terbuka
-                document.querySelectorAll('.profile-menu-dropdown').forEach(m => m.classList.add('hidden'));
-                document.querySelectorAll('.profile-chevron-icon').forEach(c => c.style.transform = 'rotate(0deg)');
-
-                const isOpen = !pop.classList.contains('hidden') && activeNotifTrigger === triggerBtn;
-                if (isOpen) {
-                    window.closeNotifPopover();
-                    return;
-                }
-
-                activeNotifTrigger = triggerBtn;
-                triggerBtn.setAttribute('aria-expanded', 'true');
-                positionNotifPopover(triggerBtn);
-                pop.classList.remove('hidden');
-                loadNotificationSummary(true);
-            };
-
-            window.markAllNotificationsFromPopover = async function() {
-                const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-                try {
-                    const res = await fetch(READ_ALL_URL, {
-                        method: 'POST',
-                        headers: {
-                            'Accept': 'application/json',
-                            'X-CSRF-TOKEN': csrf,
-                            'X-Requested-With': 'XMLHttpRequest',
-                        },
-                    });
-                    if (res.ok) {
-                        syncNotificationBadges(0);
-                        await loadNotificationSummary(true);
-                        if (typeof window.showJageToast === 'function') {
-                            window.showJageToast('success', 'Notifikasi Dibaca', 'Semua notifikasi ditandai sudah dibaca.', 3200);
-                        }
-                    }
-                } catch (_) {}
-            };
-
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    window.closeNotifPopover();
-                }
-            });
-
-            document.addEventListener('click', (e) => {
-                const pop = document.getElementById('jage-notif-popover');
-                if (!pop || pop.classList.contains('hidden')) return;
-                if (!e.target.closest('#jage-notif-popover') && !e.target.closest('[data-notif-link]')) {
-                    window.closeNotifPopover();
-                }
-            });
-
-            window.addEventListener('resize', () => {
-                if (activeNotifTrigger) positionNotifPopover(activeNotifTrigger);
-            });
-
-            document.addEventListener('DOMContentLoaded', () => {
-                setInterval(() => {
-                    if (!document.hidden) {
-                        const pop = document.getElementById('jage-notif-popover');
-                        const isPopOpen = pop && !pop.classList.contains('hidden');
-                        loadNotificationSummary(isPopOpen);
-                    }
-                }, 30000);
-            });
-        })();
-        </script>
+        @include('layouts.partials.notif-popover')
     @endauth
 
-    <!-- Sinkronisasi Otomatis Token CSRF agar Sesi Tab Lama Tidak Memunculkan 419 -->
-    <script>
-    (function () {
-        const REFRESH_URL = @json(route('csrf.refresh'));
-        let lastRefreshedAt = Date.now();
-        let inFlight = false;
-
-        async function syncCsrfToken(force) {
-            if (inFlight) return;
-            if (!force && (Date.now() - lastRefreshedAt) < 5 * 60 * 1000) return;
-            inFlight = true;
-            try {
-                const res = await fetch(REFRESH_URL, {
-                    method: 'GET',
-                    credentials: 'same-origin',
-                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                    cache: 'no-store'
-                });
-                if (!res.ok) return;
-                const data = await res.json();
-                if (!data || !data.token) return;
-                const meta = document.querySelector('meta[name="csrf-token"]');
-                if (meta) meta.setAttribute('content', data.token);
-                document.querySelectorAll('input[name="_token"]').forEach(function (input) {
-                    input.value = data.token;
-                });
-                lastRefreshedAt = Date.now();
-            } catch (_) {}
-            finally {
-                inFlight = false;
-            }
-        }
-
-        document.addEventListener('visibilitychange', function () {
-            if (!document.hidden) syncCsrfToken(false);
-        });
-        window.addEventListener('pageshow', function (event) {
-            if (event.persisted) syncCsrfToken(true);
-        });
-        setInterval(function () {
-            if (!document.hidden) syncCsrfToken(false);
-        }, 20 * 60 * 1000);
-    })();
-    </script>
+    @include('layouts.partials.csrf-sync-script')
     @stack('scripts')
 </body>
 </html>

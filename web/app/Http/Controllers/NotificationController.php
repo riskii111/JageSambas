@@ -4,13 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\FloodReport;
+use App\Models\PushSubscription;
 use App\Notifications\BmkgEarlyWarningNotification;
 use App\Notifications\BpbdBroadcastNotification;
 use App\Notifications\FloodReportStatusChangedNotification;
 use App\Notifications\FloodReportSubmittedNotification;
+use App\Notifications\LstmFloodWarningNotification;
 use App\Notifications\OperatorFieldActionNotification;
 use App\Notifications\VillageAlertEscalatedNotification;
 use App\Services\MapCacheService;
+use App\Services\WebPushService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,6 +35,7 @@ class NotificationController extends Controller
             VillageAlertEscalatedNotification::class,
             BmkgEarlyWarningNotification::class,
             BpbdBroadcastNotification::class,
+            LstmFloodWarningNotification::class,
         ];
         $reportTypes = [
             FloodReportSubmittedNotification::class,
@@ -95,6 +99,10 @@ class NotificationController extends Controller
                 ->get();
         }
 
+        $webPushService = app(WebPushService::class);
+        $webPushPublicKey = $webPushService->isConfigured() ? $webPushService->publicKey() : '';
+        $hasPushSubscription = $user->pushSubscriptions()->exists();
+
         return view('notifications.index', compact(
             'notifications',
             'unreadCount',
@@ -103,7 +111,9 @@ class NotificationController extends Controller
             'districts',
             'villages',
             'recentBroadcasts',
-            'operatorReports'
+            'operatorReports',
+            'webPushPublicKey',
+            'hasPushSubscription'
         ));
     }
 
@@ -137,6 +147,7 @@ class NotificationController extends Controller
                 $url = is_string($data['url'] ?? null) ? $data['url'] : '';
                 $categoryLabel = match ($n->type) {
                     BmkgEarlyWarningNotification::class => 'Peringatan Dini BMKG',
+                    LstmFloodWarningNotification::class => 'Peringatan Dini LSTM',
                     VillageAlertEscalatedNotification::class => 'Eskalasi Siaga',
                     BpbdBroadcastNotification::class => 'Siaran BPBD',
                     OperatorFieldActionNotification::class => 'Tindakan Lapangan',
@@ -193,5 +204,45 @@ class NotificationController extends Controller
         }
 
         return back()->with('success', 'Semua notifikasi ditandai sudah dibaca.');
+    }
+
+    public function subscribePush(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'endpoint' => ['required', 'url', 'max:2000'],
+            'keys' => ['required', 'array'],
+            'keys.p256dh' => ['required', 'string', 'max:512'],
+            'keys.auth' => ['required', 'string', 'max:512'],
+            'content_encoding' => ['nullable', 'string', 'max:32'],
+        ]);
+
+        $endpoint = trim($validated['endpoint']);
+        $hash = hash('sha256', $endpoint);
+
+        PushSubscription::updateOrCreate(
+            ['endpoint_hash' => $hash],
+            [
+                'user_id' => $request->user()->id,
+                'endpoint' => $endpoint,
+                'public_key' => $validated['keys']['p256dh'],
+                'auth_token' => $validated['keys']['auth'],
+                'content_encoding' => $validated['content_encoding'] ?? 'aes128gcm',
+                'user_agent' => mb_substr((string) ($request->userAgent() ?? ''), 0, 250),
+            ]
+        );
+
+        return response()->json(['ok' => true, 'subscribed' => true]);
+    }
+
+    public function unsubscribePush(Request $request): JsonResponse
+    {
+        $endpoint = trim((string) $request->input('endpoint', ''));
+        $query = PushSubscription::where('user_id', $request->user()->id);
+        if ($endpoint !== '') {
+            $query->where('endpoint_hash', hash('sha256', $endpoint));
+        }
+        $deleted = $query->delete();
+
+        return response()->json(['ok' => true, 'subscribed' => false, 'deleted' => $deleted]);
     }
 }

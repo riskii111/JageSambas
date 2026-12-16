@@ -9,6 +9,7 @@ use App\Models\Village;
 use App\Services\BigTideService;
 use App\Services\BmkgWeatherService;
 use App\Services\BwskHydrologyService;
+use App\Services\LstmFloodForecastService;
 use App\Services\MapCacheService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
@@ -20,7 +21,10 @@ class PublicStatusController extends Controller
         private readonly BmkgWeatherService $bmkg,
         private readonly BigTideService $bigTide,
         private readonly BwskHydrologyService $bwsk,
-    ) {}
+        private ?LstmFloodForecastService $lstm = null,
+    ) {
+        $this->lstm ??= app(LstmFloodForecastService::class);
+    }
 
     /**
      * Endpoint terbuka status kewaspadaan banjir seluruh desa di Kabupaten Sambas (tanpa PII).
@@ -87,6 +91,8 @@ class PublicStatusController extends Controller
                     'code_adm4' => $v->code_adm4,
                     'susceptibility_level' => $v->susceptibility_level,
                     'official_alert_status' => $v->official_alert_status,
+                    'road_access_status' => $v->road_access_status ?: Village::ROAD_ACCESS_LANCAR,
+                    'road_access_label' => $v->roadAccessLabel(),
                     'system_alert' => $sysAlert,
                     'latest_weather' => $wArr ? [
                         'condition' => $wArr['weather_condition'],
@@ -110,6 +116,7 @@ class PublicStatusController extends Controller
                 ],
                 'coastal_tide' => $coastalTide,
                 'bwsk_pda' => $bwskHydrology,
+                'lstm_basin_forecast' => $this->lstm->publicSummary(),
                 'villages' => $villages,
             ];
         });

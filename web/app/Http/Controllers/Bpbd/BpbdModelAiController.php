@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\SusceptibilityModel;
 use App\Models\Village;
+use App\Services\BpbdEventArchiveService;
+use App\Services\LstmFloodForecastService;
 use App\Services\MapCacheService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,8 +20,10 @@ class BpbdModelAiController extends Controller
 {
     public function __construct(private readonly MapCacheService $mapCache) {}
 
-    public function modelAi(): View
-    {
+    public function modelAi(
+        LstmFloodForecastService $lstm,
+        BpbdEventArchiveService $bpbdArchive,
+    ): View {
         $models = SusceptibilityModel::with('publisher')->latest()->get();
         $publishedModel = $models->firstWhere('status', 'published') ?? $models->first();
 
@@ -40,7 +44,20 @@ class BpbdModelAiController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('bpbd.model-ai', compact('models', 'publishedModel', 'krbValidation', 'bpbdValidation', 'krbVillages'));
+        $lstmModel = $lstm->modelEvaluationPayload();
+        $lstmForecast = $lstm->getForecastBundle();
+        $bpbdEventsSummary = $bpbdArchive->summary();
+
+        return view('bpbd.model-ai', compact(
+            'models',
+            'publishedModel',
+            'krbValidation',
+            'bpbdValidation',
+            'krbVillages',
+            'lstmModel',
+            'lstmForecast',
+            'bpbdEventsSummary'
+        ));
     }
 
     public function storeModel(Request $request): RedirectResponse

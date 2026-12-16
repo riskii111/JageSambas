@@ -228,6 +228,23 @@ class BpbdKnowledgeBase
                 'fallback_text' => "**SOP Operasional Admin BPBD:**\n"
                     . '• Admin BPBD berwenang melakukan override verifikasi laporan, sinkronisasi ulang cuaca BMKG jika data >3 jam (*stale*), pembaruan status siaga resmi desa, dan pengelolaan posko/operator kabupaten.',
             ],
+            [
+                'id' => 'lstm_glofas_tma',
+                'source_label' => 'Model LSTM Temporal & Copernicus GloFAS v4 + BPBD 2024–2025',
+                'default' => false,
+                'technical' => false,
+                'roles' => null,
+                'keywords' => '/\b(lstm|glofas|debit|banjir\s+kiriman|3\s*hari|t\+1|t\+2|t\+3|prediksi|prakiraan\s+sungai|ketinggian\s+genangan|tma|sepantai|gayung\s+bersambut|sijang|bwsk)\b/iu',
+                'prompt_text' => "14. MODEL 2 TEMPORAL LSTM (t+1..t+3), DEBIT GLOFAS & GENANGAN BPBD 2024–2025:\n"
+                    . "- JageSambas memadukan dua model saling melengkapi: Model 1 Random Forest Spasial (RF-v2.0-FABDEM120m = DI MANA kerawanan fisik) dan Model 2 LSTM Temporal (LSTM-v1.0-GloFAS-BMKG = KAPAN & SEBERAPA BESAR potensi banjir kiriman 1–3 hari ke depan).\n"
+                    . "- Input Model LSTM: 14 hari deret historis debit sungai Copernicus GloFAS v4 pada 5 node DAS Sambas & DAS Selakau (proksi ilmiah sambil menanti Pos Duga Air resmi BWS Kalimantan I), curah hujan harian BMKG PosMet Paloh (termasuk API k=0,85), dan pasang surut harmonik BIG Ina-Tide Pemangkat.\n"
+                    . "- Evaluasi Holdout 2024–2025 (zero leakage): NSE Hilir Sambas Besar t+1 = 0,977 (t+2 = 0,934; t+3 = 0,896) dan ROC-AUC terhadap kejadian banjir harian BPBD 2024–2025 sebesar 0,890 (t+1); mampu memberi peringatan dini 5–14 hari sebelum eskalasi 4 gelombang banjir besar 2024–2025.\n"
+                    . "- Catatan Genangan Lapangan BPBD 2024–2025 (event-based pada permukiman/lantai rumah warga, bukan TMA sungai harian BWSK I): tercatat 72 desa terdampak dengan 51 desa memiliki angka kedalaman (maksimal Sepantai Sejangkung 221 cm, Gayung Bersambut Selakau 214 cm, Sijang Galing 165 cm, Bukit Segoler Tebas 155 cm, Semanga' Sejangkung 150 cm).",
+                'fallback_text' => "**Model 2 LSTM (t+1..t+3) & Catatan Genangan BPBD 2024–2025:**\n"
+                    . "• **Peringatan Dini Banjir Kiriman (`LSTM-v1.0-GloFAS-BMKG`):** Memprakirakan debit sungai 1–3 hari ke depan pada **Hilir Sambas Besar**, **Tengah Sambas**, dan **DAS Selakau** memakai **Copernicus GloFAS v4** (proksi ilmiah sambil menanti PDA resmi **BWSK I**), hujan **PosMet Paloh**, & pasut **BIG Pemangkat**.\n"
+                    . "• **Kinerja Holdout 2024–2025:** NSE Hilir `t+1` **0,977** (`t+3` **0,896**) dan **ROC-AUC 0,890** terhadap hari banjir BPBD 2024–2025.\n"
+                    . "• **Rekor Genangan BPBD 2024–2025 (51 desa berangka cm):** Tertinggi **Sepantai** (**221 cm**), **Gayung Bersambut** (**214 cm**), **Sijang** (**165 cm**), **Bukit Segoler** (**155 cm**), & **Semanga'** (**150 cm**).",
+            ],
         ];
     }
 

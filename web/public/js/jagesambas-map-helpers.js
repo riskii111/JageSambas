@@ -584,7 +584,12 @@
             if (typeof document === 'undefined' || !btnWatchId) return;
             var btn = document.getElementById(btnWatchId);
             if (!btn) return;
-            btn.textContent = isActive ? '📡 Live Aktif (Stop)' : '📡 Lacak Live';
+            var lbl = btn.querySelector('[data-gps-watch-label]');
+            if (lbl) {
+                lbl.textContent = isActive ? 'Live Aktif (Stop)' : 'Lacak Live';
+            } else {
+                btn.textContent = isActive ? 'Live Aktif (Stop)' : 'Lacak Live';
+            }
             btn.classList.toggle('bg-emerald-600', isActive);
             btn.classList.toggle('text-white', isActive);
             btn.classList.toggle('bg-sky-100', !isActive);

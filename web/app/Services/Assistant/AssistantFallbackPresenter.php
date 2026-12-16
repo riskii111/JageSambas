@@ -3,6 +3,7 @@
 namespace App\Services\Assistant;
 
 use App\Models\User;
+use App\Models\Village;
 use App\Support\BpbdKnowledgeBase;
 
 class AssistantFallbackPresenter
@@ -47,6 +48,9 @@ class AssistantFallbackPresenter
         if ($hasLocationMatch) {
             $sources[] = 'Rekap Kejadian Bencana BPBD 2017–2025';
         }
+        if (preg_match('/\b(lstm|glofas|debit|banjir\s+kiriman|3\s*hari|t\+1|prediksi|genangan|tma|sepantai|gayung\s+bersambut|sijang)\b/iu', $q)) {
+            $sources[] = 'Model LSTM Temporal & Copernicus GloFAS v4';
+        }
 
         return array_values(array_unique($sources));
     }
@@ -73,12 +77,22 @@ class AssistantFallbackPresenter
                 $histLine = ($mv['bpbd_flood_years_count'] ?? 0) > 0
                     ? "{$mv['bpbd_flood_years_count']} tahun (" . implode(', ', $mv['bpbd_flood_years'] ?? []) . ')'
                     : 'belum tercatat pada rekap kabupaten 2017–2025';
+                $depthLine = ! empty($mv['bpbd_depth_2024_2025']['max_depth_cm'])
+                    ? "\n• Catatan Genangan BPBD 2024–2025: {$mv['bpbd_depth_2024_2025']['depth_label']} (maks {$mv['bpbd_depth_2024_2025']['peak_houses_flooded']} rumah)"
+                    : '';
+                $accessWarnLine = ($mv['road_access_status'] ?? 'lancar') !== Village::ROAD_ACCESS_LANCAR
+                    ? "\n• Peringatan Akses Jalan: **{$mv['road_access_label']}**"
+                        . (! empty($mv['road_access_note']) ? " ({$mv['road_access_note']})" : '')
+                        . (($mv['road_access_status'] ?? '') === Village::ROAD_ACCESS_WAJIB_PERAHU
+                            ? ' — Jalur darat berisiko terputus; arahkan evakuasi menuju Dermaga / Pos Perahu terdekat.'
+                            : '.')
+                    : '';
                 $parts[] = "**Desa {$mv['name']} (Kec. {$mv['district']}):** Kerawanan ML "
                     . ($mv['susceptibility_level'] ?? 'belum dianalisis')
                     . ', KRB Risiko ' . ($mv['krb_risiko_kelas'] ?? '-')
                     . ", Cuaca BMKG {$weatherStr}, Laporan Terverifikasi {$mv['verified_reports_count']}.\n"
                     . "• Status Sistem: {$mv['system_alert']['label']} — {$mv['system_alert']['reason']}\n"
-                    . "• Riwayat Banjir BPBD (2017–2025): {$histLine}\n"
+                    . "• Riwayat Banjir BPBD (2017–2025): {$histLine}{$depthLine}{$accessWarnLine}\n"
                     . "• Moda Evakuasi: {$mv['guidance']['evacuation_mode']}\n"
                     . "• Posko terkait: {$postNames}";
             }
@@ -156,6 +170,14 @@ class AssistantFallbackPresenter
                     ? "Saat ini terpantau hujan lebat di **{$live['upstream_heavy_summary']}**."
                     : 'Saat ini belum terdeteksi hujan lebat (>=50 mm) di hulu Subah & Sajingan Besar.';
                 $text .= ' ' . $upstreamStatus;
+            }
+            if ($section['id'] === 'lstm_glofas_tma' && ! empty($live['lstm_forecast']['horizons'])) {
+                $lf = $live['lstm_forecast'];
+                $hBits = array_map(
+                    static fn (array $hz): string => "{$hz['horizon_label']} ({$hz['target_date_label']}): **" . strtoupper((string) $hz['status_code']) . "** ({$hz['risk_score_pct']}%)",
+                    $lf['horizons']
+                );
+                $text .= "\n• **Prakiraan LSTM Terkini (Origin {$lf['origin_date']}):** " . implode(' · ', $hBits) . '.';
             }
             $parts[] = $text;
         }

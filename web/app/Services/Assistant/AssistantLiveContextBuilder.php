@@ -10,7 +10,9 @@ use App\Models\User;
 use App\Models\Village;
 use App\Services\BigTideService;
 use App\Services\BmkgWeatherService;
+use App\Services\BpbdEventArchiveService;
 use App\Services\BwskHydrologyService;
+use App\Services\LstmFloodForecastService;
 use App\Services\MapCacheService;
 use App\Support\BpbdKnowledgeBase;
 use Illuminate\Support\Collection;
@@ -24,7 +26,12 @@ class AssistantLiveContextBuilder
         private readonly BwskHydrologyService $bwsk,
         private readonly MapCacheService $mapCache,
         private readonly AssistantLocationResolver $locationResolver,
-    ) {}
+        private ?LstmFloodForecastService $lstm = null,
+        private ?BpbdEventArchiveService $bpbdArchive = null,
+    ) {
+        $this->lstm ??= app(LstmFloodForecastService::class);
+        $this->bpbdArchive ??= app(BpbdEventArchiveService::class);
+    }
 
     /**
      * @return array{0: Collection<int, District>, 1: Collection<int, Village>}
@@ -95,6 +102,7 @@ class AssistantLiveContextBuilder
         $kalbarNowcast = $this->bmkg->fetchKalbarNowcast();
         $coastalTide = $this->bigTide->getCurrentSummary();
         $bwskHydrology = $this->bwsk->publicPayload();
+        $lstmForecast = $this->lstm->publicSummary();
         $upstreamHeavySummary = $this->mapCache->resolveUpstreamHeavySummary($districts, $districtWeatherMap);
 
         // Batch fetch non-PII selaras peta publik (terverifikasi, belum surut, <=72 jam)
@@ -154,10 +162,14 @@ class AssistantLiveContextBuilder
                 'bpbd_flood_years_count' => (int) ($v->bpbd_flood_years_count ?? 0),
                 'bpbd_flood_years' => is_array($v->bpbd_flood_years_json) ? $v->bpbd_flood_years_json : [],
                 'bpbd_flood_types' => $v->bpbd_flood_types,
+                'bpbd_depth_2024_2025' => $this->bpbdArchive->villageProfileByAdm4($v->code_adm4),
                 'elevasi_m' => $v->elevasi_m,
                 'jarak_sungai_m' => $v->jarak_sungai_m,
                 'is_coastal' => $v->is_coastal,
                 'official_alert_status' => $v->official_alert_status,
+                'road_access_status' => $v->road_access_status ?: Village::ROAD_ACCESS_LANCAR,
+                'road_access_label' => $v->roadAccessLabel(),
+                'road_access_note' => $v->road_access_note,
                 'weather' => $wArr,
                 'verified_reports_count' => $verifiedCount,
                 'system_alert' => $sysAlert,
@@ -262,6 +274,16 @@ class AssistantLiveContextBuilder
             . (! empty($bwskHydrology['enabled'])
                 ? "{$bwskHydrology['stations_count']} stasiun resmi aktif."
                 : 'Belum aktif (menunggu rilis data resmi BWSK I).');
+        if ($lstmForecast && ! empty($lstmForecast['horizons'])) {
+            $hSummaryParts = array_map(static function (array $hz): string {
+                $hilirM3 = $hz['stations']['hilir_sambas_besar']['predicted_m3s'] ?? '-';
+                $selakauM3 = $hz['stations']['das_selakau']['predicted_m3s'] ?? '-';
+
+                return "{$hz['horizon_label']} ({$hz['target_date']}): " . strtoupper((string) $hz['status_code']) . " {$hz['risk_score_pct']}% [Hilir {$hilirM3} m3/s, Selakau {$selakauM3} m3/s]";
+            }, $lstmForecast['horizons']);
+            $lines[] = "- Prediksi Banjir Kiriman Temporal ({$lstmForecast['model_version']}, Origin {$lstmForecast['origin_date']}, Mode {$lstmForecast['forecast_mode']}): "
+                . implode(' | ', $hSummaryParts) . '.';
+        }
 
         if (! empty($heavyRainDistricts)) {
             $items = array_map(
@@ -331,7 +353,15 @@ class AssistantLiveContextBuilder
                 } else {
                     $lines[] = '  Riwayat Banjir BPBD (2017–2025): Belum tercatat di rekap kabupaten 2017–2025.';
                 }
+                if (! empty($mv['bpbd_depth_2024_2025']['max_depth_cm'])) {
+                    $dProf = $mv['bpbd_depth_2024_2025'];
+                    $lines[] = "  Catatan Genangan Lapangan BPBD 2024–2025: tinggi air {$dProf['depth_label']} ({$dProf['waves_count']} gelombang, maks {$dProf['peak_houses_flooded']} rumah terdampak).";
+                }
                 $lines[] = "  Zona & Moda Evakuasi: {$mv['guidance']['zone_label']} — {$mv['guidance']['evacuation_mode']}";
+                if (($mv['road_access_status'] ?? 'lancar') !== Village::ROAD_ACCESS_LANCAR) {
+                    $noteStr = ! empty($mv['road_access_note']) ? " ({$mv['road_access_note']})" : '';
+                    $lines[] = "  Peringatan Akses Jalan Desa: {$mv['road_access_label']}{$noteStr}. Rute kendaraan darat Google Maps berisiko tergenang; prioritaskan akses perahu/dermaga bila wajib perahu.";
+                }
 
                 if (! empty($mv['posts'])) {
                     $postItems = array_map(
@@ -380,6 +410,7 @@ class AssistantLiveContextBuilder
             'kalbar_nowcast' => $kalbarNowcast,
             'coastal_tide' => $coastalTide,
             'bwsk_pda' => $bwskHydrology,
+            'lstm_forecast' => $lstmForecast,
             'total_villages' => $totalVillages,
             'total_active_posts' => $totalActivePosts,
             'total_verified_reports' => $totalVerifiedReports,

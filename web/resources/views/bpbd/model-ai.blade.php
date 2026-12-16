@@ -129,6 +129,146 @@
         @endforeach
     </div>
 
+    @if(!empty($lstmModel))
+        @php
+            $lmInfo = $lstmModel['model_info'] ?? [];
+            $lmSplit = $lmInfo['split'] ?? [];
+            $lmArch = $lmInfo['architecture'] ?? [];
+            $lmMetrics = $lstmModel['metrics_holdout_2024_2025']['discharge_regression'] ?? [];
+            $lmAuc = $lstmModel['metrics_holdout_2024_2025']['bpbd_flood_day_roc_auc'] ?? [];
+            $lmWaves = $lstmModel['metrics_holdout_2024_2025']['bpbd_wave_hindcasts'] ?? [];
+            $lmStationNames = [
+                'hilir_sambas_besar' => 'Hilir Sambas Besar (Tebas–Pemangkat)',
+                'tengah_sambas' => 'Tengah Sambas (Sejangkung–Sambas)',
+                'das_selakau' => 'DAS Selakau (Selakau–Selakau Timur)',
+            ];
+        @endphp
+        <div class="bg-white border border-[#E5E9F0] rounded-3xl p-5 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[#F5F7FA]">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-base md:text-lg font-extrabold text-[#162A45]">
+                            Model 2: {{ $lmInfo['version'] ?? 'LSTM-v1.0-GloFAS-BMKG' }} · Peringatan Dini Banjir Kiriman 3 Hari
+                        </h2>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-sky-50 text-sky-800 border border-sky-200">
+                            Temporal t+1..t+3 (Kapan &amp; Debit)
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            {{ $lmArch['inference_runtime'] ?? 'Pure-PHP Native' }}
+                        </span>
+                    </div>
+                    <p class="text-xs text-[#5A6B82]">
+                        {{ $lmInfo['purpose'] ?? 'Prediksi debit & potensi luapan hulu–hilir DAS Sambas–Selakau.' }} Berpasangan dengan Model 1 ({{ $lmInfo['paired_spatial_model'] ?? 'RF-v2.0-FABDEM120m' }}).
+                    </p>
+                </div>
+                @if(!empty($lstmForecast))
+                    @php
+                        $lfCode = strtolower((string) ($lstmForecast['overall_status_code'] ?? 'normal'));
+                        $lfPill = match($lfCode) {
+                            'awas' => 'bg-red-100 text-red-800 border-red-300',
+                            'siaga' => 'bg-orange-100 text-orange-800 border-orange-300',
+                            'waspada' => 'bg-amber-100 text-amber-800 border-amber-300',
+                            default => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                        };
+                    @endphp
+                    <span class="px-3 py-1 rounded-full text-xs font-extrabold border uppercase {{ $lfPill }}">
+                        Status 3 Hari: {{ strtoupper($lfCode) }} ({{ number_format((float) ($lstmForecast['overall_risk_pct'] ?? 0), 1, ',', '.') }}%)
+                    </span>
+                @endif
+            </div>
+
+            <div class="flex flex-wrap gap-2 text-[11px] font-bold text-[#162A45]">
+                <span class="px-2.5 py-1 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0]">Lookback: {{ $lmArch['lookback_days'] ?? 14 }} Hari</span>
+                <span class="px-2.5 py-1 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0]">Hidden: {{ $lmArch['hidden_dim'] ?? 32 }} Unit · {{ $lmArch['input_dim'] ?? 15 }} Fitur Kausal</span>
+                <span class="px-2.5 py-1 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0]">Train: {{ $lmSplit['train_period'] ?? '2016–2022' }} ({{ $lmSplit['train_samples'] ?? 0 }})</span>
+                <span class="px-2.5 py-1 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0]">Val: {{ $lmSplit['val_period'] ?? '2023' }} ({{ $lmSplit['val_samples'] ?? 0 }})</span>
+                <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200">Holdout Uji: {{ $lmSplit['test_period'] ?? '2024–2025' }} ({{ $lmSplit['test_samples'] ?? 0 }}, Zero Leakage)</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start text-xs">
+                <!-- Kiri (7 kol): Metrik Regresi Holdout 2024-2025 -->
+                <div class="lg:col-span-7 bg-[#F8F9FB] border border-[#E5E9F0]/80 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="font-extrabold text-[#162A45]">Evaluasi Out-of-Sample 2024–2025 (vs Baseline Persistensi)</p>
+                        @if(!empty($lmAuc))
+                            <span class="text-[11px] font-bold text-sky-900 bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full">
+                                ROC-AUC Banjir BPBD: t+1 {{ number_format((float) ($lmAuc['t+1'] ?? 0), 3, ',', '.') }} · t+3 {{ number_format((float) ($lmAuc['t+3'] ?? 0), 3, ',', '.') }}
+                            </span>
+                        @endif
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-[11px] border-collapse">
+                            <thead>
+                                <tr class="border-b border-[#DCE3EC] text-[#5A6B82]">
+                                    <th class="py-1.5 pr-2 font-bold">Node Sungai</th>
+                                    <th class="py-1.5 px-2 font-bold">Horizon</th>
+                                    <th class="py-1.5 px-2 font-bold">NSE (Pers.)</th>
+                                    <th class="py-1.5 px-2 font-bold">R&sup2;</th>
+                                    <th class="py-1.5 pl-2 font-bold">RMSE (m&sup3;/s)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[#E5E9F0]">
+                                @foreach($lmMetrics as $stKey => $hRows)
+                                    @foreach($hRows as $hKey => $mRow)
+                                        <tr>
+                                            <td class="py-1.5 pr-2 font-bold text-[#162A45]">{{ $lmStationNames[$stKey] ?? $stKey }}</td>
+                                            <td class="py-1.5 px-2 font-mono font-bold text-[#F26513]">{{ $hKey }}</td>
+                                            <td class="py-1.5 px-2 font-mono font-extrabold text-[#162A45]">
+                                                {{ number_format((float) ($mRow['nse'] ?? 0), 3, ',', '.') }}
+                                                <span class="text-[#64748B] font-normal">({{ number_format((float) ($mRow['persistence_nse'] ?? 0), 3, ',', '.') }})</span>
+                                            </td>
+                                            <td class="py-1.5 px-2 font-mono">{{ number_format((float) ($mRow['r2'] ?? 0), 3, ',', '.') }}</td>
+                                            <td class="py-1.5 pl-2 font-mono">{{ number_format((float) ($mRow['rmse_m3s'] ?? 0), 2, ',', '.') }}</td>
+                                        </tr>
+                                    @endforeach
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Kanan (5 kol): Hindcast 6 Gelombang Banjir BPBD 2024-2025 -->
+                <div class="lg:col-span-5 bg-[#F8F9FB] border border-[#E5E9F0]/80 rounded-2xl p-4 space-y-2.5">
+                    <p class="font-extrabold text-[#162A45]">Uji Hindcast Gelombang Banjir BPBD 2024–2025</p>
+                    <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                        @foreach($lmWaves as $wh)
+                            @php
+                                $leadSiaga = $wh['lead_days_siaga_before_escalation'] ?? null;
+                                $pkStatus = strtoupper((string) ($wh['peak_predicted_status'] ?? 'normal'));
+                            @endphp
+                            <div class="bg-white border border-[#E5E9F0] rounded-xl px-3 py-2 space-y-1 text-[11px]">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-extrabold text-[#162A45]">{{ $wh['title'] ?? $wh['wave_id'] }}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-800 border border-red-200 shrink-0">
+                                        {{ $pkStatus }} · {{ number_format((float) ($wh['peak_predicted_risk_pct'] ?? 0), 0) }}%
+                                    </span>
+                                </div>
+                                <p class="text-[#475569]">
+                                    Eskalasi BPBD: <strong>{{ $wh['escalation_date'] ?? '-' }}</strong> ({{ $wh['bpbd_villages_count'] ?? 0 }} desa)
+                                    @if(!empty($wh['bpbd_max_depth_cm'])) · Genangan maks <strong>{{ number_format((float) $wh['bpbd_max_depth_cm'], 0) }} cm</strong> @endif
+                                </p>
+                                <p class="text-[10.5px] text-emerald-800 font-semibold">
+                                    Sinyal Siaga LSTM: {{ $wh['first_siaga_date'] ?? '-' }}
+                                    @if($leadSiaga !== null)
+                                        ({{ $leadSiaga >= 0 ? "+{$leadSiaga} hari sebelum eskalasi" : "{$leadSiaga} hari" }})
+                                    @endif
+                                    · Puncak Hilir {{ number_format((float) ($wh['peak_predicted_hilir_m3s'] ?? 0), 0, ',', '.') }} m&sup3;/s
+                                </p>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-[11px] text-[#5A6B82] bg-[#FFF3E8]/70 border border-[#FDBA74]/40 rounded-2xl px-3.5 py-2 leading-relaxed">
+                <strong>Transparansi Ilmiah:</strong> {{ $lmInfo['proxy_disclaimer'] ?? '' }}
+                @if(!empty($bpbdEventsSummary['data_caveat']))
+                    {{ $bpbdEventsSummary['data_caveat'] }}
+                @endif
+            </p>
+        </div>
+    @endif
+
     @if(!empty($bpbdValidation))
         <div class="bg-white border border-[#E5E9F0]/80 rounded-3xl p-5 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">

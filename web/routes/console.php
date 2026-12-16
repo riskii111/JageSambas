@@ -21,3 +21,8 @@ Schedule::command('jagesambas:fetch-big-tide')
 Schedule::command('jagesambas:prune-data')
     ->dailyAt('03:15')
     ->withoutOverlapping();
+
+// Sinkronisasi berkala debit sungai Copernicus GloFAS v4 + inferensi LSTM banjir kiriman t+1..t+3
+Schedule::command('jagesambas:fetch-lstm-forecast')
+    ->everySixHours()
+    ->withoutOverlapping();

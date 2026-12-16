@@ -64,6 +64,20 @@
                     </div>
                     <p class="text-[11px] text-[#5A6B82] mt-0.5">Klik <strong>Buka</strong> pada notifikasi untuk langsung menuju halaman terkait &amp; menandai terbaca</p>
                 </div>
+                @if(!empty($webPushPublicKey))
+                    <div class="flex items-center gap-2">
+                        <span id="push-status-pill"
+                              class="px-2.5 py-1 rounded-full text-[10px] font-extrabold border {{ !empty($hasPushSubscription) ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-[#F8F9FB] text-[#5A6B82] border-[#E5E9F0]' }}">
+                            {{ !empty($hasPushSubscription) ? 'Push HP/Browser Aktif' : 'Push HP Nonaktif' }}
+                        </span>
+                        <button type="button"
+                                id="btn-toggle-push"
+                                onclick="toggleWebPushSubscription()"
+                                class="px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-[11px] font-bold transition-colors cursor-pointer">
+                            {{ !empty($hasPushSubscription) ? 'Nonaktifkan Push' : 'Aktifkan Notif HP' }}
+                        </button>
+                    </div>
+                @endif
             </div>
 
             <!-- Filter Tabs -->
@@ -422,6 +436,101 @@ function applyOpActionTemplate(title, note) {
 }
 
 document.addEventListener('DOMContentLoaded', syncBroadcastTargetFields);
+
+const WEB_PUSH_VAPID_PUBLIC_KEY = @json($webPushPublicKey ?? '');
+
+function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+}
+
+function updatePushUiState(active, busy = false, customMsg = null) {
+    const pill = document.getElementById('push-status-pill');
+    const btn = document.getElementById('btn-toggle-push');
+    if (pill) {
+        pill.textContent = customMsg || (active ? 'Push HP/Browser Aktif' : 'Push HP Nonaktif');
+        pill.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold border ' + (active
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : 'bg-[#F8F9FB] text-[#5A6B82] border-[#E5E9F0]');
+    }
+    if (btn) {
+        btn.disabled = busy;
+        btn.textContent = busy ? 'Memproses...' : (active ? 'Nonaktifkan Push' : 'Aktifkan Notif HP');
+    }
+}
+
+async function toggleWebPushSubscription() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        alert('Peramban ini belum mendukung Web Push Notification.');
+        return;
+    }
+    if (!WEB_PUSH_VAPID_PUBLIC_KEY) {
+        alert('Kunci VAPID Web Push belum dikonfigurasi pada server.');
+        return;
+    }
+
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    updatePushUiState(false, true);
+
+    try {
+        const reg = await navigator.serviceWorker.ready;
+        const existing = await reg.pushManager.getSubscription();
+
+        if (existing) {
+            const ep = existing.endpoint;
+            await existing.unsubscribe();
+            await fetch(@json(route('notifications.push.unsubscribe', [], false)), {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({ endpoint: ep }),
+            });
+            updatePushUiState(false, false);
+            return;
+        }
+
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+            updatePushUiState(false, false, 'Izin Notifikasi Ditolak');
+            return;
+        }
+
+        const sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(WEB_PUSH_VAPID_PUBLIC_KEY),
+        });
+        const subJson = sub.toJSON();
+        const resp = await fetch(@json(route('notifications.push.subscribe', [], false)), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+            },
+            body: JSON.stringify({
+                endpoint: subJson.endpoint,
+                keys: subJson.keys,
+                content_encoding: (PushManager.supportedContentEncodings && PushManager.supportedContentEncodings[0]) || 'aes128gcm',
+            }),
+        });
+        if (!resp.ok) {
+            throw new Error('Gagal menyimpan langganan push');
+        }
+        updatePushUiState(true, false);
+    } catch (err) {
+        console.error(err);
+        updatePushUiState(false, false, 'Gagal Mengaktifkan Push');
+    }
+}
 </script>
 @endpush
 @endsection

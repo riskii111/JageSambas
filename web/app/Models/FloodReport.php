@@ -33,6 +33,8 @@ class FloodReport extends Model
         'latitude',
         'longitude',
         'water_level',
+        'verified_depth_cm',
+        'depth_reference',
         'description',
         'photo_path',
         'ai_extracted_json',
@@ -50,6 +52,7 @@ class FloodReport extends Model
         return [
             'ai_extracted_json' => 'array',
             'is_duplicate_suspected' => 'boolean',
+            'verified_depth_cm' => 'integer',
             'verified_at' => 'datetime',
             'resolved_at' => 'datetime',
             'latitude' => 'float',
@@ -130,6 +133,37 @@ class FloodReport extends Model
             'sedada_plus' => 'Sedada+ (>110 cm)',
             'tidak_yakin' => 'Belum Yakin',
         ];
+    }
+
+    public static function depthReferences(): array
+    {
+        return [
+            'jalan_poros' => 'Jalan Poros / Utama',
+            'halaman_rumah' => 'Halaman Rumah',
+            'lantai_rumah' => 'Dalam / Lantai Rumah',
+            'tepi_sungai' => 'Tepi Sungai / Dermaga',
+            'tiang_ukur' => 'Tiang Ukur / Patok',
+        ];
+    }
+
+    public function depthReferenceLabel(): ?string
+    {
+        if (empty($this->depth_reference)) {
+            return null;
+        }
+
+        return self::depthReferences()[$this->depth_reference] ?? $this->depth_reference;
+    }
+
+    public function verifiedDepthLabel(): ?string
+    {
+        if ($this->verified_depth_cm === null) {
+            return null;
+        }
+
+        $ref = $this->depthReferenceLabel();
+
+        return $ref ? "{$this->verified_depth_cm} cm · {$ref}" : "{$this->verified_depth_cm} cm";
     }
 
     public function statusLabel(): string

@@ -197,4 +197,112 @@ class BmkgAndPublicApiTest extends TestCase
         $this->assertStringNotContainsString('1.2248123', $rawJson);
         $this->assertStringNotContainsString('Ibu Siti', $rawJson);
     }
+
+    public function test_realtime_forecast_always_returns_four_slots_on_stale_db_and_live_cache_fallback(): void
+    {
+        WeatherObservation::where('village_id', $this->oldestFetched->id)->delete();
+        for ($h = 0; $h < 6; $h++) {
+            WeatherObservation::create([
+                'village_id' => $this->oldestFetched->id,
+                'forecast_time' => now('Asia/Jakarta')->subDays(5)->startOfDay()->addHours($h * 3),
+                'weather_condition' => 'Cerah Berawan',
+                'rainfall_mm' => 0.5,
+                'temperature_c' => 27.0,
+                'humidity_pct' => 86,
+                'source' => 'BMKG',
+                'fetched_at' => now()->subDays(5),
+            ]);
+        }
+
+        $service = app(\App\Services\BmkgWeatherService::class);
+        $fallback = $service->getRealtimeVillageForecast($this->oldestFetched);
+
+        $this->assertFalse($fallback['is_live']);
+        $this->assertCount(4, $fallback['today_slots']);
+
+        config(['services.bmkg.allow_live_village_in_tests' => true]);
+        \Illuminate\Support\Facades\Cache::flush();
+
+        $baseHour = now('Asia/Jakarta')->startOfHour();
+        $cuacaSlots = [];
+        for ($i = 0; $i < 6; $i++) {
+            $cuacaSlots[] = [
+                'local_datetime' => $baseHour->copy()->addHours($i * 3)->format('Y-m-d H:i:s'),
+                'weather_desc' => 'Hujan Ringan',
+                'tp' => 1.5,
+                't' => 26 + ($i % 3),
+                'hu' => 90,
+            ];
+        }
+
+        $shouldFail = false;
+        Http::fake(function () use (&$shouldFail, $cuacaSlots) {
+            if ($shouldFail) {
+                return Http::response(['error' => 'timeout'], 503);
+            }
+
+            return Http::response([
+                'data' => [[
+                    'cuaca' => [$cuacaSlots],
+                ]],
+            ], 200);
+        });
+
+        $live = $service->getRealtimeVillageForecast($this->oldestFetched);
+        $this->assertTrue($live['is_live']);
+        $this->assertCount(4, $live['today_slots']);
+
+        // Simulate short 30m cache expiring while 6h stale cache remains available and BMKG fails
+        \Illuminate\Support\Facades\Cache::forget('bmkg_village_live_v1_' . $this->oldestFetched->code_adm4);
+        $shouldFail = true;
+
+        $staleLive = $service->getRealtimeVillageForecast($this->oldestFetched);
+        $this->assertFalse($staleLive['is_live']);
+        $this->assertSame('Cache BMKG Hari Ini', $staleLive['source']);
+        $this->assertCount(4, $staleLive['today_slots']);
+    }
+
+    public function test_open_meteo_backup_activates_when_bmkg_has_prolonged_outage(): void
+    {
+        config(['services.bmkg.allow_live_village_in_tests' => true]);
+        \Illuminate\Support\Facades\Cache::flush();
+
+        $baseHour = now('Asia/Jakarta')->startOfDay();
+        $times = [];
+        $temps = [];
+        $hums = [];
+        $precips = [];
+        $codes = [];
+        for ($h = 0; $h < 24; $h++) {
+            $times[] = $baseHour->copy()->addHours($h)->format('Y-m-d\TH:i');
+            $temps[] = 26.0 + ($h % 4);
+            $hums[] = 85;
+            $precips[] = ($h % 3 === 0) ? 1.2 : 0.0;
+            $codes[] = 61;
+        }
+
+        Http::fake(function ($request) use ($times, $temps, $hums, $precips, $codes) {
+            if (str_contains($request->url(), 'api.open-meteo.com')) {
+                return Http::response([
+                    'hourly' => [
+                        'time' => $times,
+                        'temperature_2m' => $temps,
+                        'relative_humidity_2m' => $hums,
+                        'precipitation' => $precips,
+                        'weather_code' => $codes,
+                    ],
+                ], 200);
+            }
+
+            return Http::response(['error' => 'bmkg down'], 503);
+        });
+
+        $service = app(\App\Services\BmkgWeatherService::class);
+        $backup = $service->getRealtimeVillageForecast($this->oldestFetched);
+
+        $this->assertTrue($backup['is_live']);
+        $this->assertSame('open_meteo', $backup['provider']);
+        $this->assertCount(4, $backup['today_slots']);
+        $this->assertSame('Hujan Ringan', $backup['current']['friendly_condition']);
+    }
 }

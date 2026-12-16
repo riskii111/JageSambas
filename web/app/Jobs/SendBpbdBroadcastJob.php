@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Models\User;
 use App\Models\Village;
 use App\Notifications\BpbdBroadcastNotification;
+use App\Services\WebPushService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Notification;
@@ -61,9 +62,24 @@ class SendBpbdBroadcastJob implements ShouldQueue
             actionUrl: $this->actionUrl,
         );
 
+        $sendPush = in_array($this->severity, ['waspada', 'siaga', 'awas'], true);
+        $webPush = $sendPush ? app(WebPushService::class) : null;
+        $pushPayload = $sendPush ? [
+            'title' => '[' . strtoupper($this->severity) . '] ' . trim($this->title),
+            'body' => mb_substr(trim($this->message), 0, 180),
+            'url' => $this->actionUrl ?: '/notifikasi',
+            'tag' => 'bpbd-broadcast',
+            'severity' => $this->severity,
+        ] : [];
+
         $recipientQuery->orderBy('id')->chunkById(
             200,
-            fn ($chunk) => Notification::send($chunk, $notification)
+            function ($chunk) use ($notification, $webPush, $pushPayload): void {
+                Notification::send($chunk, $notification);
+                if ($webPush !== null) {
+                    $webPush->sendToUsers($chunk, $pushPayload);
+                }
+            }
         );
     }
 }

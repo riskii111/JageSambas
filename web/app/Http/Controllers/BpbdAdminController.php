@@ -13,10 +13,13 @@ use App\Models\Village;
 use App\Notifications\BpbdBroadcastNotification;
 use App\Services\BigTideService;
 use App\Services\BmkgWeatherService;
+use App\Services\BpbdEventArchiveService;
 use App\Services\BwskHydrologyService;
 use App\Services\ClimatologyDataService;
+use App\Services\LstmFloodForecastService;
 use App\Services\MapCacheService;
 use App\Services\SpatialVillageService;
+use App\Services\WebPushService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -33,6 +36,8 @@ class BpbdAdminController extends Controller
         ClimatologyDataService $climatology,
         BigTideService $bigTide,
         BwskHydrologyService $bwsk,
+        LstmFloodForecastService $lstm,
+        BpbdEventArchiveService $bpbdArchive,
     ): View {
         $villages = Village::select(Village::LIST_COLUMNS)
             ->with('district')
@@ -55,7 +60,7 @@ class BpbdAdminController extends Controller
             ? Cache::remember("bpbd_flood_history_2017_2025:{$historyMtime}", 900, static fn () => json_decode((string) file_get_contents($historyPath), true) ?: null)
             : null;
 
-        $kalbarNowcast = $bmkg->fetchKalbarNowcast();
+        $kalbarNowcast = $bmkg->fetchKalbarNowcast(allowNetwork: false);
         $bmkgStatus = [
             'districts_covered' => count($districtWeather),
             'latest_fetched_wib' => $latestFetchedWib,
@@ -73,6 +78,8 @@ class BpbdAdminController extends Controller
         $climatologyBundle = $climatology->getDashboardBundle();
         $coastalTide = $bigTide->getCurrentSummary();
         $bwskHydrology = $bwsk->publicPayload();
+        $lstmForecast = $lstm->getForecastBundle();
+        $bpbdDepthSummary = $bpbdArchive->summary();
 
         $liveYearsByVillage = $this->mapCache->getVerifiedFloodYearsByVillage();
         $villageHistories = $villages
@@ -80,6 +87,26 @@ class BpbdAdminController extends Controller
             ->all();
         $allHistoryYears = collect($villageHistories)->flatMap(fn (array $h) => $h['years'])->all();
         $historyEndYear = Village::floodHistoryEndYear($allHistoryYears);
+
+        $restrictedVillages = $villages->filter(fn (Village $v) => ($v->road_access_status ?: Village::ROAD_ACCESS_LANCAR) !== Village::ROAD_ACCESS_LANCAR)->values();
+        $alertVulnerableTotal = $villages
+            ->filter(fn (Village $v) => in_array((string) $v->official_alert_status, ['waspada', 'siaga', 'awas'], true))
+            ->sum(fn (Village $v) => $v->totalVulnerableCount());
+        $vulnerableTotals = [
+            'elderly' => (int) $villages->sum('vulnerable_elderly_count'),
+            'toddlers' => (int) $villages->sum('vulnerable_toddlers_count'),
+            'pregnant' => (int) $villages->sum('vulnerable_pregnant_count'),
+            'disabled' => (int) $villages->sum('vulnerable_disabled_count'),
+            'grand_total' => (int) $villages->sum(fn (Village $v) => $v->totalVulnerableCount()),
+            'villages_reported' => $villages->filter(fn (Village $v) => $v->totalVulnerableCount() > 0 || $v->vulnerable_updated_at !== null)->count(),
+            'alert_vulnerable_total' => (int) $alertVulnerableTotal,
+        ];
+        $fieldOpsSummary = [
+            'wajib_perahu_count' => $restrictedVillages->where('road_access_status', Village::ROAD_ACCESS_WAJIB_PERAHU)->count(),
+            'terbatas_count' => $restrictedVillages->where('road_access_status', Village::ROAD_ACCESS_TERBATAS)->count(),
+            'restricted_villages' => $restrictedVillages,
+            'vulnerable_totals' => $vulnerableTotals,
+        ];
 
         return view('bpbd.dashboard', compact(
             'villages',
@@ -92,7 +119,10 @@ class BpbdAdminController extends Controller
             'kalbarNowcast',
             'climatologyBundle',
             'coastalTide',
-            'bwskHydrology'
+            'bwskHydrology',
+            'lstmForecast',
+            'bpbdDepthSummary',
+            'fieldOpsSummary'
         ));
     }
 
@@ -109,6 +139,35 @@ class BpbdAdminController extends Controller
         return redirect()
             ->route('bpbd.dashboard')
             ->with('success', 'Sinkronisasi cuaca BMKG dijadwalkan di latar belakang dan akan memperbarui data 19 kecamatan.');
+    }
+
+    public function syncLstm(Request $request, LstmFloodForecastService $lstm): RedirectResponse
+    {
+        try {
+            $bundle = $lstm->refreshLiveForecast();
+            $notifiedCount = $lstm->dispatchEscalationAlerts($bundle);
+            AuditLog::record(
+                $request->user()->id,
+                'bpbd_sync_lstm_forecast',
+                "Admin BPBD memperbarui prakiraan banjir kiriman LSTM t+1..t+3 (origin {$bundle['origin_date']}, status {$bundle['overall_status_code']})",
+                null,
+                [
+                    'origin_date' => $bundle['origin_date'],
+                    'overall_status_code' => $bundle['overall_status_code'],
+                    'overall_risk_pct' => $bundle['overall_risk_pct'],
+                    'officers_notified' => $notifiedCount,
+                ]
+            );
+            $this->mapCache->flushPublicMapCache();
+
+            return redirect()
+                ->route('bpbd.dashboard')
+                ->with('success', "Prakiraan LSTM banjir kiriman 3 hari diperbarui (Origin {$bundle['origin_date']} · Status " . strtoupper($bundle['overall_status_code']) . ').');
+        } catch (\Throwable $e) {
+            return redirect()
+                ->route('bpbd.dashboard')
+                ->with('info', 'Sinkronisasi live Copernicus GloFAS belum berhasil; sistem tetap memakai baseline lokal (' . $e->getMessage() . ').');
+        }
     }
 
     public function auditLog(): View
@@ -163,7 +222,7 @@ class BpbdAdminController extends Controller
     /**
      * Kirim notifikasi / peringatan dini manual oleh Admin BPBD.
      */
-    public function broadcastNotification(Request $request): RedirectResponse
+    public function broadcastNotification(Request $request, WebPushService $webPush): RedirectResponse
     {
         $validated = $request->validate([
             'severity' => ['required', Rule::in(['info', 'waspada', 'siaga', 'awas'])],
@@ -230,10 +289,23 @@ class BpbdAdminController extends Controller
                 targetLabel: $targetLabel,
                 actionUrl: $actionUrl,
             );
+            $sendPush = in_array($validated['severity'], ['waspada', 'siaga', 'awas'], true);
+            $pushPayload = $sendPush ? [
+                'title' => '[' . strtoupper($validated['severity']) . '] ' . $title,
+                'body' => mb_substr($message, 0, 180),
+                'url' => $actionUrl ?: '/notifikasi',
+                'tag' => 'bpbd-broadcast',
+                'severity' => $validated['severity'],
+            ] : [];
 
             (clone $recipientQuery)
                 ->orderBy('id')
-                ->chunkById(200, fn ($chunk) => Notification::send($chunk, $notification));
+                ->chunkById(200, function ($chunk) use ($notification, $sendPush, $webPush, $pushPayload): void {
+                    Notification::send($chunk, $notification);
+                    if ($sendPush) {
+                        $webPush->sendToUsers($chunk, $pushPayload);
+                    }
+                });
         }
 
         AuditLog::record(

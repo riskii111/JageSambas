@@ -23,9 +23,9 @@ class BmkgWeatherService
     /**
      * Buat klien HTTP dengan verifikasi TLS penuh (mendukung XAMPP Windows yang belum mengatur curl.cainfo).
      */
-    private function bmkgHttp(int $timeout = 4): \Illuminate\Http\Client\PendingRequest
+    private function bmkgHttp(int $timeout = 5): \Illuminate\Http\Client\PendingRequest
     {
-        $client = Http::timeout($timeout);
+        $client = Http::connectTimeout(min(3, $timeout))->timeout($timeout);
 
         $configured = trim((string) ini_get('curl.cainfo')) ?: trim((string) ini_get('openssl.cafile'));
         if ($configured !== '' && is_file($configured)) {
@@ -70,105 +70,282 @@ class BmkgWeatherService
     }
 
     /**
-     * Ambil prakiraan cuaca real-time hari ini langsung dari API BMKG untuk 1 desa (cached 30 menit).
-     * Otomatis fallback aman ke data observasi lokal bila offline atau saat unit test.
+     * Pilih 1 slot terdekat dengan waktu sekarang serta jendela maksimal 4 kotak berurutan.
+     *
+     * @param  array<int, array<string, mixed>>  $slots
+     * @return array{0: ?array<string, mixed>, 1: array<int, array<string, mixed>>}
      */
-    public function getRealtimeVillageForecast(Village $village): array
+    private function selectFourForecastWindow(array $slots, int $nowTs): array
+    {
+        if ($slots === []) {
+            return [null, []];
+        }
+
+        $bestIdx = 0;
+        $bestDiff = PHP_INT_MAX;
+        foreach ($slots as $idx => $slot) {
+            $diff = abs(((int) ($slot['timestamp'] ?? 0)) - $nowTs);
+            if ($diff < $bestDiff) {
+                $bestDiff = $diff;
+                $bestIdx = $idx;
+            }
+        }
+
+        $current = $slots[$bestIdx];
+        $current['is_current'] = true;
+
+        $sliceStart = max(0, min($bestIdx, count($slots) - 4));
+        $window = array_slice($slots, $sliceStart, 4);
+        foreach ($window as $i => &$slot) {
+            $slot['is_current'] = ($i === ($bestIdx - $sliceStart));
+        }
+        unset($slot);
+
+        return [$current, $window];
+    }
+
+    /**
+     * Terjemahkan kode cuaca WMO Open-Meteo ke label bahasa Indonesia selaras BMKG.
+     */
+    private static function wmoCodeToIndonesian(int $code): string
+    {
+        return match (true) {
+            $code === 0 => 'Cerah',
+            $code <= 2 => 'Cerah Berawan',
+            $code === 3 => 'Berawan',
+            in_array($code, [45, 48], true) => 'Berkabut',
+            $code >= 51 && $code <= 57 => 'Gerimis',
+            in_array($code, [61, 80], true) => 'Hujan Ringan',
+            in_array($code, [63, 81], true) => 'Hujan Sedang',
+            in_array($code, [65, 66, 67, 82], true) => 'Hujan Lebat',
+            $code >= 95 => 'Hujan Disertai Petir',
+            default => 'Berawan',
+        };
+    }
+
+    /**
+     * Ambil prakiraan cuaca cadangan langsung dari Open-Meteo (WMO) bila BMKG gangguan berkepanjangan.
+     */
+    private function fetchOpenMeteoVillageForecast(Village $village, Carbon $nowWib): ?array
+    {
+        if ($village->latitude === null || $village->longitude === null) {
+            return null;
+        }
+
+        $adm4 = trim((string) ($village->code_adm4 ?? $village->id));
+        $omCacheKey = 'bmkg_village_openmeteo_v1_' . $adm4;
+        $omCached = Cache::get($omCacheKey);
+        if (is_array($omCached) && ! empty($omCached['current'])) {
+            return $omCached;
+        }
+
+        $omFailKey = 'bmkg_village_openmeteo_fail_v1_' . $adm4;
+        if (Cache::has($omFailKey)) {
+            return null;
+        }
+
+        try {
+            $response = $this->bmkgHttp(4)->get('https://api.open-meteo.com/v1/forecast', [
+                'latitude' => round((float) $village->latitude, 4),
+                'longitude' => round((float) $village->longitude, 4),
+                'hourly' => 'temperature_2m,relative_humidity_2m,precipitation,weather_code',
+                'timezone' => 'Asia/Jakarta',
+                'forecast_days' => 2,
+            ]);
+
+            if (! $response->successful()) {
+                Cache::put($omFailKey, true, 60);
+
+                return null;
+            }
+
+            $hourly = $response->json('hourly');
+            $times = is_array($hourly['time'] ?? null) ? $hourly['time'] : [];
+            $temps = is_array($hourly['temperature_2m'] ?? null) ? $hourly['temperature_2m'] : [];
+            $hums = is_array($hourly['relative_humidity_2m'] ?? null) ? $hourly['relative_humidity_2m'] : [];
+            $precips = is_array($hourly['precipitation'] ?? null) ? $hourly['precipitation'] : [];
+            $codes = is_array($hourly['weather_code'] ?? null) ? $hourly['weather_code'] : [];
+
+            $parsed = [];
+            foreach ($times as $idx => $timeStr) {
+                try {
+                    $dtWib = Carbon::parse((string) $timeStr, 'Asia/Jakarta');
+                } catch (\Throwable) {
+                    continue;
+                }
+
+                if (($dtWib->hour % 3) !== 0) {
+                    continue;
+                }
+
+                $wmo = (int) ($codes[$idx] ?? 3);
+                $rawDesc = self::wmoCodeToIndonesian($wmo);
+                $parsed[] = [
+                    'timestamp' => $dtWib->timestamp,
+                    'time_wib' => $dtWib->format('H:i'),
+                    'forecast_time_wib' => $dtWib->translatedFormat('d M Y, H:i') . ' WIB',
+                    'day_label' => $dtWib->isSameDay($nowWib)
+                        ? 'Hari Ini'
+                        : ($dtWib->isSameDay($nowWib->copy()->addDay()) ? 'Besok' : $dtWib->translatedFormat('D, d M')),
+                    'weather_condition' => $rawDesc,
+                    'friendly_condition' => self::friendlyConditionLabel($rawDesc),
+                    'rainfall_mm' => round((float) ($precips[$idx] ?? 0.0), 1),
+                    'temperature_c' => isset($temps[$idx]) ? (float) $temps[$idx] : null,
+                    'humidity_pct' => isset($hums[$idx]) ? (int) round((float) $hums[$idx]) : null,
+                ];
+            }
+
+            if ($parsed === []) {
+                Cache::put($omFailKey, true, 60);
+
+                return null;
+            }
+
+            usort($parsed, fn (array $a, array $b) => $a['timestamp'] <=> $b['timestamp']);
+            [$current, $upcoming] = $this->selectFourForecastWindow($parsed, $nowWib->timestamp);
+            $fetchedAtWib = $nowWib->translatedFormat('d M Y, H:i') . ' WIB';
+
+            $result = [
+                'is_live' => true,
+                'is_stale' => false,
+                'provider' => 'open_meteo',
+                'source' => 'Cadangan Live Open-Meteo (BMKG Gangguan)',
+                'fetched_at_wib' => $fetchedAtWib,
+                'current' => $current,
+                'today_slots' => $upcoming,
+            ];
+
+            Cache::put($omCacheKey, $result, 1800);
+
+            return $result;
+        } catch (\Throwable) {
+            Cache::put($omFailKey, true, 60);
+
+            return null;
+        }
+    }
+
+    /**
+     * Ambil prakiraan cuaca real-time hari ini langsung dari API BMKG untuk 1 desa (cached 30 menit).
+     * Otomatis memakai cache 6 jam, cadangan Live Open-Meteo bila BMKG gangguan, atau arsip observasi lokal (tetap 4 kotak).
+     */
+    public function getRealtimeVillageForecast(Village $village, bool $allowNetwork = true): array
     {
         $adm4 = trim((string) ($village->code_adm4 ?? ''));
         $nowWib = now('Asia/Jakarta');
+        $allowLive = $adm4 !== '' && (! app()->runningUnitTests() || config('services.bmkg.allow_live_village_in_tests', false));
+        $cacheKey = 'bmkg_village_live_v1_' . $adm4;
+        $staleCacheKey = 'bmkg_village_live_stale_v1_' . $adm4;
+        $omCacheKey = 'bmkg_village_openmeteo_v1_' . $adm4;
 
-        if ($adm4 !== '' && (! app()->runningUnitTests() || config('services.bmkg.allow_live_village_in_tests', false))) {
-            $cacheKey = 'bmkg_village_live_v1_' . $adm4;
+        if ($allowLive) {
             $cached = Cache::get($cacheKey);
             if (is_array($cached) && ! empty($cached['current'])) {
+                $cached['provider'] ??= 'bmkg';
+
                 return $cached;
             }
 
-            $failKey = 'bmkg_village_live_fail_v1_' . $adm4;
-            if (! Cache::has($failKey)) {
-                try {
-                    $baseUrl = trim((string) config('services.bmkg.base_url', 'https://api.bmkg.go.id/publik/prakiraan-cuaca'));
-                    $response = $this->bmkgHttp(4)->get($baseUrl, ['adm4' => $adm4]);
+            if ($allowNetwork) {
+                $failKey = 'bmkg_village_live_fail_v1_' . $adm4;
+                if (! Cache::has($failKey)) {
+                    try {
+                        $baseUrl = trim((string) config('services.bmkg.base_url', 'https://api.bmkg.go.id/publik/prakiraan-cuaca'));
+                        $response = $this->bmkgHttp(4)->get($baseUrl, ['adm4' => $adm4]);
 
-                    if ($response->successful()) {
-                        $payload = $response->json();
-                        $rawDays = data_get($payload, 'data.0.cuaca', []);
-                        $parsed = [];
+                        if ($response->successful()) {
+                            $payload = $response->json();
+                            $rawDays = data_get($payload, 'data.0.cuaca', []);
+                            $parsed = [];
 
-                        foreach ((array) $rawDays as $dayGroup) {
-                            foreach ((array) $dayGroup as $item) {
-                                if (empty($item['utc_datetime']) && empty($item['local_datetime'])) {
-                                    continue;
+                            foreach ((array) $rawDays as $dayGroup) {
+                                foreach ((array) $dayGroup as $item) {
+                                    if (empty($item['utc_datetime']) && empty($item['local_datetime'])) {
+                                        continue;
+                                    }
+                                    try {
+                                        $dtWib = ! empty($item['local_datetime'])
+                                            ? Carbon::parse((string) $item['local_datetime'], 'Asia/Jakarta')
+                                            : Carbon::parse((string) $item['utc_datetime'], 'UTC')->timezone('Asia/Jakarta');
+                                    } catch (\Throwable) {
+                                        continue;
+                                    }
+
+                                    $rawDesc = (string) ($item['weather_desc'] ?? 'Tidak diketahui');
+                                    $parsed[] = [
+                                        'timestamp' => $dtWib->timestamp,
+                                        'time_wib' => $dtWib->format('H:i'),
+                                        'forecast_time_wib' => $dtWib->translatedFormat('d M Y, H:i') . ' WIB',
+                                        'day_label' => $dtWib->isSameDay($nowWib)
+                                            ? 'Hari Ini'
+                                            : ($dtWib->isSameDay($nowWib->copy()->addDay()) ? 'Besok' : $dtWib->translatedFormat('D, d M')),
+                                        'weather_condition' => $rawDesc,
+                                        'friendly_condition' => self::friendlyConditionLabel($rawDesc),
+                                        'rainfall_mm' => round((float) ($item['tp'] ?? 0.0), 1),
+                                        'temperature_c' => isset($item['t']) ? (float) $item['t'] : null,
+                                        'humidity_pct' => isset($item['hu']) ? (int) $item['hu'] : null,
+                                    ];
                                 }
-                                try {
-                                    $dtWib = ! empty($item['local_datetime'])
-                                        ? Carbon::parse((string) $item['local_datetime'], 'Asia/Jakarta')
-                                        : Carbon::parse((string) $item['utc_datetime'], 'UTC')->timezone('Asia/Jakarta');
-                                } catch (\Throwable) {
-                                    continue;
-                                }
+                            }
 
-                                $rawDesc = (string) ($item['weather_desc'] ?? 'Tidak diketahui');
-                                $parsed[] = [
-                                    'timestamp' => $dtWib->timestamp,
-                                    'time_wib' => $dtWib->format('H:i'),
-                                    'forecast_time_wib' => $dtWib->translatedFormat('d M Y, H:i') . ' WIB',
-                                    'day_label' => $dtWib->isSameDay($nowWib)
-                                        ? 'Hari Ini'
-                                        : ($dtWib->isSameDay($nowWib->copy()->addDay()) ? 'Besok' : $dtWib->translatedFormat('D, d M')),
-                                    'weather_condition' => $rawDesc,
-                                    'friendly_condition' => self::friendlyConditionLabel($rawDesc),
-                                    'rainfall_mm' => round((float) ($item['tp'] ?? 0.0), 1),
-                                    'temperature_c' => isset($item['t']) ? (float) $item['t'] : null,
-                                    'humidity_pct' => isset($item['hu']) ? (int) $item['hu'] : null,
+                            if ($parsed !== []) {
+                                usort($parsed, fn (array $a, array $b) => $a['timestamp'] <=> $b['timestamp']);
+
+                                [$current, $upcoming] = $this->selectFourForecastWindow($parsed, $nowWib->timestamp);
+                                $fetchedAtWib = $nowWib->translatedFormat('d M Y, H:i') . ' WIB';
+
+                                $result = [
+                                    'is_live' => true,
+                                    'is_stale' => false,
+                                    'provider' => 'bmkg',
+                                    'source' => 'BMKG Real-Time (api.bmkg.go.id)',
+                                    'fetched_at_wib' => $fetchedAtWib,
+                                    'current' => $current,
+                                    'today_slots' => $upcoming,
                                 ];
+
+                                Cache::put($cacheKey, $result, 1800);
+                                Cache::put($staleCacheKey, [
+                                    'parsed' => $parsed,
+                                    'fetched_at_wib' => $fetchedAtWib,
+                                ], 21600);
+
+                                return $result;
                             }
                         }
 
-                        if ($parsed !== []) {
-                            usort($parsed, fn (array $a, array $b) => $a['timestamp'] <=> $b['timestamp']);
-
-                            // Slot paling dekat dengan waktu sekarang
-                            $bestIdx = 0;
-                            $bestDiff = PHP_INT_MAX;
-                            $nowTs = $nowWib->timestamp;
-                            foreach ($parsed as $idx => $slot) {
-                                $diff = abs($slot['timestamp'] - $nowTs);
-                                if ($diff < $bestDiff) {
-                                    $bestDiff = $diff;
-                                    $bestIdx = $idx;
-                                }
-                            }
-
-                            $current = $parsed[$bestIdx];
-                            $current['is_current'] = true;
-
-                            // Ambil maksimal 4 slot prakiraan mulai dari slot saat ini ke depan
-                            $upcoming = array_slice($parsed, $bestIdx, 4);
-                            foreach ($upcoming as $i => &$upSlot) {
-                                $upSlot['is_current'] = ($i === 0);
-                            }
-                            unset($upSlot);
-
-                            $result = [
-                                'is_live' => true,
-                                'is_stale' => false,
-                                'source' => 'BMKG Real-Time (api.bmkg.go.id)',
-                                'fetched_at_wib' => $nowWib->translatedFormat('d M Y, H:i') . ' WIB',
-                                'current' => $current,
-                                'today_slots' => $upcoming,
-                            ];
-
-                            Cache::put($cacheKey, $result, 1800);
-
-                            return $result;
-                        }
+                        Cache::put($failKey, true, 60);
+                    } catch (\Throwable) {
+                        Cache::put($failKey, true, 60);
                     }
+                }
+            }
 
-                    Cache::put($failKey, true, 180);
-                } catch (\Throwable) {
-                    Cache::put($failKey, true, 180);
+            $staleLive = Cache::get($staleCacheKey);
+            if (is_array($staleLive) && ! empty($staleLive['parsed']) && is_array($staleLive['parsed'])) {
+                [$staleCurrent, $staleUpcoming] = $this->selectFourForecastWindow($staleLive['parsed'], $nowWib->timestamp);
+                if ($staleCurrent !== null) {
+                    return [
+                        'is_live' => false,
+                        'is_stale' => true,
+                        'provider' => 'bmkg_cache',
+                        'source' => 'Cache BMKG Hari Ini',
+                        'fetched_at_wib' => $staleLive['fetched_at_wib'] ?? null,
+                        'current' => $staleCurrent,
+                        'today_slots' => $staleUpcoming,
+                    ];
+                }
+            }
+
+            $omCached = Cache::get($omCacheKey);
+            if (is_array($omCached) && ! empty($omCached['current'])) {
+                return $omCached;
+            }
+
+            if ($allowNetwork) {
+                $omResult = $this->fetchOpenMeteoVillageForecast($village, $nowWib);
+                if ($omResult !== null) {
+                    return $omResult;
                 }
             }
         }
@@ -207,33 +384,16 @@ class BmkgWeatherService
             ];
         })->values()->all();
 
-        $currentFallback = null;
-        if ($fallbackSlots !== []) {
-            $bestIdx = 0;
-            $bestDiff = PHP_INT_MAX;
-            $nowTs = $nowWib->timestamp;
-            foreach ($fallbackSlots as $idx => $slot) {
-                $diff = abs($slot['timestamp'] - $nowTs);
-                if ($diff < $bestDiff) {
-                    $bestDiff = $diff;
-                    $bestIdx = $idx;
-                }
-            }
-            $currentFallback = $fallbackSlots[$bestIdx];
-            $currentFallback['is_current'] = true;
-            $fallbackSlots = array_slice($fallbackSlots, $bestIdx, 4);
-            if (isset($fallbackSlots[0])) {
-                $fallbackSlots[0]['is_current'] = true;
-            }
-        }
+        [$currentFallback, $fallbackWindow] = $this->selectFourForecastWindow($fallbackSlots, $nowWib->timestamp);
 
         return [
             'is_live' => false,
             'is_stale' => true,
+            'provider' => 'local_archive',
             'source' => 'Arsip Lokal BMKG',
             'fetched_at_wib' => null,
             'current' => $currentFallback,
-            'today_slots' => $fallbackSlots,
+            'today_slots' => $fallbackWindow,
         ];
     }
 
@@ -453,7 +613,7 @@ class BmkgWeatherService
     /**
      * Pantau Peringatan Dini Cuaca Ekstrem Kalbar (Nowcasting) dari BMKG Stamet Singkawang.
      */
-    public function fetchKalbarNowcast(): array
+    public function fetchKalbarNowcast(bool $allowNetwork = true): array
     {
         $checkedAtWib = now('Asia/Jakarta')->translatedFormat('d M Y, H:i') . ' WIB';
 
@@ -461,6 +621,24 @@ class BmkgWeatherService
             return [
                 'status' => 'kondusif',
                 'headline' => 'Pantauan Stamet Singkawang BMKG aktif (mode uji lokal).',
+                'details' => '',
+                'mentions_sambas' => false,
+                'mentions_bengkayang' => false,
+                'checked_at_wib' => $checkedAtWib,
+                'source_url' => self::STAMET_SINGKAWANG_URL,
+                'satellite_url' => self::HIMAWARI_KALBAR_IMG,
+            ];
+        }
+
+        $cached = Cache::get('bmkg_kalbar_nowcast_v1');
+        if (is_array($cached) && ! empty($cached['status'])) {
+            return $cached;
+        }
+
+        if (! $allowNetwork) {
+            return [
+                'status' => 'offline',
+                'headline' => 'Pantauan nowcast Stamet Singkawang (rujuk situs resmi BMKG Singkawang).',
                 'details' => '',
                 'mentions_sambas' => false,
                 'mentions_bengkayang' => false,

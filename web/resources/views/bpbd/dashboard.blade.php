@@ -115,11 +115,124 @@
         </div>
         <form method="POST" action="{{ route('bpbd.bmkg.sync') }}">
             @csrf
-            <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#162A45] text-white text-xs font-bold transition-all shadow-xs cursor-pointer">
-                🔄 Sinkronkan BMKG (19 Kec.)
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#162A45] text-white text-xs font-bold transition-all shadow-xs cursor-pointer inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                <span>Sinkronkan BMKG (19 Kec.)</span>
             </button>
         </form>
     </div>
+
+    @if(!empty($lstmForecast))
+        @php
+            $lfCode = strtolower((string) ($lstmForecast['overall_status_code'] ?? 'normal'));
+            $lfBadge = match($lfCode) {
+                'awas' => 'bg-red-100 text-red-800 border-red-300',
+                'siaga' => 'bg-orange-100 text-orange-800 border-orange-300',
+                'waspada' => 'bg-amber-100 text-amber-800 border-amber-300',
+                default => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+            };
+            $lfIsLive = !empty($lstmForecast['is_live']);
+            $topDepthVillages = array_slice($bpbdDepthSummary['top_deepest_villages'] ?? [], 0, 5);
+        @endphp
+        <!-- 2D. PRAKIRAAN BANJIR KIRIMAN 3 HARI (MODEL LSTM + COPERNICUS GLOFAS V4) -->
+        <div class="bg-white border border-[#E5E9F0] rounded-3xl p-5 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#F5F7FA]">
+                <div class="space-y-0.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-sm font-extrabold text-[#162A45]">Prakiraan Banjir Kiriman 3 Hari (Model LSTM t+1..t+3)</h2>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border {{ $lfIsLive ? 'bg-sky-50 text-sky-800 border-sky-200' : 'bg-amber-50 text-amber-900 border-amber-200' }}">
+                            {{ $lfIsLive ? 'Live Copernicus GloFAS v4' : 'Baseline Arsip 2025' }}
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border {{ $lfBadge }}">
+                            {{ strtoupper($lfCode) }} · Indeks {{ number_format((float) ($lstmForecast['overall_risk_pct'] ?? 0), 1, ',', '.') }}%
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-[#5A6B82]">
+                        Origin data: <strong>{{ $lstmForecast['origin_date'] ?? '-' }}</strong> · Sinkron: {{ $lstmForecast['fetched_at_wib'] ?? '-' }} · {{ $lstmForecast['headline_advisory'] ?? '' }}
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a href="{{ route('bpbd.model-ai') }}"
+                       class="px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#F8F9FB] hover:bg-[#F5F7FA] text-[#162A45] text-xs font-bold transition-colors">
+                        Detail Evaluasi &amp; Hindcast
+                    </a>
+                    <form method="POST" action="{{ route('bpbd.lstm.sync') }}">
+                        @csrf
+                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-all shadow-xs cursor-pointer">
+                            Perbarui LSTM
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                @foreach(($lstmForecast['horizons'] ?? []) as $hz)
+                    @php
+                        $hzCode = strtolower((string) ($hz['status_code'] ?? 'normal'));
+                        $hzPill = match($hzCode) {
+                            'awas' => 'bg-red-100 text-red-800 border-red-300',
+                            'siaga' => 'bg-orange-100 text-orange-800 border-orange-300',
+                            'waspada' => 'bg-amber-100 text-amber-800 border-amber-300',
+                            default => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                        };
+                        $hilir = $hz['stations']['hilir_sambas_besar'] ?? [];
+                        $selakau = $hz['stations']['das_selakau'] ?? [];
+                    @endphp
+                    <div class="rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0] p-3.5 space-y-2 text-xs">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#5A6B82]">{{ $hz['horizon_label'] }} · {{ $hz['target_date_label'] ?? $hz['target_date'] }}</span>
+                                <p class="font-extrabold text-[#162A45] text-[13px] mt-0.5">{{ strtoupper($hzCode) }} ({{ number_format((float) ($hz['risk_score_pct'] ?? 0), 1, ',', '.') }}%)</p>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border uppercase {{ $hzPill }}">
+                                {{ number_format((float) ($hz['effective_ratio'] ?? 0) * 100, 0) }}% P90
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#E5E9F0] text-[11px]">
+                            <div>
+                                <span class="text-[#5A6B82] block text-[10px]">Hilir Sambas Besar</span>
+                                <strong class="text-[#162A45] font-mono">{{ number_format((float) ($hilir['predicted_m3s'] ?? 0), 1, ',', '.') }} m&sup3;/s</strong>
+                            </div>
+                            <div>
+                                <span class="text-[#5A6B82] block text-[10px]">DAS Selakau</span>
+                                <strong class="text-[#162A45] font-mono">{{ number_format((float) ($selakau['predicted_m3s'] ?? 0), 1, ',', '.') }} m&sup3;/s</strong>
+                            </div>
+                        </div>
+                        <p class="text-[10.5px] text-[#5A6B82]">
+                            Pasut Pemangkat maks <strong class="text-[#162A45]">{{ number_format((float) ($hz['tide_max_m'] ?? 0), 2, ',', '.') }} m</strong>
+                            @if(!empty($hz['compound_tide_risk'])) · <span class="text-amber-800 font-bold">Risiko tahanan muara</span> @endif
+                        </p>
+                    </div>
+                @endforeach
+            </div>
+
+            @if(!empty($lstmForecast['stations_current']))
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]">
+                    @foreach($lstmForecast['stations_current'] as $stCur)
+                        <div class="rounded-xl bg-white border border-[#E5E9F0] px-2.5 py-2">
+                            <span class="text-[10px] text-[#5A6B82] font-semibold block truncate">{{ $stCur['name'] }}</span>
+                            <span class="font-extrabold text-[#162A45] font-mono">{{ number_format((float) ($stCur['latest_m3s'] ?? 0), 1, ',', '.') }} m&sup3;/s</span>
+                            <span class="text-[10px] text-[#64748B] block">{{ number_format((float) ($stCur['ratio_p90'] ?? 0) * 100, 0) }}% P90 ({{ number_format((float) ($stCur['p90_m3s'] ?? 0), 0, ',', '.') }})</span>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
+            @if(!empty($topDepthVillages))
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F5F7FA] text-[11px] text-[#5A6B82]">
+                    <span>
+                        <strong class="text-[#162A45]">Referensi Genangan BPBD 2024–2025 ({{ $bpbdDepthSummary['summary']['villages_with_depth_readings'] ?? 51 }} desa berangka cm):</strong>
+                        @foreach($topDepthVillages as $tdv)
+                            {{ $tdv['name'] }} (<strong class="text-[#162A45]">{{ number_format((float) $tdv['max_depth_cm'], 0) }} cm</strong>)@if(!$loop->last), @endif
+                        @endforeach
+                    </span>
+                    <span class="text-[10.5px]">Proksi GloFAS v4 · Pos Duga Air BWSK I tetap siap plug-and-play</span>
+                </div>
+            @endif
+        </div>
+    @endif
 
     @if(!empty($floodHistory))
         @php
@@ -454,6 +567,66 @@
         </div>
     @endif
 
+    @php
+        $foRestricted = $fieldOpsSummary['restricted_villages'] ?? collect();
+        $foWajibPerahu = (int) ($fieldOpsSummary['wajib_perahu_count'] ?? 0);
+        $foTerbatas = (int) ($fieldOpsSummary['terbatas_count'] ?? 0);
+        $foVuln = $fieldOpsSummary['vulnerable_totals'] ?? ['elderly' => 0, 'toddlers' => 0, 'pregnant' => 0, 'disabled' => 0, 'grand_total' => 0, 'villages_reported' => 0, 'alert_vulnerable_total' => 0];
+    @endphp
+    <!-- 2E. RINGKASAN AKSES JALAN & PROFIL KELOMPOK RENTAN KABUPATEN (AGREGAT NON-PII) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white border border-[#E5E9F0] rounded-3xl p-4 sm:p-5 shadow-xs space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-extrabold text-[#162A45]">Status Akses Jalan Desa Se-Kabupaten</h2>
+                <div class="flex items-center gap-1.5 text-[10px] font-extrabold">
+                    <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">{{ $foWajibPerahu }} Wajib Perahu</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">{{ $foTerbatas }} Terbatas</span>
+                </div>
+            </div>
+            @if($foRestricted->isNotEmpty())
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                    @foreach($foRestricted->take(10) as $rv)
+                        <span class="px-2.5 py-1 rounded-xl text-[10.5px] font-bold border {{ $rv->road_access_status === 'wajib_perahu' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-amber-50 text-amber-800 border-amber-200' }}">
+                            Desa {{ $rv->name }} ({{ $rv->roadAccessLabel() }})
+                        </span>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-[11px] text-[#5A6B82]">Seluruh 193 desa saat ini berstatus <strong class="text-emerald-700">Darat Lancar</strong>. Admin BPBD dan Operator Desa dapat memperbarui status bila jalur terputus.</p>
+            @endif
+        </div>
+
+        <div class="bg-white border border-[#E5E9F0] rounded-3xl p-4 sm:p-5 shadow-xs space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-extrabold text-[#162A45]">Kelompok Rentan Terdata (Prioritas Evakuasi)</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60">
+                    {{ number_format((int) $foVuln['grand_total'], 0, ',', '.') }} Jiwa · {{ $foVuln['villages_reported'] }} Desa
+                </span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+                <div class="rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] py-1.5 px-2">
+                    <span class="text-[9.5px] font-bold text-[#5A6B82] block">Lansia</span>
+                    <strong class="text-sm font-black text-[#162A45] font-mono-num">{{ number_format((int) $foVuln['elderly'], 0, ',', '.') }}</strong>
+                </div>
+                <div class="rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] py-1.5 px-2">
+                    <span class="text-[9.5px] font-bold text-[#5A6B82] block">Balita</span>
+                    <strong class="text-sm font-black text-[#162A45] font-mono-num">{{ number_format((int) $foVuln['toddlers'], 0, ',', '.') }}</strong>
+                </div>
+                <div class="rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] py-1.5 px-2">
+                    <span class="text-[9.5px] font-bold text-[#5A6B82] block">Ibu Hamil</span>
+                    <strong class="text-sm font-black text-[#162A45] font-mono-num">{{ number_format((int) $foVuln['pregnant'], 0, ',', '.') }}</strong>
+                </div>
+                <div class="rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] py-1.5 px-2">
+                    <span class="text-[9.5px] font-bold text-[#5A6B82] block">Disabilitas</span>
+                    <strong class="text-sm font-black text-[#162A45] font-mono-num">{{ number_format((int) $foVuln['disabled'], 0, ',', '.') }}</strong>
+                </div>
+            </div>
+            @if(($foVuln['alert_vulnerable_total'] ?? 0) > 0)
+                <p class="text-[10.5px] text-red-700 font-bold">Perhatian: {{ number_format((int) $foVuln['alert_vulnerable_total'], 0, ',', '.') }} jiwa rentan berada di desa berstatus Waspada/Siaga/Awas.</p>
+            @endif
+        </div>
+    </div>
+
     <!-- 3. KONTROL STATUS SIAGA RESMI DESA -->
     <div class="bg-white border border-[#E5E9F0] rounded-3xl p-5 shadow-xs space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#F5F7FA]">
@@ -509,6 +682,7 @@
                         <th class="px-2 xl:px-3 py-2.5 font-bold whitespace-nowrap text-center" title="Arsip BPBD 2017–2025 + Kejadian Terverifikasi JageSambas">Riwayat Banjir (2017–Sekarang)</th>
                         <th class="px-2 xl:px-3 py-2.5 font-bold whitespace-nowrap text-center">Status Resmi BPBD</th>
                         <th class="px-2 xl:px-3 py-2.5 font-bold whitespace-nowrap text-center">Tindakan Penetapan</th>
+                        <th class="px-2 xl:px-3 py-2.5 font-bold whitespace-nowrap text-center">Akses Jalan</th>
                     </tr>
                 </thead>
                 <tbody id="bpbd-village-tbody" class="text-center divide-y divide-[#F5F7FA]">
@@ -526,7 +700,21 @@
                             data-district-id="{{ $village->district_id }}"
                             data-alert-status="{{ $village->official_alert_status }}"
                             data-village-search="{{ strtolower('desa ' . $village->name . ' kec ' . ($village->district?->name ?? '')) }}">
-                            <td class="pl-4 pr-2 xl:pr-3 py-2.5 font-extrabold text-[#162A45] text-left">{{ $village->name }}</td>
+                            <td class="pl-4 pr-2 xl:pr-3 py-2.5 font-extrabold text-[#162A45] text-left">
+                                <span>{{ $village->name }}</span>
+                                @if(($village->road_access_status ?? 'lancar') !== 'lancar' || $village->totalVulnerableCount() > 0)
+                                    <div class="flex flex-wrap gap-1 mt-0.5">
+                                        @if(($village->road_access_status ?? 'lancar') === 'wajib_perahu')
+                                            <span class="px-1.5 py-0.5 rounded bg-red-50 border border-red-200 text-red-700 text-[9px] font-extrabold">Wajib Perahu</span>
+                                        @elseif(($village->road_access_status ?? 'lancar') === 'terbatas')
+                                            <span class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[9px] font-extrabold">Akses Terbatas</span>
+                                        @endif
+                                        @if($village->totalVulnerableCount() > 0)
+                                            <span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 text-[9px] font-bold">{{ $village->totalVulnerableCount() }} rentan</span>
+                                        @endif
+                                    </div>
+                                @endif
+                            </td>
                             <td class="px-2 xl:px-3 py-2.5 whitespace-nowrap text-slate-600 font-medium">Kec. {{ $village->district?->name }}</td>
                             <td class="px-2 xl:px-3 py-2.5 whitespace-nowrap">
                                 <span class="font-bold {{ $village->susceptibility_level === 'tinggi' ? 'text-red-700' : ($village->susceptibility_level === 'sedang' ? 'text-amber-600' : 'text-emerald-700') }}">
@@ -573,6 +761,21 @@
                                     </select>
                                     <button type="submit" class="px-2.5 py-1 rounded-xl bg-[#162A45] hover:bg-[#162A45] text-white text-[11px] xl:text-xs font-bold transition-all cursor-pointer shrink-0">
                                         Simpan
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="px-2 xl:px-3 py-2.5 whitespace-nowrap">
+                                <form method="POST" action="{{ route('bpbd.akses-jalan.update', $village) }}"
+                                      class="flex items-center justify-center gap-1.5">
+                                    @csrf
+                                    @method('PATCH')
+                                    <select name="road_access_status" class="max-w-[130px] xl:max-w-none rounded-xl border border-[#E5E9F0] px-2 py-1 text-[11px] xl:text-xs bg-white text-[#162A45] focus:ring-2 focus:ring-[#1E3A5F] outline-none">
+                                        @foreach(\App\Models\Village::roadAccessStatuses() as $rKey => $rLbl)
+                                            <option value="{{ $rKey }}" @selected(($village->road_access_status ?: 'lancar') === $rKey)>{{ $rLbl }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="px-2.5 py-1 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-[11px] xl:text-xs font-bold transition-all cursor-pointer shrink-0">
+                                        Ubah
                                     </button>
                                 </form>
                             </td>

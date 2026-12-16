@@ -12,6 +12,7 @@ use App\Models\Village;
 use App\Notifications\FloodReportStatusChangedNotification;
 use App\Notifications\VillageAlertEscalatedNotification;
 use App\Services\MapCacheService;
+use App\Services\WebPushService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -64,6 +65,7 @@ class BpbdReportController extends Controller
             'reports' => $reports,
             'statusLabels' => FloodReport::statusLabels(),
             'waterLevels' => FloodReport::waterLevelLabels(),
+            'depthReferences' => FloodReport::depthReferences(),
         ]);
     }
 
@@ -73,6 +75,8 @@ class BpbdReportController extends Controller
             'status' => ['required', 'in:' . implode(',', array_keys(FloodReport::statusLabels()))],
             'water_level' => ['nullable', 'in:' . implode(',', array_keys(FloodReport::waterLevelLabels()))],
             'verifier_note' => ['nullable', 'string', 'max:1000'],
+            'verified_depth_cm' => ['nullable', 'integer', 'min:0', 'max:500'],
+            'depth_reference' => ['nullable', 'in:' . implode(',', array_keys(FloodReport::depthReferences()))],
         ]);
 
         $previousStatus = $floodReport->status;
@@ -85,6 +89,14 @@ class BpbdReportController extends Controller
                 'verifier_note' => $data['verifier_note'] ?? $floodReport->verifier_note,
                 'verified_by' => $request->user()->id,
             ];
+
+            if ($request->has('verified_depth_cm')) {
+                $rawCm = $data['verified_depth_cm'] ?? null;
+                $payload['verified_depth_cm'] = ($rawCm !== null && $rawCm !== '') ? (int) $rawCm : null;
+            }
+            if ($request->has('depth_reference')) {
+                $payload['depth_reference'] = ! empty($data['depth_reference']) ? (string) $data['depth_reference'] : null;
+            }
 
             if ($newStatus === FloodReport::STATUS_TERVERIFIKASI) {
                 $payload['verified_at'] = $floodReport->verified_at ?? now();
@@ -109,11 +121,14 @@ class BpbdReportController extends Controller
                     'village_id' => $floodReport->village_id,
                     'previous_status' => $previousStatus,
                     'new_status' => $newStatus,
+                    'verified_depth_cm' => $floodReport->verified_depth_cm,
+                    'depth_reference' => $floodReport->depth_reference,
                 ]
             );
         });
 
         $this->mapCache->flushPublicMapCache();
+        FloodReport::flushPublicCaches($floodReport->village_id);
 
         $floodReport->load('reporter');
         if ($floodReport->reporter && $previousStatus !== $newStatus) {
@@ -123,7 +138,7 @@ class BpbdReportController extends Controller
         return back()->with('success', "Status laporan {$floodReport->report_code} berhasil diperbarui oleh Admin BPBD.");
     }
 
-    public function updateAlertStatus(Request $request, Village $village): RedirectResponse
+    public function updateAlertStatus(Request $request, Village $village, WebPushService $webPush): RedirectResponse
     {
         $data = $request->validate([
             'official_alert_status' => ['required', 'in:' . implode(',', array_keys(Village::alertStatuses()))],
@@ -152,10 +167,52 @@ class BpbdReportController extends Controller
 
             if ($recipients->isNotEmpty()) {
                 Notification::send($recipients, new VillageAlertEscalatedNotification($village->fresh('district'), $previousStatus, $newStatus));
+                $webPush->sendToUsers($recipients, [
+                    'title' => 'Status Siaga ' . strtoupper($newStatus) . " · Desa {$village->name}",
+                    'body' => "BPBD menetapkan status siaga resmi Desa {$village->name} menjadi " . strtoupper($newStatus) . '.',
+                    'url' => route('public.map', ['village_id' => $village->id], false),
+                    'tag' => "village-alert-{$village->id}",
+                    'severity' => $newStatus,
+                ]);
             }
         }
 
         return back()->with('success', "Status siaga resmi {$village->name} diperbarui.");
+    }
+
+    public function updateRoadAccess(Request $request, Village $village): RedirectResponse
+    {
+        $data = $request->validate([
+            'road_access_status' => ['required', 'in:' . implode(',', array_keys(Village::roadAccessStatuses()))],
+            'road_access_note' => ['nullable', 'string', 'max:300'],
+        ]);
+
+        $previous = (string) ($village->road_access_status ?: Village::ROAD_ACCESS_LANCAR);
+        $next = (string) $data['road_access_status'];
+
+        $village->update([
+            'road_access_status' => $next,
+            'road_access_note' => $request->has('road_access_note')
+                ? (filled($data['road_access_note'] ?? null) ? trim((string) $data['road_access_note']) : null)
+                : $village->road_access_note,
+            'road_access_updated_at' => now(),
+        ]);
+
+        AuditLog::record(
+            $request->user()->id,
+            'bpbd_update_road_access',
+            "Admin BPBD menetapkan akses jalan Desa {$village->name} menjadi {$village->roadAccessLabel()}",
+            $village,
+            [
+                'previous_road_access' => $previous,
+                'new_road_access' => $next,
+            ]
+        );
+
+        $this->mapCache->flushPublicMapCache();
+        FloodReport::flushPublicCaches($village->id);
+
+        return back()->with('success', "Status akses jalan Desa {$village->name} diperbarui menjadi {$village->roadAccessLabel()}.");
     }
 
     public function exportCsv(Request $request): StreamedResponse
@@ -182,6 +239,8 @@ class BpbdReportController extends Controller
                 'Pelapor',
                 'Status',
                 'Tinggi Air',
+                'Estimasi Kedalaman (cm)',
+                'Patokan Ukur',
                 'Latitude',
                 'Longitude',
                 'Deskripsi',
@@ -206,6 +265,8 @@ class BpbdReportController extends Controller
                         $this->sanitizeCsvCell($r->reporter?->name ?? 'Warga Sambas'),
                         $this->sanitizeCsvCell($r->statusLabel()),
                         $this->sanitizeCsvCell($r->waterLevelLabel()),
+                        $this->sanitizeCsvCell($r->verified_depth_cm !== null ? (string) $r->verified_depth_cm : '-'),
+                        $this->sanitizeCsvCell($r->depthReferenceLabel() ?: '-'),
                         $this->sanitizeCsvCell(number_format((float) $r->latitude, 6, '.', '')),
                         $this->sanitizeCsvCell(number_format((float) $r->longitude, 6, '.', '')),
                         $this->sanitizeCsvCell($r->description),

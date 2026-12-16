@@ -5,6 +5,7 @@ COPY package*.json ./
 RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 COPY vite.config.js ./
 COPY resources ./resources
+COPY public/js ./public/js
 RUN npm run build
 
 # Stage 2: Production PHP 8.3-FPM + Nginx runtime
@@ -21,7 +22,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     unzip \
     curl \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install -j"$(nproc)" pdo_pgsql pgsql gd exif pcntl opcache \
+    && docker-php-ext-install -j"$(nproc)" pdo_pgsql pgsql gd exif pcntl opcache bcmath \
     && pecl install redis \
     && docker-php-ext-enable redis \
     && rm -rf /var/lib/apt/lists/*
