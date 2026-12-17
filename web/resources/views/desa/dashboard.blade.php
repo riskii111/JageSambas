@@ -133,17 +133,22 @@
                     <p class="text-[11px] text-slate-500 truncate">Kerawanan banjir, titik desa, laporan terverifikasi, posko evakuasi &amp; antrean desa</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0 text-[11px]">
-                <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-50 text-slate-700 font-mono font-bold border border-slate-200">
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0 text-[11px]">
+                <span class="hidden xl:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-50 text-slate-700 font-mono font-bold border border-slate-200">
                     {{ number_format((float)$village->latitude, 4) }}, {{ number_format((float)$village->longitude, 4) }}
                 </span>
-                <a href="{{ route('public.map', ['village_id' => $village->id]) }}" target="_blank"
-                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F26513]/10 hover:bg-[#F26513] text-[#1D3557] hover:text-white font-bold transition-colors border border-[#F26513]/30">
-                    <span>Peta Publik</span>
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                    </svg>
-                </a>
+                <button type="button"
+                        onclick="focusDesaTugas()"
+                        title="Kembali fokus peta ke wilayah Desa {{ $village->name }}"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] hover:bg-[#FDBA74]/40 text-[#9A3412] font-bold transition-colors border border-[#FDBA74]/60 cursor-pointer">
+                    <span>↺ Desa Tugas</span>
+                </button>
+                <button type="button"
+                        onclick="desaGpsLocate()"
+                        title="Deteksi &amp; tampilkan lokasi GPS live Anda"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white font-bold transition-colors cursor-pointer">
+                    <span>📍 Lokasi Saya</span>
+                </button>
             </div>
         </div>
 
@@ -239,19 +244,15 @@
                 </button>
             </div>
             <!-- Banner Status GPS Real-Time Operator -->
-            <div id="desa-gps-banner" class="hidden absolute top-3 left-3 max-w-md bg-white/95 backdrop-blur-md border border-[#F26513]/50 rounded-2xl px-3 py-2 shadow-md z-10 text-[11px] text-[#162A45] flex flex-wrap items-center gap-1.5">
+            <div id="desa-gps-banner" class="hidden absolute top-3 left-3 right-16 max-w-md bg-white/95 backdrop-blur-md border border-[#F26513]/50 rounded-2xl px-3 py-2 shadow-md z-10 text-[11px] text-[#162A45] flex flex-wrap items-center gap-1.5">
                 <span id="desa-gps-banner-text" class="flex-1 min-w-[140px] leading-snug font-semibold"></span>
-                <button type="button" onclick="focusDesaTugas()"
-                        title="Kembali fokus peta ke wilayah Desa {{ $village->name }}"
-                        class="px-2 py-1 rounded-lg bg-[#FFF3E8] hover:bg-[#FDBA74]/40 text-[#9A3412] border border-[#FDBA74]/60 text-[10px] font-bold shrink-0 cursor-pointer transition-colors">
-                    ↺ Desa Tugas
-                </button>
                 <button type="button" id="btn-desa-gps-watch" onclick="desaGpsToggleWatch()"
+                        title="Ikuti pergerakan posisi GPS secara otomatis saat bergerak di lapangan"
                         class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800 text-[10px] font-bold shrink-0 cursor-pointer transition-colors inline-flex items-center gap-1">
                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
                     </svg>
-                    <span data-gps-watch-label>Lacak Live</span>
+                    <span data-gps-watch-label>Ikuti Posisi</span>
                 </button>
                 <button type="button" onclick="desaGpsStopAndHide()" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button>
             </div>
@@ -973,6 +974,7 @@
         // 1. Inisialisasi Peta Spasial Desa MapLibre Multi-Layer
         const villageLat = {{ (float)$village->latitude }};
         const villageLng = {{ (float)$village->longitude }};
+        const operatorVillageAdm4 = @json($village->code_adm4 ?? '');
         const desaRasterBounds = @json($rasterBounds);
 
         const map = new maplibregl.Map(SambasMapGuard.getMapOptions({
@@ -1023,14 +1025,26 @@
             btnWatchId: 'btn-desa-gps-watch',
             bannerId: 'desa-gps-banner',
             bannerTextId: 'desa-gps-banner-text',
-            accentColor: '#F26513'
+            accentColor: '#F26513',
+            watchIdleLabel: 'Ikuti Posisi',
+            watchActiveLabel: 'Mengikuti (Stop)'
         });
         window.desaGpsLocate = () => desaGps.locateOnce();
         window.desaGpsToggleWatch = () => desaGps.toggleWatch();
         window.desaGpsStopAndHide = () => desaGps.stopWatch(true);
         window.focusDesaTugas = () => {
             desaGps.stopWatch(false);
-            map.flyTo({ center: [villageLng, villageLat], zoom: 13, speed: 1.2 });
+            if (operatorVillageAdm4 && typeof window.highlightDesaVillage === 'function') {
+                window.highlightDesaVillage(operatorVillageAdm4);
+            }
+            if (typeof window.jageFitVillagePolygon === 'function') {
+                window.jageFitVillagePolygon(map, desaGeoJsonData, operatorVillageAdm4, [villageLng, villageLat], {
+                    padding: 48,
+                    maxZoom: 14.5
+                });
+            } else {
+                map.flyTo({ center: [villageLng, villageLat], zoom: 13, speed: 1.2 });
+            }
         };
 
         // Pin laporan desa yang masih dalam antrean/tinjauan (terverifikasi sudah dirender seragam dengan pin ungu se-Sambas)
@@ -1321,9 +1335,15 @@
                     paint: { 'line-color': '#0EA5E9', 'line-width': 3.0, 'line-opacity': 1 }
                 });
 
-                const operatorVillageAdm4 = @json($village->code_adm4 ?? '');
                 if (operatorVillageAdm4) {
                     window.highlightDesaVillage(operatorVillageAdm4);
+                    if (typeof window.jageFitVillagePolygon === 'function') {
+                        window.jageFitVillagePolygon(map, desaGj, operatorVillageAdm4, [villageLng, villageLat], {
+                            padding: 48,
+                            maxZoom: 14.5,
+                            duration: 400
+                        });
+                    }
                 }
 
                 map.on('mouseenter', 'desa-batas-desa-hit', () => { map.getCanvas().style.cursor = 'pointer'; });

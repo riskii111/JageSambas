@@ -242,6 +242,59 @@
         };
     };
 
+    /**
+     * Memfokuskan kamera peta agar menampilkan seluruh poligon batas desa secara utuh (fitBounds),
+     * dengan fallback flyTo ke pusat desa bila GeoJSON belum dimuat.
+     */
+    global.jageFitVillagePolygon = function (map, geojson, codeAdm4, fallbackCenter, opts) {
+        if (!map) return false;
+        opts = opts || {};
+        var targetAdm4 = String(codeAdm4 || '').trim();
+        var padding = typeof opts.padding === 'number' ? opts.padding : 48;
+        var maxZoom = typeof opts.maxZoom === 'number' ? opts.maxZoom : 14.5;
+        var duration = typeof opts.duration === 'number' ? opts.duration : 700;
+        var fallbackZoom = typeof opts.fallbackZoom === 'number' ? opts.fallbackZoom : 13;
+
+        if (targetAdm4 && geojson && Array.isArray(geojson.features)) {
+            var feat = null;
+            for (var i = 0; i < geojson.features.length; i++) {
+                var f = geojson.features[i];
+                if (f && f.properties && String(f.properties.code_adm4 || '').trim() === targetAdm4) {
+                    feat = f;
+                    break;
+                }
+            }
+            if (feat && feat.geometry && feat.geometry.coordinates) {
+                var minLng = Infinity, minLat = Infinity, maxLng = -Infinity, maxLat = -Infinity;
+                var scan = function (node) {
+                    if (!Array.isArray(node) || node.length === 0) return;
+                    if (typeof node[0] === 'number' && typeof node[1] === 'number') {
+                        if (node[0] < minLng) minLng = node[0];
+                        if (node[0] > maxLng) maxLng = node[0];
+                        if (node[1] < minLat) minLat = node[1];
+                        if (node[1] > maxLat) maxLat = node[1];
+                    } else {
+                        for (var j = 0; j < node.length; j++) scan(node[j]);
+                    }
+                };
+                scan(feat.geometry.coordinates);
+                if (isFinite(minLng) && isFinite(minLat) && isFinite(maxLng) && isFinite(maxLat) && typeof map.fitBounds === 'function') {
+                    map.fitBounds([[minLng, minLat], [maxLng, maxLat]], {
+                        padding: padding,
+                        maxZoom: maxZoom,
+                        duration: duration
+                    });
+                    return true;
+                }
+            }
+        }
+
+        if (Array.isArray(fallbackCenter) && fallbackCenter.length >= 2 && typeof map.flyTo === 'function') {
+            map.flyTo({ center: fallbackCenter, zoom: fallbackZoom, speed: 1.2 });
+        }
+        return false;
+    };
+
     global.jageFloodCategoryLabel = function (histCount) {
         var n = Number(histCount || 0);
         if (n >= 5) {
@@ -604,8 +657,12 @@
         var bannerId = opts.bannerId;
         var bannerTextId = opts.bannerTextId;
         var accentColor = opts.accentColor || '#0284C7';
+        var watchIdleLabel = opts.watchIdleLabel || 'Lacak Live';
+        var watchActiveLabel = opts.watchActiveLabel || 'Live Aktif (Stop)';
+        var showBannerOnSilent = opts.showBannerOnSilent !== false;
         var gpsMarker = null;
         var watchId = null;
+        var watchNeedsZoom = false;
         var locateInFlight = false;
         var lastDetectedLat = null;
         var lastDetectedLng = null;
@@ -625,9 +682,9 @@
             if (!btn) return;
             var lbl = btn.querySelector('[data-gps-watch-label]');
             if (lbl) {
-                lbl.textContent = isActive ? 'Live Aktif (Stop)' : 'Lacak Live';
+                lbl.textContent = isActive ? watchActiveLabel : watchIdleLabel;
             } else {
-                btn.textContent = isActive ? 'Live Aktif (Stop)' : 'Lacak Live';
+                btn.textContent = isActive ? watchActiveLabel : watchIdleLabel;
             }
             btn.classList.toggle('bg-emerald-600', isActive);
             btn.classList.toggle('text-white', isActive);
@@ -694,7 +751,9 @@
                 }
             }
             if (!inside) {
-                showBanner('Lokasi GPS Anda di luar Kab. Sambas (' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ') — peta tetap berfokus di Kab. Sambas.');
+                if (!isSilent || showBannerOnSilent) {
+                    showBanner('Lokasi GPS Anda di luar Kab. Sambas (' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ') — peta tetap berfokus di Kab. Sambas.');
+                }
                 if (!isSilent && !isWatchUpdate && typeof SambasMapGuard !== 'undefined' && typeof SambasMapGuard.notifyOutsideSambas === 'function') {
                     SambasMapGuard.notifyOutsideSambas('Lokasi GPS Anda terdeteksi di luar wilayah Kabupaten Sambas. Peta tetap berfokus di Kab. Sambas.');
                 }
@@ -727,12 +786,20 @@
             var bannerMsg = lastDetectedLabel
                 ? '📍 Lokasi Live: ' + lastDetectedLabel + ' (' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ')' + accNote
                 : '📍 Lokasi Live: ' + lat.toFixed(5) + ', ' + lng.toFixed(5) + accNote;
-            showBanner(bannerMsg);
+            if (!isSilent || showBannerOnSilent) {
+                showBanner(bannerMsg);
+            }
             upsertMarker(lng, lat, buildPopupHtml(lat, lng, lastDetectedLabel));
 
             if (map && !isSilent) {
                 if (isWatchUpdate) {
-                    map.panTo([lng, lat]);
+                    var curZoom = typeof map.getZoom === 'function' ? map.getZoom() : 14;
+                    if (watchNeedsZoom || curZoom < 13.5) {
+                        watchNeedsZoom = false;
+                        map.flyTo({ center: [lng, lat], zoom: Math.max(curZoom, 14), speed: 1.2 });
+                    } else {
+                        map.panTo([lng, lat]);
+                    }
                 } else {
                     map.flyTo({ center: [lng, lat], zoom: 14, speed: 1.2 });
                     if (typeof map.once === 'function') {
@@ -777,6 +844,7 @@
                 navigator.geolocation.clearWatch(watchId);
                 watchId = null;
             }
+            watchNeedsZoom = false;
             setWatchVisual(false);
             if (hideBanner && typeof document !== 'undefined' && bannerId) {
                 var banner = document.getElementById(bannerId);
@@ -790,6 +858,7 @@
                 return;
             }
             if (!checkEnvironment()) return;
+            watchNeedsZoom = true;
             setWatchVisual(true);
             showBanner('📡 Mengaktifkan pelacakan GPS real-time...');
             watchId = navigator.geolocation.watchPosition(
