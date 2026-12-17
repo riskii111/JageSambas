@@ -104,22 +104,22 @@
          onclick="toggleBpbdAssistant()"
          class="fixed inset-0 z-[60] bg-slate-900/45 backdrop-blur-[2px] hidden sm:hidden"></div>
 
-    <!-- Tombol Mengambang Asisten Siaga BPBD (Aman di Atas Bottom Nav pada Mobile) -->
+    <!-- Tombol Mengambang Asisten Siaga BPBD (Ikon Bulat Ringkas · Aman di Atas Bottom Nav pada Mobile) -->
     <button type="button"
             id="bpbd-assistant-toggle"
             onclick="toggleBpbdAssistant()"
             aria-expanded="false"
             aria-controls="bpbd-assistant-panel"
             aria-label="Buka Asisten Siaga BPBD"
-            class="@auth md:hidden @endauth fixed bottom-20 right-3.5 md:bottom-5 md:right-5 z-50 inline-flex items-center gap-2 px-3.5 py-2.5 md:px-4 md:py-3 rounded-full bg-gradient-to-r {{ $assistantTheme['grad'] }} text-white shadow-[0_12px_28px_-6px_rgba(15,23,42,0.4)] border border-white/20 transition-all duration-200 hover:scale-[1.03] active:scale-95 cursor-pointer">
-        <span class="relative flex h-2.5 w-2.5 shrink-0">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full {{ $assistantTheme['dot'] }} opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2.5 w-2.5 {{ $assistantTheme['dot'] }}"></span>
-        </span>
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            title="Asisten BPBD"
+            class="@auth md:hidden @endauth fixed bottom-20 right-3.5 md:bottom-4 md:right-4 z-50 w-12 h-12 rounded-full inline-flex items-center justify-center bg-gradient-to-r {{ $assistantTheme['grad'] }} text-white shadow-[0_12px_28px_-6px_rgba(15,23,42,0.4)] border border-white/20 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
         </svg>
-        <span class="hidden sm:inline text-xs font-extrabold tracking-tight whitespace-nowrap">Asisten BPBD</span>
+        <span class="absolute top-2 right-2 flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full {{ $assistantTheme['dot'] }} opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 {{ $assistantTheme['dot'] }} ring-2 ring-[#162A45]"></span>
+        </span>
     </button>
 
     <!-- Panel Chat Asisten Siaga BPBD (Bottom Sheet di Mobile, Floating Card Rapi di Desktop) -->

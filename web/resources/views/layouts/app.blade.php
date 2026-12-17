@@ -1104,7 +1104,7 @@
     @endauth
 
     <!-- AREA KONTEN UTAMA: MELEBAR PENUH DI DESKTOP PADA MODE GUEST (TANPA SIDEBAR) -->
-    <main class="{{ auth()->check() ? 'flex-1 flex flex-col min-w-0 px-3 pt-3 md:px-0 md:pt-0 space-y-4 pb-28 md:pb-6' : 'flex-1 flex flex-col min-w-0 px-3 md:px-5 py-4 space-y-4 pb-28 lg:pb-6 w-full' }}">
+    <main class="{{ auth()->check() ? 'flex-1 flex flex-col min-w-0 px-3 pt-3 md:px-0 md:pt-0 space-y-4 pb-28 md:pb-6' : 'flex-1 flex flex-col min-w-0 px-3 md:px-5 py-4 space-y-4 pb-28 lg:pb-16 w-full' }}">
         
         @if(session('success') || session('info') || session('error'))
             <div id="jage-flash-toast-stack"
