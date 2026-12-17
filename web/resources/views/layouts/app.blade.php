@@ -534,7 +534,7 @@
     </style>
     @stack('head')
 </head>
-<body class="{{ auth()->check() ? (auth()->user()->isOperatorDesa() ? 'operator-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3' : (auth()->user()->isAdminBpbd() ? 'admin-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3' : 'warga-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col md:flex-row p-3 gap-3')) : 'guest-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col' }}">
+<body class="{{ auth()->check() ? (auth()->user()->isOperatorDesa() ? 'operator-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col md:flex-row p-0 md:p-3 gap-0 md:gap-3' : (auth()->user()->isAdminBpbd() ? 'admin-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col md:flex-row p-0 md:p-3 gap-0 md:gap-3' : 'warga-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col md:flex-row p-0 md:p-3 gap-0 md:gap-3')) : 'guest-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col' }}">
 
     @guest
     <!-- ======================================================== -->
@@ -997,9 +997,9 @@
         } catch (e) {}
     </script>
 
-    <!-- HEADER MOBILE KHUSUS PENGGUNA LOGIN (DEEP NAVY TERPADU) -->
-    <header class="native-safe-top md:hidden w-full rounded-2xl px-3.5 py-2.5 text-white shadow-md flex items-center justify-between gap-3 no-print"
-            style="background: linear-gradient(135deg, #162A45 0%, #0F1E33 100%); border: 1px solid rgba(255, 255, 255, 0.14);">
+    <!-- HEADER MOBILE KHUSUS PENGGUNA LOGIN (DEEP NAVY STICKY FULL-WIDTH) -->
+    <header class="native-safe-top md:hidden sticky top-0 z-50 w-full px-3.5 py-2.5 text-white shadow-md border-b border-white/15 flex items-center justify-between gap-3 no-print"
+            style="background: linear-gradient(135deg, #162A45 0%, #0F1E33 100%);">
         <a href="{{ route('public.map') }}" class="flex items-center gap-2 min-w-0">
             <div class="w-8 h-8 rounded-lg bg-white p-1 flex items-center justify-center shrink-0">
                 <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
@@ -1029,7 +1029,7 @@
     @endauth
 
     <!-- AREA KONTEN UTAMA: MELEBAR PENUH DI DESKTOP PADA MODE GUEST (TANPA SIDEBAR) -->
-    <main class="{{ auth()->check() ? 'flex-1 flex flex-col min-w-0 space-y-4 pb-28 md:pb-6' : 'flex-1 flex flex-col min-w-0 px-3 md:px-5 py-4 space-y-4 pb-28 lg:pb-6 w-full' }}">
+    <main class="{{ auth()->check() ? 'flex-1 flex flex-col min-w-0 px-3 pt-3 md:px-0 md:pt-0 space-y-4 pb-28 md:pb-6' : 'flex-1 flex flex-col min-w-0 px-3 md:px-5 py-4 space-y-4 pb-28 lg:pb-6 w-full' }}">
         
         @if(session('success') || session('info') || session('error'))
             <div id="jage-flash-toast-stack"
@@ -1356,56 +1356,56 @@
     </div>
 
     <!-- MODAL PANDUAN SIAGA BANJIR KABUPATEN SAMBAS -->
-    <div id="modal-panduan-banjir" style="display: none;" class="native-sheet-backdrop fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs transition-opacity duration-300" onclick="if (event.target === this) tutupPanduanBanjir()">
-        <div class="native-sheet-card bg-white border border-[#AEC3B0]/60 rounded-3xl p-6 shadow-2xl max-w-lg w-full space-y-4 max-h-[90vh] overflow-y-auto">
+    <div id="modal-panduan-banjir" style="display: none;" class="native-sheet-backdrop fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[#162A45]/55 backdrop-blur-xs transition-opacity duration-300" onclick="if (event.target === this) tutupPanduanBanjir()">
+        <div class="native-sheet-card bg-white border border-[#E5E9F0] rounded-3xl p-6 shadow-2xl max-w-lg w-full space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-2 mb-1"></div>
-            <div class="flex items-center justify-between pb-3 border-b border-[#AEC3B0]/30">
+            <div class="flex items-center justify-between pb-3 border-b border-[#E5E9F0]">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-[#E3EED4] text-[#0F2A1D] flex items-center justify-center font-extrabold text-lg">
+                    <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center font-extrabold text-lg">
                         📖
                     </div>
                     <div>
-                        <h3 class="text-base font-extrabold text-[#0F2A1D]">Panduan Siaga Banjir Sambas</h3>
-                        <p class="text-[11px] text-[#6B9071]">Pedoman Kesiapsiagaan & Evakuasi Warga</p>
+                        <h3 class="text-base font-extrabold text-[#162A45]">Panduan Siaga Banjir Sambas</h3>
+                        <p class="text-[11px] text-[#5A6B82]">Pedoman Kesiapsiagaan & Evakuasi Warga</p>
                     </div>
                 </div>
-                <button type="button" onclick="tutupPanduanBanjir()" class="w-8 h-8 rounded-xl bg-[#F8FAF9] hover:bg-slate-200 text-slate-500 flex items-center justify-center text-lg font-bold transition-colors">
+                <button type="button" onclick="tutupPanduanBanjir()" aria-label="Tutup panduan banjir" class="w-8 h-8 rounded-xl bg-[#F5F7FA] hover:bg-[#E5E9F0] text-[#162A45] flex items-center justify-center text-lg font-bold transition-colors cursor-pointer">
                     &times;
                 </button>
             </div>
             
-            <div class="space-y-3 text-xs text-[#0F2A1D]">
-                <div class="p-3 rounded-2xl bg-[#F8FAF9] border border-[#AEC3B0]/30 space-y-1">
-                    <h4 class="font-extrabold text-[#375534] flex items-center gap-1.5">
+            <div class="space-y-3 text-xs text-[#162A45]">
+                <div class="p-3 rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0] space-y-1">
+                    <h4 class="font-extrabold text-[#1D3557] flex items-center gap-1.5">
                         <span>🟡</span> 1. Kesiapsiagaan (Sebelum Banjir)
                     </h4>
                     <p class="text-slate-600">Simpan dokumen penting dalam kantong kedap air, siapkan Tas Siaga Bencana (obat-obatan, senter, makanan instan, air minum), dan pantau peringatan cuaca BMKG di web JageSambas.</p>
                 </div>
-                <div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-200/60 space-y-1">
+                <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/70 space-y-1">
                     <h4 class="font-extrabold text-amber-800 flex items-center gap-1.5">
                         <span>🟠</span> 2. Tanggap Darurat (Saat Banjir Terjadi)
                     </h4>
                     <p class="text-slate-700">Matikan meteran listrik dan gas utama rumah. Jangan berjalan atau berkendara menembus arus air deras. Segera lapor banjir via tombol <strong>+ Lapor Banjir</strong> dan evakuasi ke Posko Terdekat.</p>
                 </div>
-                <div class="p-3 rounded-2xl bg-emerald-50/60 border border-emerald-200/60 space-y-1">
+                <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 space-y-1">
                     <h4 class="font-extrabold text-emerald-800 flex items-center gap-1.5">
                         <span>🟢</span> 3. Pasca Banjir (Pemulihan)
                     </h4>
                     <p class="text-slate-700">Pastikan instalasi listrik sudah kering sebelum dinyalakan kembali. Bersihkan lumpur dengan desinfektan dan waspadai hewan berbahaya seperti ular atau kalajengking.</p>
                 </div>
-                <div class="p-3 rounded-2xl bg-[#E3EED4] border border-[#AEC3B0]/60 flex items-center justify-between">
+                <div class="p-3 rounded-2xl bg-[#FFF3E8] border border-[#FDBA74]/60 flex items-center justify-between gap-3">
                     <div>
-                        <p class="font-extrabold text-[#0F2A1D]">Call Center Darurat BPBD Sambas</p>
-                        <p class="text-[11px] text-[#375534]">Siaga 24 Jam Bebas Pulsa</p>
+                        <p class="font-extrabold text-[#162A45]">Call Center Darurat BPBD Sambas</p>
+                        <p class="text-[11px] text-[#5A6B82]">Siaga 24 Jam Bebas Pulsa</p>
                     </div>
-                    <a href="tel:112" class="px-4 py-2 rounded-xl bg-[#0F2A1D] text-[#E3EED4] font-extrabold text-xs shadow-xs hover:bg-[#375534]">
+                    <a href="tel:112" class="px-4 py-2 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white font-extrabold text-xs shadow-xs transition-colors shrink-0">
                         Hubungi 112
                     </a>
                 </div>
             </div>
 
-            <div class="pt-2 border-t border-[#AEC3B0]/30 flex justify-end">
-                <button type="button" onclick="tutupPanduanBanjir()" class="px-4 py-2 rounded-xl bg-[#0F2A1D] text-[#E3EED4] text-xs font-bold hover:bg-[#375534] transition-colors">
+            <div class="pt-2 border-t border-[#E5E9F0] flex justify-end">
+                <button type="button" onclick="tutupPanduanBanjir()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-colors cursor-pointer">
                     Saya Mengerti
                 </button>
             </div>
@@ -2232,6 +2232,12 @@
             tutupModalGuest();
             tutupPanduanBanjir();
             if (typeof closeProfileModal === 'function') closeProfileModal();
+            if (typeof closeBpbdAlertConfirmModal === 'function') closeBpbdAlertConfirmModal();
+            if (typeof closeBpbdImpactModal === 'function') closeBpbdImpactModal();
+            if (typeof closeBpbdPoskoModal === 'function') closeBpbdPoskoModal();
+            if (typeof closePoskoModal === 'function') closePoskoModal();
+            if (typeof closeReportDrawer === 'function') closeReportDrawer();
+            if (typeof closeWargaReportModal === 'function') closeWargaReportModal();
 
             document.querySelectorAll('.profile-menu-dropdown').forEach(m => m.classList.add('hidden'));
             document.querySelectorAll('.profile-chevron-icon').forEach(c => c.style.transform = 'rotate(0deg)');

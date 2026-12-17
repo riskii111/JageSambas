@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="min-h-[calc(100vh-88px)] flex items-center justify-center px-4 py-8 lg:py-10 bg-gradient-to-br from-[#F8F9FB] via-[#FFFFFF] to-[#FFF5EE]/65">
-    <div class="w-full max-w-md bg-white rounded-2xl border border-[#E5E9F0] shadow-[0_20px_50px_-16px_rgba(22,42,69,0.12)] overflow-hidden">
+<div class="min-h-[calc(100dvh-140px)] md:min-h-[calc(100dvh-88px)] flex items-center justify-center px-3 sm:px-4 py-6 lg:py-10 rounded-2xl md:rounded-3xl bg-gradient-to-br from-[#F8F9FB] via-[#FFFFFF] to-[#FFF5EE]/65">
+    <div class="w-full max-w-md bg-white rounded-2xl md:rounded-3xl border border-[#E5E9F0] shadow-[0_20px_50px_-16px_rgba(22,42,69,0.12)] overflow-hidden">
 
         {{-- Institutional Header Banner --}}
         <div class="relative bg-gradient-to-r from-[#162A45] via-[#1D3557] to-[#23416B] text-white px-6 py-5 overflow-hidden">
@@ -34,6 +34,10 @@
                         name="email"
                         value="{{ old('email') }}"
                         required
+                        autocomplete="email"
+                        autocapitalize="none"
+                        autocorrect="off"
+                        enterkeyhint="send"
                         placeholder="nama@email.com"
                         class="w-full rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] hover:bg-white focus:bg-white text-sm px-3.5 py-2.5 text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition"
                     >

@@ -199,17 +199,17 @@
 <div class="space-y-6 w-full max-w-full print-container">
 
     <!-- 1. TOP HEADER BAR (HANYA DITAMPILKAN DI LAYAR, DISEMBUNYIKAN SAAT CETAK) -->
-    <header class="no-print bg-white border border-[#E2E8F0] rounded-3xl p-3 md:py-3 md:px-5 shadow-xs flex items-center justify-between gap-3">
+    <header class="no-print bg-white border border-[#E2E8F0] rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
         <!-- Sisi Kiri: Judul & Subjudul -->
-        <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-2xl bg-[#FDBA74]/20 text-[#F26513] flex items-center justify-center font-black shadow-inner shrink-0 border border-[#FDBA74]/40">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#FDBA74]/20 text-[#F26513] flex items-center justify-center font-black shadow-inner shrink-0 border border-[#FDBA74]/40">
                 <svg class="w-5 h-5 text-[#F26513]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
             </div>
-            <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight">Riwayat &amp; Rekapitulasi Laporan Banjir Desa</h1>
-                <p class="text-[11px] text-slate-500 font-medium leading-none mt-0.5">Desa {{ $village->name }} · Kec. {{ $village->district?->name ?? 'Sambas' }} · Arsip data dan cetak laporan resmi</p>
+            <div class="min-w-0">
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight truncate">Riwayat &amp; Rekapitulasi Laporan Banjir Desa</h1>
+                <p class="text-[11px] text-slate-500 font-medium leading-snug mt-0.5 truncate">Desa {{ $village->name }} · Kec. {{ $village->district?->name ?? 'Sambas' }} · Arsip data dan cetak laporan resmi</p>
             </div>
         </div>
 
@@ -418,11 +418,12 @@
         </div>
 
         @if(($impactRecords ?? collect())->isNotEmpty())
-            <div class="overflow-x-auto rounded-xl border border-[#E5E9F0]">
+            <p class="md:hidden no-print text-[11px] text-[#5A6B82]">Geser tabel dampak ke samping untuk melihat semua kolom &rarr;</p>
+            <div class="native-table-scroll rounded-xl border border-[#E5E9F0]">
                 <table class="w-full text-left text-xs border-collapse print-table">
                     <thead>
                         <tr class="bg-[#F8F9FB] text-[#475569] border-b border-[#E5E9F0] text-[10.5px] uppercase font-bold">
-                            <th class="py-2 px-3">Tanggal</th>
+                            <th class="native-sticky-col bg-[#F8F9FB] py-2 px-3 whitespace-nowrap">Tanggal</th>
                             <th class="py-2 px-3 text-center">Status</th>
                             <th class="py-2 px-3 text-right">Rumah</th>
                             <th class="py-2 px-3 text-right">KK</th>
@@ -435,7 +436,7 @@
                     <tbody class="divide-y divide-[#E5E9F0]">
                         @foreach($impactRecords as $imp)
                             <tr class="hover:bg-[#F9FAFB]">
-                                <td class="py-2 px-3 font-bold text-[#162A45] whitespace-nowrap">{{ $imp->impact_date?->translatedFormat('d M Y') }}</td>
+                                <td class="native-sticky-col bg-white py-2 px-3 font-bold text-[#162A45] whitespace-nowrap">{{ $imp->impact_date?->translatedFormat('d M Y') }}</td>
                                 <td class="py-2 px-3 text-center whitespace-nowrap">
                                     @if($imp->status === \App\Models\VillageFloodImpact::STATUS_SELESAI)
                                         <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Selesai / Surut</span>
@@ -481,7 +482,82 @@
             </span>
         </div>
 
-        <div class="overflow-x-auto print-table-wrap">
+        <!-- Stacked Card Mobile (<768px, Disembunyikan Saat Cetak PDF/Print) -->
+        <div class="md:hidden print:hidden divide-y divide-[#E2E8F0]">
+            @forelse($reports as $index => $rep)
+                @php
+                    $rawDusunMob = trim((string) ($rep->ai_extracted_json['dusun'] ?? ''));
+                    $rawRtRwMob = trim((string) ($rep->ai_extracted_json['rt_rw'] ?? ''));
+                    $cleanDusunMob = ($rawDusunMob === '' || strtolower($rawDusunMob) === 'belum diketahui' || $rawDusunMob === '-') ? null : $rawDusunMob;
+                    $cleanRtRwMob = ($rawRtRwMob === '' || strtolower($rawRtRwMob) === 'belum diketahui' || $rawRtRwMob === '-') ? null : $rawRtRwMob;
+                    $lokasiLabelMob = ($cleanDusunMob && $cleanRtRwMob)
+                        ? $cleanDusunMob . ' / ' . $cleanRtRwMob
+                        : ($cleanDusunMob ?? $cleanRtRwMob ?? '-');
+                @endphp
+                <div class="py-3.5 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-bold text-slate-400">#{{ ($reports->firstItem() ?? 1) + $index }}</span>
+                                <span class="font-mono font-black text-xs text-[#162A45]">{{ $rep->report_code }}</span>
+                            </div>
+                            <p class="text-[10.5px] text-slate-500 mt-0.5">{{ $rep->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</p>
+                        </div>
+                        <div class="shrink-0">
+                            @if($rep->status === 'terverifikasi')
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/80 whitespace-nowrap">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Terverifikasi
+                                </span>
+                            @elseif($rep->status === 'selesai')
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Selesai
+                                </span>
+                            @elseif($rep->status === 'sedang_ditinjau')
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-800 border border-sky-200 whitespace-nowrap">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span> Ditinjau
+                                </span>
+                            @elseif($rep->status === 'memerlukan_perbaikan')
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/80 whitespace-nowrap">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#F26513]"></span> Perbaikan
+                                </span>
+                            @elseif($rep->status === 'ditolak')
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200 whitespace-nowrap">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Ditolak
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Menunggu
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                            @include('components.user-avatar', [
+                                'userId' => $rep->user_id,
+                                'name' => $rep->reporter?->name ?? 'Warga Sambas',
+                                'sizeClass' => 'w-6 h-6 rounded-lg text-[9px] shrink-0',
+                                'bgClass' => 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70',
+                            ])
+                            <span class="font-bold text-[#162A45] truncate">{{ $rep->reporter?->name ?? 'Warga Sambas' }}</span>
+                        </div>
+                        <span class="font-semibold text-[#162A45] bg-[#F8F9FB] border border-[#E5E9F0] px-2 py-0.5 rounded-lg text-[11px]">{{ $rep->waterLevelLabel() }}</span>
+                    </div>
+
+                    <div class="text-[11px] text-slate-600 space-y-1 bg-[#F8F9FB] border border-[#E5E9F0] rounded-xl px-3 py-2">
+                        <p><strong class="text-[#162A45]">Dusun / RT:</strong> {{ $lokasiLabelMob }}</p>
+                        <p class="italic"><strong class="not-italic text-[#162A45]">Catatan:</strong> {{ $rep->verifier_note ?: '-' }}</p>
+                    </div>
+                </div>
+            @empty
+                <div class="py-8 text-center text-slate-400 text-xs">
+                    Tidak ada data laporan yang sesuai dengan kriteria filter yang dipilih.
+                </div>
+            @endforelse
+        </div>
+
+        <div class="hidden md:block print:block overflow-x-auto print-table-wrap">
             <table class="w-full min-w-[820px] text-left text-xs print-table">
                 <colgroup>
                     <col style="width: 4%;">

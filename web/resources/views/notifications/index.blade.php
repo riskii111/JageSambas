@@ -45,8 +45,8 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight">Pusat Notifikasi</h1>
-                <p class="text-[10px] md:text-[11px] text-[#5A6B82] font-medium leading-none mt-0.5 truncate">
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight truncate">Pusat Notifikasi</h1>
+                <p class="text-[11px] text-[#5A6B82] font-medium leading-snug mt-0.5 truncate">
                     Peringatan dini otomatis, siaran resmi BPBD, dan tindak lanjut laporan warga
                 </p>
             </div>

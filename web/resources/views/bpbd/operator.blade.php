@@ -19,16 +19,16 @@
 @endphp
 <div class="space-y-4 w-full">
 
-    <header class="bg-white border border-[#E5E9F0] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#F26513]/40">
+    <header class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#F26513]/40">
                 <svg class="w-4 h-4 text-[#FDBA74]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
                 </svg>
             </div>
-            <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight">Manajemen Akun Operator Desa &amp; Admin BPBD</h1>
-                <p class="text-[10px] md:text-[11px] text-[#5A6B82] font-medium leading-none">Kelola akses, kredensial, status aktif, dan penugasan petugas resmi JageSambas</p>
+            <div class="min-w-0">
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight truncate">Manajemen Akun Operator Desa &amp; Admin BPBD</h1>
+                <p class="text-[11px] text-[#5A6B82] font-medium leading-snug mt-0.5 truncate">Kelola akses, kredensial, status aktif, dan penugasan petugas resmi JageSambas</p>
             </div>
         </div>
 
@@ -94,14 +94,14 @@
                 </div>
                 <p class="text-[11px] text-[#5A6B82] mt-0.5">Ubah data penugasan, reset kata sandi, atau atur status aktif petugas secara langsung</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 <button type="button" id="bpbd-op-reset-btn" onclick="resetBpbdOperatorFilters()"
-                        class="hidden inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-xs font-bold text-[#162A45] transition-all cursor-pointer">
+                        class="hidden inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-xs font-bold text-[#162A45] transition-all cursor-pointer">
                     <span>↺ Reset Filter</span>
                 </button>
                 <a href="{{ route('bpbd.operator.create') }}"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white text-xs font-extrabold shadow-xs transition-all">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                   class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white text-xs font-extrabold shadow-xs transition-all">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                     <span>Tambah Petugas &amp; Kode Undangan</span>
                 </a>
             </div>

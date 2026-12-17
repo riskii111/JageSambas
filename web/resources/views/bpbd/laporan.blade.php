@@ -5,16 +5,16 @@
 @section('content')
 <div class="space-y-5 w-full">
 
-    <header class="bg-white border border-[#E5E9F0] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#F26513]/40">
+    <header class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#F26513]/40">
                 <svg class="w-4 h-4 text-[#FDBA74]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                 </svg>
             </div>
-            <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight">Semua Laporan Banjir Se-Kabupaten Sambas</h1>
-                <p class="text-[10px] md:text-[11px] text-[#5A6B82] font-medium leading-none">Rekap, pengawasan, dan override verifikasi laporan warga lintas kecamatan</p>
+            <div class="min-w-0">
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight truncate">Semua Laporan Banjir Se-Kabupaten Sambas</h1>
+                <p class="text-[11px] text-[#5A6B82] font-medium leading-snug mt-0.5 truncate">Rekap, pengawasan, dan override verifikasi laporan warga lintas kecamatan</p>
             </div>
         </div>
 
@@ -169,11 +169,12 @@
                 </div>
             </div>
             @if(($impactRecords ?? collect())->isNotEmpty())
-                <div class="overflow-x-auto rounded-xl border border-[#E5E9F0] bg-white">
+                <p class="md:hidden text-[11px] text-[#5A6B82] flex items-center gap-1">Geser tabel dampak ke samping untuk melihat semua kolom &rarr;</p>
+                <div class="native-table-scroll rounded-xl border border-[#E5E9F0] bg-white">
                     <table class="w-full text-left text-[11px] border-collapse">
                         <thead>
                             <tr class="bg-[#F5F7FA] text-[#5A6B82] border-b border-[#E5E9F0] text-[10px] uppercase tracking-wider">
-                                <th class="py-2 px-3 font-extrabold">Tanggal</th>
+                                <th class="native-sticky-col bg-[#F5F7FA] py-2 px-3 font-extrabold whitespace-nowrap">Tanggal</th>
                                 <th class="py-2 px-3 font-extrabold">Desa / Kec.</th>
                                 <th class="py-2 px-3 font-extrabold text-right">Rumah</th>
                                 <th class="py-2 px-3 font-extrabold text-right">KK</th>
@@ -186,7 +187,7 @@
                         <tbody class="divide-y divide-[#F1F5F9]">
                             @foreach($impactRecords as $imp)
                                 <tr class="hover:bg-[#F8F9FB]">
-                                    <td class="py-2 px-3 font-bold text-[#162A45] whitespace-nowrap">{{ $imp->impact_date?->translatedFormat('d M Y') }}</td>
+                                    <td class="native-sticky-col bg-white py-2 px-3 font-bold text-[#162A45] whitespace-nowrap">{{ $imp->impact_date?->translatedFormat('d M Y') }}</td>
                                     <td class="py-2 px-3 font-bold text-[#162A45]">Desa {{ $imp->village?->name }} <span class="font-normal text-[#5A6B82]">· Kec. {{ $imp->village?->district?->name }}</span></td>
                                     <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_houses_count, 0, ',', '.') }}</td>
                                     <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_kk_count, 0, ',', '.') }}</td>
@@ -222,9 +223,134 @@
             @endif
         </div>
 
-        <!-- Tabel Laporan Terstruktur -->
-        <div class="rounded-2xl border border-[#E5E9F0] overflow-hidden">
-            <div class="overflow-x-auto">
+        <!-- Daftar Laporan Terstruktur (Mobile Stacked Cards + Desktop Tabel) -->
+        <div class="rounded-2xl border border-[#E5E9F0] overflow-hidden bg-white">
+            <!-- Stacked Card Mobile (<768px) -->
+            <div class="md:hidden divide-y divide-[#E5E9F0]">
+                @forelse($reports as $r)
+                    @php
+                        $bpbdPhotoItemsMobile = $r->photoItems('Foto Laporan ' . $r->report_code . ' · Desa ' . ($r->village?->name ?? 'Sambas'));
+                        $bpbdPhotoCountMobile = count($bpbdPhotoItemsMobile);
+                    @endphp
+                    <div class="p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="space-y-1 min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="inline-block px-2 py-0.5 rounded-lg bg-[#F5F7FA] border border-[#E5E9F0] font-mono text-[11px] font-extrabold text-[#162A45]">
+                                        {{ $r->report_code }}
+                                    </span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[10.5px] text-[#162A45]">
+                                        {{ $r->waterLevelLabel() }}
+                                    </span>
+                                    @if($r->verified_depth_cm !== null)
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-[10px] font-bold font-mono-num">
+                                            {{ $r->verifiedDepthLabel() }}
+                                        </span>
+                                    @endif
+                                </div>
+                                <p class="text-[10.5px] text-[#5A6B82] font-medium">
+                                    {{ $r->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
+                                </p>
+                            </div>
+                            <div class="shrink-0">
+                                @if($r->status === 'terverifikasi')
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200">Terverifikasi</span>
+                                @elseif($r->status === 'selesai')
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-slate-100 text-slate-600 border border-slate-200">Selesai</span>
+                                @elseif($r->status === 'sedang_ditinjau')
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-sky-50 text-sky-700 border border-sky-200">Sedang Ditinjau</span>
+                                @elseif($r->status === 'memerlukan_perbaikan')
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/80">Perlu Perbaikan</span>
+                                @elseif($r->status === 'ditolak')
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-red-50 text-red-700 border border-red-200">Ditolak</span>
+                                @else
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-amber-50 text-amber-800 border border-amber-200">Menunggu</span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 bg-[#F8F9FB] border border-[#E5E9F0] rounded-xl px-3 py-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                @include('components.user-avatar', [
+                                    'userId' => $r->user_id,
+                                    'name' => $r->reporter?->name ?? 'Anonim',
+                                    'sizeClass' => 'w-7 h-7 rounded-lg text-[10px] shrink-0',
+                                    'bgClass' => 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70',
+                                ])
+                                <div class="min-w-0">
+                                    <p class="font-bold text-xs text-[#162A45] truncate">{{ $r->reporter?->name ?? 'Anonim' }}</p>
+                                    <p class="text-[10.5px] text-[#5A6B82] truncate">Desa {{ $r->village?->name }} · Kec. {{ $r->village?->district?->name }}</p>
+                                </div>
+                            </div>
+                            <span class="text-[10px] text-[#5A6B82] font-mono shrink-0">{{ $r->latitude }}, {{ $r->longitude }}</span>
+                        </div>
+
+                        <p class="text-xs text-slate-600 leading-relaxed">{{ $r->description }}</p>
+
+                        @if($bpbdPhotoCountMobile > 0)
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="flex items-center gap-1.5">
+                                    @foreach($bpbdPhotoItemsMobile as $pIdx => $pItem)
+                                        <button type="button"
+                                                onclick="openPhotoLightbox({{ json_encode($bpbdPhotoItemsMobile) }}, {{ $pIdx }})"
+                                                title="Lihat foto {{ $pIdx + 1 }} dari {{ $bpbdPhotoCountMobile }}"
+                                                class="relative w-12 h-10 rounded-lg overflow-hidden border border-[#DCE3EC] bg-slate-100 hover:ring-2 hover:ring-[#F26513] transition cursor-pointer shrink-0">
+                                            <img src="{{ $pItem['url'] }}" alt="Foto {{ $r->report_code }} #{{ $pIdx + 1 }}" class="w-full h-full object-cover">
+                                        </button>
+                                    @endforeach
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button"
+                                            onclick="openPhotoLightbox({{ json_encode($bpbdPhotoItemsMobile) }}, 0)"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFF3E8] hover:bg-[#F26513] text-[#EA580C] hover:text-white border border-[#FDBA74]/60 text-[11px] font-bold transition cursor-pointer">
+                                        <span>{{ $bpbdPhotoCountMobile > 1 ? "Galeri ({$bpbdPhotoCountMobile})" : 'Lihat Foto' }}</span>
+                                    </button>
+                                    <a href="{{ $bpbdPhotoItemsMobile[0]['download_url'] }}"
+                                       download
+                                       class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#DCE3EC] bg-white hover:bg-[#162A45] text-[#162A45] hover:text-white text-[11px] font-bold transition">
+                                        <span>Unduh</span>
+                                    </a>
+                                </div>
+                            </div>
+                        @endif
+
+                        <form method="POST" action="{{ route('bpbd.laporan.verify', $r) }}" class="pt-2 border-t border-[#F1F5F9] space-y-2">
+                            @csrf
+                            @method('PATCH')
+                            <select name="status" class="w-full h-9 rounded-xl border border-[#DCE3EC] px-2.5 text-xs font-bold bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
+                                @foreach($statusLabels as $k => $lbl)
+                                    <option value="{{ $k }}" @selected($r->status === $k)>{{ $lbl }}</option>
+                                @endforeach
+                            </select>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" name="verified_depth_cm" min="0" max="500" value="{{ $r->verified_depth_cm }}" placeholder="Cm (0-500)"
+                                       class="h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-mono-num text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] outline-none">
+                                <select name="depth_reference"
+                                        class="h-9 rounded-xl border border-[#DCE3EC] bg-white px-2 text-xs text-[#162A45] focus:border-[#F26513] outline-none">
+                                    <option value="">Patokan...</option>
+                                    @foreach(($depthReferences ?? \App\Models\FloodReport::depthReferences()) as $dRefKey => $dRefLabel)
+                                        <option value="{{ $dRefKey }}" @selected($r->depth_reference === $dRefKey)>{{ $dRefLabel }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="text" name="verifier_note" value="{{ $r->verifier_note }}" placeholder="Catatan BPBD..."
+                                       class="flex-1 min-w-0 h-9 rounded-xl border border-[#DCE3EC] bg-white px-3 text-xs text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
+                                <button type="submit" class="h-9 px-4 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-extrabold transition-colors cursor-pointer shrink-0">
+                                    Simpan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                @empty
+                    <div class="py-10 px-4 text-center text-[#5A6B82] text-xs">
+                        Tidak ada data laporan yang sesuai dengan filter pencarian.
+                    </div>
+                @endforelse
+            </div>
+
+            <!-- Tabel Desktop (>=768px) -->
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
                         <tr class="bg-[#F5F7FA] text-[#5A6B82] border-b border-[#E5E9F0] text-[10.5px] uppercase tracking-wider">
@@ -281,18 +407,7 @@
                                     @endphp
                                     @if($bpbdPhotoCount > 0)
                                         <div class="mt-2 flex flex-wrap items-center gap-2">
-                                            <div class="grid grid-cols-2 gap-1.5">
-                                            <input type="number" name="verified_depth_cm" min="0" max="500" value="{{ $r->verified_depth_cm }}" placeholder="Cm (0-500)"
-                                                   class="h-7 rounded-lg border border-[#DCE3EC] bg-white px-2 text-[10.5px] font-mono-num text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] outline-none">
-                                            <select name="depth_reference"
-                                                    class="h-7 rounded-lg border border-[#DCE3EC] bg-white px-1.5 text-[10.5px] text-[#162A45] focus:border-[#F26513] outline-none">
-                                                <option value="">Patokan...</option>
-                                                @foreach(($depthReferences ?? \App\Models\FloodReport::depthReferences()) as $dRefKey => $dRefLabel)
-                                                    <option value="{{ $dRefKey }}" @selected($r->depth_reference === $dRefKey)>{{ $dRefLabel }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <div class="flex items-center gap-1.5">
+                                            <div class="flex items-center gap-1.5">
                                                 @foreach($bpbdPhotoItems as $pIdx => $pItem)
                                                     <button type="button"
                                                             onclick="openPhotoLightbox({{ json_encode($bpbdPhotoItems) }}, {{ $pIdx }})"
@@ -302,18 +417,7 @@
                                                     </button>
                                                 @endforeach
                                             </div>
-                                            <div class="grid grid-cols-2 gap-1.5">
-                                            <input type="number" name="verified_depth_cm" min="0" max="500" value="{{ $r->verified_depth_cm }}" placeholder="Cm (0-500)"
-                                                   class="h-7 rounded-lg border border-[#DCE3EC] bg-white px-2 text-[10.5px] font-mono-num text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] outline-none">
-                                            <select name="depth_reference"
-                                                    class="h-7 rounded-lg border border-[#DCE3EC] bg-white px-1.5 text-[10.5px] text-[#162A45] focus:border-[#F26513] outline-none">
-                                                <option value="">Patokan...</option>
-                                                @foreach(($depthReferences ?? \App\Models\FloodReport::depthReferences()) as $dRefKey => $dRefLabel)
-                                                    <option value="{{ $dRefKey }}" @selected($r->depth_reference === $dRefKey)>{{ $dRefLabel }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <div class="flex items-center gap-1.5">
+                                            <div class="flex items-center gap-1.5">
                                                 <button type="button"
                                                         onclick="openPhotoLightbox({{ json_encode($bpbdPhotoItems) }}, 0)"
                                                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF3E8] hover:bg-[#F26513] text-[#EA580C] hover:text-white border border-[#FDBA74]/60 text-[10.5px] font-bold transition cursor-pointer">

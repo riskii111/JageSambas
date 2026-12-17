@@ -64,17 +64,17 @@
 <div class="space-y-4 w-full">
 
     <!-- 1. TOP HEADER BAR: SEJAJAR DENGAN PUNCAK SIDEBAR -->
-    <header class="bg-white border border-[#5A6B82]/25 rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
+    <header class="bg-white border border-[#5A6B82]/25 rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
         <!-- Sisi Kiri: Judul & Subjudul -->
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-3 min-w-0">
             <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shadow-xs shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                 </svg>
             </div>
-            <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight">Form Lapor Banjir Cepat</h1>
-                <p class="text-[10px] md:text-[11px] text-[#5A6B82] font-medium leading-none mt-0.5">Laporan Anda akan diperiksa Operator Desa sebelum ditampilkan di peta publik</p>
+            <div class="min-w-0">
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight truncate">Form Lapor Banjir Cepat</h1>
+                <p class="text-[11px] text-[#5A6B82] font-medium leading-snug mt-0.5 truncate">Laporan Anda akan diperiksa Operator Desa sebelum ditampilkan di peta publik</p>
             </div>
         </div>
 
@@ -374,8 +374,8 @@
                     </button>
                 </div>
 
-                <!-- Kotak Peta (Otomatis Mengisi Sisa Tinggi agar Kolom Kiri & Kanan Rata Bawah) -->
-                <div class="rounded-2xl overflow-hidden border border-[#E5E9F0] shadow-inner relative h-[220px] sm:h-[235px] lg:h-auto lg:flex-1 lg:min-h-[260px]">
+                <!-- Kotak Peta (Tinggi Responsif Berbasis dvh agar Proporsional di Mobile & Desktop) -->
+                <div class="rounded-2xl overflow-hidden border border-[#E5E9F0] shadow-inner relative h-[42dvh] min-h-[260px] sm:h-[280px] lg:h-auto lg:flex-1 lg:min-h-[360px]">
                     <div id="mini-map" class="w-full h-full lg:absolute lg:inset-0"></div>
                 </div>
 

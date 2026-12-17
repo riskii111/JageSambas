@@ -41,17 +41,7 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-            <button type="button"
-                    id="btn-operator-alert-toggle"
-                    onclick="toggleOperatorAlertPreference()"
-                    title="Aktifkan/matikan notifikasi pop-up & suara saat laporan baru masuk"
-                    class="h-10 inline-flex items-center gap-1.5 px-3 rounded-xl border border-[#E5E9F0] bg-[#F8F9FB] hover:bg-[#FFF3E8] hover:border-[#FDBA74]/80 text-[#162A45] text-[11px] font-bold transition-colors cursor-pointer">
-                <svg class="w-3.5 h-3.5 text-[#F26513]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                </svg>
-                <span id="operator-alert-toggle-label" class="hidden sm:inline">Notifikasi Masuk: Aktif</span>
-            </button>
+        <div class="hidden md:flex items-center gap-2 shrink-0">
             @include('components.profile-badge')
         </div>
     </header>
@@ -584,7 +574,106 @@
             </a>
         </div>
 
-        <div class="overflow-x-auto">
+        <!-- Stacked Card di Mobile (<768px) -->
+        <div class="md:hidden divide-y divide-slate-100">
+            @forelse($recentReports as $report)
+                @php
+                    $dashPhotoItemsMobile = $report->photoItems('Foto Laporan ' . $report->report_code);
+                    $dashPhotoCountMobile = count($dashPhotoItemsMobile);
+                @endphp
+                <div class="p-4 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            @if($dashPhotoCountMobile > 0)
+                                <button type="button"
+                                        onclick="openPhotoLightbox({{ json_encode($dashPhotoItemsMobile) }}, 0)"
+                                        title="Lihat & Unduh Foto ({{ $dashPhotoCountMobile }})"
+                                        class="relative w-11 h-11 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0 cursor-pointer">
+                                    <img src="{{ $dashPhotoItemsMobile[0]['url'] }}" alt="Foto {{ $report->report_code }}" class="w-full h-full object-cover">
+                                    @if($dashPhotoCountMobile > 1)
+                                        <span class="absolute bottom-0.5 right-0.5 px-1 py-0.5 rounded bg-[#162A45]/90 text-white text-[8.5px] font-bold leading-none">
+                                            +{{ $dashPhotoCountMobile - 1 }}
+                                        </span>
+                                    @endif
+                                </button>
+                            @else
+                                <div class="w-11 h-11 rounded-xl border border-slate-200/80 bg-slate-50 text-slate-300 flex items-center justify-center shrink-0" title="Tanpa foto">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                        <circle cx="12" cy="13" r="3"/>
+                                    </svg>
+                                </div>
+                            @endif
+                            <div class="min-w-0">
+                                <span class="font-mono font-extrabold text-xs text-[#162A45] block">{{ $report->report_code }}</span>
+                                <p class="text-[11px] font-semibold text-slate-700 truncate">{{ $report->waterLevelLabel() }}</p>
+                            </div>
+                        </div>
+                        <div class="shrink-0">
+                            @if($report->status === 'terverifikasi')
+                                <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Terverifikasi</span>
+                            @elseif($report->status === 'sedang_ditinjau')
+                                <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-sky-50 text-sky-700 border border-sky-200">Ditinjau</span>
+                            @elseif($report->status === 'memerlukan_perbaikan')
+                                <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-orange-50 text-orange-700 border border-orange-200">Perlu Perbaikan</span>
+                            @elseif($report->status === 'selesai')
+                                <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Selesai</span>
+                            @elseif($report->status === 'ditolak')
+                                <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Ditolak</span>
+                            @else
+                                <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Menunggu</span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                            @include('components.user-avatar', [
+                                'userId' => $report->user_id,
+                                'name' => $report->reporter?->name ?? 'Warga',
+                                'sizeClass' => 'w-6 h-6 rounded-lg text-[9px] shrink-0',
+                                'bgClass' => 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70',
+                            ])
+                            <span class="font-bold text-slate-800 truncate">{{ $report->reporter?->name ?? 'Warga' }}</span>
+                        </div>
+                        <span class="text-[10.5px] text-slate-400 shrink-0">{{ $report->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</span>
+                    </div>
+
+                    <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">{{ $report->description }}</p>
+
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                        @if($dashPhotoCountMobile > 0)
+                            <div class="flex items-center gap-2 text-[11px] font-bold">
+                                <button type="button"
+                                        onclick="openPhotoLightbox({{ json_encode($dashPhotoItemsMobile) }}, 0)"
+                                        class="text-[#1D3557] hover:underline cursor-pointer">
+                                    {{ $dashPhotoCountMobile > 1 ? "Lihat ({$dashPhotoCountMobile})" : 'Lihat Foto' }}
+                                </button>
+                                <span class="text-slate-300">·</span>
+                                <a href="{{ $dashPhotoItemsMobile[0]['download_url'] }}" download class="text-slate-600 hover:text-[#162A45] hover:underline">
+                                    Unduh
+                                </a>
+                            </div>
+                        @else
+                            <span></span>
+                        @endif
+                        <a href="{{ route('desa.verifikasi', ['report_id' => $report->id]) }}"
+                           class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-colors shadow-2xs">
+                            <span>Proses Verifikasi</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            @empty
+                <div class="py-8 px-4 text-center text-slate-400 text-xs">
+                    Belum ada laporan masuk dari warga untuk Desa {{ $village->name }}.
+                </div>
+            @endforelse
+        </div>
+
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50/70">
                     <tr class="text-slate-500 font-bold border-b border-slate-100">

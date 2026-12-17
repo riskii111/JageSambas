@@ -36,29 +36,8 @@
 
             <script>
             (function () {
-                const PREF_KEY = 'jagesambas_operator_alerts_enabled';
                 const SEEN_KEY = 'jagesambas_operator_last_pending_id_{{ (int) (auth()->user()->village_id ?? 0) }}';
                 const POLL_URL = "{{ route('desa.pending-alerts') }}";
-
-                function isAlertEnabled() {
-                    const v = localStorage.getItem(PREF_KEY);
-                    return v === null ? true : v === '1';
-                }
-
-                function renderToggleUi() {
-                    const enabled = isAlertEnabled();
-                    const btn = document.getElementById('btn-operator-alert-toggle');
-                    const lbl = document.getElementById('operator-alert-toggle-label');
-                    if (lbl) lbl.textContent = enabled ? 'Notifikasi Masuk: Aktif' : 'Notifikasi Masuk: Nonaktif';
-                    if (btn) {
-                        btn.classList.toggle('bg-[#FFF3E8]', enabled);
-                        btn.classList.toggle('border-[#FDBA74]', enabled);
-                        btn.classList.toggle('text-[#EA580C]', enabled);
-                        btn.classList.toggle('bg-slate-50', !enabled);
-                        btn.classList.toggle('border-slate-200', !enabled);
-                        btn.classList.toggle('text-slate-500', !enabled);
-                    }
-                }
 
                 function playGentleBeep() {
                     try {
@@ -109,15 +88,6 @@
                     }
                 }
 
-                window.toggleOperatorAlertPreference = function () {
-                    const next = !isAlertEnabled();
-                    localStorage.setItem(PREF_KEY, next ? '1' : '0');
-                    if (next && 'Notification' in window && Notification.permission === 'default') {
-                        Notification.requestPermission().catch(() => {});
-                    }
-                    renderToggleUi();
-                };
-
                 let initialized = false;
                 async function pollPendingAlerts() {
                     if (document.hidden) return;
@@ -134,9 +104,7 @@
                                 sessionStorage.setItem(SEEN_KEY, String(latest.id));
                             } else if (Number(latest.id) > lastSeen) {
                                 sessionStorage.setItem(SEEN_KEY, String(latest.id));
-                                if (isAlertEnabled()) {
-                                    showIncomingToast(latest);
-                                }
+                                showIncomingToast(latest);
                             }
                         }
                         initialized = true;
@@ -144,7 +112,6 @@
                 }
 
                 document.addEventListener('DOMContentLoaded', () => {
-                    renderToggleUi();
                     pollPendingAlerts();
                     setInterval(pollPendingAlerts, 15000);
                 });

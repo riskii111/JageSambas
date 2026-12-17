@@ -10,16 +10,16 @@
 <div class="space-y-5 w-full">
 
     <!-- 1. TOP HEADER BAR: KONSISTEN DENGAN IDENTITAS VISUAL JAGESAMBAS -->
-    <header class="bg-white border border-[#E5E9F0] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#162A45]">
+    <header class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#162A45]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                 </svg>
             </div>
-            <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight">Dashboard Komando Kabupaten Sambas</h1>
-                <p class="text-[10px] md:text-[11px] text-[#5A6B82] font-medium leading-none">Pusdalops BPBD · Ringkasan statistik kecamatan, status siaga, dan pemantauan bencana</p>
+            <div class="min-w-0">
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight truncate">Dashboard Komando Kabupaten Sambas</h1>
+                <p class="text-[11px] text-[#5A6B82] font-medium leading-snug mt-0.5 truncate">Pusdalops BPBD · Ringkasan statistik kecamatan, status siaga, dan pemantauan bencana</p>
             </div>
         </div>
 
@@ -780,11 +780,13 @@
             </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <p class="lg:hidden text-[11px] text-[#5A6B82] mb-1.5 flex items-center gap-1">Geser tabel ke samping untuk melihat semua kolom &rarr;</p>
+
+        <div class="overflow-x-auto native-table-scroll">
             <table class="w-full text-center text-[11px] xl:text-xs border-collapse">
                 <thead>
                     <tr class="bg-[#F8F9FB] border-y border-[#E5E9F0] text-[11px] font-bold text-[#5A6B82] text-center">
-                        <th class="pl-4 pr-2 xl:pr-3 py-2.5 font-bold whitespace-nowrap text-left">Nama Desa</th>
+                        <th class="native-sticky-col bg-[#F8F9FB] pl-4 pr-2 xl:pr-3 py-2.5 font-bold whitespace-nowrap text-left">Nama Desa</th>
                         <th class="px-2 xl:px-3 py-2.5 font-bold whitespace-nowrap text-center">Kecamatan</th>
                         <th class="px-2 xl:px-3 py-2.5 font-bold whitespace-nowrap text-center">Model ML Spasial</th>
                         <th class="px-2 xl:px-3 py-2.5 font-bold whitespace-nowrap text-center" title="Arsip BPBD 2017–2025 + Kejadian Terverifikasi JageSambas">Riwayat Banjir (2017–Sekarang)</th>
@@ -812,7 +814,7 @@
                             data-district-id="{{ $village->district_id }}"
                             data-alert-status="{{ $village->official_alert_status }}"
                             data-village-search="{{ strtolower('desa ' . $village->name . ' kec ' . ($village->district?->name ?? '')) }}">
-                            <td class="pl-4 pr-2 xl:pr-3 py-2.5 font-extrabold text-[#162A45] text-left">
+                            <td class="native-sticky-col bg-white pl-4 pr-2 xl:pr-3 py-2.5 font-extrabold text-[#162A45] text-left">
                                 <span>{{ $village->name }}</span>
                                 <div class="flex flex-wrap items-center gap-1 mt-1">
                                     @if(($village->road_access_status ?? 'lancar') === 'wajib_perahu')
@@ -926,8 +928,9 @@
 <!-- MODAL KONFIRMASI ESKALASI SIAGA / AWAS -->
 <div id="bpbd-alert-confirm-modal" onclick="if (event.target === this) closeBpbdAlertConfirmModal()"
      style="z-index: 80;"
-     class="hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white border border-[#E5E9F0] rounded-3xl shadow-2xl w-full max-w-md p-5 md:p-6 space-y-4">
+     class="native-sheet-backdrop hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="native-sheet-card bg-white border border-[#E5E9F0] rounded-3xl shadow-2xl w-full max-w-md p-5 md:p-6 space-y-4">
+        <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-1.5 mb-1"></div>
         <div class="flex items-start justify-between gap-3 pb-3 border-b border-[#F5F7FA]">
             <div class="flex items-center gap-2.5">
                 <span class="w-9 h-9 rounded-2xl bg-red-100 text-red-700 border border-red-200 flex items-center justify-center font-black shrink-0">!</span>
@@ -968,9 +971,10 @@
 <!-- MODAL INPUT / OVERRIDE REKAP DAMPAK BANJIR DESA (RUMAH, KK, JIWA) -->
 <div id="bpbd-impact-modal" onclick="if (event.target === this) closeBpbdImpactModal()"
      style="z-index: 80;"
-     class="hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+     class="native-sheet-backdrop hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <form id="bpbd-impact-form" method="POST" action=""
-          class="bg-white border border-[#E5E9F0] rounded-3xl shadow-2xl w-full max-w-md p-5 md:p-6 space-y-4">
+          class="native-sheet-card bg-white border border-[#E5E9F0] rounded-3xl shadow-2xl w-full max-w-md p-5 md:p-6 space-y-4">
+        <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-1.5 mb-1"></div>
         @csrf
         @method('PATCH')
         <div class="flex items-start justify-between gap-3 pb-3 border-b border-[#F5F7FA]">

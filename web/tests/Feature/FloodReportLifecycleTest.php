@@ -627,13 +627,13 @@ class FloodReportLifecycleTest extends TestCase
         $this->actingAs($this->operatorTebas)
             ->get('/desa/dashboard')
             ->assertOk()
-            ->assertSee('btn-operator-alert-toggle')
+            ->assertDontSee('btn-operator-alert-toggle')
             ->assertSee('operator-pending-badge-icon');
 
         $this->actingAs($this->operatorTebas)
             ->get('/desa/verifikasi')
             ->assertOk()
-            ->assertSee('btn-operator-alert-toggle')
+            ->assertDontSee('btn-operator-alert-toggle')
             ->assertSee('drawer-status-hint');
     }
 
