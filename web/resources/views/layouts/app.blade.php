@@ -535,6 +535,22 @@
     @stack('head')
 </head>
 <body class="{{ auth()->check() ? (auth()->user()->isOperatorDesa() ? 'operator-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col md:flex-row p-0 md:p-3 gap-0 md:gap-3' : (auth()->user()->isAdminBpbd() ? 'admin-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col md:flex-row p-0 md:p-3 gap-0 md:gap-3' : 'warga-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col md:flex-row p-0 md:p-3 gap-0 md:gap-3')) : 'guest-mode bg-[#F8F9FB] text-[#162A45] min-h-screen antialiased flex flex-col' }}">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[120] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#162A45] focus:text-white focus:text-xs focus:font-bold focus:shadow-lg">Lewati ke konten utama</a>
+
+    <div id="jage-offline-banner"
+         role="status"
+         aria-live="polite"
+         class="no-print hidden fixed top-3 left-1/2 -translate-x-1/2 z-[90] w-[calc(100vw-1.5rem)] max-w-lg rounded-2xl bg-[#162A45]/95 backdrop-blur-md text-white border border-amber-400/60 shadow-2xl px-4 py-2.5">
+        <div class="flex items-center justify-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18"/>
+                </svg>
+            </span>
+            <span class="text-xs font-semibold text-amber-100 leading-snug">Koneksi terputus — menampilkan data terakhir yang tersimpan.</span>
+        </div>
+    </div>
 
     @guest
     <!-- ======================================================== -->
@@ -1095,7 +1111,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                     </svg>
-                    <span data-notif-badge class="{{ $unreadNotifCount > 0 ? '' : 'hidden ' }}absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
+                    <span data-notif-badge class="{{ $unreadNotifCount > 0 ? '' : 'hidden ' }}absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-black flex items-center justify-center leading-none shadow-sm">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
                 </button>
                 @include('components.profile-badge', ['mobileHeader' => true])
             </div>
@@ -1104,7 +1120,7 @@
     @endauth
 
     <!-- AREA KONTEN UTAMA: MELEBAR PENUH DI DESKTOP PADA MODE GUEST (TANPA SIDEBAR) -->
-    <main class="{{ auth()->check() ? 'flex-1 flex flex-col min-w-0 px-3 pt-3 md:px-0 md:pt-0 space-y-4 pb-28 md:pb-6' : 'flex-1 flex flex-col min-w-0 px-3 md:px-5 py-4 space-y-4 pb-28 lg:pb-16 w-full' }}">
+    <main id="main-content" tabindex="-1" class="{{ auth()->check() ? 'flex-1 flex flex-col min-w-0 px-3 pt-3 md:px-0 md:pt-0 space-y-4 pb-28 md:pb-6' : 'flex-1 flex flex-col min-w-0 px-3 md:px-5 py-4 space-y-4 pb-28 lg:pb-16 w-full' }}">
         
         @if(session('success') || session('info') || session('error'))
             <div id="jage-flash-toast-stack"
@@ -1184,7 +1200,7 @@
     @auth
         @if(auth()->user()->isWarga())
         <!-- MODE WARGA: DEEP NAVY + WARM ORANGE CTA -->
-        <nav class="native-bottom-nav md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-white/15 shadow-2xl z-50 flex items-center justify-around px-1.5 select-none"
+        <nav class="native-bottom-nav md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-white/15 shadow-2xl z-50 flex items-center justify-around px-1.5 select-none no-print"
              style="background: linear-gradient(180deg, #162A45 0%, #0F1E33 100%);">
             <!-- 1. Peta -->
             <a href="{{ route('public.map') }}" 
@@ -1192,7 +1208,7 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                 </svg>
-                <span class="text-[10px] mt-0.5">Peta</span>
+                <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Peta</span>
             </a>
 
             <!-- 2. Riwayat -->
@@ -1201,7 +1217,7 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
                 </svg>
-                <span class="text-[10px] mt-0.5">Riwayat</span>
+                <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Riwayat</span>
             </a>
 
             <!-- 3. + Lapor (Tombol Tengah Menonjol Oranye #F26513) -->
@@ -1212,7 +1228,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                     </svg>
                 </div>
-                <span class="text-[10px] font-extrabold text-white mt-0.5 tracking-tight">+ Lapor</span>
+                <span class="text-[11px] leading-tight font-extrabold text-white mt-0.5 tracking-tight whitespace-nowrap">+ Lapor</span>
             </a>
 
             <!-- 4. Posko -->
@@ -1221,7 +1237,7 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
-                <span class="text-[10px] mt-0.5">Posko</span>
+                <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Posko</span>
             </a>
 
             <!-- 5. Panduan -->
@@ -1230,12 +1246,12 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                 </svg>
-                <span class="text-[10px] mt-0.5">Panduan</span>
+                <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Panduan</span>
             </a>
         </nav>
         @elseif(auth()->user()->isOperatorDesa())
         <!-- MODE OPERATOR DESA (DEEP NAVY + AKTIF PUTIH + BADGE ORANYE) -->
-        <nav class="native-bottom-nav md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-white/15 shadow-2xl z-50 flex items-center justify-around px-2 select-none no-print"
+        <nav class="native-bottom-nav md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-white/15 shadow-2xl z-50 flex items-center justify-around px-1.5 select-none no-print"
              style="background: linear-gradient(180deg, #162A45 0%, #0F1E33 100%);">
             <!-- 1. Pantauan Desa -->
             <a href="{{ route('desa.dashboard') }}" 
@@ -1243,7 +1259,7 @@
                 <svg class="w-5 h-5 {{ request()->routeIs('desa.dashboard') ? 'text-[#F26513]' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                 </svg>
-                <span class="text-[10px] mt-0.5">Pantauan</span>
+                <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Pantauan</span>
             </a>
 
             <!-- 2. Verifikasi Laporan -->
@@ -1254,11 +1270,11 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <span id="operator-pending-badge-mobile"
-                          class="{{ ($operatorPendingCount ?? 0) > 0 ? '' : 'hidden' }} absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#F26513] text-white text-[9px] font-black flex items-center justify-center">
+                          class="{{ ($operatorPendingCount ?? 0) > 0 ? '' : 'hidden' }} absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#F26513] text-white text-[10px] font-black flex items-center justify-center leading-none">
                         {{ ($operatorPendingCount ?? 0) > 99 ? '99+' : ($operatorPendingCount ?? 0) }}
                     </span>
                 </div>
-                <span class="text-[10px] mt-0.5">Verifikasi</span>
+                <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Verifikasi</span>
             </a>
 
             <!-- 3. Kesiapsiagaan Desa -->
@@ -1267,7 +1283,7 @@
                 <svg class="w-5 h-5 {{ request()->routeIs('desa.kesiapsiagaan') ? 'text-[#F26513]' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                 </svg>
-                <span class="text-[10px] mt-0.5">Siaga</span>
+                <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Siaga</span>
             </a>
 
             <!-- 4. Kelola Posko Desa -->
@@ -1276,92 +1292,92 @@
                 <svg class="w-5 h-5 {{ request()->routeIs('desa.posko') ? 'text-[#F26513]' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
-                <span class="text-[10px] mt-0.5">Posko</span>
+                <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Posko</span>
             </a>
 
-            <!-- 4. Riwayat & Rekap -->
+            <!-- 5. Riwayat & Rekap -->
             <a href="{{ route('desa.rekap') }}" 
                class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.rekap') ? 'text-white font-extrabold' : 'text-slate-400 hover:text-white' }}">
                 <svg class="w-5 h-5 {{ request()->routeIs('desa.rekap') ? 'text-[#F26513]' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
-                <span class="text-[10px] mt-0.5">Rekap</span>
+                <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Rekap</span>
             </a>
         </nav>
         @elseif(auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin')
-        <!-- MODE ADMIN BPBD (DEEP NAVY COMMAND + AKSEN ORANYE) -->
-        <nav class="native-bottom-nav md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-[#FDBA74]/25 shadow-2xl z-50 flex items-center justify-around px-2 select-none"
-             style="background: linear-gradient(180deg, #0F1E33 0%, #162A45 100%);">
-            <!-- 1. Komando -->
+        <!-- MODE ADMIN BPBD (DEEP NAVY + AKTIF PUTIH + IKON ORANYE, SERAGAM DENGAN OPERATOR DESA) -->
+        <nav class="native-bottom-nav md:hidden fixed bottom-0 inset-x-0 h-16 border-t border-white/15 shadow-2xl z-50 flex items-center justify-around px-1 select-none no-print"
+             style="background: linear-gradient(180deg, #162A45 0%, #0F1E33 100%);">
+            <!-- 1. Dashboard -->
             <a href="{{ route('bpbd.dashboard') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.dashboard') ? 'text-[#FDBA74] font-extrabold' : 'text-slate-300 hover:text-white' }}">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.dashboard') ? 'text-white font-extrabold' : 'text-slate-400 hover:text-white' }}">
+                <svg class="w-5 h-5 {{ request()->routeIs('bpbd.dashboard') ? 'text-[#F26513]' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                 </svg>
-                <span class="text-[10px] mt-0.5">Dashboard</span>
+                <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Dashboard</span>
             </a>
 
             <!-- 2. Kontrol Siaga Desa -->
             <a href="{{ route('bpbd.kontrol-desa') }}"
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.kontrol-desa') ? 'text-[#FDBA74] font-extrabold' : 'text-slate-300 hover:text-white' }}">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.kontrol-desa') ? 'text-white font-extrabold' : 'text-slate-400 hover:text-white' }}">
+                <svg class="w-5 h-5 {{ request()->routeIs('bpbd.kontrol-desa') ? 'text-[#F26513]' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                 </svg>
-                <span class="text-[9.5px] mt-0.5">Siaga</span>
+                <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Siaga</span>
             </a>
 
             <!-- 3. Peta Sebaran -->
             <a href="{{ route('bpbd.peta') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.peta') ? 'text-[#FDBA74] font-extrabold' : 'text-slate-300 hover:text-white' }}">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.peta') ? 'text-white font-extrabold' : 'text-slate-400 hover:text-white' }}">
+                <svg class="w-5 h-5 {{ request()->routeIs('bpbd.peta') ? 'text-[#F26513]' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                 </svg>
-                <span class="text-[10px] mt-0.5">Peta</span>
+                <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Peta</span>
             </a>
 
-            <!-- 3. Laporan -->
+            <!-- 4. Laporan -->
             <a href="{{ route('bpbd.laporan') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.laporan') ? 'text-[#FDBA74] font-extrabold' : 'text-slate-300 hover:text-white' }}">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.laporan') ? 'text-white font-extrabold' : 'text-slate-400 hover:text-white' }}">
                 <div class="relative">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 {{ request()->routeIs('bpbd.laporan') ? 'text-[#F26513]' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                     </svg>
                     @if(($bpbdPendingReportsCount ?? 0) > 0)
-                        <span class="absolute -top-1 -right-2 min-w-[15px] h-3.5 px-1 rounded-full bg-[#F26513] text-white text-[8px] font-black flex items-center justify-center leading-none">{{ $bpbdPendingReportsCount > 99 ? '99+' : $bpbdPendingReportsCount }}</span>
+                        <span class="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#F26513] text-white text-[10px] font-black flex items-center justify-center leading-none">{{ $bpbdPendingReportsCount > 99 ? '99+' : $bpbdPendingReportsCount }}</span>
                     @endif
                 </div>
-                <span class="text-[10px] mt-0.5">Laporan</span>
+                <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Laporan</span>
             </a>
 
-            <!-- 4. Posko -->
+            <!-- 5. Posko -->
             <a href="{{ route('bpbd.posko') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.posko') ? 'text-[#FDBA74] font-extrabold' : 'text-slate-300 hover:text-white' }}">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.posko') ? 'text-white font-extrabold' : 'text-slate-400 hover:text-white' }}">
+                <svg class="w-5 h-5 {{ request()->routeIs('bpbd.posko') ? 'text-[#F26513]' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
-                <span class="text-[10px] mt-0.5">Posko</span>
+                <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Posko</span>
             </a>
 
-            <!-- 5. Operator -->
+            <!-- 6. Operator -->
             <a href="{{ route('bpbd.operator') }}" 
-               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.operator*') ? 'text-[#FDBA74] font-extrabold' : 'text-slate-300 hover:text-white' }}">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.operator*') ? 'text-white font-extrabold' : 'text-slate-400 hover:text-white' }}">
+                <svg class="w-5 h-5 {{ request()->routeIs('bpbd.operator*') ? 'text-[#F26513]' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
                 </svg>
-                <span class="text-[10px] mt-0.5">Operator</span>
+                <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Operator</span>
             </a>
         </nav>
         @endif
     @else
     <!-- MODE GUEST: 60% WHITE · DEEP NAVY · WARM ORANGE (PETA, POSKO, PANDUAN, LAPOR) -->
-    <nav class="native-bottom-nav lg:hidden fixed bottom-0 inset-x-0 h-16 bg-white/95 backdrop-blur-md border-t border-[#E5E9F0] shadow-[0_-4px_20px_-6px_rgba(22,42,69,0.12)] z-50 flex items-center justify-around px-2 select-none">
+    <nav class="native-bottom-nav lg:hidden fixed bottom-0 inset-x-0 h-16 bg-white/95 backdrop-blur-md border-t border-[#E5E9F0] shadow-[0_-4px_20px_-6px_rgba(22,42,69,0.12)] z-50 flex items-center justify-around px-2 select-none no-print">
         <!-- 1. Peta -->
         <a href="{{ route('public.map') }}" 
            class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('public.map') ? 'text-[#EA580C] font-extrabold' : 'text-[#5A6B82] hover:text-[#162A45]' }}">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
             </svg>
-            <span class="text-[10px] mt-0.5">Peta</span>
+            <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Peta</span>
         </a>
 
         <!-- 2. Posko -->
@@ -1370,7 +1386,7 @@
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
             </svg>
-            <span class="text-[10px] mt-0.5">Posko</span>
+            <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Posko</span>
         </a>
 
         <!-- 3. Panduan -->
@@ -1379,7 +1395,7 @@
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
             </svg>
-            <span class="text-[10px] mt-0.5">Panduan</span>
+            <span class="text-[11px] leading-tight mt-0.5 whitespace-nowrap">Panduan</span>
         </a>
 
         <!-- 4. + Lapor (Memicu Modal Peringatan Tamu) -->
@@ -1391,27 +1407,29 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                 </svg>
             </div>
-            <span class="text-[10px] font-extrabold text-[#EA580C] mt-0.5">+ Lapor</span>
+            <span class="text-[11px] leading-tight font-extrabold text-[#EA580C] mt-0.5 whitespace-nowrap">+ Lapor</span>
         </button>
     </nav>
     @endauth
 
     <!-- MODAL PERINGATAN FITUR TAMU (60% WHITE · NAVY · ORANGE) -->
-    <div id="modal-guest-warning" style="display: none;" class="native-sheet-backdrop fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[#162A45]/55 backdrop-blur-xs transition-opacity duration-300" onclick="if (event.target === this) tutupModalGuest()">
+    <div id="modal-guest-warning" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modal-guest-warning-title" class="native-sheet-backdrop fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[#162A45]/55 backdrop-blur-xs transition-opacity duration-300" onclick="if (event.target === this) tutupModalGuest()">
         <div class="native-sheet-card bg-white border border-[#E5E9F0] rounded-3xl p-6 shadow-2xl max-w-md w-full space-y-4 animate-in fade-in zoom-in-95">
             <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-2 mb-1"></div>
             <!-- Header Modal -->
             <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-2xl bg-[#FFF3E8] text-[#EA580C] flex items-center justify-center text-xl shadow-2xs shrink-0 border border-[#FDBA74]/60">
-                        🛡️
+                    <div class="w-11 h-11 rounded-2xl bg-[#FFF3E8] text-[#EA580C] flex items-center justify-center shadow-2xs shrink-0 border border-[#FDBA74]/60">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                        </svg>
                     </div>
                     <div>
-                        <h3 class="text-base font-extrabold text-[#162A45] leading-tight">Fitur Khusus Warga</h3>
+                        <h3 id="modal-guest-warning-title" class="text-base font-extrabold text-[#162A45] leading-tight">Fitur Khusus Warga</h3>
                         <p class="text-[11px] text-[#5A6B82] font-semibold">Verifikasi Pelaporan Banjir</p>
                     </div>
                 </div>
-                <button type="button" onclick="tutupModalGuest()" class="w-8 h-8 rounded-xl bg-[#F5F7FA] hover:bg-[#E5E9F0] text-[#162A45] flex items-center justify-center text-lg font-bold transition-colors cursor-pointer">
+                <button type="button" onclick="tutupModalGuest()" aria-label="Tutup peringatan fitur warga" class="w-8 h-8 rounded-xl bg-[#F5F7FA] hover:bg-[#E5E9F0] text-[#162A45] flex items-center justify-center text-lg font-bold transition-colors cursor-pointer">
                     &times;
                 </button>
             </div>
@@ -1449,16 +1467,18 @@
     </div>
 
     <!-- MODAL PANDUAN SIAGA BANJIR KABUPATEN SAMBAS -->
-    <div id="modal-panduan-banjir" style="display: none;" class="native-sheet-backdrop fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[#162A45]/55 backdrop-blur-xs transition-opacity duration-300" onclick="if (event.target === this) tutupPanduanBanjir()">
+    <div id="modal-panduan-banjir" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modal-panduan-title" class="native-sheet-backdrop fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[#162A45]/55 backdrop-blur-xs transition-opacity duration-300" onclick="if (event.target === this) tutupPanduanBanjir()">
         <div class="native-sheet-card bg-white border border-[#E5E9F0] rounded-3xl p-6 shadow-2xl max-w-lg w-full space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-2 mb-1"></div>
             <div class="flex items-center justify-between pb-3 border-b border-[#E5E9F0]">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center font-extrabold text-lg">
-                        📖
+                    <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
                     </div>
                     <div>
-                        <h3 class="text-base font-extrabold text-[#162A45]">Panduan Siaga Banjir Sambas</h3>
+                        <h3 id="modal-panduan-title" class="text-base font-extrabold text-[#162A45]">Panduan Siaga Banjir Sambas</h3>
                         <p class="text-[11px] text-[#5A6B82]">Pedoman Kesiapsiagaan & Evakuasi Warga</p>
                     </div>
                 </div>
@@ -1470,19 +1490,28 @@
             <div class="space-y-3 text-xs text-[#162A45]">
                 <div class="p-3 rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0] space-y-1">
                     <h4 class="font-extrabold text-[#1D3557] flex items-center gap-1.5">
-                        <span>🟡</span> 1. Kesiapsiagaan (Sebelum Banjir)
+                        <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                        </svg>
+                        <span>1. Kesiapsiagaan (Sebelum Banjir)</span>
                     </h4>
                     <p class="text-slate-600">Simpan dokumen penting dalam kantong kedap air, siapkan Tas Siaga Bencana (obat-obatan, senter, makanan instan, air minum), dan pantau peringatan cuaca BMKG di web JageSambas.</p>
                 </div>
                 <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/70 space-y-1">
                     <h4 class="font-extrabold text-amber-800 flex items-center gap-1.5">
-                        <span>🟠</span> 2. Tanggap Darurat (Saat Banjir Terjadi)
+                        <svg class="w-4 h-4 text-[#F26513] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                        </svg>
+                        <span>2. Tanggap Darurat (Saat Banjir Terjadi)</span>
                     </h4>
                     <p class="text-slate-700">Matikan meteran listrik dan gas utama rumah. Jangan berjalan atau berkendara menembus arus air deras. Segera lapor banjir via tombol <strong>+ Lapor Banjir</strong> dan evakuasi ke Posko Terdekat.</p>
                 </div>
                 <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 space-y-1">
                     <h4 class="font-extrabold text-emerald-800 flex items-center gap-1.5">
-                        <span>🟢</span> 3. Pasca Banjir (Pemulihan)
+                        <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>3. Pasca Banjir (Pemulihan)</span>
                     </h4>
                     <p class="text-slate-700">Pastikan instalasi listrik sudah kering sebelum dinyalakan kembali. Bersihkan lumpur dengan desinfektan dan waspadai hewan berbahaya seperti ular atau kalajengking.</p>
                 </div>
@@ -1624,7 +1653,10 @@
                        target="_blank"
                        rel="noopener noreferrer"
                        class="hidden sm:inline-flex h-9 items-center gap-1.5 px-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 transition">
-                        <span>Tab Baru ↗</span>
+                        <span>Tab Baru</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
+                        </svg>
                     </a>
                     <button type="button"
                             onclick="closePhotoLightbox()"
@@ -1662,6 +1694,59 @@
             <div id="jage-lightbox-thumbs" class="hidden flex items-center justify-center gap-2"></div>
         </div>
     </div>
+
+    <!-- MODAL KONFIRMASI NATIVE REUSABLE (GUEST & AUTH, TANPA BODY SCROLL LOCK) -->
+    <div id="jage-confirm-modal"
+         style="display: none;"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="jage-confirm-title"
+         aria-describedby="jage-confirm-message"
+         class="native-sheet-backdrop no-print fixed inset-0 z-[96] flex items-center justify-center p-4 bg-[#162A45]/55 backdrop-blur-xs">
+        <div class="native-sheet-card bg-white border border-[#E5E9F0] rounded-3xl p-5 sm:p-6 shadow-2xl max-w-md w-full space-y-4">
+            <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-1 mb-1"></div>
+            <div class="flex items-start gap-3">
+                <div id="jage-confirm-icon-wrap" class="w-10 h-10 rounded-2xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shrink-0">
+                    <svg id="jage-confirm-icon-danger" class="hidden w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                    </svg>
+                    <svg id="jage-confirm-icon-info" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/>
+                    </svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h3 id="jage-confirm-title" class="text-base font-extrabold text-[#162A45] leading-snug">Konfirmasi Tindakan</h3>
+                    <p id="jage-confirm-message" class="text-xs text-[#475569] font-medium leading-relaxed mt-1"></p>
+                </div>
+                <button type="button"
+                        id="jage-confirm-close-btn"
+                        aria-label="Tutup dialog konfirmasi"
+                        class="w-8 h-8 rounded-xl bg-[#F5F7FA] hover:bg-[#E5E9F0] text-[#162A45] flex items-center justify-center transition-colors cursor-pointer shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-2 border-t border-[#E5E9F0]">
+                <button type="button"
+                        id="jage-confirm-cancel-btn"
+                        class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-[#162A45] text-xs font-bold transition-colors cursor-pointer">
+                    Batal
+                </button>
+                <button type="button"
+                        id="jage-confirm-ok-btn"
+                        class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST STACK REUSABLE GLOBAL (GUEST & AUTH) -->
+    <div id="jage-toast-container"
+         class="no-print fixed top-4 right-4 z-[98] w-[calc(100vw-2rem)] max-w-md space-y-2.5 pointer-events-none"
+         role="status"
+         aria-live="polite"></div>
 
     @unless(request()->routeIs('login', 'register', 'otp.show', 'password.request', 'password.reset'))
         @include('components.bpbd-assistant-widget')
@@ -2280,16 +2365,7 @@
             startCountdown();
         };
 
-        window.showJageToast = function(type, title, message, durationMs) {
-            let stack = document.getElementById('jage-flash-toast-stack');
-            if (!stack) {
-                stack = document.createElement('div');
-                stack.id = 'jage-flash-toast-stack';
-                stack.className = 'no-print fixed top-4 right-4 z-[92] w-[calc(100vw-2rem)] max-w-md space-y-2.5 pointer-events-none';
-                stack.setAttribute('role', 'status');
-                stack.setAttribute('aria-live', 'polite');
-                document.body.appendChild(stack);
-            }
+        function renderJageToastCard(stack, type, title, message, durationMs) {
             const styles = {
                 success: { border: 'border-emerald-200/90', iconBox: 'bg-emerald-50 border-emerald-200 text-emerald-600', titleCls: 'text-[#162A45]', bar: 'bg-emerald-500', svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>' },
                 info: { border: 'border-sky-200/90', iconBox: 'bg-sky-50 border-sky-200 text-sky-600', titleCls: 'text-[#162A45]', bar: 'bg-sky-500', svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>' },
@@ -2297,14 +2373,14 @@
                 error: { border: 'border-red-200/90', iconBox: 'bg-red-50 border-red-200 text-red-600', titleCls: 'text-red-700', bar: 'bg-red-500', svg: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/>' },
             };
             const st = styles[type] || styles.info;
-            const ms = Number(durationMs || (type === 'error' ? 6000 : 4000));
+            const ms = Number(durationMs || 4000);
             const toast = document.createElement('div');
             toast.setAttribute('data-jage-toast', '');
             toast.dataset.toastMs = String(ms);
             toast.className = `pointer-events-auto relative overflow-hidden rounded-2xl bg-white border ${st.border} shadow-xl shadow-slate-900/10 px-4 py-3.5 flex items-start gap-3 transition-all duration-300 opacity-0 -translate-y-2`;
             toast.innerHTML = `
                 <div class="w-8 h-8 rounded-xl border ${st.iconBox} flex items-center justify-center shrink-0 mt-0.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">${st.svg}</svg>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">${st.svg}</svg>
                 </div>
                 <div class="min-w-0 flex-1">
                     <p class="text-xs font-extrabold ${st.titleCls}"></p>
@@ -2321,7 +2397,148 @@
                 toast.classList.remove('opacity-0', '-translate-y-2');
             });
             window.bindJageToastTimer(toast, ms);
+            return toast;
+        }
+
+        window.showJageToast = function(type, title, message, durationMs) {
+            let stack = document.getElementById('jage-flash-toast-stack');
+            if (!stack) {
+                stack = document.createElement('div');
+                stack.id = 'jage-flash-toast-stack';
+                stack.className = 'no-print fixed top-4 right-4 z-[92] w-[calc(100vw-2rem)] max-w-md space-y-2.5 pointer-events-none';
+                stack.setAttribute('role', 'status');
+                stack.setAttribute('aria-live', 'polite');
+                document.body.appendChild(stack);
+            }
+            const defaultMs = Number(durationMs || (type === 'error' ? 6000 : 4000));
+            return renderJageToastCard(stack, type, title || 'Informasi', message, defaultMs);
         };
+
+        window.jageToast = function(message, type) {
+            const normalizedType = ['info', 'success', 'warning', 'error'].includes(type) ? type : 'info';
+            const titles = {
+                info: 'Informasi',
+                success: 'Berhasil',
+                warning: 'Peringatan',
+                error: 'Perhatian',
+            };
+            let container = document.getElementById('jage-toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'jage-toast-container';
+                container.className = 'no-print fixed top-4 right-4 z-[98] w-[calc(100vw-2rem)] max-w-md space-y-2.5 pointer-events-none';
+                container.setAttribute('role', 'status');
+                container.setAttribute('aria-live', 'polite');
+                document.body.appendChild(container);
+            }
+            return renderJageToastCard(container, normalizedType, titles[normalizedType], message, 4000);
+        };
+
+        (function initJageConfirmAndOffline() {
+            let activeConfirmState = null;
+
+            const syncOfflineBanner = () => {
+                const banner = document.getElementById('jage-offline-banner');
+                if (!banner) return;
+                const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
+                banner.classList.toggle('hidden', !isOffline);
+            };
+            window.addEventListener('offline', syncOfflineBanner);
+            window.addEventListener('online', syncOfflineBanner);
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', syncOfflineBanner);
+            } else {
+                syncOfflineBanner();
+            }
+
+            window.closeJageConfirm = function(accepted) {
+                const modal = document.getElementById('jage-confirm-modal');
+                if (!modal || modal.style.display === 'none') return;
+                modal.style.display = 'none';
+
+                const state = activeConfirmState;
+                activeConfirmState = null;
+                if (state) {
+                    if (state.lastFocus && typeof state.lastFocus.focus === 'function') {
+                        state.lastFocus.focus();
+                    }
+                    if (accepted) {
+                        if (typeof state.onConfirm === 'function') state.onConfirm();
+                        state.resolve(true);
+                    } else {
+                        if (typeof state.onCancel === 'function') state.onCancel();
+                        state.resolve(false);
+                    }
+                }
+            };
+
+            window.jageConfirm = function(message, onConfirm, options) {
+                let cb = onConfirm;
+                let opts = options;
+                if (typeof cb === 'object' && cb !== null && opts === undefined) {
+                    opts = cb;
+                    cb = null;
+                }
+                opts = opts || {};
+
+                const modal = document.getElementById('jage-confirm-modal');
+                if (!modal) {
+                    const fallbackOk = window.confirm(String(message || 'Apakah Anda yakin?'));
+                    if (fallbackOk && typeof cb === 'function') cb();
+                    return Promise.resolve(fallbackOk);
+                }
+
+                if (activeConfirmState) {
+                    window.closeJageConfirm(false);
+                }
+
+                const titleEl = document.getElementById('jage-confirm-title');
+                const msgEl = document.getElementById('jage-confirm-message');
+                const iconWrap = document.getElementById('jage-confirm-icon-wrap');
+                const dangerIcon = document.getElementById('jage-confirm-icon-danger');
+                const infoIcon = document.getElementById('jage-confirm-icon-info');
+                const cancelBtn = document.getElementById('jage-confirm-cancel-btn');
+                const okBtn = document.getElementById('jage-confirm-ok-btn');
+                const closeBtn = document.getElementById('jage-confirm-close-btn');
+
+                const isDanger = Boolean(opts.danger);
+                if (titleEl) titleEl.textContent = opts.title || 'Konfirmasi Tindakan';
+                if (msgEl) msgEl.textContent = message || 'Apakah Anda yakin ingin melanjutkan tindakan ini?';
+                if (cancelBtn) cancelBtn.textContent = opts.cancelText || 'Batal';
+                if (okBtn) okBtn.textContent = opts.confirmText || 'Ya, Lanjutkan';
+
+                if (iconWrap) {
+                    iconWrap.className = isDanger
+                        ? 'w-10 h-10 rounded-2xl bg-red-50 text-red-600 border border-red-200 flex items-center justify-center shrink-0'
+                        : 'w-10 h-10 rounded-2xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shrink-0';
+                }
+                if (dangerIcon) dangerIcon.classList.toggle('hidden', !isDanger);
+                if (infoIcon) infoIcon.classList.toggle('hidden', isDanger);
+                if (okBtn) {
+                    okBtn.className = isDanger
+                        ? 'w-full sm:w-auto px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer'
+                        : 'w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer';
+                }
+
+                modal.onclick = (e) => {
+                    if (e.target === modal) window.closeJageConfirm(false);
+                };
+                if (cancelBtn) cancelBtn.onclick = () => window.closeJageConfirm(false);
+                if (closeBtn) closeBtn.onclick = () => window.closeJageConfirm(false);
+                if (okBtn) okBtn.onclick = () => window.closeJageConfirm(true);
+
+                return new Promise((resolve) => {
+                    activeConfirmState = {
+                        onConfirm: cb,
+                        onCancel: typeof opts.onCancel === 'function' ? opts.onCancel : null,
+                        lastFocus: document.activeElement,
+                        resolve,
+                    };
+                    modal.style.display = 'flex';
+                    (isDanger ? cancelBtn : okBtn)?.focus();
+                });
+            };
+        })();
 
         document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('[data-jage-toast]').forEach((el) => {
@@ -2443,6 +2660,7 @@
             }
             if (e.key !== 'Escape') return;
             if (typeof closePhotoLightbox === 'function') closePhotoLightbox();
+            if (typeof closeJageConfirm === 'function') closeJageConfirm(false);
             tutupModalGuest();
             tutupPanduanBanjir();
             if (typeof closeProfileModal === 'function') closeProfileModal();

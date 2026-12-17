@@ -54,7 +54,7 @@
             <div class="pointer-events-none absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-[#FDBA74]/20"></div>
 
             <div class="relative z-10">
-                <div class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#EA580C] bg-[#FFF3E8] border border-[#FDBA74]/70 px-2.5 py-0.5 rounded-full mb-2 shadow-2xs">
+                <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#EA580C] bg-[#FFF3E8] border border-[#FDBA74]/70 px-2.5 py-0.5 rounded-full mb-2 shadow-2xs">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#F26513]"></span>
                     <span>BPBD Kabupaten Sambas · Kalbar</span>
                 </div>
@@ -72,8 +72,8 @@
                 <div class="relative mt-3.5 mb-3 flex items-center justify-center">
                     <div class="pointer-events-none absolute w-56 h-40 rounded-full bg-[#FDBA74]/20 blur-2xl"></div>
 
-                    <div class="hidden sm:inline-flex items-center gap-1.5 absolute -top-2 left-1 z-20 px-2.5 py-1 rounded-xl bg-white/95 backdrop-blur-xs border border-[#E5E9F0] shadow-md text-[10px] font-bold text-[#162A45] animate-jage-badge-1">
-                        <span class="w-2 h-2 rounded-full bg-[#F26513] animate-pulse"></span>
+                    <div class="hidden sm:inline-flex items-center gap-1.5 absolute -top-2 left-1 z-20 px-2.5 py-1 rounded-xl bg-white/95 backdrop-blur-xs border border-[#E5E9F0] shadow-md text-[11px] font-bold text-[#162A45] animate-jage-badge-1">
+                        <span class="w-2 h-2 rounded-full bg-[#F26513]"></span>
                         <span>193 Desa Terpantau</span>
                     </div>
 
@@ -87,7 +87,7 @@
                         </div>
                     </div>
 
-                    <div class="hidden sm:inline-flex items-center gap-1.5 absolute -bottom-2 right-1 z-20 px-2.5 py-1 rounded-xl bg-[#162A45] text-white shadow-md text-[10px] font-bold">
+                    <div class="hidden sm:inline-flex items-center gap-1.5 absolute -bottom-2 right-1 z-20 px-2.5 py-1 rounded-xl bg-[#162A45] text-white shadow-md text-[11px] font-bold">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                         <span>Verifikasi 2-Tahap BPBD</span>
                     </div>
@@ -97,22 +97,22 @@
                 <div class="grid grid-cols-3 gap-1.5 pt-1 text-center">
                     <div class="rounded-xl bg-white/90 border border-[#E5E9F0] px-2 py-1.5 shadow-2xs">
                         <p class="text-[11px] font-extrabold text-[#162A45] leading-tight">19 Kec</p>
-                        <p class="text-[9.5px] font-medium text-[#5A6B82]">193 Desa</p>
+                        <p class="text-[11px] font-medium text-[#5A6B82]">193 Desa</p>
                     </div>
                     <div class="rounded-xl bg-white/90 border border-[#E5E9F0] px-2 py-1.5 shadow-2xs">
                         <p class="text-[11px] font-extrabold text-[#EA580C] leading-tight">BMKG · BIG</p>
-                        <p class="text-[9.5px] font-medium text-[#5A6B82]">Data Live</p>
+                        <p class="text-[11px] font-medium text-[#5A6B82]">Data Live</p>
                     </div>
                     <div class="rounded-xl bg-white/90 border border-[#E5E9F0] px-2 py-1.5 shadow-2xs">
                         <p class="text-[11px] font-extrabold text-[#162A45] leading-tight">24 Jam</p>
-                        <p class="text-[9.5px] font-medium text-[#5A6B82]">Siaga BPBD</p>
+                        <p class="text-[11px] font-medium text-[#5A6B82]">Siaga BPBD</p>
                     </div>
                 </div>
             </div>
 
             {{-- Compact Registration Flow Steps --}}
             <div class="relative z-10 mt-auto pt-3 border-t border-[#E5E9F0] text-[11px]">
-                <p id="reg-steps-heading" class="font-bold text-[#5A6B82] mb-1.5 uppercase tracking-wider text-[10px]">
+                <p id="reg-steps-heading" class="font-bold text-[#5A6B82] mb-1.5 uppercase tracking-wider text-[11px]">
                     {{ $activeRole === 'admin_bpbd' ? 'Alur Pendaftaran Admin BPBD' : ($activeRole === 'operator_desa' ? 'Alur Pendaftaran Operator Desa' : 'Alur Pendaftaran Akun Warga') }}
                 </p>
                 <div class="grid grid-cols-1 gap-1.5">
@@ -120,7 +120,7 @@
                         <span id="reg-step-1-title" class="text-[#162A45] font-semibold">
                             {{ $activeRole === 'admin_bpbd' ? '1. Isi Data & Kode BPBD' : ($activeRole === 'operator_desa' ? '1. Isi Data, Desa Tugas & Kode' : '1. Isi Data & Domisili Desa') }}
                         </span>
-                        <span id="reg-step-1-badge" class="text-[10px] font-bold text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded-md">
+                        <span id="reg-step-1-badge" class="text-[11px] font-bold text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded-md shrink-0">
                             {{ $activeRole === 'admin_bpbd' ? 'Kode Pusdalops' : ($activeRole === 'operator_desa' ? 'Kode Undangan' : '19 Kec · 193 Desa') }}
                         </span>
                     </div>
@@ -128,7 +128,7 @@
                         <span id="reg-step-2-title" class="text-[#162A45] font-semibold">
                             {{ $isOfficerRole ? '2. Verifikasi OTP & Terbit ID' : '2. Verifikasi OTP 6 Digit' }}
                         </span>
-                        <span id="reg-step-2-badge" class="text-[10px] font-bold text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded-md">
+                        <span id="reg-step-2-badge" class="text-[11px] font-bold text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded-md shrink-0">
                             {{ $isOfficerRole ? 'ID Petugas Otomatis' : 'Via Email Resmi' }}
                         </span>
                     </div>
@@ -136,7 +136,7 @@
                         <span id="reg-step-3-title" class="text-[#162A45] font-semibold">
                             {{ $activeRole === 'admin_bpbd' ? '3. Kelola Operasi & KRB Sambas' : ($activeRole === 'operator_desa' ? '3. Verifikasi Laporan Warga Desa' : '3. Akses Lapor & Pantau Banjir') }}
                         </span>
-                        <span id="reg-step-3-badge" class="text-[10px] font-bold text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded-md">
+                        <span id="reg-step-3-badge" class="text-[11px] font-bold text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded-md shrink-0">
                             {{ $activeRole === 'admin_bpbd' ? 'Panel Pusdalops' : ($activeRole === 'operator_desa' ? 'Panel Operator' : 'Real-Time') }}
                         </span>
                     </div>
@@ -200,7 +200,7 @@
                             <label for="reg-code" class="block text-xs font-bold text-[#162A45]">
                                 Kode Undangan Resmi <span class="text-rose-500">*</span>
                             </label>
-                            <span id="reg-code-badge" class="text-[10px] font-bold uppercase tracking-wider text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded border border-[#FDBA74]/60">
+                            <span id="reg-code-badge" class="text-[11px] font-bold uppercase tracking-wider text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded border border-[#FDBA74]/60">
                                 {{ $isAdminRole ? 'Khusus Admin BPBD' : 'Khusus Operator Desa' }}
                             </span>
                         </div>
@@ -219,7 +219,7 @@
                                 <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
                             </button>
                         </div>
-                        <p id="reg-code-help" class="text-[10px] text-[#5A6B82] mt-1 leading-snug">
+                        <p id="reg-code-help" class="text-[11px] text-[#5A6B82] mt-1 leading-snug">
                             {{ $isAdminRole ? 'Diperlukan kode undangan khusus Admin BPBD Kab. Sambas.' : 'Diperlukan kode undangan khusus Operator Desa dari Admin BPBD.' }}
                         </p>
                     </div>
