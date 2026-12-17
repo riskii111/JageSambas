@@ -33,7 +33,7 @@
     <div class="relative z-10 w-full max-w-5xl bg-white rounded-2xl border border-[#E5E9F0] shadow-[0_18px_45px_-16px_rgba(22,42,69,0.12)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
 
         {{-- Left Visual & Demo Panel (Airy Off-White + Soft Warm Orange Tint) --}}
-        <div class="lg:col-span-6 relative bg-gradient-to-br from-[#F8F9FB] via-[#F5F7FA] to-[#FFF4EC] lg:border-r lg:border-[#E5E9F0] px-6 py-5 lg:px-8 lg:py-6 flex flex-col gap-3.5 overflow-hidden">
+        <div class="order-2 lg:order-1 lg:col-span-6 relative bg-gradient-to-br from-[#F8F9FB] via-[#F5F7FA] to-[#FFF4EC] lg:border-r lg:border-[#E5E9F0] px-6 py-5 lg:px-8 lg:py-6 flex flex-col gap-3.5 overflow-hidden">
             {{-- Subtle Geospatial Topographic Contour Lines & Soft Ambient Circles --}}
             <svg class="pointer-events-none absolute inset-0 w-full h-full text-[#162A45]/[0.07]" viewBox="0 0 520 620" fill="none" preserveAspectRatio="xMidYMid slice">
                 <path d="M-40 160 C 90 120, 180 210, 310 170 C 410 140, 470 185, 560 150" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 5"/>
@@ -118,7 +118,7 @@
         </div>
 
         {{-- Right Clean White Form Panel --}}
-        <div class="lg:col-span-6 relative bg-white px-6 py-6 lg:px-10 lg:py-7 flex flex-col justify-center">
+        <div class="order-1 lg:order-2 lg:col-span-6 relative bg-white px-6 py-6 lg:px-10 lg:py-7 flex flex-col justify-center">
             {{-- Subtle Top-Right Diagonal Hatch Lines (matching reference) --}}
             <svg class="pointer-events-none absolute top-0 right-0 w-24 h-12 text-[#FDBA74]/50" viewBox="0 0 120 60" fill="none">
                 <line x1="25" y1="0" x2="55" y2="35" stroke="currentColor" stroke-width="1.5"/>

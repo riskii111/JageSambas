@@ -93,6 +93,15 @@ nav a:active,
         font-size: 16px !important;
     }
 
+    /* Jaga keselarasan vertikal <select> saat font-size 16px bertemu kelas h-8/h-9 */
+    select {
+        line-height: 1.35 !important;
+        height: auto !important;
+        min-height: 2.375rem;
+        padding-top: 0.375rem !important;
+        padding-bottom: 0.375rem !important;
+    }
+
     /* Target sentuh minimal 44px untuk kontrol utama di header & nav */
     header a,
     header button,
@@ -153,6 +162,11 @@ nav a:active,
 @media (max-width: 767px) {
     body:not(.guest-mode) > main {
         padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    select:not(.h-8) {
+        min-height: 2.375rem;
+        line-height: 1.4 !important;
     }
 }
 

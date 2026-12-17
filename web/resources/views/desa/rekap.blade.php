@@ -268,7 +268,7 @@
                 <!-- Filter Status -->
                 <div>
                     <label class="block text-[11px] font-bold text-[#162A45] mb-1">Status Laporan</label>
-                    <select name="status" class="block h-9 rounded-xl border border-[#DCE3EC] px-3 text-xs leading-none bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
+                    <select name="status" class="block h-9 rounded-xl border border-[#DCE3EC] px-3 text-xs bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
                         <option value="">Semua Status</option>
                         @foreach($statusLabels as $k => $lbl)
                             <option value="{{ $k }}" @selected($selectedStatus === $k)>{{ $lbl }}</option>

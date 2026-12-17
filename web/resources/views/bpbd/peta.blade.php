@@ -119,7 +119,7 @@
                         </a>
                     </div>
                 </div>
-                <div class="w-full flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 sm:flex-wrap sm:overflow-visible [&>*]:shrink-0 text-[11px]">
+                <div class="w-full flex flex-wrap items-center gap-1.5 text-[11px]">
                     <div class="inline-flex rounded-xl border border-[#E5E9F0] bg-[#F8F9FB] p-0.5 font-bold">
                         <button type="button" data-bpbd-basemap="osm" onclick="setBpbdBasemap('osm')"
                                 class="bpbd-basemap-btn px-2 py-0.5 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">

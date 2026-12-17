@@ -118,7 +118,7 @@
     <section class="bg-white border border-[#E5E9F0] rounded-3xl shadow-2xs overflow-hidden">
         <!-- Toolbar Atas: Tab Status (Kiri) + Cari & Tombol Lapor (Kanan) -->
         <div class="px-4 sm:px-5 py-3.5 border-b border-[#E5E9F0] bg-[#F8F9FB]/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible text-xs font-bold [&>*]:shrink-0">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
                 <button type="button" onclick="filterStatus('all')" id="tab-all"
                         class="tab-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#162A45] text-white shadow-2xs cursor-pointer">
                     Semua ({{ $totalReports }})

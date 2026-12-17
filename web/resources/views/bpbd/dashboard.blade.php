@@ -860,15 +860,34 @@
                     ctx.setLineDash([]);
 
                     if (thresholdLabel) {
-                        ctx.font = `700 11px ${jageChartFont}`;
+                        const isNarrow = chartArea.width < 340;
+                        const dispLabel = isNarrow ? thresholdLabel.replace(/^Sangat Tinggi /, 'Batas ').replace(/^Ambang Awas /, 'Awas ') : thresholdLabel;
+                        ctx.font = `700 ${isNarrow ? 10 : 11}px ${jageChartFont}`;
+                        const tw = ctx.measureText(dispLabel).width;
+                        const padX = 6;
+                        const boxH = 16;
+                        const bx = Math.max(chartArea.left + 4, chartArea.right - tw - padX * 2 - 4);
+                        const by = Math.max(chartArea.top + 2, yPos - boxH - 3);
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+                        ctx.strokeStyle = 'rgba(220, 38, 38, 0.35)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        if (typeof ctx.roundRect === 'function') {
+                            ctx.roundRect(bx, by, tw + padX * 2, boxH, 5);
+                        } else {
+                            ctx.rect(bx, by, tw + padX * 2, boxH);
+                        }
+                        ctx.fill();
+                        ctx.stroke();
+
                         ctx.fillStyle = '#B91C1C';
-                        ctx.textAlign = 'right';
-                        ctx.textBaseline = 'bottom';
-                        ctx.fillText(thresholdLabel, chartArea.right - 2, yPos - 3);
+                        ctx.textAlign = 'left';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(dispLabel, bx + padX, by + boxH / 2 + 0.5);
                     }
                 }
 
-                // 2. Label angka puncak tepat di atas batang tertinggi
+                // 2. Label angka puncak tepat di atas batang tertinggi (aman di dalam batas sumbu Y)
                 const meta = chart.getDatasetMeta(0);
                 const rawData = chart.data.datasets[0]?.data || [];
                 if (meta && meta.data && rawData.length) {
@@ -882,10 +901,22 @@
                     if (bar && peakVal > 0 && barHeight > 6) {
                         const txt = peakVal.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + (unitSuffix ? ` ${unitSuffix}` : '');
                         ctx.font = `800 11px ${jageChartFont}`;
+                        const tw = ctx.measureText(txt).width;
+                        const minLeft = chartArea.left + 4;
+                        const maxRight = chartArea.right - 4;
+                        let drawX = bar.x;
+                        if (drawX - tw / 2 < minLeft) {
+                            ctx.textAlign = 'left';
+                            drawX = minLeft;
+                        } else if (drawX + tw / 2 > maxRight) {
+                            ctx.textAlign = 'right';
+                            drawX = maxRight;
+                        } else {
+                            ctx.textAlign = 'center';
+                        }
                         ctx.fillStyle = '#162A45';
-                        ctx.textAlign = 'center';
                         ctx.textBaseline = 'bottom';
-                        ctx.fillText(txt, bar.x, Math.max(12, bar.y - 5));
+                        ctx.fillText(txt, drawX, Math.max(chartArea.top + 13, bar.y - 5));
                     }
                 }
                 ctx.restore();
@@ -1016,6 +1047,7 @@
                     },
                     y: {
                         beginAtZero: true,
+                        grace: '18%',
                         border: { display: false },
                         grid: { color: 'rgba(203, 213, 225, 0.45)' },
                         ticks: {
@@ -1145,6 +1177,7 @@
                     },
                     y: {
                         beginAtZero: true,
+                        grace: '18%',
                         border: { display: false },
                         grid: { color: 'rgba(203, 213, 225, 0.45)' },
                         ticks: {

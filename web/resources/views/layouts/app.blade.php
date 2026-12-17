@@ -1089,17 +1089,17 @@
     <!-- HEADER MOBILE KHUSUS PENGGUNA LOGIN (DEEP NAVY STICKY FULL-WIDTH) -->
     <header class="native-safe-top md:hidden sticky top-0 z-50 w-full text-white shadow-md border-b border-white/15 no-print"
             style="background: linear-gradient(135deg, #162A45 0%, #0F1E33 100%);">
-        <div class="w-full h-14 px-3.5 flex items-center justify-between gap-3">
-            <a href="{{ route('public.map') }}" class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
+        <div class="w-full h-14 px-2.5 sm:px-3.5 flex items-center justify-between gap-2">
+            <a href="{{ route('public.map') }}" class="flex items-center gap-2 min-w-0 flex-1">
+                <div class="w-8 h-8 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow-2xs">
                     <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
                 </div>
                 <div class="min-w-0">
-                    <span class="font-extrabold text-[13px] tracking-tight block leading-tight truncate">JageSambas</span>
+                    <span class="font-extrabold text-[13px] tracking-tight block leading-tight whitespace-nowrap">JageSambas</span>
                     <span class="text-[10.5px] text-white/75 block leading-snug mt-0.5 truncate">{{ auth()->user()->name }}</span>
                 </div>
             </a>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button"
                         data-notif-link
                         onclick="toggleNotifPopover(event, this)"
