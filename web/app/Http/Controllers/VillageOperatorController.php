@@ -140,6 +140,7 @@ class VillageOperatorController extends Controller
         $coastalTide = $village->is_coastal ? $this->bigTide->getCurrentSummary() : null;
         $lstmForecast = $this->lstm->publicSummary();
         $villageDepthProfile = $this->bpbdArchive->villageProfileByAdm4($village->code_adm4);
+        $villageExposureProfile = $this->bpbdArchive->villageExposureByAdm4($village->code_adm4);
         $activeImpact = VillageFloodImpact::where('village_id', $village->id)
             ->where('status', VillageFloodImpact::STATUS_AKTIF)
             ->orderByDesc('impact_date')
@@ -162,6 +163,7 @@ class VillageOperatorController extends Controller
             'coastalTide',
             'lstmForecast',
             'villageDepthProfile',
+            'villageExposureProfile',
             'activeImpact'
         ));
     }

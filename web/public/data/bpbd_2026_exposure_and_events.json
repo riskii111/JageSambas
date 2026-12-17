@@ -1,0 +1,803 @@
+{
+  "metadata": {
+    "source": "BPBD Kabupaten Sambas — Kejadian Sekarang (Per 27 November 2026) & Potensi Terdampak Banjir Mendatang",
+    "as_of_date": "2026-11-27",
+    "generated_at": "2026-12-17T04:27:10.303233+00:00",
+    "cleaning_notes": [
+      "Normalisasi penulisan desa/kecamatan terhadap referensi ADM4 BPS: Bukit Sigoler -> Bukit Segoler, Matang Labong -> Matang Labung, Jawai Laut (tercatat Kec. Jawai di sheet Potensi) -> Kec. Jawai Selatan.",
+      "Duplikasi ejaan di Kec. Subah ('Sungai Sapa\\'' dengan 55 KK / 208 jiwa / 55 rumah dan 'Sungai Sapak' bernilai 0) digabung ke satu entri resmi Sei Sapak (61.01.10.2003), menghasilkan 45 desa unik dari 46 baris mentah.",
+      "Nilai jiwa desimal hasil proyeksi rasio KK dibulatkan ke bilangan bulat terdekat (total 48.939 jiwa)."
+    ]
+  },
+  "events_2026_summary": {
+    "as_of_date": "2026-11-27",
+    "villages_count": 8,
+    "districts_count": 4,
+    "total_kk": 351,
+    "total_houses": 351
+  },
+  "events_2026": [
+    {
+      "code_adm4": "61.01.04.2017",
+      "name": "Serindang",
+      "district_name": "Tebas",
+      "event_date": "2026-11-09",
+      "event_date_label": "09 November 2026",
+      "kk_affected": 56,
+      "houses_flooded": 56
+    },
+    {
+      "code_adm4": "61.01.04.2020",
+      "name": "Mak Tangguk",
+      "district_name": "Tebas",
+      "event_date": "2026-11-09",
+      "event_date_label": "09 November 2026",
+      "kk_affected": 56,
+      "houses_flooded": 56
+    },
+    {
+      "code_adm4": "61.01.04.2018",
+      "name": "Bukit Segoler",
+      "district_name": "Tebas",
+      "event_date": "2026-11-19",
+      "event_date_label": "19 November 2026",
+      "kk_affected": 57,
+      "houses_flooded": 57
+    },
+    {
+      "code_adm4": "61.01.04.2016",
+      "name": "Batu Makjage",
+      "district_name": "Tebas",
+      "event_date": "2026-11-20",
+      "event_date_label": "20 November 2026",
+      "kk_affected": 23,
+      "houses_flooded": 23
+    },
+    {
+      "code_adm4": "61.01.07.2015",
+      "name": "Gayung Bersambut",
+      "district_name": "Selakau",
+      "event_date": "2026-11-24",
+      "event_date_label": "24 November 2026",
+      "kk_affected": 26,
+      "houses_flooded": 26
+    },
+    {
+      "code_adm4": "61.01.19.2003",
+      "name": "Selakau Tua",
+      "district_name": "Selakau Timur",
+      "event_date": "2026-11-20",
+      "event_date_label": "20 November 2026",
+      "kk_affected": 96,
+      "houses_flooded": 96
+    },
+    {
+      "code_adm4": "61.01.19.2004",
+      "name": "Buduk Sempadang",
+      "district_name": "Selakau Timur",
+      "event_date": "2026-11-20",
+      "event_date_label": "20 November 2026",
+      "kk_affected": 25,
+      "houses_flooded": 25
+    },
+    {
+      "code_adm4": "61.01.10.2004",
+      "name": "Sabung",
+      "district_name": "Subah",
+      "event_date": "2026-11-19",
+      "event_date_label": "19 November 2026",
+      "kk_affected": 12,
+      "houses_flooded": 12
+    }
+  ],
+  "potential_summary": {
+    "villages_count": 45,
+    "raw_rows_count": 46,
+    "districts_count": 11,
+    "total_kk": 13811,
+    "total_people": 48939,
+    "total_evacuees": 59,
+    "total_houses": 10246,
+    "total_schools": 42,
+    "total_worship_places": 36,
+    "top_districts": [
+      {
+        "district_name": "Tebas",
+        "villages_count": 14,
+        "kk": 5102,
+        "people": 18611,
+        "evacuees": 22,
+        "houses": 3439,
+        "schools": 3,
+        "worship_places": 1
+      },
+      {
+        "district_name": "Selakau",
+        "villages_count": 3,
+        "kk": 2543,
+        "people": 9075,
+        "evacuees": 37,
+        "houses": 2097,
+        "schools": 5,
+        "worship_places": 5
+      },
+      {
+        "district_name": "Tangaran",
+        "villages_count": 7,
+        "kk": 1912,
+        "people": 6265,
+        "evacuees": 0,
+        "houses": 1530,
+        "schools": 24,
+        "worship_places": 23
+      },
+      {
+        "district_name": "Galing",
+        "villages_count": 2,
+        "kk": 1499,
+        "people": 5323,
+        "evacuees": 0,
+        "houses": 928,
+        "schools": 2,
+        "worship_places": 0
+      },
+      {
+        "district_name": "Sejangkung",
+        "villages_count": 4,
+        "kk": 845,
+        "people": 3027,
+        "evacuees": 0,
+        "houses": 724,
+        "schools": 4,
+        "worship_places": 4
+      },
+      {
+        "district_name": "Selakau Timur",
+        "villages_count": 3,
+        "kk": 578,
+        "people": 2174,
+        "evacuees": 0,
+        "houses": 573,
+        "schools": 0,
+        "worship_places": 0
+      },
+      {
+        "district_name": "Paloh",
+        "villages_count": 2,
+        "kk": 351,
+        "people": 1297,
+        "evacuees": 0,
+        "houses": 351,
+        "schools": 0,
+        "worship_places": 0
+      },
+      {
+        "district_name": "Sambas",
+        "villages_count": 3,
+        "kk": 606,
+        "people": 1978,
+        "evacuees": 0,
+        "houses": 294,
+        "schools": 0,
+        "worship_places": 0
+      },
+      {
+        "district_name": "Sajad",
+        "villages_count": 2,
+        "kk": 214,
+        "people": 591,
+        "evacuees": 0,
+        "houses": 149,
+        "schools": 4,
+        "worship_places": 3
+      },
+      {
+        "district_name": "Jawai Selatan",
+        "villages_count": 1,
+        "kk": 106,
+        "people": 390,
+        "evacuees": 0,
+        "houses": 106,
+        "schools": 0,
+        "worship_places": 0
+      },
+      {
+        "district_name": "Subah",
+        "villages_count": 4,
+        "kk": 55,
+        "people": 208,
+        "evacuees": 0,
+        "houses": 55,
+        "schools": 0,
+        "worship_places": 0
+      }
+    ],
+    "top_villages": [
+      {
+        "code_adm4": "61.01.04.2002",
+        "name": "Tebas Sungai",
+        "district_name": "Tebas",
+        "kk": 2043,
+        "people": 8173,
+        "evacuees": 0,
+        "houses": 2043,
+        "schools": 0,
+        "worship_places": 0
+      },
+      {
+        "code_adm4": "61.01.07.2002",
+        "name": "Sungai Daun",
+        "district_name": "Selakau",
+        "kk": 1066,
+        "people": 4264,
+        "evacuees": 0,
+        "houses": 1066,
+        "schools": 3,
+        "worship_places": 2
+      },
+      {
+        "code_adm4": "61.01.11.2005",
+        "name": "Tempapan Hulu",
+        "district_name": "Galing",
+        "kk": 1069,
+        "people": 3958,
+        "evacuees": 0,
+        "houses": 693,
+        "schools": 2,
+        "worship_places": 0
+      },
+      {
+        "code_adm4": "61.01.07.2001",
+        "name": "Semelagi Besar",
+        "district_name": "Selakau",
+        "kk": 972,
+        "people": 3161,
+        "evacuees": 0,
+        "houses": 583,
+        "schools": 0,
+        "worship_places": 0
+      },
+      {
+        "code_adm4": "61.01.17.2001",
+        "name": "Tangaran",
+        "district_name": "Tangaran",
+        "kk": 755,
+        "people": 2933,
+        "evacuees": 0,
+        "houses": 541,
+        "schools": 3,
+        "worship_places": 3
+      },
+      {
+        "code_adm4": "61.01.19.2003",
+        "name": "Selakau Tua",
+        "district_name": "Selakau Timur",
+        "kk": 509,
+        "people": 1940,
+        "evacuees": 0,
+        "houses": 509,
+        "schools": 0,
+        "worship_places": 0
+      },
+      {
+        "code_adm4": "61.01.07.2015",
+        "name": "Gayung Bersambut",
+        "district_name": "Selakau",
+        "kk": 505,
+        "people": 1650,
+        "evacuees": 37,
+        "houses": 448,
+        "schools": 2,
+        "worship_places": 3
+      },
+      {
+        "code_adm4": "61.01.17.2002",
+        "name": "Simpang Empat",
+        "district_name": "Tangaran",
+        "kk": 372,
+        "people": 725,
+        "evacuees": 0,
+        "houses": 353,
+        "schools": 4,
+        "worship_places": 1
+      }
+    ]
+  },
+  "potential_villages": [
+    {
+      "code_adm4": "61.01.04.2002",
+      "name": "Tebas Sungai",
+      "district_name": "Tebas",
+      "kk": 2043,
+      "people": 8173,
+      "evacuees": 0,
+      "houses": 2043,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.07.2002",
+      "name": "Sungai Daun",
+      "district_name": "Selakau",
+      "kk": 1066,
+      "people": 4264,
+      "evacuees": 0,
+      "houses": 1066,
+      "schools": 3,
+      "worship_places": 2
+    },
+    {
+      "code_adm4": "61.01.11.2005",
+      "name": "Tempapan Hulu",
+      "district_name": "Galing",
+      "kk": 1069,
+      "people": 3958,
+      "evacuees": 0,
+      "houses": 693,
+      "schools": 2,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.07.2001",
+      "name": "Semelagi Besar",
+      "district_name": "Selakau",
+      "kk": 972,
+      "people": 3161,
+      "evacuees": 0,
+      "houses": 583,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.17.2001",
+      "name": "Tangaran",
+      "district_name": "Tangaran",
+      "kk": 755,
+      "people": 2933,
+      "evacuees": 0,
+      "houses": 541,
+      "schools": 3,
+      "worship_places": 3
+    },
+    {
+      "code_adm4": "61.01.19.2003",
+      "name": "Selakau Tua",
+      "district_name": "Selakau Timur",
+      "kk": 509,
+      "people": 1940,
+      "evacuees": 0,
+      "houses": 509,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.07.2015",
+      "name": "Gayung Bersambut",
+      "district_name": "Selakau",
+      "kk": 505,
+      "people": 1650,
+      "evacuees": 37,
+      "houses": 448,
+      "schools": 2,
+      "worship_places": 3
+    },
+    {
+      "code_adm4": "61.01.17.2002",
+      "name": "Simpang Empat",
+      "district_name": "Tangaran",
+      "kk": 372,
+      "people": 725,
+      "evacuees": 0,
+      "houses": 353,
+      "schools": 4,
+      "worship_places": 1
+    },
+    {
+      "code_adm4": "61.01.04.2014",
+      "name": "Pangkalan Kongsi",
+      "district_name": "Tebas",
+      "kk": 721,
+      "people": 2432,
+      "evacuees": 0,
+      "houses": 324,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.04.2015",
+      "name": "Dungun Perapakan",
+      "district_name": "Tebas",
+      "kk": 300,
+      "people": 1134,
+      "evacuees": 0,
+      "houses": 300,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.08.2002",
+      "name": "Nibung",
+      "district_name": "Paloh",
+      "kk": 292,
+      "people": 1074,
+      "evacuees": 0,
+      "houses": 292,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.17.2006",
+      "name": "Pancur",
+      "district_name": "Tangaran",
+      "kk": 354,
+      "people": 1111,
+      "evacuees": 0,
+      "houses": 281,
+      "schools": 4,
+      "worship_places": 1
+    },
+    {
+      "code_adm4": "61.01.11.2010",
+      "name": "Sijang",
+      "district_name": "Galing",
+      "kk": 430,
+      "people": 1365,
+      "evacuees": 0,
+      "houses": 235,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.06.2011",
+      "name": "Semanga",
+      "district_name": "Sejangkung",
+      "kk": 241,
+      "people": 790,
+      "evacuees": 0,
+      "houses": 231,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.04.2016",
+      "name": "Batu Makjage",
+      "district_name": "Tebas",
+      "kk": 650,
+      "people": 2033,
+      "evacuees": 3,
+      "houses": 221,
+      "schools": 3,
+      "worship_places": 1
+    },
+    {
+      "code_adm4": "61.01.17.2004",
+      "name": "Semata",
+      "district_name": "Tangaran",
+      "kk": 245,
+      "people": 860,
+      "evacuees": 0,
+      "houses": 215,
+      "schools": 4,
+      "worship_places": 8
+    },
+    {
+      "code_adm4": "61.01.06.2012",
+      "name": "Sepantai",
+      "district_name": "Sejangkung",
+      "kk": 231,
+      "people": 751,
+      "evacuees": 0,
+      "houses": 207,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.04.2018",
+      "name": "Bukit Segoler",
+      "district_name": "Tebas",
+      "kk": 357,
+      "people": 1094,
+      "evacuees": 19,
+      "houses": 201,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.01.2014",
+      "name": "Lumbang",
+      "district_name": "Sambas",
+      "kk": 185,
+      "people": 699,
+      "evacuees": 0,
+      "houses": 185,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.06.2010",
+      "name": "Perigi Limus",
+      "district_name": "Sejangkung",
+      "kk": 195,
+      "people": 801,
+      "evacuees": 0,
+      "houses": 173,
+      "schools": 3,
+      "worship_places": 3
+    },
+    {
+      "code_adm4": "61.01.14.2004",
+      "name": "Beringin",
+      "district_name": "Sajad",
+      "kk": 182,
+      "people": 479,
+      "evacuees": 0,
+      "houses": 123,
+      "schools": 4,
+      "worship_places": 3
+    },
+    {
+      "code_adm4": "61.01.06.2008",
+      "name": "Sendoyan",
+      "district_name": "Sejangkung",
+      "kk": 178,
+      "people": 685,
+      "evacuees": 0,
+      "houses": 113,
+      "schools": 1,
+      "worship_places": 1
+    },
+    {
+      "code_adm4": "61.01.16.2001",
+      "name": "Jawai Laut",
+      "district_name": "Jawai Selatan",
+      "kk": 106,
+      "people": 390,
+      "evacuees": 0,
+      "houses": 106,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.01.2002",
+      "name": "Lubuk Dagang",
+      "district_name": "Sambas",
+      "kk": 412,
+      "people": 1245,
+      "evacuees": 0,
+      "houses": 100,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.17.2003",
+      "name": "Merabuan",
+      "district_name": "Tangaran",
+      "kk": 106,
+      "people": 433,
+      "evacuees": 0,
+      "houses": 90,
+      "schools": 3,
+      "worship_places": 5
+    },
+    {
+      "code_adm4": "61.01.04.2003",
+      "name": "Sempalai",
+      "district_name": "Tebas",
+      "kk": 77,
+      "people": 291,
+      "evacuees": 0,
+      "houses": 77,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.04.2019",
+      "name": "Matang Labung",
+      "district_name": "Tebas",
+      "kk": 65,
+      "people": 246,
+      "evacuees": 0,
+      "houses": 65,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.04.2017",
+      "name": "Serindang",
+      "district_name": "Tebas",
+      "kk": 60,
+      "people": 227,
+      "evacuees": 0,
+      "houses": 60,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.08.2007",
+      "name": "Temajuk",
+      "district_name": "Paloh",
+      "kk": 59,
+      "people": 223,
+      "evacuees": 0,
+      "houses": 59,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.10.2002",
+      "name": "Sei Sapak",
+      "district_name": "Subah",
+      "kk": 55,
+      "people": 208,
+      "evacuees": 0,
+      "houses": 55,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.04.2012",
+      "name": "Sungai Kelambu",
+      "district_name": "Tebas",
+      "kk": 50,
+      "people": 189,
+      "evacuees": 0,
+      "houses": 50,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.19.2002",
+      "name": "Seranggam",
+      "district_name": "Selakau Timur",
+      "kk": 42,
+      "people": 139,
+      "evacuees": 0,
+      "houses": 37,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.04.2004",
+      "name": "Bekut",
+      "district_name": "Tebas",
+      "kk": 30,
+      "people": 113,
+      "evacuees": 0,
+      "houses": 30,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.19.2004",
+      "name": "Buduk Sempadang",
+      "district_name": "Selakau Timur",
+      "kk": 27,
+      "people": 95,
+      "evacuees": 0,
+      "houses": 27,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.17.2005",
+      "name": "Merpati",
+      "district_name": "Tangaran",
+      "kk": 52,
+      "people": 109,
+      "evacuees": 0,
+      "houses": 26,
+      "schools": 3,
+      "worship_places": 5
+    },
+    {
+      "code_adm4": "61.01.14.2003",
+      "name": "Mekar Jaya",
+      "district_name": "Sajad",
+      "kk": 32,
+      "people": 112,
+      "evacuees": 0,
+      "houses": 26,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.04.2007",
+      "name": "Mak Rampai",
+      "district_name": "Tebas",
+      "kk": 25,
+      "people": 94,
+      "evacuees": 0,
+      "houses": 25,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.17.2008",
+      "name": "Arung Medang",
+      "district_name": "Tangaran",
+      "kk": 28,
+      "people": 94,
+      "evacuees": 0,
+      "houses": 24,
+      "schools": 3,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.04.2020",
+      "name": "Mak Tangguk",
+      "district_name": "Tebas",
+      "kk": 20,
+      "people": 76,
+      "evacuees": 0,
+      "houses": 20,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.04.2010",
+      "name": "Pusaka",
+      "district_name": "Tebas",
+      "kk": 15,
+      "people": 31,
+      "evacuees": 0,
+      "houses": 15,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.01.2015",
+      "name": "Sei Rambah",
+      "district_name": "Sambas",
+      "kk": 9,
+      "people": 34,
+      "evacuees": 0,
+      "houses": 9,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.04.2011",
+      "name": "Segedong",
+      "district_name": "Tebas",
+      "kk": 689,
+      "people": 2478,
+      "evacuees": 0,
+      "houses": 8,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.10.2001",
+      "name": "Balai Gemuruh",
+      "district_name": "Subah",
+      "kk": 0,
+      "people": 0,
+      "evacuees": 0,
+      "houses": 0,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.10.2010",
+      "name": "Mensade",
+      "district_name": "Subah",
+      "kk": 0,
+      "people": 0,
+      "evacuees": 0,
+      "houses": 0,
+      "schools": 0,
+      "worship_places": 0
+    },
+    {
+      "code_adm4": "61.01.10.2005",
+      "name": "Tebuah Elok",
+      "district_name": "Subah",
+      "kk": 0,
+      "people": 0,
+      "evacuees": 0,
+      "houses": 0,
+      "schools": 0,
+      "worship_places": 0
+    }
+  ]
+}

@@ -80,6 +80,20 @@ class AssistantFallbackPresenter
                 $depthLine = ! empty($mv['bpbd_depth_2024_2025']['max_depth_cm'])
                     ? "\n• Catatan Genangan BPBD 2024–2025: {$mv['bpbd_depth_2024_2025']['depth_label']} (maks {$mv['bpbd_depth_2024_2025']['peak_houses_flooded']} rumah)"
                     : '';
+                $ev26Line = ! empty($mv['bpbd_exposure_2026']['event_2026'])
+                    ? "\n• Rekap BPBD Nov 2026 ({$mv['bpbd_exposure_2026']['event_2026']['event_date_label']}): "
+                        . "{$mv['bpbd_exposure_2026']['event_2026']['kk_affected']} KK · {$mv['bpbd_exposure_2026']['event_2026']['houses_flooded']} rumah terendam"
+                    : '';
+                $potV = $mv['bpbd_exposure_2026']['potential'] ?? null;
+                $potLine = ($potV && (($potV['kk'] ?? 0) > 0 || ($potV['houses'] ?? 0) > 0 || ($potV['schools'] ?? 0) > 0 || ($potV['worship_places'] ?? 0) > 0))
+                    ? "\n• Potensi Terdampak BPBD: "
+                        . number_format((int) ($potV['kk'] ?? 0), 0, ',', '.') . ' KK · '
+                        . number_format((int) ($potV['people'] ?? 0), 0, ',', '.') . ' jiwa · '
+                        . number_format((int) ($potV['houses'] ?? 0), 0, ',', '.') . ' rumah'
+                        . ((($potV['schools'] ?? 0) > 0 || ($potV['worship_places'] ?? 0) > 0)
+                            ? " ({$potV['schools']} sekolah, {$potV['worship_places']} sarana ibadah)"
+                            : '')
+                    : '';
                 $accessWarnLine = ($mv['road_access_status'] ?? 'lancar') !== Village::ROAD_ACCESS_LANCAR
                     ? "\n• Peringatan Akses Jalan: **{$mv['road_access_label']}**"
                         . (! empty($mv['road_access_note']) ? " ({$mv['road_access_note']})" : '')
@@ -92,7 +106,7 @@ class AssistantFallbackPresenter
                     . ', KRB Risiko ' . ($mv['krb_risiko_kelas'] ?? '-')
                     . ", Cuaca BMKG {$weatherStr}, Laporan Terverifikasi {$mv['verified_reports_count']}.\n"
                     . "• Status Sistem: {$mv['system_alert']['label']} — {$mv['system_alert']['reason']}\n"
-                    . "• Riwayat Banjir BPBD (2017–2025): {$histLine}{$depthLine}{$accessWarnLine}\n"
+                    . "• Riwayat Banjir BPBD (2017–2025): {$histLine}{$depthLine}{$ev26Line}{$potLine}{$accessWarnLine}\n"
                     . "• Moda Evakuasi: {$mv['guidance']['evacuation_mode']}\n"
                     . "• Posko terkait: {$postNames}";
             }
@@ -190,6 +204,28 @@ class AssistantFallbackPresenter
                 . "• **Data Operasional Live DB:** Laporan warga terverifikasi (**{$live['total_verified_reports']}**), status siaga desa, & okupansi posko diperbarui seketika.\n"
                 . "• **Cuaca BMKG (3-Jaman):** Sinkronisasi terakhir **{$syncTxt}** (memilih slot paling dekat waktu sekarang; belum ada sensor IoT TMA sungai per menit).\n"
                 . "• **Nowcast Kalbar (Stamet Singkawang):** {$nowcastTxt}";
+        }
+
+        if (preg_match('/\b(potensi|sekolah|sarana\s+ibadah|ibadah|terdampak|november\s+2026|2026)\b/i', $q) && ! empty($live['bpbd_2026_summary']['available'])) {
+            $topicMatched = true;
+            $s26 = $live['bpbd_2026_summary'];
+            $ev26 = $s26['events_2026_summary'] ?? [];
+            $pot = $s26['potential_summary'] ?? [];
+            $topDistLines = implode(', ', array_map(
+                static fn (array $d): string => "**Kec. {$d['district_name']}** (" . number_format((int) $d['houses'], 0, ',', '.') . ' rumah, ' . $d['schools'] . ' sekolah)',
+                array_slice((array) ($s26['top_potential_districts'] ?? []), 0, 3)
+            ));
+            $parts[] = "**Data Resmi BPBD 2026 & Potensi Terdampak Mendatang:**\n"
+                . "• **Kejadian Nov 2026 (per 27 Nov 2026):** {$ev26['villages_count']} desa di {$ev26['districts_count']} kecamatan — **"
+                . number_format((int) ($ev26['total_kk'] ?? 0), 0, ',', '.') . ' KK** & **'
+                . number_format((int) ($ev26['total_houses'] ?? 0), 0, ',', '.') . " rumah terendam**.\n"
+                . "• **Potensi Banjir Mendatang ({$pot['villages_count']} desa / {$pot['districts_count']} kec.):** **"
+                . number_format((int) ($pot['total_kk'] ?? 0), 0, ',', '.') . ' KK** (~'
+                . number_format((int) ($pot['total_people'] ?? 0), 0, ',', '.') . ' jiwa), **'
+                . number_format((int) ($pot['total_houses'] ?? 0), 0, ',', '.') . ' rumah**, **'
+                . number_format((int) ($pot['total_schools'] ?? 0), 0, ',', '.') . ' sekolah**, & **'
+                . number_format((int) ($pot['total_worship_places'] ?? 0), 0, ',', '.') . " sarana ibadah** berpotensi terdampak.\n"
+                . ($topDistLines !== '' ? "• **Kecamatan Potensi Terbesar:** {$topDistLines}." : '');
         }
 
         if (! $topicMatched && empty($parts)) {

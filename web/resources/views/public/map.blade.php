@@ -945,6 +945,33 @@
                                 Belum ada kejadian banjir tercatat pada arsip BPBD 2017–2025 maupun laporan terverifikasi untuk desa ini.
                             </p>
                         @endif
+                        @php
+                            $expEv26 = $selectedVillageExposure['event_2026'] ?? null;
+                            $expPot = $selectedVillageExposure['potential'] ?? null;
+                            $hasExpPot = $expPot && (((int) ($expPot['kk'] ?? 0)) > 0 || ((int) ($expPot['houses'] ?? 0)) > 0 || ((int) ($expPot['schools'] ?? 0)) > 0 || ((int) ($expPot['worship_places'] ?? 0)) > 0);
+                        @endphp
+                        @if(!empty($expEv26))
+                            <p class="text-[11px] font-semibold text-[#9A3412] bg-[#FFF7ED] border border-[#FDBA74]/55 rounded-xl px-2.5 py-1.5">
+                                Rekap BPBD Nov 2026 ({{ $expEv26['event_date_label'] }}):
+                                <strong>{{ number_format((int) $expEv26['kk_affected'], 0, ',', '.') }} KK</strong> ·
+                                <strong>{{ number_format((int) $expEv26['houses_flooded'], 0, ',', '.') }} rumah</strong> terendam
+                            </p>
+                        @endif
+                        @if($hasExpPot)
+                            <div class="text-[11px] font-semibold text-[#162A45] bg-[#F4F7FB] border border-[#CBD5E1]/70 rounded-xl px-2.5 py-1.5 space-y-0.5">
+                                <p>
+                                    Potensi Terdampak BPBD:
+                                    <strong>{{ number_format((int) $expPot['kk'], 0, ',', '.') }} KK</strong> ·
+                                    <strong>{{ number_format((int) $expPot['people'], 0, ',', '.') }} jiwa</strong> ·
+                                    <strong>{{ number_format((int) $expPot['houses'], 0, ',', '.') }} rumah</strong>
+                                </p>
+                                @if(((int) ($expPot['schools'] ?? 0)) > 0 || ((int) ($expPot['worship_places'] ?? 0)) > 0)
+                                    <p class="text-[10px] font-medium text-[#475569]">
+                                        Fasilitas berpotensi terendam: {{ number_format((int) ($expPot['schools'] ?? 0), 0, ',', '.') }} sekolah · {{ number_format((int) ($expPot['worship_places'] ?? 0), 0, ',', '.') }} sarana ibadah
+                                    </p>
+                                @endif
+                            </div>
+                        @endif
                     </div>
 
                     @if($histCount > 0)

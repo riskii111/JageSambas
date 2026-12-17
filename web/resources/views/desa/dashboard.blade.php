@@ -486,6 +486,21 @@
                                     Genangan BPBD 2024–2025: <strong>{{ $villageDepthProfile['depth_label'] }}</strong> (maks {{ $villageDepthProfile['peak_houses_flooded'] }} rumah)
                                 </p>
                             @endif
+                            @php
+                                $desaEv26 = $villageExposureProfile['event_2026'] ?? null;
+                                $desaPot = $villageExposureProfile['potential'] ?? null;
+                                $hasDesaPot = $desaPot && (((int) ($desaPot['kk'] ?? 0)) > 0 || ((int) ($desaPot['houses'] ?? 0)) > 0 || ((int) ($desaPot['schools'] ?? 0)) > 0 || ((int) ($desaPot['worship_places'] ?? 0)) > 0);
+                            @endphp
+                            @if(!empty($desaEv26))
+                                <p class="text-[9.5px] text-[#9A3412] leading-snug">
+                                    BPBD Nov 2026 ({{ $desaEv26['event_date_label'] }}): <strong>{{ number_format((int) $desaEv26['kk_affected'], 0, ',', '.') }} KK</strong> · <strong>{{ number_format((int) $desaEv26['houses_flooded'], 0, ',', '.') }} rumah</strong>
+                                </p>
+                            @endif
+                            @if($hasDesaPot)
+                                <p class="text-[9.5px] text-[#162A45] leading-snug">
+                                    Potensi BPBD: <strong>{{ number_format((int) $desaPot['kk'], 0, ',', '.') }} KK</strong> · <strong>{{ number_format((int) $desaPot['houses'], 0, ',', '.') }} rumah</strong>@if(((int) ($desaPot['schools'] ?? 0)) > 0 || ((int) ($desaPot['worship_places'] ?? 0)) > 0) ({{ $desaPot['schools'] }} sekolah, {{ $desaPot['worship_places'] }} ibadah)@endif
+                                </p>
+                            @endif
                         </div>
                     </div>
 

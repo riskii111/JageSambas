@@ -81,6 +81,7 @@ class BpbdAdminController extends Controller
         $bwskHydrology = $bwsk->publicPayload();
         $lstmForecast = $lstm->getForecastBundle();
         $bpbdDepthSummary = $bpbdArchive->summary();
+        $bpbd2026Summary = $bpbdArchive->summary2026();
 
         $liveYearsByVillage = $this->mapCache->getVerifiedFloodYearsByVillage();
         $villageHistories = $villages
@@ -137,6 +138,7 @@ class BpbdAdminController extends Controller
             'bwskHydrology',
             'lstmForecast',
             'bpbdDepthSummary',
+            'bpbd2026Summary',
             'fieldOpsSummary',
             'activeImpactsByVillage'
         ));

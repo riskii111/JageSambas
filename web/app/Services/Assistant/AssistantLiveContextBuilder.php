@@ -163,6 +163,7 @@ class AssistantLiveContextBuilder
                 'bpbd_flood_years' => is_array($v->bpbd_flood_years_json) ? $v->bpbd_flood_years_json : [],
                 'bpbd_flood_types' => $v->bpbd_flood_types,
                 'bpbd_depth_2024_2025' => $this->bpbdArchive->villageProfileByAdm4($v->code_adm4),
+                'bpbd_exposure_2026' => $this->bpbdArchive->villageExposureByAdm4($v->code_adm4),
                 'elevasi_m' => $v->elevasi_m,
                 'jarak_sungai_m' => $v->jarak_sungai_m,
                 'is_coastal' => $v->is_coastal,
@@ -247,6 +248,7 @@ class AssistantLiveContextBuilder
             ? $this->buildAvailablePostsSummary($activePosts)
             : [];
 
+        $bpbd2026Summary = $this->bpbdArchive->summary2026();
         $roleOperational = $this->buildRoleOperationalSummary($role, $user, $villages, $activePostsByVillage, $staleDistrictNames);
 
         $lines = [];
@@ -262,6 +264,27 @@ class AssistantLiveContextBuilder
             $auc = data_get($publishedModel->metrics_json, 'auc_roc', '-');
             $f1 = data_get($publishedModel->metrics_json, 'f1_score', '-');
             $lines[] = "- Model ML terpublikasi: {$publishedModel->version} ({$publishedModel->algorithm}, ROC-AUC={$auc}, F1={$f1}).";
+        }
+        if (! empty($bpbd2026Summary['available'])) {
+            $ev26 = $bpbd2026Summary['events_2026_summary'] ?? [];
+            $pot = $bpbd2026Summary['potential_summary'] ?? [];
+            $topDistTxt = implode(', ', array_map(
+                static fn (array $d): string => "{$d['district_name']} ({$d['houses']} rumah)",
+                array_slice((array) ($bpbd2026Summary['top_potential_districts'] ?? []), 0, 3)
+            ));
+            $lines[] = '- Data Kejadian BPBD Nov 2026 (per 27 Nov 2026): '
+                . ($ev26['villages_count'] ?? 0) . ' desa di ' . ($ev26['districts_count'] ?? 0) . ' kecamatan — '
+                . number_format((int) ($ev26['total_kk'] ?? 0), 0, ',', '.') . ' KK & '
+                . number_format((int) ($ev26['total_houses'] ?? 0), 0, ',', '.') . ' rumah terendam.';
+            $lines[] = '- Data Potensi Terdampak Banjir BPBD Mendatang ('
+                . ($pot['villages_count'] ?? 0) . ' desa di ' . ($pot['districts_count'] ?? 0) . ' kecamatan): '
+                . number_format((int) ($pot['total_kk'] ?? 0), 0, ',', '.') . ' KK, '
+                . number_format((int) ($pot['total_people'] ?? 0), 0, ',', '.') . ' jiwa, '
+                . number_format((int) ($pot['total_evacuees'] ?? 0), 0, ',', '.') . ' pengungsi, '
+                . number_format((int) ($pot['total_houses'] ?? 0), 0, ',', '.') . ' rumah, '
+                . number_format((int) ($pot['total_schools'] ?? 0), 0, ',', '.') . ' sekolah, & '
+                . number_format((int) ($pot['total_worship_places'] ?? 0), 0, ',', '.') . ' sarana ibadah berpotensi terendam'
+                . ($topDistTxt !== '' ? " (tertinggi: {$topDistTxt})." : '.');
         }
         $lines[] = '- Pantauan hulu DAS (Kec. Subah & Kec. Sajingan Besar): '
             . ($upstreamHeavySummary !== null ? "TERDETEKSI HUJAN LEBAT di {$upstreamHeavySummary}" : 'Belum terdeteksi hujan lebat (>=50 mm) di hulu DAS.');
@@ -357,6 +380,20 @@ class AssistantLiveContextBuilder
                     $dProf = $mv['bpbd_depth_2024_2025'];
                     $lines[] = "  Catatan Genangan Lapangan BPBD 2024–2025: tinggi air {$dProf['depth_label']} ({$dProf['waves_count']} gelombang, maks {$dProf['peak_houses_flooded']} rumah terdampak).";
                 }
+                if (! empty($mv['bpbd_exposure_2026']['event_2026'])) {
+                    $ev = $mv['bpbd_exposure_2026']['event_2026'];
+                    $lines[] = "  Rekap Kejadian BPBD Nov 2026 ({$ev['event_date_label']}): {$ev['kk_affected']} KK & {$ev['houses_flooded']} rumah terendam.";
+                }
+                if (! empty($mv['bpbd_exposure_2026']['potential'])) {
+                    $potV = $mv['bpbd_exposure_2026']['potential'];
+                    $facTxt = (($potV['schools'] ?? 0) > 0 || ($potV['worship_places'] ?? 0) > 0)
+                        ? " · fasilitas: {$potV['schools']} sekolah, {$potV['worship_places']} sarana ibadah"
+                        : '';
+                    $lines[] = '  Potensi Terdampak Banjir Mendatang (BPBD): '
+                        . number_format((int) ($potV['kk'] ?? 0), 0, ',', '.') . ' KK, '
+                        . number_format((int) ($potV['people'] ?? 0), 0, ',', '.') . ' jiwa, '
+                        . number_format((int) ($potV['houses'] ?? 0), 0, ',', '.') . " rumah{$facTxt}.";
+                }
                 $lines[] = "  Zona & Moda Evakuasi: {$mv['guidance']['zone_label']} — {$mv['guidance']['evacuation_mode']}";
                 if (($mv['road_access_status'] ?? 'lancar') !== Village::ROAD_ACCESS_LANCAR) {
                     $noteStr = ! empty($mv['road_access_note']) ? " ({$mv['road_access_note']})" : '';
@@ -418,6 +455,7 @@ class AssistantLiveContextBuilder
             'active_alert_villages' => $activeAlertVillages,
             'latest_verified_villages' => $latestVerifiedVillages,
             'available_posts_summary' => $availablePostsSummary,
+            'bpbd_2026_summary' => $bpbd2026Summary,
             'role_operational' => $roleOperational,
         ];
     }

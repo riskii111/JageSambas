@@ -9,6 +9,7 @@ use App\Models\FloodReport;
 use App\Models\SusceptibilityModel;
 use App\Models\User;
 use App\Models\Village;
+use App\Models\VillageFloodImpact;
 use App\Models\WeatherObservation;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
@@ -425,6 +426,40 @@ class DatabaseSeeder extends Seeder
                     'published_at' => now(),
                 ]
             );
+        }
+
+        // Seed 8 kejadian resmi banjir BPBD Kab. Sambas (November 2026, status selesai/arsip)
+        $exposurePath = $dataDir . '/bpbd_2026_exposure_and_events.json';
+        if (is_file($exposurePath)) {
+            $exposureData = json_decode((string) file_get_contents($exposurePath), true) ?: [];
+            foreach ((array) ($exposureData['events_2026'] ?? []) as $ev) {
+                $adm4 = trim((string) ($ev['code_adm4'] ?? ''));
+                $evDate = trim((string) ($ev['event_date'] ?? ''));
+                $v = $villagesByAdm4[$adm4] ?? null;
+                if (! $v || $evDate === '') {
+                    continue;
+                }
+
+                $alreadyExists = VillageFloodImpact::where('village_id', $v->id)
+                    ->whereDate('impact_date', $evDate)
+                    ->exists();
+
+                if (! $alreadyExists) {
+                    VillageFloodImpact::create([
+                        'village_id' => $v->id,
+                        'impact_date' => $evDate,
+                        'affected_houses_count' => (int) ($ev['houses_flooded'] ?? 0),
+                        'affected_kk_count' => (int) ($ev['kk_affected'] ?? 0),
+                        'affected_people_count' => 0,
+                        'evacuees_count' => 0,
+                        'status' => VillageFloodImpact::STATUS_SELESAI,
+                        'notes' => 'Rekap resmi kejadian banjir BPBD Kab. Sambas (per 27 Nov 2026)',
+                        'recorded_by' => $bpbd?->id,
+                        'resolved_at' => '2026-11-27 17:00:00',
+                        'resolved_by' => $bpbd?->id,
+                    ]);
+                }
+            }
         }
 
         AuditLog::firstOrCreate(

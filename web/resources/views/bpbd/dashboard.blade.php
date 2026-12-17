@@ -392,6 +392,50 @@
                 </div>
             </div>
 
+            @if(!empty($bpbd2026Summary['available']))
+                @php
+                    $ev26Sum = $bpbd2026Summary['events_2026_summary'] ?? [];
+                    $potSum = $bpbd2026Summary['potential_summary'] ?? [];
+                    $topPotDistricts = array_slice($bpbd2026Summary['top_potential_districts'] ?? [], 0, 3);
+                @endphp
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div class="p-3.5 rounded-2xl bg-[#FFF8F3] border border-[#FDBA74]/50 space-y-1">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-[11px] font-extrabold text-[#9A3412]">Update Kejadian BPBD Nov 2026 (Per 27 Nov 2026)</p>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-[#9A3412] border border-[#FDBA74]/60">
+                                {{ $ev26Sum['villages_count'] ?? 8 }} Desa · {{ $ev26Sum['districts_count'] ?? 4 }} Kec.
+                            </span>
+                        </div>
+                        <p class="text-sm font-black text-[#162A45]">
+                            {{ number_format((int) ($ev26Sum['total_kk'] ?? 351), 0, ',', '.') }} KK ·
+                            {{ number_format((int) ($ev26Sum['total_houses'] ?? 351), 0, ',', '.') }} Rumah Terendam
+                        </p>
+                        <p class="text-[10.5px] text-[#5A6B82]">
+                            Otomatis dimuat ke Riwayat Dampak Per Tanggal (filter Tahun Ini &amp; Ekspor Excel 2-sheet).
+                        </p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-[#F4F7FB] border border-[#CBD5E1]/75 space-y-1">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-[11px] font-extrabold text-[#162A45]">Potensi Terdampak BPBD Mendatang</p>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-[#162A45] border border-[#CBD5E1]">
+                                {{ $potSum['villages_count'] ?? 45 }} Desa · {{ $potSum['districts_count'] ?? 11 }} Kec.
+                            </span>
+                        </div>
+                        <p class="text-sm font-black text-[#162A45]">
+                            {{ number_format((int) ($potSum['total_kk'] ?? 13811), 0, ',', '.') }} KK ·
+                            {{ number_format((int) ($potSum['total_people'] ?? 48939), 0, ',', '.') }} Jiwa ·
+                            {{ number_format((int) ($potSum['total_houses'] ?? 10246), 0, ',', '.') }} Rumah
+                        </p>
+                        <p class="text-[10.5px] text-[#5A6B82]">
+                            Fasilitas: <strong>{{ number_format((int) ($potSum['total_schools'] ?? 42), 0, ',', '.') }} Sekolah</strong> &amp; <strong>{{ number_format((int) ($potSum['total_worship_places'] ?? 36), 0, ',', '.') }} Sarana Ibadah</strong>
+                            @if(!empty($topPotDistricts))
+                                · Tertinggi: {{ implode(', ', array_map(static fn (array $d): string => $d['district_name'] . ' (' . number_format((int) $d['houses'], 0, ',', '.') . ')', $topPotDistricts)) }}
+                            @endif
+                        </p>
+                    </div>
+                </div>
+            @endif
+
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
                 <!-- Kiri (7 kol): Grafik Batang Interaktif 9 Tahun -->
                 <div class="lg:col-span-7 bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl p-4 h-full flex flex-col gap-3">

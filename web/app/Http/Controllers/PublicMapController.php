@@ -114,6 +114,9 @@ class PublicMapController extends Controller
         $selectedVillageDepth = $selectedVillage
             ? $this->bpbdArchive->villageProfileByAdm4($selectedVillage->code_adm4)
             : null;
+        $selectedVillageExposure = $selectedVillage
+            ? $this->bpbdArchive->villageExposureByAdm4($selectedVillage->code_adm4)
+            : null;
 
         $activeWaterLevels = $selectedVillage
             ? FloodReport::activeOnMap()
@@ -257,6 +260,7 @@ class PublicMapController extends Controller
             'bwskHydrology' => $bwskHydrology,
             'lstmForecast' => $lstmForecast,
             'selectedVillageDepth' => $selectedVillageDepth,
+            'selectedVillageExposure' => $selectedVillageExposure,
             'activePosts' => $activePosts,
             'nearestPosts' => $nearestPosts,
             'nearestWaterPost' => $nearestWaterPost,
