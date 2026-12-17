@@ -75,7 +75,7 @@
                     <div class="flex items-center gap-2">
                         <h2 class="text-sm font-extrabold text-[#162A45]">Kotak Masuk Pemberitahuan</h2>
                         @if($unreadCount > 0)
-                            <span class="px-2 py-0.5 rounded-full bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70 text-[10px] font-extrabold">
+                            <span class="px-2.5 py-0.5 rounded-full bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-extrabold">
                                 {{ $unreadCount }} Belum Dibaca
                             </span>
                         @endif
@@ -85,7 +85,7 @@
                 @if(!empty($webPushPublicKey))
                     <div class="flex items-center gap-2">
                         <span id="push-status-pill"
-                              class="px-2.5 py-1 rounded-full text-[10px] font-extrabold border {{ !empty($hasPushSubscription) ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-[#F8F9FB] text-[#5A6B82] border-[#E5E9F0]' }}">
+                              class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border {{ !empty($hasPushSubscription) ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-[#F8F9FB] text-[#5A6B82] border-[#E5E9F0]' }}">
                             {{ !empty($hasPushSubscription) ? 'Push HP/Browser Aktif' : 'Push HP Nonaktif' }}
                         </span>
                         <button type="button"
@@ -110,7 +110,7 @@
                     <a href="{{ route('notifications.index', $tabKey === 'all' ? [] : ['filter' => $tabKey]) }}"
                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border transition-colors {{ $isActive ? $activeCls : 'bg-[#F8F9FB] text-[#5A6B82] border-[#E5E9F0] hover:bg-white hover:text-[#162A45]' }}">
                         <span>{{ $tab['label'] }}</span>
-                        <span class="px-1.5 py-0.2 rounded-md text-[10px] font-extrabold font-mono-num {{ $isActive ? 'bg-white/20 text-white' : 'bg-white text-[#5A6B82] border border-[#E5E9F0]' }}">{{ $tab['count'] }}</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[11px] font-extrabold font-mono-num {{ $isActive ? 'bg-white/20 text-white' : 'bg-white text-[#5A6B82] border border-[#E5E9F0]' }}">{{ $tab['count'] }}</span>
                     </a>
                 @endforeach
             </div>
@@ -128,6 +128,7 @@
                             $severity === 'awas' => ['AWAS', 'bg-red-50 text-red-700 border-red-200', 'border-l-red-500'],
                             $severity === 'siaga' => ['SIAGA', 'bg-[#FFF3E8] text-[#EA580C] border-[#FDBA74]', 'border-l-[#F26513]'],
                             $severity === 'waspada' => ['WASPADA', 'bg-amber-50 text-amber-800 border-amber-200', 'border-l-amber-500'],
+                            $severity === 'normal' => ['NORMAL', 'bg-emerald-50 text-emerald-700 border-emerald-200', 'border-l-emerald-500'],
                             $nType === 'operator_field_action' => ['Tindakan Desa', 'bg-emerald-50 text-emerald-700 border-emerald-200', 'border-l-emerald-500'],
                             $nType === 'flood_report_submitted' => ['Laporan Masuk', 'bg-[#FFF3E8] text-[#EA580C] border-[#FDBA74]', 'border-l-[#F26513]'],
                             $nType === 'flood_report_status_changed' => ['Status Laporan', 'bg-sky-50 text-sky-700 border-sky-200', 'border-l-[#162A45]'],
@@ -139,13 +140,13 @@
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 @if($isUnread)
                                     <span class="w-2 h-2 rounded-full bg-[#F26513] shrink-0"></span>
-                                    <span class="px-1.5 py-0.5 rounded-md bg-[#F26513] text-white text-[9px] font-black uppercase tracking-wider">Baru</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-[#F26513] text-white text-[11px] font-black uppercase tracking-wider">Baru</span>
                                 @endif
-                                <span class="px-2 py-0.5 rounded-md border text-[9.5px] font-extrabold uppercase tracking-wide {{ $badgeCls }}">
+                                <span class="px-2 py-0.5 rounded-md border text-[11px] font-extrabold uppercase tracking-wide {{ $badgeCls }}">
                                     {{ $badgeLabel }}
                                 </span>
                                 @if(!empty($data['target_label']))
-                                    <span class="px-2 py-0.5 rounded-md bg-white border border-[#E5E9F0] text-[9.5px] font-bold text-[#5A6B82]">
+                                    <span class="px-2 py-0.5 rounded-md bg-white border border-[#E5E9F0] text-[11px] font-bold text-[#5A6B82]">
                                         Target: {{ $data['target_label'] }}
                                     </span>
                                 @endif
@@ -158,7 +159,7 @@
                                 <p class="text-xs text-[#475569] leading-relaxed">{{ $data['message'] }}</p>
                             @endif
 
-                            <div class="flex flex-wrap items-center gap-2 text-[10.5px] text-[#5A6B82] font-medium pt-0.5">
+                            <div class="flex flex-wrap items-center gap-2 text-[11px] text-[#5A6B82] font-medium pt-0.5">
                                 @if(!empty($data['sender_name']))
                                     <span class="font-bold text-[#162A45]">Oleh {{ $data['sender_name'] }}</span>
                                     <span>·</span>
@@ -174,14 +175,16 @@
                                 <a href="{{ route('notifications.open', $notification->id) }}"
                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-[11px] font-bold transition-colors">
                                     <span>Buka</span>
-                                    <span class="text-[10px]">→</span>
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                    </svg>
                                 </a>
                             @endif
                             @if($isUnread)
                                 <form method="POST" action="{{ route('notifications.read', $notification->id) }}">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F5F7FA] border border-[#DCE3EC] text-[#162A45] text-[10.5px] font-bold transition-colors cursor-pointer">
+                                    <button type="submit" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F5F7FA] border border-[#DCE3EC] text-[#162A45] text-[11px] font-bold transition-colors cursor-pointer">
                                         Tandai Dibaca
                                     </button>
                                 </form>
@@ -189,20 +192,33 @@
                         </div>
                     </div>
                 @empty
-                    <div class="py-12 px-4 rounded-2xl border border-dashed border-[#DCE3EC] bg-[#F8F9FB] text-center space-y-2">
+                    <div class="py-12 px-4 rounded-2xl border border-dashed border-[#DCE3EC] bg-[#F8F9FB] text-center space-y-2.5">
                         <div class="w-11 h-11 rounded-2xl bg-white border border-[#E5E9F0] text-[#5A6B82] flex items-center justify-center mx-auto shadow-2xs">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                             </svg>
                         </div>
-                        <p class="text-sm font-extrabold text-[#162A45]">Belum Ada Notifikasi</p>
+                        <p class="text-sm font-extrabold text-[#162A45]">
+                            {{ ($activeFilter ?? 'all') !== 'all' ? 'Tidak Ada Notifikasi pada Filter Ini' : 'Belum Ada Notifikasi' }}
+                        </p>
                         <p class="text-xs text-[#5A6B82] max-w-md mx-auto">
-                            @if($activeFilter !== 'all')
-                                Tidak ada notifikasi pada kategori filter ini.
+                            @if(($activeFilter ?? 'all') !== 'all')
+                                Tidak ada notifikasi yang sesuai dengan kategori filter yang dipilih.
                             @else
                                 Pemberitahuan peringatan dini BMKG, siaran resmi BPBD, dan pembaruan tindakan laporan akan muncul otomatis di sini.
                             @endif
                         </p>
+                        @if(($activeFilter ?? 'all') !== 'all')
+                            <div class="pt-1">
+                                <a href="{{ route('notifications.index') }}"
+                                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-bold transition-colors">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                    </svg>
+                                    <span>Reset Filter</span>
+                                </a>
+                            </div>
+                        @endif
                     </div>
                 @endforelse
             </div>
@@ -329,7 +345,7 @@
                             @foreach($recentBroadcasts as $bLog)
                                 <div class="rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] px-3 py-2 text-[11px] space-y-0.5">
                                     <p class="font-bold text-[#162A45] leading-snug">{{ $bLog->metadata_json['title'] ?? $bLog->description }}</p>
-                                    <p class="text-[10px] text-[#5A6B82]">
+                                    <p class="text-[11px] text-[#5A6B82]">
                                         {{ $bLog->metadata_json['target_label'] ?? 'Kab. Sambas' }} · {{ $bLog->metadata_json['recipients_count'] ?? '-' }} penerima · {{ $bLog->created_at?->copy()->timezone('Asia/Jakarta')->translatedFormat('d M, H:i') }} WIB
                                     </p>
                                 </div>
@@ -373,7 +389,7 @@
 
                             <!-- Template Cepat Tindakan -->
                             <div class="space-y-1">
-                                <span class="block text-[10.5px] font-bold text-[#5A6B82]">Pilih Template Cepat:</span>
+                                <span class="block text-[11px] font-bold text-[#5A6B82]">Pilih Template Cepat:</span>
                                 <div class="flex flex-wrap gap-1.5">
                                     @foreach([
                                         ['Tim Menuju Lokasi', 'Tim relawan desa sedang menuju titik genangan untuk pengecekan dan bantuan awal.'],
@@ -382,7 +398,7 @@
                                         ['Genangan Mulai Surut', 'Hasil pemantauan lapangan menunjukkan debit air mulai menurun dan akses mulai pulih.'],
                                     ] as [$tplTitle, $tplNote])
                                         <button type="button" onclick="applyOpActionTemplate({{ json_encode($tplTitle) }}, {{ json_encode($tplNote) }})"
-                                                class="px-2.5 py-1 rounded-lg bg-[#FFF7F2] hover:bg-[#F26513] text-[#EA580C] hover:text-white border border-[#FED7AA] text-[10.5px] font-bold transition-colors cursor-pointer">
+                                                class="px-2.5 py-1 rounded-lg bg-[#FFF7F2] hover:bg-[#F26513] text-[#EA580C] hover:text-white border border-[#FED7AA] text-[11px] font-bold transition-colors cursor-pointer">
                                             {{ $tplTitle }}
                                         </button>
                                     @endforeach
@@ -407,7 +423,7 @@
                                 <input type="checkbox" name="escalate_bpbd" value="1" class="mt-0.5 rounded border-[#DCE3EC] text-[#F26513] focus:ring-[#F26513]">
                                 <span class="text-[11px] text-[#162A45] leading-snug">
                                     <strong>Teruskan / eskalasi juga ke Admin BPBD</strong>
-                                    <span class="block text-[10px] text-[#5A6B82]">Centang bila lokasi memerlukan dukungan perahu, logistik, atau evakuasi tingkat kabupaten.</span>
+                                    <span class="block text-[11px] text-[#5A6B82]">Centang bila lokasi memerlukan dukungan perahu, logistik, atau evakuasi tingkat kabupaten.</span>
                                 </span>
                             </label>
 
@@ -418,7 +434,12 @@
                             </button>
                         </form>
                     @else
-                        <div class="py-8 px-4 rounded-2xl border border-dashed border-[#DCE3EC] bg-[#F8F9FB] text-center space-y-1.5">
+                        <div class="py-8 px-4 rounded-2xl border border-dashed border-[#DCE3EC] bg-[#F8F9FB] text-center space-y-2">
+                            <div class="w-10 h-10 rounded-2xl bg-white border border-[#E5E9F0] text-[#5A6B82] flex items-center justify-center mx-auto shadow-2xs">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+                                </svg>
+                            </div>
                             <p class="text-xs font-bold text-[#162A45]">Belum ada laporan warga aktif di desa Anda</p>
                             <p class="text-[11px] text-[#5A6B82]">Saat laporan warga masuk, Anda dapat langsung mengirim kabar tindakan lapangan dari sini atau dari halaman Verifikasi.</p>
                         </div>
@@ -473,7 +494,7 @@ function updatePushUiState(active, busy = false, customMsg = null) {
     const btn = document.getElementById('btn-toggle-push');
     if (pill) {
         pill.textContent = customMsg || (active ? 'Push HP/Browser Aktif' : 'Push HP Nonaktif');
-        pill.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold border ' + (active
+        pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold border ' + (active
             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
             : 'bg-[#F8F9FB] text-[#5A6B82] border-[#E5E9F0]');
     }
@@ -483,13 +504,21 @@ function updatePushUiState(active, busy = false, customMsg = null) {
     }
 }
 
+function notifyPushWarning(msg) {
+    if (typeof window.jageToast === 'function') {
+        window.jageToast(msg, 'warning');
+    } else {
+        alert(msg);
+    }
+}
+
 async function toggleWebPushSubscription() {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-        alert('Peramban ini belum mendukung Web Push Notification.');
+        notifyPushWarning('Peramban ini belum mendukung Web Push Notification.');
         return;
     }
     if (!WEB_PUSH_VAPID_PUBLIC_KEY) {
-        alert('Kunci VAPID Web Push belum dikonfigurasi pada server.');
+        notifyPushWarning('Kunci VAPID Web Push belum dikonfigurasi pada server.');
         return;
     }
 

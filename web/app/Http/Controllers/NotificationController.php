@@ -148,7 +148,7 @@ class NotificationController extends Controller
                 $categoryLabel = match ($n->type) {
                     BmkgEarlyWarningNotification::class => 'Peringatan Dini BMKG',
                     LstmFloodWarningNotification::class => 'Peringatan Dini LSTM',
-                    VillageAlertEscalatedNotification::class => 'Eskalasi Siaga',
+                    VillageAlertEscalatedNotification::class => (($data['new_status'] ?? '') === 'normal' ? 'Status Normal' : 'Eskalasi Siaga'),
                     BpbdBroadcastNotification::class => 'Siaran BPBD',
                     OperatorFieldActionNotification::class => 'Tindakan Lapangan',
                     FloodReportSubmittedNotification::class => 'Laporan Masuk',

@@ -440,6 +440,28 @@ class OperationalCrudTest extends TestCase
         Notification::assertSentTo([$this->operatorTebas, $this->warga], VillageAlertEscalatedNotification::class);
     }
 
+    public function test_bpbd_alert_status_change_to_waspada_and_normal_notifies_active_operators_and_warga(): void
+    {
+        $this->actingAs($this->adminBpbd)
+            ->patch("/bpbd/status-siaga/{$this->tebasKuala->id}", [
+                'official_alert_status' => 'waspada',
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($this->adminBpbd)
+            ->patch("/bpbd/status-siaga/{$this->tebasKuala->id}", [
+                'official_alert_status' => 'normal',
+            ])
+            ->assertRedirect();
+
+        $opNotifs = $this->operatorTebas->fresh()->notifications()->latest()->get();
+        $wargaNotifs = $this->warga->fresh()->notifications()->latest()->get();
+
+        $this->assertTrue($opNotifs->contains(fn ($n) => ($n->data['new_status'] ?? null) === 'waspada'));
+        $this->assertTrue($opNotifs->contains(fn ($n) => ($n->data['new_status'] ?? null) === 'normal' && str_contains((string) ($n->data['title'] ?? ''), 'NORMAL')));
+        $this->assertTrue($wargaNotifs->contains(fn ($n) => ($n->data['new_status'] ?? null) === 'normal'));
+    }
+
     public function test_in_app_notifications_listing_and_mark_as_read(): void
     {
         $report = FloodReport::create([

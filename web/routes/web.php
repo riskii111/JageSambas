@@ -80,6 +80,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+    Route::get('/profil/avatar/{user}', [ProfileController::class, 'showAvatar'])->name('profile.avatar.show');
+    Route::post('/profil/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');
+    Route::delete('/profil/avatar', [ProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
 
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifikasi/{id}/buka', [NotificationController::class, 'open'])->name('notifications.open');
@@ -124,12 +127,14 @@ Route::prefix('desa')->name('desa.')->middleware(['auth', 'role:operator_desa'])
     Route::get('/rekap/excel', [VillageOperatorController::class, 'exportExcel'])->name('rekap.excel');
     Route::post('/dampak-banjir', [VillageOperatorController::class, 'storeImpact'])->name('dampak.store');
     Route::patch('/dampak-banjir/{impact}/selesai', [VillageOperatorController::class, 'resolveImpact'])->name('dampak.resolve');
+    Route::get('/kesiapsiagaan', [VillageOperatorController::class, 'preparednessIndex'])->name('kesiapsiagaan');
     Route::patch('/kesiapsiagaan', [VillageOperatorController::class, 'updatePreparedness'])->name('kesiapsiagaan.update');
 });
 
 // 4. Role Admin BPBD (Kabupaten Sambas)
 Route::prefix('bpbd')->name('bpbd.')->middleware(['auth', 'role:admin_bpbd'])->group(function () {
     Route::get('/dashboard', [BpbdAdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/kontrol-desa', [BpbdAdminController::class, 'kontrolDesa'])->name('kontrol-desa');
     Route::post('/bmkg/sync', [BpbdAdminController::class, 'syncBmkg'])->name('bmkg.sync');
     Route::post('/lstm/sync', [BpbdAdminController::class, 'syncLstm'])->name('lstm.sync');
     Route::get('/peta', [BpbdAdminController::class, 'peta'])->name('peta');

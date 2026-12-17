@@ -37,11 +37,21 @@ class VillageAlertEscalatedNotification extends Notification implements ShouldQu
         $this->village->loadMissing('district');
         $districtName = $this->village->district?->name ?? 'Sambas';
         $statusUpper = strtoupper($this->newStatus);
+        $prevUpper = strtoupper($this->previousStatus ?: 'normal');
+
+        if ($this->newStatus === 'normal') {
+            return (new MailMessage)
+                ->subject("[PEMBARUAN JageSambas] Status Desa {$this->village->name} Kembali NORMAL")
+                ->greeting("Halo {$notifiable->name},")
+                ->line("Pusdalops BPBD Kabupaten Sambas menetapkan status resmi Desa {$this->village->name} (Kec. {$districtName}) kembali NORMAL (sebelumnya: {$prevUpper}).")
+                ->line('Tetap jaga kewaspadaan lingkungan dan pantau informasi resmi melalui JageSambas.')
+                ->action('Buka Peta Kewaspadaan', route('public.map', ['village_id' => $this->village->id]));
+        }
 
         return (new MailMessage)
             ->subject("[PERINGATAN JageSambas] Status Siaga Desa {$this->village->name}: {$statusUpper}")
             ->greeting("Halo {$notifiable->name},")
-            ->line("Pusdalops BPBD Kabupaten Sambas menetapkan status siaga resmi Desa {$this->village->name} (Kec. {$districtName}) menjadi {$statusUpper} (sebelumnya: " . strtoupper($this->previousStatus) . ').')
+            ->line("Pusdalops BPBD Kabupaten Sambas menetapkan status siaga resmi Desa {$this->village->name} (Kec. {$districtName}) menjadi {$statusUpper} (sebelumnya: {$prevUpper}).")
             ->line('Harap pantau peta kewaspadaan, siapkan langkah mitigasi/evakuasi sesuai panduan BPBD, dan utamakan keselamatan.')
             ->action('Buka Peta Kewaspadaan', route('public.map', ['village_id' => $this->village->id]));
     }
@@ -49,11 +59,18 @@ class VillageAlertEscalatedNotification extends Notification implements ShouldQu
     public function toArray(object $notifiable): array
     {
         $statusUpper = strtoupper($this->newStatus);
+        $prevUpper = strtoupper($this->previousStatus ?: 'normal');
+        $isNormal = $this->newStatus === 'normal';
 
         return [
             'type' => 'village_alert_escalated',
-            'title' => "Status Siaga {$statusUpper} · Desa {$this->village->name}",
-            'message' => "BPBD menetapkan status siaga resmi Desa {$this->village->name} menjadi {$statusUpper}.",
+            'title' => $isNormal
+                ? "Status Kembali NORMAL · Desa {$this->village->name}"
+                : "Status Siaga {$statusUpper} · Desa {$this->village->name}",
+            'message' => $isNormal
+                ? "BPBD menetapkan status resmi Desa {$this->village->name} kembali NORMAL (sebelumnya {$prevUpper})."
+                : "BPBD menetapkan status siaga resmi Desa {$this->village->name} menjadi {$statusUpper}.",
+            'severity' => $isNormal ? 'normal' : $this->newStatus,
             'village_id' => $this->village->id,
             'previous_status' => $this->previousStatus,
             'new_status' => $this->newStatus,

@@ -57,6 +57,11 @@
         border: 2.5px solid #FFFFFF;
         box-shadow: 0 2px 6px rgba(2, 132, 199, 0.45);
     }
+    @media (prefers-reduced-motion: reduce) {
+        .lapor-live-marker::before {
+            animation: none;
+        }
+    }
 </style>
 @endpush
 
@@ -91,12 +96,41 @@
         <!-- ========================================== -->
         <div class="lg:col-span-7 bg-white border border-[#E5E9F0] rounded-3xl p-5 md:p-6 shadow-2xs space-y-4">
 
+            <!-- Strip Orientasi 3 Langkah Pelaporan -->
+            <div class="rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0] p-3 space-y-2" aria-label="Alur pengisian formulir laporan">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <span class="font-extrabold text-[#162A45]">Panduan 3 Langkah Pelaporan</span>
+                    <div class="flex items-center gap-2 font-semibold text-[#5A6B82]">
+                        <span class="inline-flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#F26513]"></span>
+                            <span class="text-[#162A45] font-bold">Wajib</span>
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>Opsional</span>
+                    </div>
+                </div>
+                <ol class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <li class="rounded-xl bg-white border border-[#162A45]/20 px-3 py-2 shadow-2xs">
+                        <span class="block text-xs font-extrabold text-[#162A45] leading-snug">1. Lokasi Kejadian</span>
+                        <span class="block text-[11px] text-[#5A6B82] mt-0.5 leading-snug"><strong class="text-[#EA580C]">Wajib</strong> Desa &amp; GPS · Opsional Dusun/RT</span>
+                    </li>
+                    <li class="rounded-xl bg-white border border-[#E5E9F0] px-3 py-2 shadow-2xs">
+                        <span class="block text-xs font-extrabold text-[#162A45] leading-snug">2. Kondisi &amp; Tinggi Air</span>
+                        <span class="block text-[11px] text-[#5A6B82] mt-0.5 leading-snug"><strong class="text-[#EA580C]">Wajib</strong> Pilih tinggi genangan</span>
+                    </li>
+                    <li class="rounded-xl bg-white border border-[#F26513]/35 px-3 py-2 shadow-2xs">
+                        <span class="block text-xs font-extrabold text-[#162A45] leading-snug">3. Foto &amp; Kirim</span>
+                        <span class="block text-[11px] text-[#5A6B82] mt-0.5 leading-snug"><strong class="text-[#EA580C]">Wajib</strong> 1–3 foto &amp; cerita</span>
+                    </li>
+                </ol>
+            </div>
+
             <!-- Indikator Auto-Simpan Draft Offline -->
             <div id="lapor-draft-banner"
                  class="hidden rounded-2xl bg-sky-50 border border-sky-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <span id="lapor-draft-status" class="font-bold text-sky-900">Draft lokal tersimpan otomatis di perangkat ini.</span>
                 <button type="button" onclick="clearLaporDraft(true)"
-                        class="text-[10.5px] font-extrabold text-sky-800 hover:text-red-700 underline cursor-pointer">
+                        class="text-[11px] font-extrabold text-sky-800 hover:text-red-700 underline cursor-pointer">
                     Hapus Draft
                 </button>
             </div>
@@ -105,7 +139,7 @@
             <div>
                 <label for="village-select_search" class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between">
                     <span>Desa Lokasi Kejadian (Kab. Sambas)</span>
-                    <span class="text-[10px] text-red-600 font-bold">* Wajib</span>
+                    <span class="text-[11px] text-red-600 font-bold">* Wajib</span>
                 </label>
                 @include('components.village-search', [
                     'id' => 'village-select',
@@ -122,7 +156,7 @@
             <!-- Dusun & RT/RW -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label for="dusun-input" class="block text-xs font-bold text-[#162A45] mb-1.5">Dusun</label>
+                    <label for="dusun-input" class="block text-xs font-bold text-[#162A45] mb-1.5">Dusun <span class="text-[11px] font-medium text-[#5A6B82]">(Opsional)</span></label>
                     <input id="dusun-input"
                            type="text"
                            name="dusun"
@@ -132,7 +166,7 @@
                            class="w-full rounded-xl border border-[#5A6B82]/35 px-3 py-2 text-xs text-[#162A45] bg-[#F5F7FA]/60 focus:bg-white hover:border-[#F26513] focus:border-[#162A45] focus:ring-2 focus:ring-[#F26513]/30 transition-all outline-none">
                 </div>
                 <div>
-                    <label for="rtrw-input" class="block text-xs font-bold text-[#162A45] mb-1.5">RT / RW</label>
+                    <label for="rtrw-input" class="block text-xs font-bold text-[#162A45] mb-1.5">RT / RW <span class="text-[11px] font-medium text-[#5A6B82]">(Opsional)</span></label>
                     <input id="rtrw-input"
                            type="text"
                            name="rt_rw"
@@ -145,7 +179,7 @@
 
             <!-- Blok Lokasi Ringkas: Input Koordinat GPS & Tombol Otomatis -->
             <div class="bg-[#F5F7FA]/70 border border-[#5A6B82]/25 rounded-2xl p-4 space-y-3">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold text-[#162A45] flex items-center gap-1.5">
                         <svg class="w-4 h-4 text-[#5A6B82]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
@@ -153,7 +187,7 @@
                         </svg>
                         <span>Koordinat Titik Kejadian (GPS)</span>
                     </span>
-                    <span class="text-[10px] text-[#5A6B82] font-semibold">Presisi Desimal 6 Angka</span>
+                    <span class="text-[11px] text-[#5A6B82] font-semibold">Presisi Desimal 6 Angka</span>
                 </div>
 
                 @php
@@ -173,7 +207,7 @@
                     </div>
                 </div>
 
-                <p class="text-[10px] text-[#5A6B82] leading-relaxed">
+                <p class="text-[11px] text-[#5A6B82] leading-relaxed">
                     Klik titik pada peta, geser pin merah, gunakan GPS otomatis, atau ketik/tempel koordinat manual (mis. dari Google Maps).
                 </p>
 
@@ -187,8 +221,8 @@
                         </svg>
                         <span>Gunakan Lokasi Live</span>
                     </button>
-                    <span id="lapor-live-gps-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#DCE3EC] text-[10px] font-bold text-[#5A6B82]">
-                        <span id="lapor-live-gps-dot" class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
+                    <span id="lapor-live-gps-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#DCE3EC] text-[11px] font-bold text-[#5A6B82]">
+                        <span id="lapor-live-gps-dot" class="w-2 h-2 rounded-full bg-sky-500"></span>
                         <span id="lapor-live-gps-text">Mendeteksi lokasi live...</span>
                     </span>
                 </div>
@@ -202,7 +236,7 @@
             <div>
                 <label class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between">
                     <span>Perkiraan Tinggi Air</span>
-                    <span class="text-[10px] text-red-600 font-bold">* Wajib</span>
+                    <span class="text-[11px] text-red-600 font-bold">* Wajib</span>
                 </label>
                 @php
                     $waterIcons = [
@@ -216,7 +250,7 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                     @foreach($waterLevels as $key => $label)
                         @php $info = $waterIcons[$key] ?? ['sub' => '']; @endphp
-                        <label class="relative flex items-center gap-2.5 p-2.5 rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] hover:bg-[#FFF7F2] cursor-pointer transition-all has-[:checked]:bg-[#FFF3E8] has-[:checked]:border-[#F26513] has-[:checked]:ring-2 has-[:checked]:ring-[#F26513]/25 group h-14 {{ $key === 'tidak_yakin' ? 'col-span-2 sm:col-span-2' : '' }}">
+                        <label class="relative flex items-center gap-2.5 p-2.5 rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] hover:bg-[#FFF7F2] cursor-pointer transition-all has-[:checked]:bg-[#FFF3E8] has-[:checked]:border-[#F26513] has-[:checked]:ring-2 has-[:checked]:ring-[#F26513]/25 group min-h-14 {{ $key === 'tidak_yakin' ? 'col-span-2 sm:col-span-2' : '' }}">
                             <input type="radio" name="water_level" value="{{ $key }}" @checked(old('water_level', 'selutut') === $key) class="sr-only">
                             <span class="w-7 h-7 rounded-lg bg-white border border-[#E5E9F0] text-[#162A45] flex items-center justify-center shrink-0">
                                 <svg class="w-3.5 h-3.5 text-[#5A6B82]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -226,7 +260,7 @@
                             <div class="overflow-hidden">
                                 <span class="block text-[11px] font-extrabold text-[#162A45] truncate leading-tight">{{ $label }}</span>
                                 @if($info['sub'])
-                                    <span class="block text-[9.5px] font-semibold text-[#5A6B82] leading-tight mt-0.5">{{ $key === 'tidak_yakin' ? 'Estimasi diverifikasi petugas desa' : $info['sub'] }}</span>
+                                    <span class="block text-[11px] font-semibold text-[#5A6B82] leading-tight mt-0.5">{{ $key === 'tidak_yakin' ? 'Estimasi diverifikasi petugas desa' : $info['sub'] }}</span>
                                 @endif
                             </div>
                         </label>
@@ -239,8 +273,8 @@
                 <label for="photo-input" class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between gap-2">
                     <span>Foto Kondisi Lapangan</span>
                     <span class="flex items-center gap-2">
-                        <span class="text-[10px] text-[#5A6B82] font-medium">1–3 foto · Maks. 4MB/foto</span>
-                        <span class="text-[10px] text-red-600 font-bold">* Wajib</span>
+                        <span class="text-[11px] text-[#5A6B82] font-medium">1–3 foto · Maks. 4MB/foto</span>
+                        <span class="text-[11px] text-red-600 font-bold">* Wajib</span>
                     </span>
                 </label>
 
@@ -266,13 +300,13 @@
                             </svg>
                         </div>
                         <p class="text-xs font-bold text-[#162A45]">Klik atau seret 1–3 foto kondisi banjir ke sini</p>
-                        <p class="text-[10px] text-[#5A6B82]">Minimal 1 foto bukti wajib · Maksimal 3 foto (JPG, PNG, WEBP)</p>
+                        <p class="text-[11px] text-[#5A6B82]">Minimal 1 foto bukti wajib · Maksimal 3 foto (JPG, PNG, WEBP)</p>
                     </button>
 
                     <!-- Grid Preview Multi-Foto (1-3 Slot Rapi) -->
                     <div id="photo-preview-container" class="hidden space-y-2">
                         <div id="photo-preview-grid" class="grid grid-cols-3 gap-2.5"></div>
-                        <div class="flex items-center justify-between text-[10.5px] pt-0.5">
+                        <div class="flex items-center justify-between text-[11px] pt-0.5">
                             <span id="photo-count-status" class="font-semibold text-emerald-700">1 dari 3 foto terpilih</span>
                             <button type="button"
                                     onclick="clearAllSelectedPhotos()"
@@ -296,7 +330,7 @@
             <div>
                 <label for="description-input" class="block text-xs font-bold text-[#162A45] mb-1.5 flex items-center justify-between">
                     <span>Cerita Kondisi di Lapangan</span>
-                    <span class="text-[10px] text-red-600 font-bold">* Wajib</span>
+                    <span class="text-[11px] text-red-600 font-bold">* Wajib</span>
                 </label>
                 <textarea id="description-input" 
                           name="description" 
@@ -315,11 +349,16 @@
 
             <!-- Tombol Kirim Laporan (CTA Oranye Aksi Lapangan Warga) -->
             <button type="submit" 
-                    class="w-full py-3.5 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white font-extrabold text-sm shadow-md transition-all duration-200 transform hover:scale-[1.01] active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
-                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    id="lapor-submit-btn"
+                    class="w-full py-3.5 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white font-extrabold text-sm shadow-md transition-all duration-200 transform hover:scale-[1.01] active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed disabled:transform-none">
+                <svg id="lapor-submit-icon" class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
                 </svg>
-                <span>Kirim Laporan Banjir</span>
+                <svg id="lapor-submit-spinner" class="hidden w-4 h-4 text-white animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span id="lapor-submit-label">Kirim Laporan Banjir</span>
             </button>
         </div>
 
@@ -339,10 +378,10 @@
                         </div>
                         <div>
                             <h3 class="text-xs font-extrabold text-[#162A45]">Pratinjau Titik Koordinat</h3>
-                            <p class="text-[10px] text-[#5A6B82]">Kerawanan ML, titik banjir &amp; posko terdekat</p>
+                            <p class="text-[11px] text-[#5A6B82]">Kerawanan ML, titik banjir &amp; posko terdekat</p>
                         </div>
                     </div>
-                    <div class="inline-flex rounded-xl border border-[#5A6B82]/25 bg-[#F5F7FA] p-0.5 text-[10px] font-bold">
+                    <div class="inline-flex rounded-xl border border-[#5A6B82]/25 bg-[#F5F7FA] p-0.5 text-[11px] font-bold">
                         <button type="button" data-lapor-basemap="osm" onclick="setLaporBasemap('osm')"
                                 class="lapor-basemap-btn px-2 py-0.5 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
                             Default
@@ -355,7 +394,7 @@
                 </div>
 
                 <!-- Kontrol Toggle Overlay Mini Map -->
-                <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
                     <button type="button" id="btn-lapor-kerawanan" onclick="toggleLaporKerawanan()"
                             class="px-2 py-1 rounded-lg border border-[#5A6B82]/30 bg-[#F5F7FA] text-[#162A45] transition-colors cursor-pointer">
                         Kerawanan ML
@@ -380,7 +419,7 @@
                 </div>
 
                 <!-- Bar Koordinat Presisi di Bawah Peta (Bebas Halangan Peta) -->
-                <div class="bg-[#F5F7FA]/80 border border-[#5A6B82]/25 rounded-xl px-2.5 py-1.5 flex items-center justify-between text-[10px] font-mono font-bold text-[#162A45]">
+                <div class="bg-[#F5F7FA]/80 border border-[#5A6B82]/25 rounded-xl px-2.5 py-1.5 flex items-center justify-between text-[11px] font-mono font-bold text-[#162A45]">
                     <span>Lat: <span id="preview-lat" class="text-[#5A6B82]">{{ old('latitude', $defaultLatStr) }}</span></span>
                     <span>Lng: <span id="preview-lng" class="text-[#5A6B82]">{{ old('longitude', $defaultLngStr) }}</span></span>
                 </div>
@@ -404,7 +443,7 @@
                 </div>
 
                 <!-- Legenda Ringkas -->
-                <div class="flex flex-wrap items-center gap-2.5 text-[10px] font-semibold text-[#162A45]">
+                <div class="flex flex-wrap items-center gap-2.5 text-[11px] font-semibold text-[#162A45]">
                     <span class="flex items-center gap-1">
                         <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> Pin Laporan Anda
                     </span>
@@ -427,13 +466,13 @@
                     </span>
                 </div>
 
-                <p class="text-[10px] text-[#5A6B82] leading-relaxed flex items-center gap-1.5">
+                <p class="text-[11px] text-[#5A6B82] leading-relaxed flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5 shrink-0 text-[#FDBA74]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <span>Geser pin merah atau klik pada peta untuk mengatur koordinat lokasi secara presisi.</span>
                 </p>
-                <p class="text-[10px] font-medium text-[#5A6B82] border-t border-[#5A6B82]/15 pt-1.5">
+                <p class="text-[11px] font-medium text-[#5A6B82] border-t border-[#5A6B82]/15 pt-1.5">
                     @if(!empty($publishedModel))
                         Model ML Aktif: {{ $publishedModel->version }} (AUC {{ $publishedModel->metrics_json['auc_roc'] ?? '0.814' }})
                     @else
@@ -453,28 +492,28 @@
                     </div>
                     <div>
                         <h3 class="text-xs font-extrabold text-[#162A45]">Alur Verifikasi Laporan</h3>
-                        <p class="text-[10px] text-[#5A6B82]">3 tahap validasi sebelum tayang di peta publik</p>
+                        <p class="text-[11px] text-[#5A6B82]">3 tahap validasi sebelum tayang di peta publik</p>
                     </div>
                 </div>
 
                 <!-- 3 Tahap Status Laporan (Ringkas & Rapi) -->
                 <ol class="divide-y divide-[#E5E9F0] text-xs">
                     <li class="flex items-start gap-2.5 pb-2">
-                        <span class="w-5 h-5 rounded-full bg-[#162A45] text-white font-extrabold text-[10px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <span class="w-5 h-5 rounded-full bg-[#162A45] text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
                         <p class="text-[11px] text-[#5A6B82] leading-snug"><strong class="text-[#162A45]">Laporan Dikirim:</strong> tersimpan dengan status <strong class="text-[#162A45]">Menunggu</strong> verifikasi.</p>
                     </li>
                     <li class="flex items-start gap-2.5 py-2">
-                        <span class="w-5 h-5 rounded-full bg-[#F26513] text-white font-extrabold text-[10px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <span class="w-5 h-5 rounded-full bg-[#F26513] text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
                         <p class="text-[11px] text-[#5A6B82] leading-snug"><strong class="text-[#162A45]">Pemeriksaan Operator Desa:</strong> cek data, lokasi, dan foto lapangan.</p>
                     </li>
                     <li class="flex items-start gap-2.5 pt-2">
-                        <span class="w-5 h-5 rounded-full bg-emerald-600 text-white font-extrabold text-[10px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <span class="w-5 h-5 rounded-full bg-emerald-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
                         <p class="text-[11px] text-[#5A6B82] leading-snug"><strong class="text-[#162A45]">Tayang di Peta Publik:</strong> tampil di peta kewaspadaan &amp; diteruskan ke BPBD.</p>
                     </li>
                 </ol>
 
                 <!-- Tips Foto Lapangan -->
-                <div class="pt-2.5 border-t border-[#E5E9F0] space-y-1 text-[10.5px] text-[#5A6B82]">
+                <div class="pt-2.5 border-t border-[#E5E9F0] space-y-1 text-[11px] text-[#5A6B82]">
                     <p class="font-extrabold text-[#162A45] text-[11px]">Panduan Singkat Foto Lapangan</p>
                     <p class="leading-snug">Sertakan patokan tinggi air (pagar/tiang/ban), hindari cahaya berlawanan, dan <strong class="text-[#162A45]">utamakan keselamatan</strong> saat memotret.</p>
                 </div>
@@ -709,16 +748,16 @@ function setLiveGpsBadge(mode, text) {
     if (!badge || !dot || !label) return;
     label.textContent = text;
     if (mode === 'live') {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-800';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
     } else if (mode === 'manual') {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFF3E8] border border-[#FDBA74]/70 text-[10px] font-bold text-[#C2410C]';
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFF3E8] border border-[#FDBA74]/70 text-[11px] font-bold text-[#C2410C]';
         dot.className = 'w-2 h-2 rounded-full bg-[#F26513]';
     } else if (mode === 'loading') {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-[10px] font-bold text-sky-800';
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-[11px] font-bold text-sky-800';
         dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-pulse';
     } else {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#DCE3EC] text-[10px] font-bold text-[#5A6B82]';
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#DCE3EC] text-[11px] font-bold text-[#5A6B82]';
         dot.className = 'w-2 h-2 rounded-full bg-slate-400';
     }
 }
@@ -1031,16 +1070,19 @@ function renderLaporPhotoGrid() {
             <div class="aspect-[4/3] w-full bg-slate-100 overflow-hidden">
                 <img src="${item.dataUrl}" alt="Foto ${idx + 1}" class="w-full h-full object-cover">
             </div>
-            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[9.5px] font-bold ${idx === 0 ? 'bg-[#162A45]/90 text-white' : 'bg-white/90 text-[#162A45] border border-[#DCE3EC]'}">
+            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[11px] font-bold ${idx === 0 ? 'bg-[#162A45]/90 text-white' : 'bg-white/90 text-[#162A45] border border-[#DCE3EC]'}">
                 ${idx === 0 ? 'Utama' : 'Foto ' + (idx + 1)}
             </span>
             <button type="button"
                     onclick="removeSelectedPhoto(${idx})"
                     title="Hapus foto ${idx + 1}"
-                    class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-950/70 hover:bg-red-600 text-white text-[11px] font-bold flex items-center justify-center transition cursor-pointer">
-                ✕
+                    aria-label="Hapus foto ${idx + 1}"
+                    class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-950/70 hover:bg-red-600 text-white flex items-center justify-center transition cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
             </button>
-            <div class="px-2 py-1 text-[9.5px] text-[#5A6B82] font-medium truncate bg-white border-t border-[#EEF2F6]">
+            <div class="px-2 py-1 text-[11px] text-[#5A6B82] font-medium truncate bg-white border-t border-[#EEF2F6]">
                 ${formatPhotoSize(item.file.size)}${item.compressed ? ' · Kompres' : ''}
             </div>
         `;
@@ -1056,8 +1098,8 @@ function renderLaporPhotoGrid() {
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
             </svg>
-            <span class="text-[10.5px] font-bold">Tambah Foto</span>
-            <span class="text-[9.5px] opacity-80">(${laporSelectedPhotos.length}/${MAX_LAPOR_PHOTOS})</span>
+            <span class="text-[11px] font-bold">Tambah Foto</span>
+            <span class="text-[11px] opacity-80">(${laporSelectedPhotos.length}/${MAX_LAPOR_PHOTOS})</span>
         `;
         grid.appendChild(addBtn);
     }
@@ -1395,8 +1437,8 @@ document.addEventListener('DOMContentLoaded', () => {
                                     <div class="jage-pop-bar"><span style="width:${pct}%;"></span></div>
                                 </div>
                                 <div class="jage-pop-actions">
-                                    <a href="${gmDirHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">🗺️ Rute Maps ↗</a>
-                                    <a href="${gmPlaceHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">📍 Google Maps &amp; 360° ↗</a>
+                                    <a href="${gmDirHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps"><svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg><span>Rute Maps ↗</span></a>
+                                    <a href="${gmPlaceHref}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv"><svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span>Google Maps &amp; 360° ↗</span></a>
                                 </div>
                             </div>
                         `))
@@ -1526,10 +1568,39 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    let laporSubmitting = false;
+    const resetLaporSubmitState = () => {
+        laporSubmitting = false;
+        const submitBtn = document.getElementById('lapor-submit-btn');
+        const submitIcon = document.getElementById('lapor-submit-icon');
+        const submitSpinner = document.getElementById('lapor-submit-spinner');
+        const submitLabel = document.getElementById('lapor-submit-label');
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.removeAttribute('aria-busy');
+        }
+        if (submitIcon) submitIcon.classList.remove('hidden');
+        if (submitSpinner) submitSpinner.classList.add('hidden');
+        if (submitLabel) submitLabel.textContent = 'Kirim Laporan Banjir';
+    };
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) resetLaporSubmitState();
+    });
+
     const laporForm = document.querySelector('form[action*="lapor"]');
     if (laporForm) {
         initLaporOfflineDraft(laporForm);
         laporForm.addEventListener('submit', (e) => {
+            if (e.defaultPrevented) return;
+            if (laporSubmitting) {
+                e.preventDefault();
+                return;
+            }
+            if (!laporForm.checkValidity()) {
+                e.preventDefault();
+                laporForm.reportValidity();
+                return;
+            }
             if (laporSelectedPhotos.length < 1) {
                 e.preventDefault();
                 setLaporPhotoError('Minimal 1 foto kondisi lapangan wajib diunggah sebagai bukti kejadian.');
@@ -1537,6 +1608,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             syncLaporPhotoInput();
+            laporSubmitting = true;
+            const submitBtn = document.getElementById('lapor-submit-btn');
+            const submitIcon = document.getElementById('lapor-submit-icon');
+            const submitSpinner = document.getElementById('lapor-submit-spinner');
+            const submitLabel = document.getElementById('lapor-submit-label');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.setAttribute('aria-busy', 'true');
+            }
+            if (submitIcon) submitIcon.classList.add('hidden');
+            if (submitSpinner) submitSpinner.classList.remove('hidden');
+            if (submitLabel) submitLabel.textContent = 'Mengirim laporan...';
         });
     }
 });

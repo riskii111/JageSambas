@@ -822,7 +822,27 @@
                     </div>
                 </a>
 
-                <!-- 3. Kelola Posko Desa -->
+                <!-- 3. Kesiapsiagaan Lapangan Desa -->
+                <a href="{{ route('desa.kesiapsiagaan') }}"
+                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.kesiapsiagaan') ? 'bg-white text-[#162A45] font-extrabold shadow-md' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
+                   title="Kesiapsiagaan Lapangan Desa">
+                    <div class="sidebar-icon-box shrink-0 {{ request()->routeIs('desa.kesiapsiagaan') ? 'text-[#F26513]' : '' }}">
+                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                    <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
+                        <span>Kesiapsiagaan Desa</span>
+                    </div>
+                    <div class="sidebar-popup">
+                        <div class="bg-[#162A45] text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-white/25 relative">
+                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#162A45] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                            <span>Kesiapsiagaan Desa</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- 4. Kelola Posko Desa -->
                 <a href="{{ route('desa.posko') }}" 
                    class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('desa.posko') ? 'bg-white text-[#162A45] font-extrabold shadow-md' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
                    title="Kelola Posko Desa">
@@ -889,7 +909,27 @@
                     </div>
                 </a>
 
-                <!-- 2. Peta Sebaran Kabupaten -->
+                <!-- 2. Kontrol Status Siaga Desa -->
+                <a href="{{ route('bpbd.kontrol-desa') }}"
+                   class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('bpbd.kontrol-desa') ? 'bg-white text-[#162A45] ring-1 ring-[#FDBA74]/50 font-extrabold shadow-md' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
+                   title="Kontrol Status Siaga Desa">
+                    <div class="sidebar-icon-box shrink-0 {{ request()->routeIs('bpbd.kontrol-desa') ? 'text-[#F26513]' : '' }}">
+                        <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                    <div class="sidebar-text text-xs whitespace-nowrap overflow-hidden">
+                        <span>Kontrol Siaga Desa</span>
+                    </div>
+                    <div class="sidebar-popup">
+                        <div class="bg-[#0F1E33] text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#FDBA74]/40 relative">
+                            <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F1E33] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                            <span>Kontrol Siaga Desa</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- 3. Peta Sebaran Kabupaten -->
                 <a href="{{ route('bpbd.peta') }}" 
                    class="sidebar-nav-item relative flex items-center glow-hover group {{ request()->routeIs('bpbd.peta') ? 'bg-white text-[#162A45] ring-1 ring-[#FDBA74]/50 font-extrabold shadow-md' : 'text-slate-300 hover:text-white hover:bg-white/10' }}"
                    title="Peta Sebaran Kabupaten">
@@ -980,6 +1020,39 @@
                 $unreadNotifCount = auth()->user()->unreadNotifications()->count();
             @endphp
         </nav>
+
+        @unless(request()->routeIs('login', 'register', 'otp.show', 'password.request', 'password.reset'))
+        <div class="mt-auto pt-2.5 border-t border-white/15 w-full">
+            <button type="button"
+                    id="bpbd-assistant-sidebar-toggle"
+                    onclick="toggleBpbdAssistant()"
+                    aria-expanded="false"
+                    aria-controls="bpbd-assistant-panel"
+                    aria-label="Buka Asisten Siaga BPBD"
+                    title="Asisten BPBD"
+                    class="sidebar-nav-item relative flex items-center w-full glow-hover group bg-[#F26513]/20 hover:bg-[#F26513] text-white border border-[#FDBA74]/35 transition-all duration-200 cursor-pointer">
+                <div class="sidebar-icon-box shrink-0 relative text-[#FDBA74] group-hover:text-white">
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                    </svg>
+                    <span class="absolute top-1.5 right-1.5 flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F26513] opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-[#F26513] ring-1 ring-white/80"></span>
+                    </span>
+                </div>
+                <div class="sidebar-text text-xs font-extrabold whitespace-nowrap overflow-hidden text-left">
+                    <span>Asisten BPBD</span>
+                </div>
+                <div class="sidebar-popup">
+                    <div class="bg-[#0F1E33] text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xl border border-[#FDBA74]/40 flex items-center gap-1.5 relative whitespace-nowrap">
+                        <span class="absolute -left-1.5 top-1/2 -translate-y-1/2 w-0 h-0 border-solid border-r-[#0F1E33] border-r-[6px] border-y-transparent border-y-[4px] border-l-0"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#F26513]"></span>
+                        <span>Asisten BPBD</span>
+                    </div>
+                </div>
+            </button>
+        </div>
+        @endunless
     </aside>
     <script>
         try {
@@ -1188,7 +1261,16 @@
                 <span class="text-[10px] mt-0.5">Verifikasi</span>
             </a>
 
-            <!-- 3. Kelola Posko Desa -->
+            <!-- 3. Kesiapsiagaan Desa -->
+            <a href="{{ route('desa.kesiapsiagaan') }}"
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.kesiapsiagaan') ? 'text-white font-extrabold' : 'text-slate-400 hover:text-white' }}">
+                <svg class="w-5 h-5 {{ request()->routeIs('desa.kesiapsiagaan') ? 'text-[#F26513]' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+                <span class="text-[10px] mt-0.5">Siaga</span>
+            </a>
+
+            <!-- 4. Kelola Posko Desa -->
             <a href="{{ route('desa.posko') }}" 
                class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('desa.posko') ? 'text-white font-extrabold' : 'text-slate-400 hover:text-white' }}">
                 <svg class="w-5 h-5 {{ request()->routeIs('desa.posko') ? 'text-[#F26513]' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1219,7 +1301,16 @@
                 <span class="text-[10px] mt-0.5">Dashboard</span>
             </a>
 
-            <!-- 2. Peta Sebaran -->
+            <!-- 2. Kontrol Siaga Desa -->
+            <a href="{{ route('bpbd.kontrol-desa') }}"
+               class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.kontrol-desa') ? 'text-[#FDBA74] font-extrabold' : 'text-slate-300 hover:text-white' }}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+                <span class="text-[9.5px] mt-0.5">Siaga</span>
+            </a>
+
+            <!-- 3. Peta Sebaran -->
             <a href="{{ route('bpbd.peta') }}" 
                class="flex flex-col items-center justify-center flex-1 py-1 transition-colors {{ request()->routeIs('bpbd.peta') ? 'text-[#FDBA74] font-extrabold' : 'text-slate-300 hover:text-white' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1449,9 +1540,8 @@
                          class="w-24 h-24 rounded-full bg-[#162A45] text-white border border-[#E2E8F0] flex items-center justify-center text-2xl font-bold overflow-hidden relative select-none">
                         <img id="modal-preview-img"
                              class="w-full h-full object-cover object-center bg-[#F5F7FA] hidden"
-                             src=""
                              alt="Pratinjau foto profil"
-                             onerror="this.classList.add('hidden'); document.getElementById('modal-preview-initial')?.classList.remove('hidden');">
+                             onerror="if(this.getAttribute('src')){this.classList.add('hidden'); document.getElementById('modal-preview-initial')?.classList.remove('hidden');}">
                         <span id="modal-preview-initial" class="leading-none">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
                     </div>
 
@@ -1510,10 +1600,10 @@
 
     <!-- LIGHTBOX PREVIEW & UNDUH FOTO LAPORAN (REUSABLE SEMUA ROLE · MENDUKUNG GALERI 1-3 FOTO) -->
     <div id="jage-photo-lightbox"
-         style="display: none;"
+         style="display: none; z-index: 95;"
          onclick="if (event.target === this) closePhotoLightbox()"
-         class="fixed inset-0 z-[95] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-xs">
-        <div class="relative w-full max-w-4xl flex flex-col items-center gap-3">
+         class="fixed inset-0 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-xs">
+        <div class="relative w-full max-w-3xl flex flex-col items-center gap-3">
             <div class="w-full flex items-center justify-between gap-3 text-white px-1">
                 <div class="min-w-0 flex items-center gap-2">
                     <span id="jage-lightbox-counter" class="hidden px-2 py-0.5 rounded-md bg-white/15 border border-white/20 text-[11px] font-mono font-bold shrink-0">1 / 1</span>
@@ -1523,8 +1613,8 @@
                     <a id="jage-lightbox-download"
                        href="#"
                        download
-                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                       class="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
                         </svg>
                         <span>Unduh Foto</span>
@@ -1533,33 +1623,37 @@
                        href="#"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 transition">
+                       class="hidden sm:inline-flex h-9 items-center gap-1.5 px-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 transition">
                         <span>Tab Baru ↗</span>
                     </a>
                     <button type="button"
                             onclick="closePhotoLightbox()"
                             aria-label="Tutup pratinjau foto"
-                            class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-lg font-bold transition cursor-pointer">
-                        &times;
+                            class="w-9 h-9 rounded-xl bg-white/15 hover:bg-red-500/90 text-white border border-white/20 hover:border-red-400 flex items-center justify-center transition cursor-pointer shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
                     </button>
                 </div>
             </div>
-            <div class="relative w-full rounded-2xl overflow-hidden bg-slate-900/90 border border-white/15 shadow-2xl flex items-center justify-center p-2">
+            <div class="relative w-full flex items-center justify-center">
                 <button type="button"
                         id="jage-lightbox-prev"
                         onclick="stepPhotoLightbox(-1)"
                         aria-label="Foto sebelumnya"
-                        class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-slate-950/70 hover:bg-[#F26513] text-white border border-white/20 items-center justify-center transition cursor-pointer">
+                        class="hidden absolute left-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-slate-950/75 hover:bg-[#F26513] text-white border border-white/20 items-center justify-center shadow-lg transition cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                     </svg>
                 </button>
-                <img id="jage-lightbox-img" src="" alt="Pratinjau Foto Laporan" class="max-h-[72vh] max-w-full object-contain rounded-xl">
+                <div class="inline-flex items-center justify-center max-w-full rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-slate-950/40">
+                    <img id="jage-lightbox-img" src="" alt="Pratinjau Foto Laporan" class="block max-h-[74vh] max-w-full w-auto h-auto object-contain">
+                </div>
                 <button type="button"
                         id="jage-lightbox-next"
                         onclick="stepPhotoLightbox(1)"
                         aria-label="Foto berikutnya"
-                        class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-slate-950/70 hover:bg-[#F26513] text-white border border-white/20 items-center justify-center transition cursor-pointer">
+                        class="hidden absolute right-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-slate-950/75 hover:bg-[#F26513] text-white border border-white/20 items-center justify-center shadow-lg transition cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                     </svg>
@@ -1575,16 +1669,46 @@
 
     <!-- SCRIPT EXPANDABLE SIDEBAR, PROFIL & GUEST MODAL -->
     <script>
-        // State Avatar Foto Profil (PP) Berdasarkan Akun User (otomatis memakai PP default jika kosong)
+        // State Avatar Foto Profil (PP) Berdasarkan Akun User (tersimpan permanen di server + sinkron cache browser)
         @auth
         const currentUserId = '{{ auth()->id() }}';
         const userPpKey = 'jagesambas_pp_' + currentUserId;
+        const avatarUpdateUrl = @json(route('profile.avatar.update', [], false));
+        const avatarDestroyUrl = @json(route('profile.avatar.destroy', [], false));
+        const serverAvatarUrlInitial = @json(\App\Http\Controllers\ProfileController::avatarUrlFor((int) auth()->id()));
+        let localStoredPp = '';
+        try { localStoredPp = localStorage.getItem(userPpKey) || ''; } catch (_) { localStoredPp = ''; }
 
-        let currentAvatarPhoto = localStorage.getItem(userPpKey) || '';
+        let currentAvatarPhoto = serverAvatarUrlInitial || localStoredPp || '';
         let tempAvatarPhoto = currentAvatarPhoto;
+
+        // Jika PP sudah ada di browser (localStorage) tapi belum ada salinan di server, backup otomatis sekali agar permanen lintas browser
+        if (!serverAvatarUrlInitial && localStoredPp && localStoredPp.startsWith('data:image/')) {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || @json(csrf_token());
+            fetch(avatarUpdateUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({ avatar_data: localStoredPp }),
+            }).then(r => r.ok ? r.json() : null).then(d => {
+                if (d?.ok && d.avatar_url) {
+                    currentAvatarPhoto = d.avatar_url;
+                    tempAvatarPhoto = d.avatar_url;
+                    try { localStorage.setItem(userPpKey, d.avatar_url); } catch (_) {}
+                    refreshAllAvatars();
+                }
+            }).catch(() => {});
+        }
         @else
         const currentUserId = null;
         const userPpKey = null;
+        const avatarUpdateUrl = null;
+        const avatarDestroyUrl = null;
+        const serverAvatarUrlInitial = '';
         let currentAvatarPhoto = '';
         let tempAvatarPhoto = '';
         @endauth
@@ -1595,10 +1719,10 @@
                 const imgEl = badgeEl.querySelector('.header-avatar-img');
                 const initialEl = badgeEl.querySelector('.header-avatar-initial');
                 if (currentAvatarPhoto && currentAvatarPhoto.trim() !== '') {
-                    if (imgEl) { imgEl.src = currentAvatarPhoto; imgEl.classList.remove('hidden'); }
+                    if (imgEl) { imgEl.setAttribute('src', currentAvatarPhoto); imgEl.classList.remove('hidden'); }
                     if (initialEl) initialEl.classList.add('hidden');
                 } else {
-                    if (imgEl) { imgEl.src = ''; imgEl.classList.add('hidden'); }
+                    if (imgEl) { imgEl.removeAttribute('src'); imgEl.classList.add('hidden'); }
                     if (initialEl) initialEl.classList.remove('hidden');
                 }
             });
@@ -1610,10 +1734,10 @@
             if (modalBadge) {
                 const hasTempPhoto = Boolean(tempAvatarPhoto && tempAvatarPhoto.trim() !== '');
                 if (hasTempPhoto) {
-                    if (modalImg) { modalImg.src = tempAvatarPhoto; modalImg.classList.remove('hidden'); }
+                    if (modalImg) { modalImg.setAttribute('src', tempAvatarPhoto); modalImg.classList.remove('hidden'); }
                     if (modalInitial) modalInitial.classList.add('hidden');
                 } else {
-                    if (modalImg) { modalImg.src = ''; modalImg.classList.add('hidden'); }
+                    if (modalImg) { modalImg.removeAttribute('src'); modalImg.classList.add('hidden'); }
                     if (modalInitial) modalInitial.classList.remove('hidden');
                 }
                 if (removeBtn) removeBtn.classList.toggle('hidden', !hasTempPhoto);
@@ -1625,21 +1749,25 @@
                 const uid = avatarEl.dataset.avatarUserId;
                 const imgEl = avatarEl.querySelector('.user-avatar-img');
                 const initialEl = avatarEl.querySelector('.user-avatar-initial');
-                let photo = '';
-                try {
-                    photo = uid ? (localStorage.getItem('jagesambas_pp_' + uid) || '') : '';
-                } catch (_) {
-                    photo = '';
+                let photo = avatarEl.dataset.avatarServerUrl || '';
+                if (!photo) {
+                    try {
+                        photo = uid ? (localStorage.getItem('jagesambas_pp_' + uid) || '') : '';
+                    } catch (_) {
+                        photo = '';
+                    }
                 }
                 if (photo && photo.trim() !== '') {
-                    if (imgEl) { imgEl.src = photo; imgEl.classList.remove('hidden'); }
+                    if (imgEl) { imgEl.setAttribute('src', photo); imgEl.classList.remove('hidden'); }
                     if (initialEl) initialEl.classList.add('hidden');
                 } else {
-                    if (imgEl) { imgEl.src = ''; imgEl.classList.add('hidden'); }
+                    if (imgEl) { imgEl.removeAttribute('src'); imgEl.classList.add('hidden'); }
                     if (initialEl) initialEl.classList.remove('hidden');
                 }
             });
         }
+        // Sinkronisasi langsung tanpa menunggu DOMContentLoaded agar tidak sempat flash inisial
+        refreshAllAvatars();
 
         window.addEventListener('storage', (e) => {
             if (e.key && e.key.startsWith('jagesambas_pp_')) {
@@ -1896,24 +2024,72 @@
             syncPpModalButtons();
         }
 
-        function saveProfileSettings() {
+        async function saveProfileSettings() {
             @auth
             if (ppModalBusy) return;
             const willRemove = !(tempAvatarPhoto && tempAvatarPhoto.trim() !== '');
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || @json(csrf_token());
+
+            ppModalBusy = true;
+            setPpModalFeedback('info', willRemove ? 'Menghapus foto profil...' : 'Menyimpan foto profil...');
+            syncPpModalButtons();
+
+            let finalAvatarValue = tempAvatarPhoto;
             try {
                 if (!willRemove) {
-                    localStorage.setItem(userPpKey, tempAvatarPhoto);
+                    if (tempAvatarPhoto.startsWith('data:image/')) {
+                        const res = await fetch(avatarUpdateUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrfToken,
+                            },
+                            credentials: 'same-origin',
+                            body: JSON.stringify({ avatar_data: tempAvatarPhoto }),
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok || !data?.ok) {
+                            throw new Error(data?.message || 'Gagal menyimpan foto profil ke server.');
+                        }
+                        finalAvatarValue = data.avatar_url || tempAvatarPhoto;
+                    }
+                    try { localStorage.setItem(userPpKey, finalAvatarValue); } catch (_) {}
                 } else {
-                    localStorage.removeItem(userPpKey);
+                    const res = await fetch(avatarDestroyUrl, {
+                        method: 'DELETE',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                        credentials: 'same-origin',
+                    });
+                    if (!res.ok) {
+                        throw new Error('Gagal menghapus foto profil di server.');
+                    }
+                    finalAvatarValue = '';
+                    try { localStorage.removeItem(userPpKey); } catch (_) {}
                 }
             } catch (err) {
-                setPpModalFeedback('error', 'Gagal menyimpan foto ke penyimpanan browser (kapasitas penuh). Silakan pilih gambar lain.');
+                ppModalBusy = false;
+                setPpModalFeedback('error', err?.message || 'Gagal menyimpan foto profil. Silakan coba lagi.');
+                syncPpModalButtons();
                 return;
             }
-            currentAvatarPhoto = tempAvatarPhoto;
+
+            ppModalBusy = false;
+            currentAvatarPhoto = finalAvatarValue;
+            tempAvatarPhoto = finalAvatarValue;
+            document.querySelectorAll(`[data-avatar-user-id="${currentUserId}"]`).forEach(el => {
+                if (finalAvatarValue) {
+                    el.dataset.avatarServerUrl = finalAvatarValue;
+                } else {
+                    delete el.dataset.avatarServerUrl;
+                }
+            });
             refreshAllAvatars();
             closeProfileModal();
-            showPpSavedFeedback(willRemove ? 'Foto profil berhasil dihapus. Avatar inisial aktif kembali.' : 'Foto profil berhasil diperbarui.');
+            showPpSavedFeedback(willRemove ? 'Foto profil berhasil dihapus. Avatar inisial aktif kembali.' : 'Foto profil berhasil diperbarui & tersimpan permanen.');
             @endauth
         }
 
@@ -1926,6 +2102,28 @@
             }
         });
 
+        function closeVillageAlertPopovers() {
+            document.querySelectorAll('.village-alert-popover').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.village-alert-dropdown-container > button').forEach(b => b.setAttribute('aria-expanded', 'false'));
+        }
+
+        function toggleVillageAlertPopover(e, btn) {
+            if (e) e.stopPropagation();
+            const container = btn ? btn.closest('.village-alert-dropdown-container') : null;
+            const popover = container ? container.querySelector('.village-alert-popover') : null;
+            const isCurrentlyHidden = popover ? popover.classList.contains('hidden') : true;
+
+            closeVillageAlertPopovers();
+            document.querySelectorAll('.profile-menu-dropdown').forEach(m => m.classList.add('hidden'));
+            document.querySelectorAll('.profile-chevron-icon').forEach(c => c.style.transform = 'rotate(0deg)');
+            if (typeof window.closeNotifPopover === 'function') window.closeNotifPopover();
+
+            if (isCurrentlyHidden && popover) {
+                popover.classList.remove('hidden');
+                if (btn) btn.setAttribute('aria-expanded', 'true');
+            }
+        }
+
         function toggleProfileDropdown(e, btn) {
             if (e) e.stopPropagation();
             const container = btn ? btn.closest('.profile-dropdown-container') : document.getElementById('profile-container');
@@ -1934,6 +2132,8 @@
             
             const isCurrentlyHidden = menu ? menu.classList.contains('hidden') : true;
 
+            closeVillageAlertPopovers();
+            if (typeof window.closeNotifPopover === 'function') window.closeNotifPopover();
             document.querySelectorAll('.profile-menu-dropdown').forEach(m => m.classList.add('hidden'));
             document.querySelectorAll('.profile-chevron-icon').forEach(c => c.style.transform = 'rotate(0deg)');
 
@@ -1945,6 +2145,17 @@
 
         document.addEventListener('click', (e) => {
             if (!e.target.closest('.profile-dropdown-container') && !e.target.closest('#profile-container')) {
+                document.querySelectorAll('.profile-menu-dropdown').forEach(m => m.classList.add('hidden'));
+                document.querySelectorAll('.profile-chevron-icon').forEach(c => c.style.transform = 'rotate(0deg)');
+            }
+            if (!e.target.closest('.village-alert-dropdown-container')) {
+                closeVillageAlertPopovers();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeVillageAlertPopovers();
                 document.querySelectorAll('.profile-menu-dropdown').forEach(m => m.classList.add('hidden'));
                 document.querySelectorAll('.profile-chevron-icon').forEach(c => c.style.transform = 'rotate(0deg)');
             }
@@ -1965,6 +2176,7 @@
                 if (icon) icon.style.transform = 'rotate(0deg)';
                 localStorage.setItem('sidebar_state', 'collapsed');
             }
+            if (typeof window.repositionBpbdAssistantPanel === 'function') setTimeout(window.repositionBpbdAssistantPanel, 310);
         }
 
         function bukaPanduanBanjir() {

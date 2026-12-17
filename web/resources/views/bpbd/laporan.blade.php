@@ -80,7 +80,7 @@
                         'theme' => 'bpbd',
                         'wrapperClass' => 'w-full',
                         'inputClass' => 'h-9 !bg-white',
-                        'placeholder' => 'Cari desa di Kab. Sambas...',
+                        'placeholder' => 'Cari 1 desa spesifik...',
                     ])
                 </div>
                 <div class="xl:col-span-2">
@@ -111,7 +111,7 @@
             @endphp
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E5E9F0]/80 text-[11px] font-bold">
                 <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-[10.5px] uppercase tracking-wider text-[#5A6B82] mr-1">Periode:</span>
+                    <span class="text-[10.5px] uppercase tracking-wider text-[#5A6B82] mr-1">Periode Rekap &amp; Laporan:</span>
                     @foreach($periodPresets as $pKey => $pLbl)
                         @php
                             $isPActive = $curPeriod === $pKey;
@@ -124,33 +124,6 @@
                     @endforeach
                 </div>
                 <span class="text-[10.5px] font-semibold text-[#5A6B82]">{{ $periodLabel ?? 'Seluruh Periode' }}</span>
-            </div>
-
-            @php
-                $quickStatuses = [
-                    '' => 'Semua',
-                    \App\Models\FloodReport::STATUS_MENUNGGU => 'Menunggu',
-                    \App\Models\FloodReport::STATUS_DITINJAU => 'Sedang Ditinjau',
-                    \App\Models\FloodReport::STATUS_PERBAIKAN => 'Perlu Perbaikan',
-                    \App\Models\FloodReport::STATUS_TERVERIFIKASI => 'Terverifikasi',
-                    \App\Models\FloodReport::STATUS_SELESAI => 'Selesai',
-                ];
-                $baseQuery = request()->except('status', 'page');
-            @endphp
-            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#E5E9F0]/80 text-[11px] font-bold">
-                @foreach($quickStatuses as $stKey => $stLabel)
-                    @php
-                        $isActiveChip = (string) request('status', '') === (string) $stKey;
-                        $chipQuery = $stKey === '' ? $baseQuery : array_merge($baseQuery, ['status' => $stKey]);
-                        $activeChipCls = $stKey === \App\Models\FloodReport::STATUS_MENUNGGU
-                            ? 'bg-[#F26513] text-white border-[#F26513] shadow-2xs'
-                            : 'bg-[#162A45] text-white border-[#162A45] shadow-2xs';
-                    @endphp
-                    <a href="{{ route('bpbd.laporan', $chipQuery) }}"
-                       class="px-3 py-1 rounded-lg border transition-colors {{ $isActiveChip ? $activeChipCls : 'bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]' }}">
-                        {{ $stLabel }}
-                    </a>
-                @endforeach
             </div>
         </div>
 
@@ -170,9 +143,9 @@
             </div>
             @if(($impactRecords ?? collect())->isNotEmpty())
                 <p class="md:hidden text-[11px] text-[#5A6B82] flex items-center gap-1">Geser tabel dampak ke samping untuk melihat semua kolom &rarr;</p>
-                <div class="native-table-scroll rounded-xl border border-[#E5E9F0] bg-white">
+                <div class="native-table-scroll max-h-52 overflow-y-auto rounded-xl border border-[#E5E9F0] bg-white">
                     <table class="w-full text-left text-[11px] border-collapse">
-                        <thead>
+                        <thead class="sticky top-0 z-10">
                             <tr class="bg-[#F5F7FA] text-[#5A6B82] border-b border-[#E5E9F0] text-[10px] uppercase tracking-wider">
                                 <th class="native-sticky-col bg-[#F5F7FA] py-2 px-3 font-extrabold whitespace-nowrap">Tanggal</th>
                                 <th class="py-2 px-3 font-extrabold">Desa / Kec.</th>
@@ -219,7 +192,7 @@
                     </table>
                 </div>
             @else
-                <p class="text-[11px] text-[#5A6B82]">Belum ada catatan dampak per tanggal pada periode ini. Klik <strong>+ Catat Dampak</strong> pada tabel desa di Dashboard atau tunggu input Operator Desa.</p>
+                <p class="text-[11px] text-[#5A6B82]">Belum ada catatan dampak per tanggal pada periode ini. Klik <strong>Input Dampak</strong> pada tabel desa di Dashboard atau tunggu input Operator Desa.</p>
             @endif
         </div>
 
@@ -358,8 +331,8 @@
                             <th class="py-3 px-3 font-extrabold whitespace-nowrap">Desa &amp; Kecamatan</th>
                             <th class="py-3 px-3 font-extrabold whitespace-nowrap">Tinggi Air</th>
                             <th class="py-3 px-3 font-extrabold">Pelapor &amp; Ringkasan</th>
-                            <th class="py-3 px-3 font-extrabold whitespace-nowrap">Status</th>
-                            <th class="py-3 pl-3 pr-4 font-extrabold whitespace-nowrap w-[235px]">Verifikasi / Override BPBD</th>
+                            <th class="py-3 px-3 font-extrabold whitespace-nowrap text-center">Status</th>
+                            <th class="py-3 pl-3 pr-4 font-extrabold whitespace-nowrap w-[268px]">Verifikasi / Override BPBD</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#E5E9F0]/80 bg-white">
@@ -378,16 +351,18 @@
                                     <p class="text-[10.5px] text-[#5A6B82] mt-0.5">Kec. {{ $r->village?->district?->name }}</p>
                                 </td>
                                 <td class="py-3.5 px-3 whitespace-nowrap">
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[11px] text-[#162A45]">
-                                        {{ $r->waterLevelLabel() }}
-                                    </span>
-                                    @if($r->verified_depth_cm !== null)
-                                        <span class="mt-1 inline-flex items-center px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-[10px] font-bold font-mono-num block w-fit">
-                                            {{ $r->verifiedDepthLabel() }}
+                                    <div class="flex flex-col items-start gap-1">
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[11px] text-[#162A45]">
+                                            {{ $r->waterLevelLabel() }}
                                         </span>
-                                    @endif
+                                        @if($r->verified_depth_cm !== null)
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-[10px] font-bold font-mono-num">
+                                                Terukur: {{ $r->verifiedDepthLabel() }}
+                                            </span>
+                                        @endif
+                                    </div>
                                 </td>
-                                <td class="py-3.5 px-3 min-w-[220px] max-w-[320px]">
+                                <td class="py-3.5 px-3 min-w-[230px] max-w-[340px]">
                                     <div class="flex items-center gap-2">
                                         @include('components.user-avatar', [
                                             'userId' => $r->user_id,
@@ -400,7 +375,7 @@
                                             <span class="text-[10px] text-[#5A6B82] font-mono block leading-tight mt-0.5">{{ $r->latitude }}, {{ $r->longitude }}</span>
                                         </div>
                                     </div>
-                                    <p class="text-[11px] text-slate-600 line-clamp-2 mt-1 leading-relaxed" title="{{ $r->description }}">{{ $r->description }}</p>
+                                    <p class="text-[11px] text-slate-600 line-clamp-2 mt-1.5 leading-relaxed" title="{{ $r->description }}">{{ $r->description }}</p>
                                     @php
                                         $bpbdPhotoItems = $r->photoItems('Foto Laporan ' . $r->report_code . ' · Desa ' . ($r->village?->name ?? 'Sambas'));
                                         $bpbdPhotoCount = count($bpbdPhotoItems);
@@ -412,7 +387,7 @@
                                                     <button type="button"
                                                             onclick="openPhotoLightbox({{ json_encode($bpbdPhotoItems) }}, {{ $pIdx }})"
                                                             title="Lihat foto {{ $pIdx + 1 }} dari {{ $bpbdPhotoCount }}"
-                                                            class="relative w-11 h-9 rounded-lg overflow-hidden border border-[#DCE3EC] bg-slate-100 hover:ring-2 hover:ring-[#F26513] transition cursor-pointer shrink-0">
+                                                            class="relative w-10 h-8 rounded-lg overflow-hidden border border-[#DCE3EC] bg-slate-100 hover:ring-2 hover:ring-[#F26513] transition cursor-pointer shrink-0">
                                                         <img src="{{ $pItem['url'] }}" alt="Foto {{ $r->report_code }} #{{ $pIdx + 1 }}" class="w-full h-full object-cover">
                                                     </button>
                                                 @endforeach
@@ -420,16 +395,16 @@
                                             <div class="flex items-center gap-1.5">
                                                 <button type="button"
                                                         onclick="openPhotoLightbox({{ json_encode($bpbdPhotoItems) }}, 0)"
-                                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF3E8] hover:bg-[#F26513] text-[#EA580C] hover:text-white border border-[#FDBA74]/60 text-[10.5px] font-bold transition cursor-pointer">
-                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        class="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg bg-[#FFF3E8] hover:bg-[#F26513] text-[#EA580C] hover:text-white border border-[#FDBA74]/60 text-[10.5px] font-bold transition cursor-pointer whitespace-nowrap">
+                                                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                                     </svg>
                                                     <span>{{ $bpbdPhotoCount > 1 ? "Galeri ({$bpbdPhotoCount})" : 'Lihat Foto' }}</span>
                                                 </button>
                                                 <a href="{{ $bpbdPhotoItems[0]['download_url'] }}"
                                                    download
-                                                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#DCE3EC] bg-white hover:bg-[#162A45] text-[#162A45] hover:text-white text-[10.5px] font-bold transition">
-                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                   class="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-[#DCE3EC] bg-white hover:bg-[#162A45] text-[#162A45] hover:text-white text-[10.5px] font-bold transition whitespace-nowrap">
+                                                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
                                                     </svg>
                                                     <span>Unduh</span>
@@ -438,7 +413,7 @@
                                         </div>
                                     @endif
                                 </td>
-                                <td class="py-3.5 px-3 whitespace-nowrap">
+                                <td class="py-3.5 px-3 whitespace-nowrap text-center">
                                     @if($r->status === 'terverifikasi')
                                         <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200">Terverifikasi</span>
                                     @elseif($r->status === 'selesai')
@@ -454,29 +429,57 @@
                                     @endif
                                 </td>
                                 <td class="py-3.5 pl-3 pr-4">
-                                    <form method="POST" action="{{ route('bpbd.laporan.verify', $r) }}" class="w-[220px] space-y-1.5">
+                                    <form method="POST" action="{{ route('bpbd.laporan.verify', $r) }}" data-bpbd-override-form class="w-[252px] space-y-1.5">
                                         @csrf
                                         @method('PATCH')
-                                        <select name="status" class="w-full h-8 rounded-lg border border-[#DCE3EC] px-2.5 text-[11px] font-bold bg-[#F8F9FB] hover:bg-white focus:bg-white text-[#162A45] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
+                                        <select name="status"
+                                                data-initial="{{ $r->status }}"
+                                                onchange="syncBpbdOverrideForm(this)"
+                                                aria-label="Status verifikasi {{ $r->report_code }}"
+                                                class="w-full h-8 rounded-lg border border-[#DCE3EC] px-2.5 text-[11px] font-bold bg-white text-[#162A45] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
                                             @foreach($statusLabels as $k => $lbl)
                                                 <option value="{{ $k }}" @selected($r->status === $k)>{{ $lbl }}</option>
                                             @endforeach
                                         </select>
-                                        <div class="grid grid-cols-2 gap-1.5">
-                                            <input type="number" name="verified_depth_cm" min="0" max="500" value="{{ $r->verified_depth_cm }}" placeholder="Cm (0-500)"
-                                                   class="h-7 rounded-lg border border-[#DCE3EC] bg-white px-2 text-[10.5px] font-mono-num text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] outline-none">
+                                        <div class="grid grid-cols-12 gap-1.5">
+                                            <div class="col-span-5 relative">
+                                                <input type="number"
+                                                       name="verified_depth_cm"
+                                                       min="0"
+                                                       max="500"
+                                                       value="{{ $r->verified_depth_cm }}"
+                                                       data-initial="{{ $r->verified_depth_cm ?? '' }}"
+                                                       oninput="syncBpbdOverrideForm(this)"
+                                                       placeholder="Tinggi"
+                                                       title="Estimasi kedalaman air terukur (cm)"
+                                                       class="w-full h-7 rounded-lg border border-[#DCE3EC] bg-white pl-2 pr-7 text-[10.5px] font-mono-num text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] outline-none transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                                                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#5A6B82]">cm</span>
+                                            </div>
                                             <select name="depth_reference"
-                                                    class="h-7 rounded-lg border border-[#DCE3EC] bg-white px-1.5 text-[10.5px] text-[#162A45] focus:border-[#F26513] outline-none">
-                                                <option value="">Patokan...</option>
+                                                    data-initial="{{ $r->depth_reference ?? '' }}"
+                                                    onchange="syncBpbdOverrideForm(this)"
+                                                    title="Patokan ukur kedalaman lapangan"
+                                                    class="col-span-7 h-7 rounded-lg border border-[#DCE3EC] bg-white px-2 text-[10.5px] text-[#162A45] focus:border-[#F26513] outline-none transition">
+                                                <option value="">Patokan ukur...</option>
                                                 @foreach(($depthReferences ?? \App\Models\FloodReport::depthReferences()) as $dRefKey => $dRefLabel)
                                                     <option value="{{ $dRefKey }}" @selected($r->depth_reference === $dRefKey)>{{ $dRefLabel }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
                                         <div class="flex items-center gap-1.5">
-                                            <input type="text" name="verifier_note" value="{{ $r->verifier_note }}" title="{{ $r->verifier_note }}" placeholder="Catatan BPBD..."
+                                            <input type="text"
+                                                   name="verifier_note"
+                                                   value="{{ $r->verifier_note }}"
+                                                   data-initial="{{ $r->verifier_note ?? '' }}"
+                                                   oninput="syncBpbdOverrideForm(this)"
+                                                   title="{{ $r->verifier_note }}"
+                                                   placeholder="Catatan BPBD..."
                                                    class="flex-1 min-w-0 h-8 rounded-lg border border-[#DCE3EC] bg-white px-2.5 text-[11px] text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
-                                            <button type="submit" class="h-8 px-3 rounded-lg bg-[#162A45] hover:bg-[#F26513] text-white text-[11px] font-extrabold transition-colors cursor-pointer shrink-0">
+                                            <button type="submit"
+                                                    data-bpbd-override-save
+                                                    disabled
+                                                    title="Ubah status, kedalaman, patokan, atau catatan untuk mengaktifkan Simpan"
+                                                    class="h-8 px-3 rounded-lg border text-[11px] font-extrabold transition-all shrink-0 bg-white border-[#DCE3EC] text-[#94A3B8] cursor-not-allowed">
                                                 Simpan
                                             </button>
                                         </div>
@@ -501,4 +504,38 @@
     </div>
 
 </div>
+
+<script>
+    function syncBpbdOverrideForm(el) {
+        const form = el?.closest('form[data-bpbd-override-form]');
+        if (!form) return;
+
+        const saveBtn = form.querySelector('[data-bpbd-override-save]');
+        if (!saveBtn) return;
+
+        const fields = form.querySelectorAll('[data-initial]');
+        let isDirty = false;
+
+        fields.forEach((field) => {
+            const changed = String(field.value ?? '').trim() !== String(field.dataset.initial ?? '').trim();
+            if (changed) isDirty = true;
+            field.classList.toggle('border-[#F26513]', changed);
+            field.classList.toggle('border-[#DCE3EC]', !changed);
+        });
+
+        saveBtn.disabled = !isDirty;
+        saveBtn.classList.remove(
+            'bg-white', 'border-[#DCE3EC]', 'text-[#94A3B8]', 'cursor-not-allowed',
+            'bg-[#162A45]', 'hover:bg-[#1E3A5F]', 'border-[#162A45]', 'text-white', 'cursor-pointer', 'shadow-xs'
+        );
+
+        if (isDirty) {
+            saveBtn.classList.add('bg-[#162A45]', 'hover:bg-[#1E3A5F]', 'border-[#162A45]', 'text-white', 'cursor-pointer', 'shadow-xs');
+            saveBtn.title = 'Simpan perubahan verifikasi / override BPBD';
+        } else {
+            saveBtn.classList.add('bg-white', 'border-[#DCE3EC]', 'text-[#94A3B8]', 'cursor-not-allowed');
+            saveBtn.title = 'Ubah status, kedalaman, patokan, atau catatan untuk mengaktifkan Simpan';
+        }
+    }
+</script>
 @endsection

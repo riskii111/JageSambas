@@ -374,18 +374,42 @@ nav a:active,
 }
 
 @media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+
     #bpbd-assistant-toggle .animate-ping,
-    #bpbd-assistant-typing-bubble .bpbd-typing-dot {
+    #bpbd-assistant-typing-bubble .bpbd-typing-dot,
+    .animate-pulse,
+    .animate-ping,
+    .animate-bounce {
         animation: none !important;
     }
 
     #bpbd-assistant-panel,
     #bpbd-assistant-backdrop,
     #bpbd-assistant-toggle,
+    .native-sheet-backdrop,
     .native-sheet-card,
-    #jage-notif-popover {
+    #jage-notif-popover,
+    #jage-confirm-modal,
+    [data-jage-toast],
+    [data-toast-bar],
+    .glow-hover {
         transition: none !important;
         animation: none !important;
+    }
+
+    button:not(:disabled):not(.maplibregl-ctrl-icon):active,
+    [role="button"]:active,
+    header a:active,
+    nav a:active,
+    .basemap-btn:active,
+    .kec-btn:active,
+    .jage-pop-btn:active,
+    .glow-hover:hover {
+        transform: none !important;
+        transition: none !important;
     }
 }
 
@@ -423,14 +447,14 @@ table th {
     font-variant-numeric: tabular-nums;
 }
 
-/* Keyboard Focus Ring Konsisten (khusus tombol/tautan; input/select/textarea memakai ring border sendiri agar tidak dobel) */
-:is(button, a, [tabindex]):focus-visible {
+/* Keyboard Focus Ring Konsisten (termasuk saat elemen memakai outline-none di Blade) */
+:is(a, button, [role="button"], summary, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
     outline: 2px solid var(--native-focus-ring) !important;
     outline-offset: 2px;
 }
-:is(input, select, textarea):focus,
-:is(input, select, textarea):focus-visible {
-    outline: none !important;
+
+:focus:not(:focus-visible) {
+    outline: none;
 }
 
 /* Standalone PWA tweaks */
