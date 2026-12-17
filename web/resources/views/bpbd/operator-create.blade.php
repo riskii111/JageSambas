@@ -24,20 +24,20 @@
 @endphp
 <div class="space-y-4 w-full">
 
-    <header class="bg-white border border-[#E5E9F0] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#F26513]/40">
+    <header class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#F26513]/40">
                 <svg class="w-4 h-4 text-[#FDBA74]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
                 </svg>
             </div>
-            <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight">Tambah Petugas &amp; Kode Undangan</h1>
-                <p class="text-[10px] md:text-[11px] text-[#5A6B82] font-medium leading-none">Buat akun petugas resmi atau kelola kode undangan registrasi mandiri</p>
+            <div class="min-w-0">
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight truncate">Tambah Petugas &amp; Kode Undangan</h1>
+                <p class="text-[11px] text-[#5A6B82] font-medium leading-snug mt-0.5 truncate">Buat akun petugas resmi atau kelola kode undangan registrasi mandiri</p>
             </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
             <a href="{{ route('bpbd.operator') }}"
                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#F5F7FA] border border-[#DCE3EC] text-[#162A45] text-xs font-bold transition-colors">
                 <span>← Daftar Petugas</span>
@@ -171,13 +171,13 @@
 
                     <div class="mt-auto pt-3 border-t border-[#E5E9F0]/80 flex flex-wrap items-center justify-between gap-2">
                         <span class="text-[10.5px] text-[#5A6B82]">Semua kolom bertanda <span class="text-[#F26513] font-bold">*</span> wajib diisi.</span>
-                        <div class="flex items-center gap-2 ml-auto">
+                        <div class="flex flex-col-reverse sm:flex-row sm:items-center gap-2 w-full sm:w-auto sm:ml-auto">
                             <a href="{{ route('bpbd.operator') }}"
-                               class="px-4 py-2 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-xs font-bold text-[#162A45] transition-colors">
+                               class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-xs font-bold text-[#162A45] transition-colors">
                                 Batal
                             </a>
                             <button type="submit"
-                                    class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer">
+                                    class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
                                 <span>Buat Akun Petugas</span>
                             </button>

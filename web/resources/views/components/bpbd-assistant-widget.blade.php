@@ -100,8 +100,9 @@
 <div class="no-print">
     <!-- Backdrop Gelap Khusus Mobile saat Drawer Chat Terbuka -->
     <div id="bpbd-assistant-backdrop"
+         data-state="closed"
          onclick="toggleBpbdAssistant()"
-         class="fixed inset-0 z-[60] bg-slate-900/45 backdrop-blur-[2px] hidden sm:hidden transition-opacity"></div>
+         class="fixed inset-0 z-[60] bg-slate-900/45 backdrop-blur-[2px] hidden sm:hidden"></div>
 
     <!-- Tombol Mengambang Asisten Siaga BPBD (Ikon Bulat Ringkas · Aman di Atas Bottom Nav pada Mobile) -->
     <button type="button"
@@ -125,13 +126,15 @@
     <div id="bpbd-assistant-panel"
          role="dialog"
          aria-modal="true"
+         aria-hidden="true"
+         data-state="closed"
          aria-label="Asisten Siaga BPBD Kabupaten Sambas"
          tabindex="-1"
          class="fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-20 sm:right-5 z-[65] w-full sm:w-[400px] h-[82dvh] sm:h-[550px] max-h-[82dvh] sm:max-h-[min(78vh,calc(100dvh-6rem))] hidden flex-col bg-white border border-slate-200/90 rounded-t-3xl sm:rounded-3xl shadow-[0_24px_56px_-12px_rgba(15,23,42,0.34)] overflow-hidden focus:outline-none">
 
         <!-- Header Panel -->
-        <div class="bg-gradient-to-r {{ $assistantTheme['grad'] }} text-white px-4 pt-2.5 pb-3 sm:py-3 shrink-0">
-            <!-- Handle kecil khusus mobile -->
+        <div id="bpbd-assistant-header" class="bg-gradient-to-r {{ $assistantTheme['grad'] }} text-white px-4 pt-2.5 pb-3 sm:py-3 shrink-0 touch-none select-none">
+            <!-- Handle kecil khusus mobile (geser ke bawah untuk menutup) -->
             <div class="w-10 h-1 rounded-full bg-white/30 mx-auto mb-2.5 sm:hidden"></div>
             <div class="flex items-center justify-between gap-2.5">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -148,10 +151,21 @@
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button"
+                            id="bpbd-assistant-expand"
+                            onclick="toggleBpbdAssistantExpand()"
+                            aria-pressed="false"
+                            title="Perlebar panel"
+                            aria-label="Perlebar panel"
+                            class="hidden sm:flex w-8 h-8 rounded-full bg-white/12 hover:bg-white/22 text-white/90 hover:text-white items-center justify-center transition-colors cursor-pointer">
+                        <svg id="bpbd-assistant-expand-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                        </svg>
+                    </button>
+                    <button type="button"
                             onclick="resetBpbdAssistantChat()"
                             title="Mulai ulang percakapan"
                             aria-label="Mulai ulang percakapan"
-                            class="w-8 h-8 rounded-full bg-white/12 hover:bg-white/22 text-white/90 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
+                            class="w-10 h-10 sm:w-8 sm:h-8 rounded-full bg-white/12 hover:bg-white/22 text-white/90 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                         </svg>
@@ -159,7 +173,7 @@
                     <button type="button"
                             onclick="toggleBpbdAssistant()"
                             aria-label="Tutup Asisten BPBD"
-                            class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-lg font-semibold leading-none pb-0.5 transition-colors cursor-pointer">
+                            class="w-10 h-10 sm:w-8 sm:h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-lg font-semibold leading-none pb-0.5 transition-colors cursor-pointer">
                         &times;
                     </button>
                 </div>
@@ -207,27 +221,17 @@
             </div>
         </div>
 
-        <!-- Indikator Mengetik -->
-        <div id="bpbd-assistant-loading" class="hidden px-4 py-2 bg-slate-50 border-t border-slate-200/70 items-center gap-2 text-[11px] font-semibold text-slate-600 shrink-0">
-            <span class="inline-flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse" style="animation-delay:0ms;"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse" style="animation-delay:120ms;"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse" style="animation-delay:240ms;"></span>
-            </span>
-            <span>Asisten BPBD sedang menyiapkan jawaban...</span>
-        </div>
-
         <!-- Form Input Pesan -->
         <div class="px-3.5 pt-2.5 pb-3 sm:pb-3 bg-white border-t border-slate-200/90 space-y-1.5 shrink-0" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
-            <form id="bpbd-assistant-form" class="flex items-center gap-2 rounded-2xl bg-slate-100/90 border border-slate-200/90 pl-3.5 pr-1.5 py-1.5 transition-all focus-within:bg-white focus-within:ring-2 {{ $assistantTheme['ring'] }}">
-                <input type="text"
-                       id="bpbd-assistant-input"
-                       maxlength="400"
-                       required
-                       autocomplete="off"
-                       enterkeyhint="send"
-                       placeholder="Tanya soal banjir atau posko di Sambas..."
-                       class="flex-1 min-w-0 bg-transparent text-base sm:text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none py-1">
+            <form id="bpbd-assistant-form" class="flex items-end gap-2 rounded-2xl bg-slate-100/90 border border-slate-200/90 pl-3.5 pr-1.5 py-1.5 transition-all focus-within:bg-white focus-within:ring-2 {{ $assistantTheme['ring'] }}">
+                <textarea id="bpbd-assistant-input"
+                          rows="1"
+                          maxlength="400"
+                          required
+                          autocomplete="off"
+                          enterkeyhint="send"
+                          placeholder="Tanya soal banjir atau posko di Sambas..."
+                          class="flex-1 min-w-0 bg-transparent text-base sm:text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none py-1.5 resize-none leading-snug max-h-[96px] overflow-y-auto"></textarea>
                 <button type="submit"
                         id="bpbd-assistant-submit"
                         aria-label="Kirim pertanyaan"
@@ -237,9 +241,12 @@
                     </svg>
                 </button>
             </form>
-            <p class="text-[9.5px] text-slate-400 leading-tight text-center">
-                Referensi KRB &amp; Renkon BPBD Sambas · Status resmi tetap kewenangan BPBD
-            </p>
+            <div class="flex items-center justify-between gap-2 px-0.5">
+                <p class="text-[9.5px] text-slate-400 leading-tight text-center flex-1">
+                    Referensi KRB &amp; Renkon BPBD Sambas · Status resmi tetap kewenangan BPBD
+                </p>
+                <span id="bpbd-assistant-char-count" class="hidden text-[9.5px] font-semibold text-slate-400 tabular-nums shrink-0"></span>
+            </div>
         </div>
     </div>
 </div>
@@ -260,6 +267,46 @@
     let storedMessages = [];
     let lastVillageId = null;
     let lastDistrictId = null;
+    let isExpanded = false;
+    let closeTimer = null;
+    let savedBodyOverflow = null;
+
+    function prefersReducedMotion() {
+        return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+
+    function formatCurrentTime() {
+        const now = new Date();
+        return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    }
+
+    async function copyTextToClipboard(text) {
+        const str = String(text ?? '');
+        if (!str) return false;
+        try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                await navigator.clipboard.writeText(str);
+                return true;
+            }
+        } catch (e) {
+            // Fallback ke execCommand
+        }
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = str;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            ta.style.pointerEvents = 'none';
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            return ok;
+        } catch (e) {
+            return false;
+        }
+    }
 
     const ALLOWED_EXTERNAL_HOSTS = new Set([
         'www.google.com',
@@ -448,19 +495,23 @@
         box.querySelectorAll('.bpbd-assistant-followups').forEach(el => el.remove());
     }
 
-    function appendUserBubble(text, shouldPersist = true) {
+    function appendUserBubble(text, shouldPersist = true, ts = null) {
         const box = document.getElementById('bpbd-assistant-messages');
         if (!box) return;
         hideQuickChips();
         clearFollowUpChips();
+        const timeLabel = ts || (shouldPersist ? formatCurrentTime() : '');
+        const timeHtml = timeLabel
+            ? `<span class="block text-[9.5px] opacity-70 text-right mt-1 tabular-nums">${escapeHtml(timeLabel)}</span>`
+            : '';
         const wrap = document.createElement('div');
         wrap.className = 'flex justify-end';
-        wrap.innerHTML = `<div class="max-w-[84%] px-3.5 py-2.5 rounded-2xl rounded-tr-sm ${userBubbleCls} text-xs font-medium leading-relaxed shadow-xs">${escapeHtml(text)}</div>`;
+        wrap.innerHTML = `<div class="max-w-[84%] px-3.5 py-2.5 rounded-2xl rounded-tr-sm ${userBubbleCls} text-xs font-medium leading-relaxed shadow-xs break-words whitespace-pre-wrap">${escapeHtml(text)}${timeHtml}</div>`;
         box.appendChild(wrap);
         scrollMessagesToBottom();
 
         if (shouldPersist) {
-            storedMessages.push({ kind: 'user', text: String(text) });
+            storedMessages.push({ kind: 'user', text: String(text), ts: timeLabel });
             saveSessionState();
         }
     }
@@ -492,7 +543,9 @@
 
         const shouldPersist = options.persist !== false;
         const showFollowUps = options.showFollowUps !== false;
+        const timeLabel = options.ts || (shouldPersist ? formatCurrentTime() : '');
         clearFollowUpChips();
+        removeTypingBubble();
 
         const locationsText = Array.isArray(data?.matched_locations) && data.matched_locations.length > 0
             ? data.matched_locations.join(' · ')
@@ -519,16 +572,58 @@
         }
 
         const actionsHtml = renderActionsHtml(data?.actions);
+        const plainAnswer = normalizeMathFormatting(data?.answer || 'Tidak ada respons.');
+
+        const metaRowHtml = `
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+                <span class="text-[9.5px] text-slate-400 tabular-nums">${timeLabel ? escapeHtml(timeLabel) : ''}</span>
+                <button type="button"
+                        class="bpbd-copy-btn inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all opacity-100 sm:opacity-0 sm:group-hover/bubble:opacity-100 focus:opacity-100 cursor-pointer"
+                        aria-label="Salin jawaban"
+                        title="Salin jawaban">
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                    <span class="bpbd-copy-label">Salin</span>
+                </button>
+            </div>
+        `;
 
         const row = document.createElement('div');
         row.className = 'flex items-start';
         row.innerHTML = `
-            <div class="max-w-[92%] bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-2xs space-y-2">
+            <div class="group/bubble max-w-[92%] bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-2xs space-y-2">
                 <div class="text-xs text-slate-800 leading-relaxed break-words">${formatAnswerHtml(data?.answer || 'Tidak ada respons.')}</div>
                 ${actionsHtml}
                 ${footerHtml}
+                ${metaRowHtml}
             </div>
         `;
+
+        const copyBtn = row.querySelector('.bpbd-copy-btn');
+        if (copyBtn) {
+            let copyResetTimer = null;
+            copyBtn.addEventListener('click', async () => {
+                const ok = await copyTextToClipboard(plainAnswer);
+                if (!ok) return;
+                const labelEl = copyBtn.querySelector('.bpbd-copy-label');
+                const iconEl = copyBtn.querySelector('svg');
+                if (labelEl) labelEl.textContent = 'Tersalin';
+                if (iconEl) {
+                    iconEl.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>';
+                }
+                copyBtn.classList.add('text-emerald-600');
+                clearTimeout(copyResetTimer);
+                copyResetTimer = setTimeout(() => {
+                    if (labelEl) labelEl.textContent = 'Salin';
+                    if (iconEl) {
+                        iconEl.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>';
+                    }
+                    copyBtn.classList.remove('text-emerald-600');
+                }, 1500);
+            });
+        }
+
         box.appendChild(row);
 
         if (showFollowUps && Array.isArray(data?.suggested_questions) && data.suggested_questions.length > 0) {
@@ -548,7 +643,7 @@
         scrollMessagesToBottom();
 
         if (shouldPersist) {
-            storedMessages.push({ kind: 'assistant', data: data });
+            storedMessages.push({ kind: 'assistant', data: data, ts: timeLabel });
             saveSessionState();
         }
     }
@@ -556,6 +651,7 @@
     function appendErrorBubble(message, shouldPersist = false) {
         const box = document.getElementById('bpbd-assistant-messages');
         if (!box) return;
+        removeTypingBubble();
         const card = document.createElement('div');
         card.className = 'max-w-[92%] bg-rose-50 border border-rose-200 rounded-2xl px-3.5 py-2.5 text-xs text-rose-800 leading-relaxed';
         card.textContent = message;
@@ -568,17 +664,89 @@
         }
     }
 
+    function showTypingBubble() {
+        const box = document.getElementById('bpbd-assistant-messages');
+        if (!box) return;
+        removeTypingBubble();
+        const row = document.createElement('div');
+        row.id = 'bpbd-assistant-typing-bubble';
+        row.className = 'flex items-start';
+        row.setAttribute('aria-label', 'Asisten BPBD sedang menyiapkan jawaban');
+        row.innerHTML = `
+            <div class="inline-flex items-center gap-1.5 bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-2xs">
+                <span class="bpbd-typing-dot w-1.5 h-1.5 rounded-full bg-slate-400" style="animation-delay:0ms;"></span>
+                <span class="bpbd-typing-dot w-1.5 h-1.5 rounded-full bg-slate-400" style="animation-delay:150ms;"></span>
+                <span class="bpbd-typing-dot w-1.5 h-1.5 rounded-full bg-slate-400" style="animation-delay:300ms;"></span>
+            </div>
+        `;
+        box.appendChild(row);
+        scrollMessagesToBottom();
+    }
+
+    function removeTypingBubble() {
+        const existing = document.getElementById('bpbd-assistant-typing-bubble');
+        if (existing) existing.remove();
+    }
+
     function setLoading(loading) {
         isSubmitting = loading;
-        const loadingEl = document.getElementById('bpbd-assistant-loading');
         const submitBtn = document.getElementById('bpbd-assistant-submit');
         const inputEl = document.getElementById('bpbd-assistant-input');
-        if (loadingEl) {
-            loadingEl.classList.toggle('hidden', !loading);
-            loadingEl.classList.toggle('flex', loading);
+        if (loading) {
+            showTypingBubble();
+        } else {
+            removeTypingBubble();
         }
         if (submitBtn) submitBtn.disabled = loading;
         if (inputEl) inputEl.disabled = loading;
+    }
+
+    function syncBodyScrollLock(isOpen) {
+        if (isOpen && window.innerWidth < 640) {
+            if (savedBodyOverflow === null) {
+                savedBodyOverflow = document.body.style.overflow || '';
+                document.body.style.overflow = 'hidden';
+            }
+        } else if (savedBodyOverflow !== null) {
+            document.body.style.overflow = savedBodyOverflow;
+            savedBodyOverflow = null;
+        }
+    }
+
+    function syncVisualViewportHeight() {
+        const panel = document.getElementById('bpbd-assistant-panel');
+        if (!panel) return;
+        const isOpen = panel.dataset.state === 'open';
+        if (!isOpen || window.innerWidth >= 640 || !window.visualViewport) {
+            panel.style.removeProperty('max-height');
+            return;
+        }
+        const vvHeight = Math.round(window.visualViewport.height);
+        if (vvHeight > 180 && vvHeight < window.innerHeight - 40) {
+            const safeMax = Math.max(220, vvHeight - 12);
+            panel.style.setProperty('max-height', safeMax + 'px', 'important');
+        } else {
+            panel.style.removeProperty('max-height');
+        }
+    }
+
+    function syncTextareaLayout() {
+        const inputEl = document.getElementById('bpbd-assistant-input');
+        const counterEl = document.getElementById('bpbd-assistant-char-count');
+        if (!inputEl) return;
+        inputEl.style.height = 'auto';
+        inputEl.style.height = Math.min(inputEl.scrollHeight, 96) + 'px';
+        if (counterEl) {
+            const len = inputEl.value.length;
+            if (len >= 320) {
+                counterEl.textContent = len + '/400';
+                counterEl.classList.remove('hidden');
+                counterEl.classList.toggle('text-amber-600', len >= 380);
+                counterEl.classList.toggle('text-slate-400', len < 380);
+            } else {
+                counterEl.classList.add('hidden');
+            }
+        }
     }
 
     function positionAssistantPanel() {
@@ -607,10 +775,9 @@
         const sidebarBtn = document.getElementById('bpbd-assistant-sidebar-toggle');
         if (!panel) return;
 
-        const wasOpen = !panel.classList.contains('hidden');
-        panel.classList.toggle('hidden', !willOpen);
-        panel.classList.toggle('flex', willOpen);
-        if (backdrop) backdrop.classList.toggle('hidden', !willOpen);
+        const wasOpen = panel.dataset.state === 'open';
+        clearTimeout(closeTimer);
+
         if (toggleBtn) {
             toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
             toggleBtn.setAttribute('aria-label', willOpen ? 'Tutup Asisten Siaga BPBD' : 'Buka Asisten Siaga BPBD');
@@ -623,18 +790,56 @@
 
         if (willOpen) {
             positionAssistantPanel();
+            panel.classList.remove('hidden');
+            panel.classList.add('flex');
+            panel.setAttribute('aria-hidden', 'false');
+            panel.style.transform = '';
+            if (backdrop) {
+                backdrop.classList.remove('hidden');
+                backdrop.style.opacity = '';
+            }
+            // Force reflow agar transisi CSS berjalan mulus dari state closed -> open
+            void panel.offsetWidth;
+            panel.dataset.state = 'open';
+            if (backdrop) backdrop.dataset.state = 'open';
+
+            syncBodyScrollLock(true);
+            syncVisualViewportHeight();
             syncContextLabel();
             scrollMessagesToBottom();
+
             if (window.innerWidth >= 640) {
                 document.getElementById('bpbd-assistant-input')?.focus();
             } else {
                 panel.focus();
             }
-        } else if (wasOpen) {
-            if (sidebarBtn && window.innerWidth >= 768 && sidebarBtn.offsetParent !== null) {
-                sidebarBtn.focus();
-            } else if (toggleBtn && toggleBtn.offsetParent !== null) {
-                toggleBtn.focus();
+        } else {
+            panel.dataset.state = 'closed';
+            panel.setAttribute('aria-hidden', 'true');
+            panel.style.transform = '';
+            panel.style.removeProperty('max-height');
+            if (backdrop) {
+                backdrop.dataset.state = 'closed';
+                backdrop.style.opacity = '';
+            }
+
+            syncBodyScrollLock(false);
+
+            const delay = prefersReducedMotion() ? 0 : 220;
+            closeTimer = setTimeout(() => {
+                if (panel.dataset.state === 'closed') {
+                    panel.classList.add('hidden');
+                    panel.classList.remove('flex');
+                    if (backdrop) backdrop.classList.add('hidden');
+                }
+            }, delay);
+
+            if (wasOpen) {
+                if (sidebarBtn && window.innerWidth >= 768 && sidebarBtn.offsetParent !== null) {
+                    sidebarBtn.focus();
+                } else if (toggleBtn && toggleBtn.offsetParent !== null) {
+                    toggleBtn.focus();
+                }
             }
         }
     }
@@ -738,7 +943,34 @@
     window.toggleBpbdAssistant = function () {
         const panel = document.getElementById('bpbd-assistant-panel');
         if (!panel) return;
-        setDrawerOpen(panel.classList.contains('hidden'));
+        setDrawerOpen(panel.dataset.state !== 'open');
+    };
+
+    window.toggleBpbdAssistantExpand = function () {
+        const panel = document.getElementById('bpbd-assistant-panel');
+        const btn = document.getElementById('bpbd-assistant-expand');
+        const icon = document.getElementById('bpbd-assistant-expand-icon');
+        if (!panel) return;
+
+        isExpanded = !isExpanded;
+        panel.classList.toggle('sm:w-[400px]', !isExpanded);
+        panel.classList.toggle('sm:w-[520px]', isExpanded);
+        panel.classList.toggle('sm:h-[550px]', !isExpanded);
+        panel.classList.toggle('sm:h-[min(660px,calc(100dvh-6rem))]', isExpanded);
+        panel.classList.toggle('sm:max-h-[min(78vh,calc(100dvh-6rem))]', !isExpanded);
+        panel.classList.toggle('sm:max-h-[calc(100dvh-6rem)]', isExpanded);
+
+        if (btn) {
+            const label = isExpanded ? 'Perkecil panel' : 'Perlebar panel';
+            btn.setAttribute('aria-pressed', isExpanded ? 'true' : 'false');
+            btn.setAttribute('title', label);
+            btn.setAttribute('aria-label', label);
+        }
+        if (icon) {
+            icon.innerHTML = isExpanded
+                ? '<path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"/>'
+                : '<path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>';
+        }
     };
 
     window.resetBpbdAssistantChat = function () {
@@ -767,7 +999,10 @@
         const q = String(prefillQuestion || '').trim();
         const inputEl = document.getElementById('bpbd-assistant-input');
         if (q !== '') {
-            if (inputEl) inputEl.value = '';
+            if (inputEl) {
+                inputEl.value = '';
+                syncTextareaLayout();
+            }
             submitQuestion(q);
         } else if (inputEl && window.innerWidth >= 640) {
             inputEl.focus();
@@ -789,9 +1024,9 @@
             restored.messages.forEach((entry, idx) => {
                 const isLast = idx === restored.messages.length - 1;
                 if (entry.kind === 'user' && entry.text) {
-                    appendUserBubble(entry.text, false);
+                    appendUserBubble(entry.text, false, entry.ts || null);
                 } else if (entry.kind === 'assistant' && entry.data) {
-                    appendAssistantBubble(entry.data, { persist: false, showFollowUps: isLast });
+                    appendAssistantBubble(entry.data, { persist: false, showFollowUps: isLast, ts: entry.ts || null });
                 } else if (entry.kind === 'error' && entry.text) {
                     appendErrorBubble(entry.text, false);
                 }
@@ -801,6 +1036,26 @@
         const form = document.getElementById('bpbd-assistant-form');
         const inputEl = document.getElementById('bpbd-assistant-input');
         if (form && inputEl) {
+            inputEl.addEventListener('input', syncTextareaLayout);
+            inputEl.addEventListener('focus', function () {
+                if (window.innerWidth < 640) {
+                    setTimeout(() => {
+                        syncVisualViewportHeight();
+                        scrollMessagesToBottom();
+                    }, 120);
+                }
+            });
+            inputEl.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+                    e.preventDefault();
+                    if (typeof form.requestSubmit === 'function') {
+                        form.requestSubmit();
+                    } else {
+                        form.dispatchEvent(new Event('submit', { cancelable: true }));
+                    }
+                }
+            });
+
             form.addEventListener('submit', function (e) {
                 e.preventDefault();
                 const val = inputEl.value.trim();
@@ -809,9 +1064,74 @@
                     return;
                 }
                 inputEl.value = '';
+                syncTextareaLayout();
                 submitQuestion(val);
             });
         }
+
+        // Swipe-down untuk menutup bottom sheet pada mobile (< 640px)
+        const headerEl = document.getElementById('bpbd-assistant-header');
+        const panelEl = document.getElementById('bpbd-assistant-panel');
+        const backdropEl = document.getElementById('bpbd-assistant-backdrop');
+        if (headerEl && panelEl) {
+            let dragStartY = 0;
+            let dragStartTime = 0;
+            let dragDeltaY = 0;
+            let isDragging = false;
+
+            headerEl.addEventListener('touchstart', function (e) {
+                if (window.innerWidth >= 640 || panelEl.dataset.state !== 'open') return;
+                if (e.target && e.target.closest && e.target.closest('button')) return;
+                if (!e.touches || e.touches.length !== 1) return;
+                dragStartY = e.touches[0].clientY;
+                dragStartTime = Date.now();
+                dragDeltaY = 0;
+                isDragging = true;
+                panelEl.style.transition = 'none';
+            }, { passive: true });
+
+            headerEl.addEventListener('touchmove', function (e) {
+                if (!isDragging || !e.touches || e.touches.length !== 1) return;
+                const delta = e.touches[0].clientY - dragStartY;
+                if (delta > 0) {
+                    e.preventDefault();
+                    dragDeltaY = delta;
+                    panelEl.style.transform = `translateY(${delta}px)`;
+                    if (backdropEl) {
+                        backdropEl.style.opacity = String(Math.max(0, 1 - delta / 320));
+                    }
+                }
+            }, { passive: false });
+
+            function finishSwipe() {
+                if (!isDragging) return;
+                isDragging = false;
+                panelEl.style.transition = '';
+                if (backdropEl) backdropEl.style.opacity = '';
+                const elapsed = Math.max(1, Date.now() - dragStartTime);
+                const velocity = dragDeltaY / elapsed;
+                if (dragDeltaY > 90 || (dragDeltaY > 36 && velocity > 0.5)) {
+                    setDrawerOpen(false);
+                } else {
+                    panelEl.style.transform = '';
+                }
+                dragDeltaY = 0;
+            }
+
+            headerEl.addEventListener('touchend', finishSwipe, { passive: true });
+            headerEl.addEventListener('touchcancel', finishSwipe, { passive: true });
+        }
+
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', syncVisualViewportHeight);
+        }
+
+        window.addEventListener('resize', function () {
+            const panel = document.getElementById('bpbd-assistant-panel');
+            const isOpen = !!(panel && panel.dataset.state === 'open');
+            syncBodyScrollLock(isOpen);
+            syncVisualViewportHeight();
+        });
 
         document.addEventListener('change', function (e) {
             const target = e.target;
@@ -829,7 +1149,7 @@
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {
                 const panel = document.getElementById('bpbd-assistant-panel');
-                if (panel && !panel.classList.contains('hidden')) {
+                if (panel && panel.dataset.state === 'open') {
                     setDrawerOpen(false);
                 }
             }

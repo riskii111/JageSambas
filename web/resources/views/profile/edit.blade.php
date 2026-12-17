@@ -26,7 +26,7 @@
 <div class="w-full space-y-4">
 
     {{-- 1. HEADER HALAMAN RINGKAS --}}
-    <header class="bg-white border border-[#E2E8F0] rounded-xl px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+    <header class="bg-white border border-[#E5E9F0] rounded-2xl md:rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
             <div class="w-9 h-9 rounded-lg bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -98,7 +98,7 @@
     </div>
 
     {{-- 2. RINGKASAN PROFIL HORIZONTAL DEEP NAVY (KOMPAK, BERKARAKTER, 1 AVATAR FOKAL) --}}
-    <section aria-label="Ringkasan Profil" class="bg-[#162A45] border border-[#162A45] rounded-xl px-5 py-4 sm:px-6 sm:py-5 text-white">
+    <section aria-label="Ringkasan Profil" class="bg-[#162A45] border border-[#162A45] rounded-2xl md:rounded-3xl px-5 py-4 sm:px-6 sm:py-5 text-white shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-4 min-w-0">
                 @php
@@ -159,7 +159,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
         {{-- KOLOM KIRI (7 KOL): INFORMASI PRIBADI & WILAYAH --}}
-        <section aria-labelledby="heading-info-pribadi" class="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-xl flex flex-col overflow-hidden">
+        <section aria-labelledby="heading-info-pribadi" class="lg:col-span-7 bg-white border border-[#E5E9F0] rounded-2xl md:rounded-3xl shadow-2xs flex flex-col overflow-hidden">
             <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center gap-3">
                 <div class="w-8 h-8 rounded-lg bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -230,7 +230,8 @@
                         </label>
                         <input
                             id="profile-phone"
-                            type="text"
+                            type="tel"
+                            inputmode="tel"
                             name="phone"
                             value="{{ old('phone', $user->phone) }}"
                             maxlength="30"
@@ -300,10 +301,10 @@
                     @endif
                 </div>
 
-                <div class="px-5 py-3.5 bg-[#F5F7FA] border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="px-5 py-3.5 bg-[#F5F7FA] border-t border-[#E2E8F0] flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
                     <p class="text-xs text-[#475569]">Perubahan biodata langsung aktif pada akun Anda.</p>
                     <button type="submit"
-                            class="h-10 px-5 rounded-lg bg-[#F26513] hover:bg-[#D9530A] disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#162A45]">
+                            class="w-full sm:w-auto h-10 px-5 rounded-xl bg-[#F26513] hover:bg-[#D9530A] disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#162A45]">
                         Simpan Perubahan
                     </button>
                 </div>
@@ -311,7 +312,7 @@
         </section>
 
         {{-- KOLOM KANAN (5 KOL): KEAMANAN & GANTI KATA SANDI (LANGSUNG TERLIHAT) --}}
-        <section aria-labelledby="heading-keamanan-akun" class="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-xl flex flex-col overflow-hidden">
+        <section aria-labelledby="heading-keamanan-akun" class="lg:col-span-5 bg-white border border-[#E5E9F0] rounded-2xl md:rounded-3xl shadow-2xs flex flex-col overflow-hidden">
             <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center gap-3">
                 <div class="w-8 h-8 rounded-lg bg-[#162A45] text-[#FDBA74] flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -420,7 +421,7 @@
 
                 <div class="px-5 py-3.5 bg-[#F5F7FA] border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <button type="submit"
-                            class="h-10 px-5 rounded-lg bg-[#162A45] hover:bg-[#1E3A5F] disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#162A45]">
+                            class="w-full sm:w-auto h-10 px-5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#162A45]">
                         Perbarui Kata Sandi
                     </button>
                     <p class="text-xs text-[#475569]">Sesi tetap aman setelah diubah.</p>

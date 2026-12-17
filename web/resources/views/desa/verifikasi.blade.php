@@ -134,17 +134,7 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-            <button type="button"
-                    id="btn-operator-alert-toggle"
-                    onclick="toggleOperatorAlertPreference()"
-                    title="Aktifkan/matikan notifikasi pop-up & suara saat laporan baru masuk"
-                    class="h-10 inline-flex items-center gap-1.5 px-3 rounded-xl border border-[#E5E9F0] bg-[#F8F9FB] hover:bg-[#FFF3E8] hover:border-[#FDBA74]/80 text-[#162A45] text-[11px] font-bold transition-colors cursor-pointer">
-                <svg class="w-3.5 h-3.5 text-[#F26513]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                </svg>
-                <span id="operator-alert-toggle-label" class="hidden sm:inline">Notifikasi Masuk: Aktif</span>
-            </button>
+        <div class="hidden md:flex items-center gap-2 shrink-0">
             @include('components.profile-badge')
         </div>
     </header>
@@ -493,7 +483,7 @@
 
 <!-- MODAL TENGAH DETAIL & VERIFIKASI LAPORAN -->
 <div id="report-detail-drawer"
-     class="fixed inset-0 z-[70] hidden flex items-center justify-center p-3 sm:p-6"
+     class="native-sheet-backdrop fixed inset-0 z-[70] hidden flex items-center justify-center p-3 sm:p-6"
      role="dialog"
      aria-modal="true"
      aria-labelledby="drawer-report-code">
@@ -505,7 +495,8 @@
 
     <!-- Panel Modal di Tengah -->
     <div id="drawer-panel"
-         class="relative z-10 w-full max-w-2xl max-h-[90vh] bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col overflow-hidden opacity-0 scale-95 translate-y-2 transition-all duration-200 ease-out">
+         class="native-sheet-card native-sheet-card--flex relative z-10 w-full max-w-2xl max-h-[90dvh] bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col overflow-hidden opacity-0 scale-95 translate-y-2 transition-all duration-200 ease-out">
+        <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto mt-2.5 shrink-0"></div>
         <!-- Header Modal (Shared Across Tabs) -->
         <div class="px-5 py-4 sm:px-6 border-b border-slate-200 bg-white flex items-start justify-between gap-3 shrink-0">
             <div class="flex items-center gap-3 min-w-0">

@@ -47,16 +47,16 @@
 @endphp
 <div class="space-y-4 w-full">
 
-    <header class="bg-white border border-[#E5E9F0] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#F26513]/40">
+    <header class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#F26513]/40">
                 <svg class="w-4 h-4 text-[#FDBA74]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
             </div>
-            <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight">Data Posko Evakuasi &amp; Wilayah Kabupaten Sambas</h1>
-                <p class="text-[10px] md:text-[11px] text-[#5A6B82] font-medium leading-none">Pengelolaan titik kumpul aman dan daya tampung pengungsi lintas kecamatan</p>
+            <div class="min-w-0">
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight truncate">Data Posko Evakuasi &amp; Wilayah Kabupaten Sambas</h1>
+                <p class="text-[11px] text-[#5A6B82] font-medium leading-snug mt-0.5 truncate">Pengelolaan titik kumpul aman dan daya tampung pengungsi lintas kecamatan</p>
             </div>
         </div>
 
@@ -348,8 +348,9 @@
 </div>
 
 <!-- MODAL BERSAMA TAMBAH & EDIT POSKO + PETA PICKER -->
-<div id="bpbd-posko-modal" onclick="if (event.target === this) closeBpbdPoskoModal()" class="hidden fixed inset-0 z-[70] bg-[#0F1E33]/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white border border-[#E5E9F0] rounded-3xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+<div id="bpbd-posko-modal" onclick="if (event.target === this) closeBpbdPoskoModal()" class="native-sheet-backdrop hidden fixed inset-0 z-[70] bg-[#0F1E33]/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="native-sheet-card native-sheet-card--flex bg-white border border-[#E5E9F0] rounded-3xl shadow-2xl w-full max-w-5xl max-h-[90dvh] flex flex-col overflow-hidden">
+        <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto mt-2.5 shrink-0"></div>
         <!-- Fixed Header -->
         <div class="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-[#E5E9F0] bg-white shrink-0">
             <div class="flex items-center gap-3 min-w-0">
@@ -507,7 +508,7 @@
                             </div>
                         </div>
 
-                        <div class="relative w-full h-[230px] lg:h-[285px] rounded-xl overflow-hidden border border-[#DCE3EC] bg-[#F8F9FB]">
+                        <div class="relative w-full h-[34dvh] min-h-[220px] lg:h-[285px] rounded-xl overflow-hidden border border-[#DCE3EC] bg-[#F8F9FB]">
                             <div id="bpbd-posko-modal-map" class="w-full h-full"></div>
                         </div>
 

@@ -49,7 +49,7 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight">Laporan Saya</h1>
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight truncate">Laporan Saya</h1>
                 <p class="text-[11px] text-[#5A6B82] font-medium leading-snug mt-0.5 truncate">Riwayat laporan banjir milik Anda. Identitas pelapor tidak ditampilkan ke publik.</p>
             </div>
         </div>
@@ -355,7 +355,7 @@
 
 <!-- MODAL POP-UP TENGAH DETAIL LAPORAN WARGA -->
 <div id="warga-report-modal"
-     class="fixed inset-0 z-[70] hidden flex items-center justify-center p-3 sm:p-6"
+     class="native-sheet-backdrop fixed inset-0 z-[70] hidden flex items-center justify-center p-3 sm:p-6"
      role="dialog"
      aria-modal="true"
      aria-labelledby="detail-code">
@@ -367,7 +367,8 @@
 
     <!-- Panel Modal Tengah -->
     <div id="warga-modal-panel"
-         class="relative z-10 w-full max-w-xl max-h-[90vh] bg-white rounded-3xl shadow-[0_24px_70px_-15px_rgba(15,23,42,0.28)] border border-slate-200/75 flex flex-col overflow-hidden opacity-0 scale-95 translate-y-2 transition-all duration-200 ease-out">
+         class="native-sheet-card native-sheet-card--flex relative z-10 w-full max-w-xl max-h-[90dvh] bg-white rounded-3xl shadow-[0_24px_70px_-15px_rgba(15,23,42,0.28)] border border-slate-200/75 flex flex-col overflow-hidden opacity-0 scale-95 translate-y-2 transition-all duration-200 ease-out">
+        <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto mt-2.5 shrink-0"></div>
 
         <!-- Header Modal -->
         <div class="px-5 py-4 sm:px-6 border-b border-[#E5E9F0] bg-white flex items-start justify-between gap-3 shrink-0">

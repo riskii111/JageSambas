@@ -114,7 +114,30 @@ nav a:active,
 .posko-scroll-pane,
 #bpbd-assistant-messages {
     overscroll-behavior: contain;
+    overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;
+}
+
+#bpbd-assistant-messages {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(22, 42, 69, 0.22) transparent;
+}
+
+#bpbd-assistant-messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+#bpbd-assistant-messages::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#bpbd-assistant-messages::-webkit-scrollbar-thumb {
+    background-color: rgba(22, 42, 69, 0.22);
+    border-radius: 9999px;
+}
+
+#bpbd-assistant-messages::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(22, 42, 69, 0.38);
 }
 
 /* 5. Safe Area Insets (Notch / Dynamic Island / Home Indicator) */
@@ -139,7 +162,35 @@ nav a:active,
     }
 }
 
-/* 6. Native Bottom-Sheet Modal on Mobile (<640px) */
+/* 6. Native Bottom-Sheet Modal on Mobile (<640px) & Smooth Dialog on Desktop (>=640px) */
+@keyframes nativeSheetUp {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes nativeDialogIn {
+    from {
+        opacity: 0;
+        transform: scale(0.97) translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@media (min-width: 640px) {
+    .native-sheet-card {
+        animation: nativeDialogIn 180ms var(--native-ease-out);
+    }
+}
+
 @media (max-width: 639px) {
     .native-sheet-backdrop {
         align-items: flex-end !important;
@@ -151,10 +202,59 @@ nav a:active,
         max-width: 100% !important;
         border-radius: 1.5rem 1.5rem 0 0 !important;
         border-bottom-width: 0 !important;
-        max-height: 88dvh !important;
+        max-height: 90dvh !important;
+        animation: nativeSheetUp 220ms var(--native-ease-out);
+    }
+
+    .native-sheet-card:not(.native-sheet-card--flex) {
         overflow-y: auto !important;
         overscroll-behavior: contain;
         padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    .native-sheet-card.native-sheet-card--flex {
+        overflow: hidden !important;
+        padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    }
+
+    /* Popover Notifikasi jadi Native Bottom Sheet di Mobile */
+    #jage-notif-popover {
+        left: 0 !important;
+        right: 0 !important;
+        top: auto !important;
+        bottom: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 1.5rem 1.5rem 0 0 !important;
+        border-bottom-width: 0 !important;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        box-shadow: 0 -16px 40px -10px rgba(15, 23, 42, 0.28) !important;
+        animation: nativeSheetUp 220ms var(--native-ease-out);
+    }
+
+    #jage-notif-pop-list {
+        max-height: 62dvh !important;
+    }
+}
+
+/* Helper Tabel Analitik Lebar (Horizontal Scroll + Sticky Kolom Pertama) */
+.native-table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+}
+
+@media (max-width: 1023px) {
+    .native-sticky-col {
+        position: sticky;
+        left: 0;
+        z-index: 5;
+        background-color: inherit;
+        box-shadow: 6px 0 10px -8px rgba(22, 42, 69, 0.22);
+    }
+
+    thead .native-sticky-col {
+        z-index: 15;
     }
 }
 
@@ -210,6 +310,106 @@ nav a:active,
         border-radius: 1.5rem 1.5rem 0 0 !important;
         border-bottom-width: 0 !important;
         padding-bottom: env(safe-area-inset-bottom, 0px);
+        transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    #bpbd-assistant-panel[data-state="closed"] {
+        transform: translateY(100%);
+        pointer-events: none;
+    }
+
+    #bpbd-assistant-panel[data-state="open"] {
+        transform: translateY(0);
+        pointer-events: auto;
+    }
+}
+
+/* Transisi Native Backdrop & Pop-out Desktop Asisten BPBD */
+#bpbd-assistant-backdrop {
+    transition: opacity 220ms ease;
+}
+
+#bpbd-assistant-backdrop[data-state="closed"] {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#bpbd-assistant-backdrop[data-state="open"] {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+@media (min-width: 640px) {
+    #bpbd-assistant-panel {
+        transform-origin: bottom right;
+        transition: transform 180ms ease-out, opacity 180ms ease-out, width 200ms ease-out, height 200ms ease-out;
+    }
+
+    #bpbd-assistant-panel[data-state="closed"] {
+        transform: scale(0.95);
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    #bpbd-assistant-panel[data-state="open"] {
+        transform: scale(1);
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+@keyframes bpbdTypingBounce {
+    0%, 80%, 100% {
+        transform: translateY(0);
+        opacity: 0.45;
+    }
+    40% {
+        transform: translateY(-3px);
+        opacity: 1;
+    }
+}
+
+.bpbd-typing-dot {
+    animation: bpbdTypingBounce 1.1s infinite ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+
+    #bpbd-assistant-toggle .animate-ping,
+    #bpbd-assistant-typing-bubble .bpbd-typing-dot,
+    .animate-pulse,
+    .animate-ping,
+    .animate-bounce {
+        animation: none !important;
+    }
+
+    #bpbd-assistant-panel,
+    #bpbd-assistant-backdrop,
+    #bpbd-assistant-toggle,
+    .native-sheet-backdrop,
+    .native-sheet-card,
+    #jage-notif-popover,
+    #jage-confirm-modal,
+    [data-jage-toast],
+    [data-toast-bar],
+    .glow-hover {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    button:not(:disabled):not(.maplibregl-ctrl-icon):active,
+    [role="button"]:active,
+    header a:active,
+    nav a:active,
+    .basemap-btn:active,
+    .kec-btn:active,
+    .jage-pop-btn:active,
+    .glow-hover:hover {
+        transform: none !important;
+        transition: none !important;
     }
 }
 
@@ -247,14 +447,14 @@ table th {
     font-variant-numeric: tabular-nums;
 }
 
-/* Keyboard Focus Ring Konsisten (khusus tombol/tautan; input/select/textarea memakai ring border sendiri agar tidak dobel) */
-:is(button, a, [tabindex]):focus-visible {
+/* Keyboard Focus Ring Konsisten (termasuk saat elemen memakai outline-none di Blade) */
+:is(a, button, [role="button"], summary, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
     outline: 2px solid var(--native-focus-ring) !important;
     outline-offset: 2px;
 }
-:is(input, select, textarea):focus,
-:is(input, select, textarea):focus-visible {
-    outline: none !important;
+
+:focus:not(:focus-visible) {
+    outline: none;
 }
 
 /* Standalone PWA tweaks */

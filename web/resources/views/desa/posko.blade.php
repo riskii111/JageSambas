@@ -79,7 +79,7 @@
                     <span class="text-xs font-semibold text-slate-400">/ {{ $totalPosko }} titik terdaftar</span>
                 </div>
             </div>
-            <div class="w-10 h-10 rounded-2xl bg-[#FFF7F2] border border-[#1D3557]/15 text-[#1D3557] flex items-center justify-center shrink-0">
+            <div class="w-10 h-10 rounded-2xl bg-[#FFF7F2] border border-[#FDBA74]/50 text-[#EA580C] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -105,7 +105,7 @@
             <div>
                 <p class="text-[11px] font-semibold text-slate-500">Sisa Daya Tampung</p>
                 <div class="flex items-baseline gap-1.5 mt-0.5">
-                    <span class="text-xl font-black text-[#1D3557] font-mono-num">{{ number_format($remainingSlots) }}</span>
+                    <span class="text-xl font-black text-[#162A45] font-mono-num">{{ number_format($remainingSlots) }}</span>
                     <span class="text-xs font-semibold text-slate-400">jiwa ({{ $overallPct }}% terisi)</span>
                 </div>
             </div>
@@ -130,13 +130,40 @@
         </div>
 
         @if($posts->isNotEmpty())
-            <div class="divide-y divide-slate-100">
+            <div class="px-4 md:px-6 py-3 bg-[#F8F9FB] border-b border-[#E5E9F0] flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <div class="relative flex-1 min-w-0">
+                    <svg class="w-3.5 h-3.5 text-[#5A6B82] pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input type="text" id="desa-posko-search" oninput="filterDesaPoskoList()"
+                           placeholder="Cari nama posko, alamat, atau fasilitas..."
+                           class="w-full h-9 rounded-xl border border-[#DCE3EC] pl-9 pr-3 text-xs font-medium text-[#162A45] bg-white placeholder:text-[#5A6B82]/75 focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
+                </div>
+                <select id="desa-posko-status-filter" onchange="filterDesaPoskoList()"
+                        aria-label="Filter status posko"
+                        class="h-9 rounded-xl border border-[#DCE3EC] bg-white px-3 text-xs font-bold text-[#162A45] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none cursor-pointer sm:w-44">
+                    <option value="">Semua Status</option>
+                    <option value="aktif">Aktif · Siaga</option>
+                    <option value="penuh">Penuh</option>
+                    <option value="nonaktif">Nonaktif</option>
+                </select>
+                <button type="button" id="desa-posko-reset-btn" onclick="resetDesaPoskoFilters()"
+                        class="hidden inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-xs font-bold text-[#162A45] transition-colors cursor-pointer shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span>Reset Filter</span>
+                </button>
+            </div>
+
+            <div id="desa-posko-list" class="divide-y divide-slate-100">
                 @foreach($posts as $post)
                     @php
                         $percentage = $post->capacity > 0 ? min(100, round(($post->occupancy / $post->capacity) * 100)) : 0;
                         $remaining = max(0, (int) $post->capacity - (int) $post->occupancy);
-                        $barColor = $percentage >= 90 ? 'bg-rose-500' : ($percentage >= 70 ? 'bg-amber-500' : 'bg-[#1D3557]');
+                        $barColor = $percentage >= 90 ? 'bg-rose-500' : ($percentage >= 70 ? 'bg-amber-500' : 'bg-[#162A45]');
                         $facilities = is_array($post->facilities_json) ? $post->facilities_json : [];
+                        $desaSearchText = strtolower($post->name . ' ' . ($post->address ?? '') . ' ' . implode(' ', $facilities));
                         $statusChip = match ($post->status) {
                             'aktif' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                             'penuh' => 'bg-rose-50 text-rose-700 border-rose-200',
@@ -148,10 +175,12 @@
                             default => 'Nonaktif',
                         };
                     @endphp
-                    <div class="px-4 md:px-6 py-4 hover:bg-[#FFF7F2]/45 transition-colors grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                    <div class="desa-posko-item px-4 md:px-6 py-4 hover:bg-[#FFF7F2]/45 transition-colors grid grid-cols-1 lg:grid-cols-12 gap-4 items-center"
+                         data-search="{{ $desaSearchText }}"
+                         data-status="{{ $post->status }}">
                         <!-- Kiri: Identitas Posko, Lokasi & Fasilitas -->
                         <div class="lg:col-span-5 flex items-start gap-3.5 min-w-0">
-                            <div class="w-11 h-11 rounded-2xl bg-[#FFF7F2] border border-[#1D3557]/15 text-[#1D3557] flex items-center justify-center shrink-0 mt-0.5">
+                            <div class="w-11 h-11 rounded-2xl bg-[#FFF7F2] border border-[#FDBA74]/50 text-[#EA580C] flex items-center justify-center shrink-0 mt-0.5">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                                 </svg>
@@ -169,10 +198,10 @@
                                 @endif
 
                                 <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-500">
-                                    <span class="font-mono font-semibold text-[#1D3557]">{{ $post->latitude }}, {{ $post->longitude }}</span>
+                                    <span class="font-mono font-semibold text-[#162A45]">{{ $post->latitude }}, {{ $post->longitude }}</span>
                                     <a href="https://www.google.com/maps?q={{ $post->latitude }},{{ $post->longitude }}"
                                        target="_blank" rel="noopener noreferrer"
-                                       class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFF7F2] border border-[#1D3557]/20 font-bold text-[#1D3557] hover:bg-[#1D3557] hover:text-white transition">
+                                       class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFF7F2] border border-[#FDBA74]/60 font-bold text-[#EA580C] hover:bg-[#162A45] hover:border-[#162A45] hover:text-white transition">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -188,8 +217,8 @@
                                 @if(count($facilities) > 0)
                                     <div class="flex flex-wrap gap-1.5 pt-0.5">
                                         @foreach($facilities as $fac)
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-semibold text-slate-700">
-                                                <svg class="w-3 h-3 text-[#1D3557] shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-[11px] font-semibold text-slate-700">
+                                                <svg class="w-3 h-3 text-[#162A45] shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                                 </svg>
                                                 <span>{{ $fac }}</span>
@@ -219,14 +248,17 @@
                         <div class="lg:col-span-3 flex items-center lg:justify-end gap-2">
                             <button type="button"
                                     onclick="openEditPoskoModal({{ $post->id }})"
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-[#1D3557] text-[#162A45] hover:text-white text-xs font-bold transition-all cursor-pointer">
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-[#162A45] text-[#162A45] hover:text-white text-xs font-bold transition-all cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                 </svg>
                                 <span>Edit Posko</span>
                             </button>
 
-                            <form method="POST" action="{{ route('desa.posko.destroy', $post) }}" onsubmit="return confirm('Hapus posko {{ addslashes($post->name) }}?')">
+                            <form method="POST"
+                                  action="{{ route('desa.posko.destroy', $post) }}"
+                                  data-posko-name="{{ $post->name }}"
+                                  onsubmit="return confirmDeleteDesaPosko(event, this)">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit"
@@ -240,6 +272,27 @@
                         </div>
                     </div>
                 @endforeach
+            </div>
+
+            <div id="desa-posko-empty-filter" class="hidden p-10 text-center space-y-3">
+                <div class="w-11 h-11 rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0] text-[#5A6B82] flex items-center justify-center mx-auto shadow-2xs">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <div class="space-y-1 max-w-md mx-auto">
+                    <p class="text-sm font-extrabold text-[#162A45]">Tidak ada posko yang sesuai dengan filter aktif.</p>
+                    <p class="text-xs text-[#5A6B82]">Coba ubah kata kunci pencarian atau pilih status kesiapsiagaan lainnya.</p>
+                </div>
+                <div>
+                    <button type="button" onclick="resetDesaPoskoFilters()"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-bold transition-colors cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span>Reset Filter</span>
+                    </button>
+                </div>
             </div>
         @else
             <div class="p-10 text-center space-y-3">
@@ -267,7 +320,7 @@
                         <h2 class="text-sm font-extrabold text-[#162A45]">
                             Posko Resmi &amp; Terdekat di Kec. {{ $village->district?->name ?? 'Sambas' }}
                         </h2>
-                        <span class="px-2 py-0.5 rounded-full bg-[#FFF7F2] border border-[#1D3557]/25 text-[#1D3557] text-[10px] font-extrabold">
+                        <span class="px-2 py-0.5 rounded-full bg-[#FFF7F2] border border-[#FDBA74]/60 text-[#EA580C] text-[11px] font-extrabold">
                             {{ $districtPosts->count() }} Posko di Kecamatan
                         </span>
                     </div>
@@ -279,7 +332,10 @@
                    target="_blank"
                    rel="noopener noreferrer"
                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#162A45] text-xs font-bold transition shrink-0">
-                    <span>Lihat Semua Posko Kab. Sambas ↗</span>
+                    <span>Lihat Semua Posko Kab. Sambas</span>
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                    </svg>
                 </a>
             </div>
 
@@ -288,19 +344,19 @@
                     @php
                         $dpPct = $dp->capacity > 0 ? min(100, round(($dp->occupancy / $dp->capacity) * 100)) : 0;
                         $dpRem = max(0, (int) $dp->capacity - (int) $dp->occupancy);
-                        $dpBar = $dpPct >= 90 ? 'bg-rose-500' : ($dpPct >= 70 ? 'bg-amber-500' : 'bg-[#1D3557]');
+                        $dpBar = $dpPct >= 90 ? 'bg-rose-500' : ($dpPct >= 70 ? 'bg-amber-500' : 'bg-[#162A45]');
                         $dpFac = is_array($dp->facilities_json) ? $dp->facilities_json : [];
                     @endphp
                     <div class="px-4 md:px-6 py-4 hover:bg-slate-50/60 transition-colors grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
                         <div class="lg:col-span-6 space-y-1.5 min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
                                 @if($dp->source_note)
-                                    <span class="px-2 py-0.5 rounded-md bg-[#162A45] text-white text-[10px] font-bold">Resmi Renkon BPBD</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-[#162A45] text-white text-[11px] font-bold">Resmi Renkon BPBD</span>
                                 @endif
-                                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
                                     {{ ucfirst((string) ($dp->status ?: 'aktif')) }}
                                 </span>
-                                <span class="text-[11px] font-semibold text-[#1D3557]">Desa {{ $dp->village?->name }}</span>
+                                <span class="text-[11px] font-semibold text-[#162A45]">Desa {{ $dp->village?->name }}</span>
                             </div>
                             <h3 class="font-extrabold text-sm text-[#162A45] leading-snug">{{ $dp->name }}</h3>
                             @if($dp->address || $dp->access_mode)
@@ -315,8 +371,11 @@
                             @if(count($dpFac) > 0)
                                 <div class="flex flex-wrap gap-1.5 pt-0.5">
                                     @foreach($dpFac as $fac)
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-semibold text-slate-700">
-                                            ✓ {{ $fac }}
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-[11px] font-semibold text-slate-700">
+                                            <svg class="w-3 h-3 text-[#162A45] shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            <span>{{ $fac }}</span>
                                         </span>
                                     @endforeach
                                 </div>
@@ -341,8 +400,11 @@
                             <a href="https://www.google.com/maps/dir/?api=1&destination={{ $dp->latitude }},{{ $dp->longitude }}&travelmode=driving"
                                target="_blank"
                                rel="noopener noreferrer"
-                               class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#FFF7F2] hover:bg-[#1D3557] border border-[#1D3557]/25 text-[#1D3557] hover:text-white text-xs font-bold transition">
-                                <span>Rute Maps ↗</span>
+                               class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFF7F2] hover:bg-[#162A45] border border-[#FDBA74]/60 hover:border-[#162A45] text-[#EA580C] hover:text-white text-xs font-bold transition">
+                                <span>Rute Maps</span>
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                </svg>
                             </a>
                         </div>
                     </div>
@@ -354,7 +416,7 @@
 
 <!-- MODAL TENGAH EDIT POSKO DESA -->
 <div id="posko-modal"
-     class="fixed inset-0 z-[70] hidden flex items-center justify-center p-3 sm:p-6"
+     class="native-sheet-backdrop fixed inset-0 z-[70] hidden flex items-center justify-center p-3 sm:p-6"
      role="dialog"
      aria-modal="true"
      aria-labelledby="posko-modal-title">
@@ -366,8 +428,9 @@
 
     <!-- Panel Modal di Tengah -->
     <div id="posko-modal-panel"
-         class="relative z-10 w-full max-w-xl max-h-[90vh] bg-white rounded-3xl shadow-[0_24px_70px_-15px_rgba(15,23,42,0.28)] border border-slate-200/70 flex flex-col overflow-hidden opacity-0 scale-95 translate-y-2 transition-all duration-200 ease-out">
-        <form id="posko-modal-form" method="POST" action="" class="flex flex-col max-h-[90vh]">
+         class="native-sheet-card native-sheet-card--flex relative z-10 w-full max-w-xl max-h-[90dvh] bg-white rounded-3xl shadow-[0_24px_70px_-15px_rgba(15,23,42,0.28)] border border-slate-200/70 flex flex-col overflow-hidden opacity-0 scale-95 translate-y-2 transition-all duration-200 ease-out">
+        <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto mt-2.5 shrink-0"></div>
+        <form id="posko-modal-form" method="POST" action="" class="flex flex-col flex-1 min-h-0">
             @csrf
             <input type="hidden" name="_method" id="posko-form-method" value="PATCH">
             <input type="hidden" name="_posko_mode" id="posko-form-mode" value="edit">
@@ -570,5 +633,57 @@
             openEditPoskoModal(jageOldPosko.id, true);
         }
     });
+
+    function confirmDeleteDesaPosko(event, form) {
+        if (!form || form.dataset.confirmed === '1') {
+            return true;
+        }
+        const postName = form.dataset.poskoName || 'posko ini';
+        const message = `Hapus posko ${postName}? Data titik posko evakuasi akan dihapus permanen.`;
+        if (typeof window.jageConfirm === 'function') {
+            event.preventDefault();
+            window.jageConfirm(message, function () {
+                form.dataset.confirmed = '1';
+                form.submit();
+            }, {
+                title: 'Hapus Posko',
+                confirmText: 'Ya, Hapus',
+                danger: true,
+            });
+            return false;
+        }
+        return confirm(message);
+    }
+
+    function filterDesaPoskoList() {
+        const q = (document.getElementById('desa-posko-search')?.value || '').toLowerCase().trim();
+        const status = document.getElementById('desa-posko-status-filter')?.value || '';
+        const items = document.querySelectorAll('#desa-posko-list .desa-posko-item');
+        const total = items.length;
+        let visibleCount = 0;
+
+        items.forEach(function (item) {
+            const matchText = !q || (item.dataset.search || '').includes(q);
+            const matchStatus = !status || item.dataset.status === status;
+            const show = matchText && matchStatus;
+            item.classList.toggle('hidden', !show);
+            if (show) visibleCount++;
+        });
+
+        const hasFilter = q !== '' || status !== '';
+        const resetBtn = document.getElementById('desa-posko-reset-btn');
+        if (resetBtn) resetBtn.classList.toggle('hidden', !hasFilter);
+
+        const emptyEl = document.getElementById('desa-posko-empty-filter');
+        if (emptyEl) emptyEl.classList.toggle('hidden', total === 0 || visibleCount > 0);
+    }
+
+    function resetDesaPoskoFilters() {
+        const searchEl = document.getElementById('desa-posko-search');
+        const statusEl = document.getElementById('desa-posko-status-filter');
+        if (searchEl) searchEl.value = '';
+        if (statusEl) statusEl.value = '';
+        filterDesaPoskoList();
+    }
 </script>
 @endsection

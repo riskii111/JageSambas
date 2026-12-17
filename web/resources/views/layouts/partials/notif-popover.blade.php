@@ -1,8 +1,12 @@
         <!-- POP-UP DROPDOWN NOTIFIKASI HEADER (SEMUA ROLE LOGIN) -->
+        <div id="jage-notif-backdrop"
+             onclick="closeNotifPopover()"
+             class="hidden sm:hidden fixed inset-0 z-[87] bg-slate-950/45 backdrop-blur-[1px]"></div>
         <div id="jage-notif-popover"
              class="hidden no-print fixed z-[88] w-[360px] max-w-[calc(100vw-1.5rem)] bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl shadow-slate-900/15 overflow-hidden"
              role="dialog"
              aria-label="Daftar Notifikasi">
+            <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto mt-2.5 mb-0.5"></div>
             <div class="px-4 py-3 bg-[#F8F9FB] border-b border-[#E5E9F0] flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-extrabold text-[#162A45]">Notifikasi</span>
@@ -141,6 +145,11 @@
             function positionNotifPopover(triggerBtn) {
                 const pop = document.getElementById('jage-notif-popover');
                 if (!pop || !triggerBtn) return;
+                if (window.innerWidth < 640) {
+                    pop.style.left = '';
+                    pop.style.top = '';
+                    return;
+                }
                 const rect = triggerBtn.getBoundingClientRect();
                 const popWidth = Math.min(360, window.innerWidth - 24);
                 let left = rect.right - popWidth;
@@ -153,7 +162,9 @@
 
             window.closeNotifPopover = function() {
                 const pop = document.getElementById('jage-notif-popover');
+                const backdrop = document.getElementById('jage-notif-backdrop');
                 if (pop) pop.classList.add('hidden');
+                if (backdrop) backdrop.classList.add('hidden');
                 if (activeNotifTrigger) {
                     activeNotifTrigger.setAttribute('aria-expanded', 'false');
                     activeNotifTrigger = null;
@@ -163,6 +174,7 @@
             window.toggleNotifPopover = function(e, triggerBtn) {
                 if (e) e.stopPropagation();
                 const pop = document.getElementById('jage-notif-popover');
+                const backdrop = document.getElementById('jage-notif-backdrop');
                 if (!pop) return;
 
                 // Tutup dropdown profil & status siaga jika sedang terbuka
@@ -180,6 +192,7 @@
                 triggerBtn.setAttribute('aria-expanded', 'true');
                 positionNotifPopover(triggerBtn);
                 pop.classList.remove('hidden');
+                if (backdrop) backdrop.classList.remove('hidden');
                 loadNotificationSummary(true);
             };
 

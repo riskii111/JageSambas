@@ -26,17 +26,17 @@
 <div class="space-y-4 w-full">
 
     <!-- 1. TOP HEADER BAR: FULL WIDTH & ELEGAN -->
-    <header class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-3">
+    <header class="bg-white border border-[#AEC3B0]/40 rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
         <!-- Sisi Kiri: Judul & Subjudul -->
-        <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#E3EED4] text-[#0F2A1D] flex items-center justify-center font-extrabold shadow-inner shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#E3EED4] text-[#0F2A1D] flex items-center justify-center font-extrabold shadow-inner shrink-0">
                 <svg class="w-4 h-4 text-[#0F2A1D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
             </div>
-            <div>
-                <h1 class="text-sm md:text-base font-extrabold text-[#0F2A1D] tracking-tight leading-tight">Info Posko & Evakuasi Kabupaten Sambas</h1>
-                <p class="text-[10px] md:text-[11px] text-[#6B9071] font-medium leading-none">Pusat Komando Titik Kumpul Aman & Penampungan Darurat Warga Terdampak Banjir</p>
+            <div class="min-w-0">
+                <h1 class="text-sm md:text-base font-extrabold text-[#0F2A1D] tracking-tight leading-tight truncate">Info Posko & Evakuasi Kabupaten Sambas</h1>
+                <p class="text-[11px] text-[#6B9071] font-medium leading-snug mt-0.5 truncate">Pusat Komando Titik Kumpul Aman & Penampungan Darurat Warga Terdampak Banjir</p>
             </div>
         </div>
 
@@ -411,8 +411,8 @@
                     </button>
                 </div>
 
-                <!-- Kontainer Mini Map (Tinggi 300px) -->
-                <div class="rounded-2xl overflow-hidden border border-[#AEC3B0]/40 shadow-inner relative h-[300px]">
+                <!-- Kontainer Mini Map (Tinggi Responsif Berbasis dvh) -->
+                <div class="rounded-2xl overflow-hidden border border-[#AEC3B0]/40 shadow-inner relative h-[42dvh] min-h-[260px] md:h-[340px]">
                     <div id="posko-map" class="w-full h-full"></div>
                 </div>
 

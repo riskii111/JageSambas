@@ -6,16 +6,16 @@
 <div class="space-y-5 w-full">
 
     <!-- 1. TOP HEADER BAR: KONSISTEN DENGAN IDENTITAS VISUAL JAGESAMBAS -->
-    <header class="bg-white border border-[#E5E9F0] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-xl bg-[#162A45] text-white flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#1D3557]/40">
+    <header class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#162A45] text-white flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#1D3557]/40">
                 <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                 </svg>
             </div>
             <div class="min-w-0">
                 <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight truncate">Analisis AI &amp; Publikasi Layer Kerawanan</h1>
-                <p class="text-[10px] md:text-[11px] text-[#5A6B82] font-medium leading-tight truncate">Admin BPBD memeriksa metrik model hasil pipeline teknis sebelum menyetujui publikasi ke Peta Publik</p>
+                <p class="text-[11px] text-[#5A6B82] font-medium leading-snug mt-0.5 truncate">Admin BPBD memeriksa metrik model hasil pipeline teknis sebelum menyetujui publikasi ke Peta Publik</p>
             </div>
         </div>
 
@@ -310,11 +310,12 @@
                             </span>
                         @endif
                     </div>
-                    <div class="overflow-x-auto">
+                    <p class="md:hidden text-[11px] text-[#5A6B82] flex items-center gap-1">Geser tabel ke samping untuk melihat semua metrik &rarr;</p>
+                    <div class="native-table-scroll">
                         <table class="w-full text-left text-[11px] border-collapse">
                             <thead>
                                 <tr class="border-b border-[#DCE3EC] text-[#5A6B82]">
-                                    <th class="py-1.5 pr-2 font-bold">Aliran Sungai</th>
+                                    <th class="native-sticky-col bg-[#F8F9FB] py-1.5 pr-2 font-bold whitespace-nowrap">Aliran Sungai</th>
                                     <th class="py-1.5 px-2 font-bold">Hari</th>
                                     <th class="py-1.5 px-2 font-bold" title="Nash-Sutcliffe Efficiency (mendekati 1,0 = makin akurat)">Akurasi (NSE)</th>
                                     <th class="py-1.5 px-2 font-bold" title="Koefisien determinasi (mendekati 1,0 = makin cocok)">Kesesuaian (R&sup2;)</th>
@@ -325,7 +326,7 @@
                                 @foreach($lmMetrics as $stKey => $hRows)
                                     @foreach($hRows as $hKey => $mRow)
                                         <tr>
-                                            <td class="py-1.5 pr-2 font-bold text-[#162A45]">{{ $lmStationNames[$stKey] ?? $stKey }}</td>
+                                            <td class="native-sticky-col bg-[#F8F9FB] py-1.5 pr-2 font-bold text-[#162A45] whitespace-nowrap">{{ $lmStationNames[$stKey] ?? $stKey }}</td>
                                             <td class="py-1.5 px-2 font-mono font-bold text-[#F26513]">{{ strtoupper(str_replace('t', 'H', (string) $hKey)) }}</td>
                                             <td class="py-1.5 px-2 font-mono font-extrabold text-[#162A45]">
                                                 {{ number_format((float) ($mRow['nse'] ?? 0), 3, ',', '.') }}
@@ -516,11 +517,12 @@
                                    class="w-full h-9 pl-9 pr-3.5 rounded-xl border border-[#DCE3EC] text-xs text-[#162A45] bg-[#F8F9FB] focus:bg-white focus:border-[#F26513] focus:outline-none focus:ring-2 focus:ring-[#F26513]/20 transition">
                         </div>
 
-                        <div class="flex-1 min-h-[360px] max-h-[460px] lg:max-h-none lg:min-h-0 overflow-auto overscroll-contain rounded-2xl border border-[#E5E9F0] bg-white">
+                        <p class="md:hidden text-[11px] text-[#5A6B82] flex items-center gap-1">Geser tabel KRB ke samping untuk melihat semua kolom &rarr;</p>
+                        <div class="flex-1 min-h-[360px] max-h-[460px] lg:max-h-none lg:min-h-0 overflow-auto native-table-scroll overscroll-contain rounded-2xl border border-[#E5E9F0] bg-white">
                             <table class="w-full text-left text-xs border-collapse" id="krb-table">
                                 <thead class="bg-[#162A45] text-white sticky top-0 z-10">
                                     <tr>
-                                        <th class="px-3 py-2.5 font-bold whitespace-nowrap">Kecamatan</th>
+                                        <th class="native-sticky-col bg-[#162A45] px-3 py-2.5 font-bold whitespace-nowrap">Kecamatan</th>
                                         <th class="px-3 py-2.5 font-bold whitespace-nowrap">Desa</th>
                                         <th class="px-3 py-2.5 font-bold whitespace-nowrap">Model ML</th>
                                         <th class="px-3 py-2.5 font-bold whitespace-nowrap">KRB Bahaya</th>
@@ -533,7 +535,7 @@
                                     @foreach($krbVillages as $kv)
                                         @php $kvHist = (int) ($kv->bpbd_flood_years_count ?? 0); @endphp
                                         <tr class="hover:bg-[#F8F9FB] krb-row" data-search="{{ strtolower(($kv->district?->name ?? '') . ' ' . $kv->name) }}">
-                                            <td class="px-3 py-2 text-[#475569] whitespace-nowrap">{{ $kv->district?->name }}</td>
+                                            <td class="native-sticky-col bg-white px-3 py-2 text-[#475569] whitespace-nowrap">{{ $kv->district?->name }}</td>
                                             <td class="px-3 py-2 font-semibold text-[#162A45]">{{ $kv->name }}</td>
                                             <td class="px-3 py-2 uppercase font-bold whitespace-nowrap">{{ $kv->susceptibility_level ?? '-' }}</td>
                                             <td class="px-3 py-2 uppercase font-bold whitespace-nowrap">{{ $kv->krb_bahaya_kelas ?? '-' }}</td>

@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="min-h-[calc(100vh-88px)] flex items-center justify-center px-4 py-8 lg:py-10 bg-gradient-to-br from-[#F8F9FB] via-[#FFFFFF] to-[#FFF5EE]/65">
-    <div class="w-full max-w-md bg-white rounded-2xl border border-[#E5E9F0] shadow-[0_20px_50px_-16px_rgba(22,42,69,0.12)] overflow-hidden">
+<div class="min-h-[calc(100dvh-140px)] md:min-h-[calc(100dvh-88px)] flex items-center justify-center px-3 sm:px-4 py-6 lg:py-10 rounded-2xl md:rounded-3xl bg-gradient-to-br from-[#F8F9FB] via-[#FFFFFF] to-[#FFF5EE]/65">
+    <div class="w-full max-w-md bg-white rounded-2xl md:rounded-3xl border border-[#E5E9F0] shadow-[0_20px_50px_-16px_rgba(22,42,69,0.12)] overflow-hidden">
 
         {{-- Top Institutional Banner --}}
         <div class="relative bg-gradient-to-r from-[#162A45] via-[#1D3557] to-[#23416B] text-white px-6 py-5 overflow-hidden">
@@ -55,6 +55,8 @@
                                 type="text"
                                 inputmode="numeric"
                                 maxlength="1"
+                                @if($i === 0) autocomplete="one-time-code" @endif
+                                enterkeyhint="{{ $i === 5 ? 'done' : 'next' }}"
                                 data-idx="{{ $i }}"
                                 class="otp-digit w-full h-12 text-center font-mono-num text-lg font-bold text-[#162A45] rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] focus:bg-white focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition"
                             >

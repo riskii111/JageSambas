@@ -431,6 +431,16 @@ class BpbdAssistantUpgradeTest extends TestCase
         $this->assertStringNotContainsString('Gemini AI', $guestHtml);
         $this->assertStringNotContainsString('OpenRouter AI', $guestHtml);
         $this->assertStringContainsString('Sumber (', $guestHtml);
+        $this->assertStringContainsString('<textarea', $guestHtml);
+        $this->assertStringContainsString('id="bpbd-assistant-input"', $guestHtml);
+        $this->assertStringContainsString('id="bpbd-assistant-expand"', $guestHtml);
+        $this->assertStringContainsString('bpbd-copy-btn', $guestHtml);
+        $this->assertStringContainsString('bpbd-assistant-typing-bubble', $guestHtml);
+        $this->assertStringContainsString('bpbd-assistant-char-count', $guestHtml);
+        $this->assertStringContainsString('prefers-reduced-motion', $guestHtml);
+
+        $nativePolishCss = (string) file_get_contents(public_path('css/native-polish.css'));
+        $this->assertStringContainsString('prefers-reduced-motion', $nativePolishCss);
 
         $this->actingAs($this->operatorPemangkat);
         $opHtml = view('components.bpbd-assistant-widget')->render();

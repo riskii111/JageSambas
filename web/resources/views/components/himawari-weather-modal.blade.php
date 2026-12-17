@@ -8,29 +8,19 @@
 
 @php
     $isDesa = $theme === 'desa';
-    $outerBorder = $isDesa ? 'border-slate-200' : 'border-[#AEC3B0]/50';
-    $headerBg = $isDesa ? 'border-slate-100 bg-slate-50' : 'border-[#AEC3B0]/30 bg-[#F8FAF9]';
-    $iconBox = $isDesa ? 'bg-[#1A1D2E] text-white' : 'bg-[#0F2A1D] text-[#E3EED4]';
-    $headingColor = $isDesa ? 'text-[#1A1D2E]' : 'text-[#0F2A1D]';
-    $mutedColor = $isDesa ? 'text-slate-500' : 'text-[#6B9071]';
-    $closeBtn = $isDesa
-        ? 'border-slate-200 bg-white hover:bg-slate-100 text-[#1A1D2E]'
-        : 'border-[#AEC3B0]/50 bg-white hover:bg-slate-100 text-[#0F2A1D]';
-    $activeTabCls = $isDesa
-        ? 'bg-[#1A1D2E] text-white border-[#1A1D2E]'
-        : 'bg-[#0F2A1D] text-white border-[#0F2A1D]';
-    $inactiveTabCls = $isDesa
-        ? 'bg-slate-50 text-[#1A1D2E] border-slate-200 hover:bg-[#35ACBE]/10'
-        : 'bg-[#F8FAF9] text-[#0F2A1D] border-[#AEC3B0]/60 hover:bg-[#E3EED4]';
-    $spinnerCls = $isDesa ? 'border-[#35ACBE] border-t-transparent' : 'border-emerald-400 border-t-transparent';
-    $guideBox = $isDesa ? 'border-slate-200 bg-slate-50' : 'border-[#AEC3B0]/50 bg-[#F8FAF9]';
-    $focusPill = $isDesa
-        ? 'bg-[#1A1D2E]/5 text-[#1A1D2E] border-slate-200'
-        : 'bg-[#E3EED4]/70 text-[#0F2A1D] border-[#AEC3B0]/60';
-    $secBtn = $isDesa
-        ? 'bg-white hover:bg-slate-100 border-slate-200 text-[#1A1D2E]'
-        : 'bg-white hover:bg-[#E3EED4] border-[#AEC3B0]/50 text-[#0F2A1D]';
-    $primBtn = $isDesa ? 'bg-[#1A1D2E] hover:bg-[#35ACBE] text-white' : 'bg-[#0F2A1D] hover:bg-[#375534] text-white';
+    $outerBorder = 'border-[#E5E9F0]';
+    $headerBg = 'border-[#E5E9F0] bg-[#F8F9FB]';
+    $iconBox = $isDesa ? 'bg-[#1D3557] text-white' : 'bg-[#162A45] text-[#FDBA74]';
+    $headingColor = 'text-[#162A45]';
+    $mutedColor = 'text-[#5A6B82]';
+    $closeBtn = 'border-[#E5E9F0] bg-white hover:bg-[#FFF3E8] hover:border-[#FDBA74] text-[#162A45] hover:text-[#EA580C]';
+    $activeTabCls = 'bg-[#162A45] text-white border-[#162A45]';
+    $inactiveTabCls = 'bg-[#F8F9FB] text-[#162A45] border-[#E5E9F0] hover:bg-[#FFF3E8] hover:border-[#FDBA74] hover:text-[#EA580C]';
+    $spinnerCls = 'border-[#F26513] border-t-transparent';
+    $guideBox = 'border-[#E5E9F0] bg-[#F8F9FB]';
+    $focusPill = 'bg-[#FFF3E8] text-[#162A45] border-[#FDBA74]/60';
+    $secBtn = 'bg-white hover:bg-[#FFF3E8] border-[#E5E9F0] hover:border-[#FDBA74] text-[#162A45] hover:text-[#EA580C]';
+    $primBtn = 'bg-[#162A45] hover:bg-[#1E3A5F] text-white';
 
     $windyUrl = \App\Services\BmkgWeatherService::WINDY_SAMBAS_EMBED_URL;
     $bmkgPortalUrl = \App\Services\BmkgWeatherService::HIMAWARI_INTERACTIVE_URL;
@@ -39,12 +29,13 @@
 
 <!-- Modal Pantauan Angin, Prakiraan Hujan & Satelit · Kalbar & Sambas -->
 <div id="{{ $prefix }}-modal"
-     class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3 sm:p-5"
+     class="native-sheet-backdrop fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3 sm:p-5"
      role="dialog"
      aria-modal="true"
      aria-labelledby="{{ $prefix }}-modal-title">
-    <div class="w-full max-w-4xl bg-white rounded-3xl shadow-2xl border {{ $outerBorder }} overflow-hidden flex flex-col max-h-[92vh]">
-        <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b {{ $headerBg }}">
+    <div class="native-sheet-card native-sheet-card--flex w-full max-w-4xl bg-white rounded-3xl shadow-2xl border {{ $outerBorder }} overflow-hidden flex flex-col max-h-[92dvh]">
+        <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto mt-2.5 shrink-0"></div>
+        <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b {{ $headerBg }} shrink-0">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-xl {{ $iconBox }} flex items-center justify-center shrink-0">
                     <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -99,7 +90,7 @@
                         Geser <em>timeline</em> di bawah peta untuk melihat prakiraan hujan &amp; angin jam ke depan.
                     </span>
                 </div>
-                <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 h-[48vh] min-h-[320px] max-h-[410px] w-full">
+                <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 h-[46dvh] min-h-[300px] max-h-[420px] w-full">
                     <iframe id="{{ $prefix }}-windy-iframe"
                             src="about:blank"
                             data-src="{{ $windyUrl }}"
