@@ -128,6 +128,7 @@
                             $severity === 'awas' => ['AWAS', 'bg-red-50 text-red-700 border-red-200', 'border-l-red-500'],
                             $severity === 'siaga' => ['SIAGA', 'bg-[#FFF3E8] text-[#EA580C] border-[#FDBA74]', 'border-l-[#F26513]'],
                             $severity === 'waspada' => ['WASPADA', 'bg-amber-50 text-amber-800 border-amber-200', 'border-l-amber-500'],
+                            $severity === 'normal' => ['NORMAL', 'bg-emerald-50 text-emerald-700 border-emerald-200', 'border-l-emerald-500'],
                             $nType === 'operator_field_action' => ['Tindakan Desa', 'bg-emerald-50 text-emerald-700 border-emerald-200', 'border-l-emerald-500'],
                             $nType === 'flood_report_submitted' => ['Laporan Masuk', 'bg-[#FFF3E8] text-[#EA580C] border-[#FDBA74]', 'border-l-[#F26513]'],
                             $nType === 'flood_report_status_changed' => ['Status Laporan', 'bg-sky-50 text-sky-700 border-sky-200', 'border-l-[#162A45]'],

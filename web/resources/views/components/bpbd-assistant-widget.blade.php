@@ -110,7 +110,7 @@
             aria-expanded="false"
             aria-controls="bpbd-assistant-panel"
             aria-label="Buka Asisten Siaga BPBD"
-            class="fixed bottom-20 right-3.5 md:bottom-5 md:right-5 z-50 inline-flex items-center gap-2 px-3.5 py-2.5 md:px-4 md:py-3 rounded-full bg-gradient-to-r {{ $assistantTheme['grad'] }} text-white shadow-[0_12px_28px_-6px_rgba(15,23,42,0.4)] border border-white/20 transition-all duration-200 hover:scale-[1.03] active:scale-95 cursor-pointer">
+            class="@auth md:hidden @endauth fixed bottom-20 right-3.5 md:bottom-5 md:right-5 z-50 inline-flex items-center gap-2 px-3.5 py-2.5 md:px-4 md:py-3 rounded-full bg-gradient-to-r {{ $assistantTheme['grad'] }} text-white shadow-[0_12px_28px_-6px_rgba(15,23,42,0.4)] border border-white/20 transition-all duration-200 hover:scale-[1.03] active:scale-95 cursor-pointer">
         <span class="relative flex h-2.5 w-2.5 shrink-0">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full {{ $assistantTheme['dot'] }} opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2.5 w-2.5 {{ $assistantTheme['dot'] }}"></span>
@@ -581,10 +581,30 @@
         if (inputEl) inputEl.disabled = loading;
     }
 
+    function positionAssistantPanel() {
+        const panel = document.getElementById('bpbd-assistant-panel');
+        if (!panel) return;
+        if (window.innerWidth >= 768) {
+            const sb = document.getElementById('main-sidebar');
+            const sbRect = sb ? sb.getBoundingClientRect() : null;
+            if (sb && sbRect && sbRect.width > 0) {
+                panel.style.left = Math.round(sbRect.right + 12) + 'px';
+                panel.style.right = 'auto';
+                panel.style.bottom = '16px';
+                return;
+            }
+        }
+        panel.style.left = '';
+        panel.style.right = '';
+        panel.style.bottom = '';
+    }
+    window.repositionBpbdAssistantPanel = positionAssistantPanel;
+
     function setDrawerOpen(willOpen) {
         const panel = document.getElementById('bpbd-assistant-panel');
         const backdrop = document.getElementById('bpbd-assistant-backdrop');
         const toggleBtn = document.getElementById('bpbd-assistant-toggle');
+        const sidebarBtn = document.getElementById('bpbd-assistant-sidebar-toggle');
         if (!panel) return;
 
         const wasOpen = !panel.classList.contains('hidden');
@@ -595,8 +615,14 @@
             toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
             toggleBtn.setAttribute('aria-label', willOpen ? 'Tutup Asisten Siaga BPBD' : 'Buka Asisten Siaga BPBD');
         }
+        if (sidebarBtn) {
+            sidebarBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            sidebarBtn.classList.toggle('bg-[#F26513]', willOpen);
+            sidebarBtn.classList.toggle('bg-[#F26513]/20', !willOpen);
+        }
 
         if (willOpen) {
+            positionAssistantPanel();
             syncContextLabel();
             scrollMessagesToBottom();
             if (window.innerWidth >= 640) {
@@ -604,8 +630,12 @@
             } else {
                 panel.focus();
             }
-        } else if (wasOpen && toggleBtn) {
-            toggleBtn.focus();
+        } else if (wasOpen) {
+            if (sidebarBtn && window.innerWidth >= 768 && sidebarBtn.offsetParent !== null) {
+                sidebarBtn.focus();
+            } else if (toggleBtn && toggleBtn.offsetParent !== null) {
+                toggleBtn.focus();
+            }
         }
     }
 
@@ -803,6 +833,11 @@
                     setDrawerOpen(false);
                 }
             }
+        });
+
+        window.addEventListener('resize', () => {
+            const p = document.getElementById('bpbd-assistant-panel');
+            if (p && !p.classList.contains('hidden')) positionAssistantPanel();
         });
     });
 })();

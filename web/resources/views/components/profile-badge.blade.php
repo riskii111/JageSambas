@@ -23,8 +23,178 @@
     $roleTagCls = $isBpbd
         ? 'bg-[#162A45] text-[#FDBA74] border border-[#162A45]'
         : ($isOp ? 'bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC]' : 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70');
+    $authServerAvatarUrl = \App\Http\Controllers\ProfileController::avatarUrlFor((int) auth()->id());
+
+    $showAlertPill = ($isOp || auth()->user()->isWarga())
+        && ! request()->routeIs('login', 'register', 'otp.show', 'password.request', 'password.reset');
+    $alertVillage = $showAlertPill ? auth()->user()->village : null;
+    $alertStatus = strtolower((string) ($alertVillage?->official_alert_status ?? 'normal'));
+    $showAlertPill = $alertVillage && in_array($alertStatus, ['waspada', 'siaga', 'awas'], true);
+
+    if ($showAlertPill) {
+        $alertRoadStatus = (string) ($alertVillage->road_access_status ?: \App\Models\Village::ROAD_ACCESS_LANCAR);
+        $alertVulnCount = $isOp ? $alertVillage->totalVulnerableCount() : 0;
+
+        $alertTheme = match ($alertStatus) {
+            'awas' => [
+                'pill' => 'bg-red-600 hover:bg-red-700 text-white shadow-xs',
+                'dot' => 'bg-white animate-pulse',
+                'badge' => 'bg-red-600 text-white',
+                'short' => 'AWAS',
+                'label' => 'STATUS AWAS',
+                'primary_btn' => 'bg-red-600 hover:bg-red-700 text-white',
+                'secondary_btn' => 'bg-white hover:bg-red-50 text-red-700 border border-red-200',
+            ],
+            'siaga' => [
+                'pill' => 'bg-[#F26513] hover:bg-[#D9530A] text-white shadow-xs',
+                'dot' => 'bg-white',
+                'badge' => 'bg-[#F26513] text-white',
+                'short' => 'SIAGA',
+                'label' => 'STATUS SIAGA',
+                'primary_btn' => 'bg-[#F26513] hover:bg-[#D9530A] text-white',
+                'secondary_btn' => 'bg-white hover:bg-[#FFF7F2] text-[#162A45] border border-[#FDBA74]',
+            ],
+            default => [
+                'pill' => 'bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs',
+                'dot' => 'bg-amber-500',
+                'badge' => 'bg-amber-500 text-white',
+                'short' => 'WASPADA',
+                'label' => 'STATUS WASPADA',
+                'primary_btn' => 'bg-[#162A45] hover:bg-[#1E3A5F] text-white',
+                'secondary_btn' => 'bg-white hover:bg-amber-50 text-[#162A45] border border-amber-300',
+            ],
+        };
+
+        $alertRoadLabel = match ($alertRoadStatus) {
+            'wajib_perahu' => 'Wajib Perahu',
+            'terbatas' => 'Akses Terbatas',
+            default => null,
+        };
+
+        if ($isOp) {
+            $alertGuidance = match ($alertStatus) {
+                'awas' => 'Prioritaskan evakuasi' . ($alertVulnCount > 0 ? " ({$alertVulnCount} kelompok rentan)" : '') . ', update akses jalan & pengungsi.',
+                'siaga' => 'Siapkan posko desa, verifikasi laporan warga & perbarui akses jalan.',
+                default => 'Pantau laporan masuk & cek kesiapan posko desa.',
+            };
+        } else {
+            $roadSuffix = match ($alertRoadStatus) {
+                'wajib_perahu' => ' (jalur wajib perahu).',
+                'terbatas' => ' (akses jalan terbatas).',
+                default => '.',
+            };
+            $alertGuidance = match ($alertStatus) {
+                'awas' => 'Segera evakuasi ke posko terdekat' . $roadSuffix,
+                'siaga' => 'Amankan barang berharga & siapkan tas siaga' . $roadSuffix,
+                default => 'Pantau curah hujan & amankan dokumen penting' . $roadSuffix,
+            };
+        }
+    }
 @endphp
 <div class="{{ !empty($mobileHeader) ? 'inline-flex' : 'hidden md:inline-flex' }} items-center gap-2 shrink-0">
+    @if($showAlertPill)
+    <div class="relative inline-block text-left shrink-0 village-alert-dropdown-container">
+        <button type="button"
+                onclick="toggleVillageAlertPopover(event, this)"
+                aria-haspopup="dialog"
+                aria-expanded="false"
+                title="Status {{ $alertTheme['short'] }} — Desa {{ $alertVillage->name }}"
+                class="h-8 px-2 text-[10px] sm:h-10 sm:px-2.5 sm:text-[11px] rounded-xl font-black uppercase tracking-wide inline-flex items-center gap-1.5 transition-all duration-200 hover:scale-[1.02] cursor-pointer outline-none shrink-0 {{ $alertTheme['pill'] }}">
+            <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $alertTheme['dot'] }}"></span>
+            <span>{{ $alertTheme['short'] }}</span>
+            <svg class="w-3 h-3 opacity-80 hidden sm:inline shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+            </svg>
+        </button>
+
+        <div role="dialog"
+             aria-label="{{ $alertTheme['label'] }} Desa {{ $alertVillage->name }}"
+             class="hidden fixed inset-x-3 top-14 sm:inset-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-80 bg-white border border-[#E5E9F0] rounded-2xl shadow-xl p-3.5 z-50 space-y-2.5 text-left village-alert-popover">
+            <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider {{ $alertTheme['badge'] }}">
+                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                    <span>{{ $alertTheme['label'] }}</span>
+                </span>
+                @if($alertRoadLabel)
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+                        {{ $alertRoadLabel }}
+                    </span>
+                @endif
+            </div>
+
+            <div>
+                <p class="text-xs font-extrabold text-[#162A45] leading-snug">Desa {{ $alertVillage->name }}</p>
+                <p class="text-[11.5px] text-slate-600 leading-relaxed mt-0.5">{{ $alertGuidance }}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+                @if($isOp)
+                    @if($alertStatus === 'waspada')
+                        @unless(request()->routeIs('desa.verifikasi'))
+                            <a href="{{ route('desa.verifikasi') }}" class="h-8 px-3 rounded-lg text-[11px] font-extrabold inline-flex items-center transition-colors whitespace-nowrap {{ $alertTheme['primary_btn'] }}">
+                                Verifikasi
+                            </a>
+                        @endunless
+                        @unless(request()->routeIs('desa.kesiapsiagaan'))
+                            <a href="{{ route('desa.kesiapsiagaan') }}" class="h-8 px-3 rounded-lg text-[11px] font-bold inline-flex items-center transition-colors whitespace-nowrap {{ $alertTheme['secondary_btn'] }}">
+                                Kesiapsiagaan
+                            </a>
+                        @endunless
+                    @else
+                        @unless(request()->routeIs('desa.kesiapsiagaan'))
+                            <a href="{{ route('desa.kesiapsiagaan') }}" class="h-8 px-3 rounded-lg text-[11px] font-extrabold inline-flex items-center transition-colors whitespace-nowrap {{ $alertTheme['primary_btn'] }}">
+                                Kesiapsiagaan
+                            </a>
+                        @endunless
+                        @unless(request()->routeIs('desa.posko'))
+                            <a href="{{ route('desa.posko') }}" class="h-8 px-3 rounded-lg text-[11px] font-bold inline-flex items-center transition-colors whitespace-nowrap {{ $alertTheme['secondary_btn'] }}">
+                                Posko
+                            </a>
+                        @endunless
+                        @if(request()->routeIs('desa.kesiapsiagaan', 'desa.posko'))
+                            <a href="{{ route('desa.verifikasi') }}" class="h-8 px-3 rounded-lg text-[11px] font-bold inline-flex items-center transition-colors whitespace-nowrap {{ $alertTheme['secondary_btn'] }}">
+                                Verifikasi
+                            </a>
+                        @endif
+                    @endif
+                @else
+                    @if($alertStatus === 'waspada')
+                        @unless(request()->routeIs('panduan.index'))
+                            <a href="{{ route('panduan.index') }}" class="h-8 px-3 rounded-lg text-[11px] font-extrabold inline-flex items-center transition-colors whitespace-nowrap {{ $alertTheme['primary_btn'] }}">
+                                Panduan
+                            </a>
+                        @endunless
+                        @unless(request()->routeIs('warga.lapor'))
+                            <a href="{{ route('warga.lapor') }}" class="h-8 px-3 rounded-lg text-[11px] font-bold inline-flex items-center transition-colors whitespace-nowrap {{ $alertTheme['secondary_btn'] }}">
+                                Lapor
+                            </a>
+                        @endunless
+                    @else
+                        @unless(request()->routeIs('posko.index'))
+                            <a href="{{ route('posko.index') }}" class="h-8 px-3 rounded-lg text-[11px] font-extrabold inline-flex items-center transition-colors whitespace-nowrap {{ $alertTheme['primary_btn'] }}">
+                                Posko Evakuasi
+                            </a>
+                        @endunless
+                        @if($alertStatus === 'awas')
+                            @unless(request()->routeIs('panduan.index'))
+                                <a href="{{ route('panduan.index') }}" class="h-8 px-3 rounded-lg text-[11px] font-bold inline-flex items-center transition-colors whitespace-nowrap {{ $alertTheme['secondary_btn'] }}">
+                                    Panduan
+                                </a>
+                            @endunless
+                        @else
+                            @unless(request()->routeIs('warga.lapor'))
+                                <a href="{{ route('warga.lapor') }}" class="h-8 px-3 rounded-lg text-[11px] font-bold inline-flex items-center transition-colors whitespace-nowrap {{ $alertTheme['secondary_btn'] }}">
+                                    Lapor
+                                </a>
+                            @endunless
+                        @endif
+                    @endif
+                @endif
+            </div>
+        </div>
+    </div>
+    @endif
+
     <button type="button"
             data-notif-link
             onclick="toggleNotifPopover(event, this)"
@@ -46,11 +216,11 @@
 
             <!-- Avatar Inisial / Foto Profil (PP) -->
             <div class="w-8 h-8 rounded-lg {{ $avatarCls }} flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0 header-avatar-badge">
-                <img class="w-full h-full object-cover object-center bg-slate-100 hidden header-avatar-img"
-                     src=""
+                <img class="w-full h-full object-cover object-center bg-slate-100 {{ $authServerAvatarUrl ? '' : 'hidden' }} header-avatar-img"
+                     @if($authServerAvatarUrl) src="{{ $authServerAvatarUrl }}" @endif
                      alt="PP"
-                     onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');">
-                <span class="header-avatar-initial leading-none">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
+                     onerror="if(this.getAttribute('src')){this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');}">
+                <span class="header-avatar-initial leading-none {{ $authServerAvatarUrl ? 'hidden' : '' }}">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
             </div>
 
             <div class="text-left hidden sm:block leading-tight">
@@ -75,11 +245,11 @@
             <!-- Info Ringkas Akun -->
             <div class="px-4 py-3 border-b {{ $dropdownHeaderCls }} rounded-t-xl flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl {{ $avatarCls }} flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0 header-avatar-badge">
-                    <img class="w-full h-full object-cover object-center bg-slate-100 hidden header-avatar-img"
-                         src=""
+                    <img class="w-full h-full object-cover object-center bg-slate-100 {{ $authServerAvatarUrl ? '' : 'hidden' }} header-avatar-img"
+                         @if($authServerAvatarUrl) src="{{ $authServerAvatarUrl }}" @endif
                          alt="PP"
-                         onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');">
-                    <span class="header-avatar-initial leading-none">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
+                         onerror="if(this.getAttribute('src')){this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');}">
+                    <span class="header-avatar-initial leading-none {{ $authServerAvatarUrl ? 'hidden' : '' }}">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
                 </div>
                 <div class="overflow-hidden">
                     <p class="text-xs font-bold {{ $nameCls }} truncate">{{ auth()->user()->name }}</p>

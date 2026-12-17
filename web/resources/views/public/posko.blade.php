@@ -59,26 +59,70 @@
         <div id="posko-left-pane" class="lg:col-span-7 space-y-4 posko-scroll-pane pb-4">
             
             <!-- Bilah Pencarian & Filter Cepat Kecamatan -->
-            <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-3.5 shadow-sm space-y-3">
-                <!-- Input Pencarian -->
-                <div class="relative">
+            @php
+                $poskoDistricts = collect($poskoList)->pluck('district_name')->filter()->unique()->sort()->values();
+                $poskoCountsByVillage = collect($poskoList)->groupBy(fn ($p) => strtolower((string) ($p['village_name'] ?? '')) . '|' . strtolower((string) ($p['district_name'] ?? '')))->map->count();
+                $villageSearchCatalog = collect($districts ?? [])->flatMap(function ($d) use ($poskoCountsByVillage) {
+                    $distName = (string) ($d->name ?? '');
+                    return collect($d->villages ?? [])->map(function ($v) use ($distName, $poskoCountsByVillage) {
+                        $vName = (string) ($v->name ?? '');
+                        $key = strtolower($vName) . '|' . strtolower($distName);
+                        return [
+                            'id' => (int) $v->id,
+                            'name' => $vName,
+                            'district' => $distName,
+                            'lat' => $v->latitude !== null ? (float) $v->latitude : null,
+                            'lng' => $v->longitude !== null ? (float) $v->longitude : null,
+                            'posko_count' => (int) ($poskoCountsByVillage[$key] ?? 0),
+                        ];
+                    });
+                })->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values();
+
+                $poskoSearchCatalog = collect($poskoList)->map(fn ($p) => [
+                    'id' => (int) $p['id'],
+                    'name' => (string) $p['name'],
+                    'village' => (string) $p['village_name'],
+                    'district' => (string) $p['district_name'],
+                    'lat' => (float) $p['latitude'],
+                    'lng' => (float) $p['longitude'],
+                ])->values();
+            @endphp
+            <div class="bg-white border border-[#AEC3B0]/40 rounded-3xl p-3.5 shadow-sm space-y-3 relative z-30">
+                <!-- Input Pencarian + Autocomplete Desa & Posko -->
+                <div class="relative" id="posko-search-wrap">
                     <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6B9071]">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
                     </div>
-                    <input type="text" 
-                           id="posko-search" 
+                    <input type="text"
+                           id="posko-search"
                            autocomplete="off"
-                           oninput="filterPosko()"
-                           placeholder="Cari nama posko, desa, atau fasilitas (misal: Serbaguna, MCK)..." 
-                           class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#AEC3B0]/60 bg-[#F8FAF9] text-xs font-semibold text-[#0F2A1D] placeholder:text-slate-400 hover:border-[#6B9071] focus:bg-white focus:ring-2 focus:ring-[#6B9071]/30 transition-all outline-none">
+                           role="combobox"
+                           aria-autocomplete="list"
+                           aria-expanded="false"
+                           aria-controls="posko-search-suggestions"
+                           onfocus="openPoskoSuggestions()"
+                           oninput="onPoskoSearchInput()"
+                           onkeydown="handlePoskoSearchKey(event)"
+                           placeholder="Cari desa, kecamatan, nama posko, atau fasilitas..."
+                           class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-[#AEC3B0]/60 bg-[#F8FAF9] text-xs font-semibold text-[#0F2A1D] placeholder:text-slate-400 hover:border-[#6B9071] focus:bg-white focus:ring-2 focus:ring-[#6B9071]/30 transition-all outline-none">
+                    <button type="button"
+                            id="posko-search-clear"
+                            onclick="clearPoskoSearch()"
+                            aria-label="Hapus pencarian"
+                            class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-[#162A45] cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+
+                    <div id="posko-search-suggestions"
+                         role="listbox"
+                         class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-[#AEC3B0]/70 rounded-2xl shadow-xl overflow-hidden max-h-72 overflow-y-auto z-40 divide-y divide-slate-100"></div>
                 </div>
 
                 <!-- Tombol Filter Cepat Kecamatan (Dinamis dari Posko DB) -->
-                @php
-                    $poskoDistricts = collect($poskoList)->pluck('district_name')->filter()->unique()->sort()->values();
-                @endphp
                 <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold select-none">
                     <button type="button" onclick="setKecamatanFilter('all')" id="kec-all"
                             class="kec-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#0F2A1D] text-[#E3EED4] shadow-xs cursor-pointer">
@@ -91,6 +135,11 @@
                         </button>
                     @endforeach
                 </div>
+            </div>
+
+            <div id="posko-village-context" class="hidden rounded-2xl border border-[#FDBA74]/70 bg-[#FFF7F2] px-4 py-2.5 text-xs text-[#162A45] flex items-center justify-between gap-2">
+                <p id="posko-village-context-text" class="leading-snug"></p>
+                <button type="button" onclick="clearPoskoSearch()" class="px-2.5 py-1 rounded-lg bg-white border border-[#DCE3EC] hover:bg-[#F5F7FA] text-[11px] font-bold text-[#162A45] shrink-0 cursor-pointer">Reset</button>
             </div>
 
             <!-- Daftar Kartu Posko Evakuasi -->
@@ -111,6 +160,7 @@
                          data-name="{{ strtolower($posko['name']) }}"
                          data-district="{{ strtolower($posko['district_name']) }}"
                          data-village="{{ strtolower($posko['village_name']) }}"
+                         data-address="{{ strtolower($posko['address']) }}"
                          data-facilities="{{ strtolower(implode(' ', $posko['facilities'])) }}"
                          data-lat="{{ $posko['latitude'] }}"
                          data-lng="{{ $posko['longitude'] }}">
@@ -133,6 +183,9 @@
                                     <span class="inline-flex items-center gap-1">
                                         <svg class="w-3 h-3 text-[#6B9071] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/></svg>
                                         <span>{{ $posko['address'] }}</span>
+                                        @if(! \Illuminate\Support\Str::contains(strtolower((string) $posko['address']), strtolower((string) $posko['village_name'])))
+                                            <span class="text-[#375534] font-semibold">· Desa {{ $posko['village_name'] }}, Kec. {{ $posko['district_name'] }}</span>
+                                        @endif
                                     </span>
                                     <span class="text-slate-300">•</span>
                                     <span class="font-bold text-[#375534]">Moda Akses: {{ $posko['access_mode'] }}</span>
@@ -695,6 +748,235 @@ function focusPoskoMap(id, lat, lng, name) {
     }
 }
 
+const poskoSearchVillages = @json($villageSearchCatalog);
+const poskoSearchPosts = @json($poskoSearchCatalog);
+let poskoActiveSuggestionIdx = -1;
+let poskoCurrentSuggestions = [];
+
+function escapePoskoHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+}
+
+function clearPoskoVillageContext() {
+    const box = document.getElementById('posko-village-context');
+    if (box) box.classList.add('hidden');
+}
+
+function showPoskoVillageContext(htmlText) {
+    const box = document.getElementById('posko-village-context');
+    const txt = document.getElementById('posko-village-context-text');
+    if (txt) txt.innerHTML = htmlText;
+    if (box) box.classList.remove('hidden');
+}
+
+function openPoskoSuggestions() {
+    renderPoskoSuggestions();
+}
+
+function closePoskoSuggestions() {
+    const box = document.getElementById('posko-search-suggestions');
+    const input = document.getElementById('posko-search');
+    if (box) box.classList.add('hidden');
+    if (input) input.setAttribute('aria-expanded', 'false');
+    poskoActiveSuggestionIdx = -1;
+}
+
+function onPoskoSearchInput() {
+    clearPoskoVillageContext();
+    filterPosko();
+    renderPoskoSuggestions();
+}
+
+function clearPoskoSearch() {
+    const input = document.getElementById('posko-search');
+    if (input) input.value = '';
+    clearPoskoVillageContext();
+    closePoskoSuggestions();
+    setKecamatanFilter('all');
+}
+
+function renderPoskoSuggestions() {
+    const input = document.getElementById('posko-search');
+    const box = document.getElementById('posko-search-suggestions');
+    if (!input || !box) return;
+
+    const q = input.value.toLowerCase().trim();
+    if (!q) {
+        const popularVillages = poskoSearchVillages
+            .filter(v => v.posko_count > 0)
+            .slice(0, 6);
+        poskoCurrentSuggestions = popularVillages.map(v => ({ type: 'village', item: v }));
+        if (poskoCurrentSuggestions.length === 0) {
+            closePoskoSuggestions();
+            return;
+        }
+        let html = `<div class="px-3.5 py-1.5 bg-[#F8FAF9] text-[10px] font-extrabold uppercase tracking-wider text-[#6B9071]">Desa dengan Posko Terdaftar</div>`;
+        html += poskoCurrentSuggestions.map((entry, idx) => renderPoskoSuggestionRow(entry, idx, '')).join('');
+        box.innerHTML = html;
+        box.classList.remove('hidden');
+        input.setAttribute('aria-expanded', 'true');
+        poskoActiveSuggestionIdx = -1;
+        return;
+    }
+
+    const matchedVillages = poskoSearchVillages
+        .filter(v => v.name.toLowerCase().includes(q) || v.district.toLowerCase().includes(q))
+        .sort((a, b) => {
+            const aStarts = a.name.toLowerCase().startsWith(q) ? 0 : 1;
+            const bStarts = b.name.toLowerCase().startsWith(q) ? 0 : 1;
+            if (aStarts !== bStarts) return aStarts - bStarts;
+            if ((b.posko_count > 0) !== (a.posko_count > 0)) return (b.posko_count > 0 ? 1 : 0) - (a.posko_count > 0 ? 1 : 0);
+            return a.name.localeCompare(b.name, 'id');
+        })
+        .slice(0, 7);
+
+    const matchedPosts = poskoSearchPosts
+        .filter(p => p.name.toLowerCase().includes(q) || p.village.toLowerCase().includes(q) || p.district.toLowerCase().includes(q))
+        .slice(0, 4);
+
+    poskoCurrentSuggestions = [
+        ...matchedVillages.map(v => ({ type: 'village', item: v })),
+        ...matchedPosts.map(p => ({ type: 'posko', item: p })),
+    ];
+    poskoActiveSuggestionIdx = -1;
+
+    if (poskoCurrentSuggestions.length === 0) {
+        box.innerHTML = `<div class="px-4 py-3 text-xs text-slate-500">Tidak ada desa atau posko yang cocok untuk "<strong>${escapePoskoHtml(input.value.trim())}</strong>".</div>`;
+        box.classList.remove('hidden');
+        input.setAttribute('aria-expanded', 'true');
+        return;
+    }
+
+    let html = '';
+    if (matchedVillages.length > 0) {
+        html += `<div class="px-3.5 py-1.5 bg-[#F8FAF9] text-[10px] font-extrabold uppercase tracking-wider text-[#6B9071]">Desa Relevan di Kab. Sambas</div>`;
+        html += matchedVillages.map((v, i) => renderPoskoSuggestionRow({ type: 'village', item: v }, i, q)).join('');
+    }
+    if (matchedPosts.length > 0) {
+        const offset = matchedVillages.length;
+        html += `<div class="px-3.5 py-1.5 bg-[#F8FAF9] text-[10px] font-extrabold uppercase tracking-wider text-[#6B9071]">Posko Evakuasi</div>`;
+        html += matchedPosts.map((p, i) => renderPoskoSuggestionRow({ type: 'posko', item: p }, offset + i, q)).join('');
+    }
+
+    box.innerHTML = html;
+    box.classList.remove('hidden');
+    input.setAttribute('aria-expanded', 'true');
+}
+
+function renderPoskoSuggestionRow(entry, idx) {
+    if (entry.type === 'village') {
+        const v = entry.item;
+        const badge = v.posko_count > 0
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">${v.posko_count} Posko</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 shrink-0">Lihat Kecamatan</span>`;
+        return `
+            <button type="button"
+                    role="option"
+                    data-suggestion-idx="${idx}"
+                    onclick="pickPoskoSuggestion(${idx})"
+                    class="posko-suggestion-item w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-[#FFF7F2] transition-colors cursor-pointer">
+                <div class="min-w-0">
+                    <p class="text-xs font-extrabold text-[#162A45] truncate">Desa ${escapePoskoHtml(v.name)}</p>
+                    <p class="text-[11px] text-[#5A6B82] truncate">Kec. ${escapePoskoHtml(v.district)}</p>
+                </div>
+                ${badge}
+            </button>
+        `;
+    }
+    const p = entry.item;
+    return `
+        <button type="button"
+                role="option"
+                data-suggestion-idx="${idx}"
+                onclick="pickPoskoSuggestion(${idx})"
+                class="posko-suggestion-item w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-[#FFF7F2] transition-colors cursor-pointer">
+            <div class="min-w-0">
+                <p class="text-xs font-extrabold text-[#162A45] truncate">${escapePoskoHtml(p.name)}</p>
+                <p class="text-[11px] text-[#5A6B82] truncate">Desa ${escapePoskoHtml(p.village)} · Kec. ${escapePoskoHtml(p.district)}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70 shrink-0">Posko</span>
+        </button>
+    `;
+}
+
+function handlePoskoSearchKey(e) {
+    const box = document.getElementById('posko-search-suggestions');
+    if (!box || box.classList.contains('hidden')) return;
+    const items = box.querySelectorAll('.posko-suggestion-item');
+    if (!items.length) {
+        if (e.key === 'Escape') closePoskoSuggestions();
+        return;
+    }
+
+    if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        poskoActiveSuggestionIdx = (poskoActiveSuggestionIdx + 1) % items.length;
+        updatePoskoActiveSuggestion(items);
+    } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        poskoActiveSuggestionIdx = poskoActiveSuggestionIdx <= 0 ? items.length - 1 : poskoActiveSuggestionIdx - 1;
+        updatePoskoActiveSuggestion(items);
+    } else if (e.key === 'Enter' && poskoActiveSuggestionIdx >= 0) {
+        e.preventDefault();
+        pickPoskoSuggestion(poskoActiveSuggestionIdx);
+    } else if (e.key === 'Escape') {
+        closePoskoSuggestions();
+    }
+}
+
+function updatePoskoActiveSuggestion(items) {
+    items.forEach((el, idx) => {
+        el.classList.toggle('bg-[#FFF3E8]', idx === poskoActiveSuggestionIdx);
+        if (idx === poskoActiveSuggestionIdx) {
+            el.scrollIntoView({ block: 'nearest' });
+        }
+    });
+}
+
+function pickPoskoSuggestion(idx) {
+    const entry = poskoCurrentSuggestions[idx];
+    if (!entry) return;
+    const input = document.getElementById('posko-search');
+    closePoskoSuggestions();
+
+    if (entry.type === 'village') {
+        const v = entry.item;
+        const distSlug = v.district.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const hasDistBtn = !!document.getElementById(`kec-${distSlug}`);
+
+        if (v.posko_count > 0) {
+            if (input) input.value = v.name;
+            clearPoskoVillageContext();
+            setKecamatanFilter(hasDistBtn ? v.district : 'all');
+            if (typeof poskoMap !== 'undefined' && poskoMap && v.lat && v.lng) {
+                poskoMap.flyTo({ center: [v.lng, v.lat], zoom: 13, speed: 1.2 });
+            }
+        } else {
+            if (input) input.value = '';
+            setKecamatanFilter(hasDistBtn ? v.district : 'all');
+            showPoskoVillageContext(
+                hasDistBtn
+                    ? `<strong>Desa ${escapePoskoHtml(v.name)}</strong> belum memiliki posko terdaftar. Menampilkan posko di <strong>Kec. ${escapePoskoHtml(v.district)}</strong>.`
+                    : `<strong>Desa ${escapePoskoHtml(v.name)} (Kec. ${escapePoskoHtml(v.district)})</strong> belum memiliki posko terdaftar. Menampilkan semua posko Kab. Sambas.`
+            );
+            if (typeof poskoMap !== 'undefined' && poskoMap && v.lat && v.lng) {
+                poskoMap.flyTo({ center: [v.lng, v.lat], zoom: 12.5, speed: 1.2 });
+            }
+        }
+        return;
+    }
+
+    const p = entry.item;
+    if (input) input.value = p.name;
+    clearPoskoVillageContext();
+    setKecamatanFilter('all');
+    if (p.id && p.lat && p.lng) {
+        focusPoskoMap(p.id, p.lat, p.lng, p.name);
+    }
+}
+
 // Filter Kecamatan
 function setKecamatanFilter(kec) {
     currentKecamatan = kec;
@@ -715,18 +997,23 @@ function setKecamatanFilter(kec) {
 
 // Filter Gabungan (Kecamatan + Pencarian Teks)
 function filterPosko() {
-    const searchVal = document.getElementById('posko-search').value.toLowerCase().trim();
+    const input = document.getElementById('posko-search');
+    const clearBtn = document.getElementById('posko-search-clear');
+    const searchVal = (input ? input.value : '').toLowerCase().trim();
+    if (clearBtn) clearBtn.classList.toggle('hidden', searchVal.length === 0);
+
     const cards = document.querySelectorAll('.posko-card');
     let visibleCount = 0;
 
     cards.forEach(card => {
-        const name = card.dataset.name;
-        const district = card.dataset.district;
-        const village = card.dataset.village;
-        const facilities = card.dataset.facilities;
+        const name = card.dataset.name || '';
+        const district = card.dataset.district || '';
+        const village = card.dataset.village || '';
+        const address = card.dataset.address || '';
+        const facilities = card.dataset.facilities || '';
 
         const matchKec = (currentKecamatan === 'all') || (district === currentKecamatan.toLowerCase());
-        const matchSearch = !searchVal || name.includes(searchVal) || district.includes(searchVal) || village.includes(searchVal) || facilities.includes(searchVal);
+        const matchSearch = !searchVal || name.includes(searchVal) || district.includes(searchVal) || village.includes(searchVal) || address.includes(searchVal) || facilities.includes(searchVal);
 
         if (matchKec && matchSearch) {
             card.classList.remove('hidden');
@@ -745,6 +1032,12 @@ function filterPosko() {
         }
     }
 }
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('#posko-search-wrap')) {
+        closePoskoSuggestions();
+    }
+});
 
 document.addEventListener('DOMContentLoaded', () => {
     const poskoSearch = document.getElementById('posko-search');

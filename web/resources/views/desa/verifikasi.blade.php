@@ -51,6 +51,7 @@
                 'action_notify_url' => route('desa.verifikasi.action-notify', $r),
                 'report_code' => $r->report_code,
                 'reporter_id' => $r->user_id,
+                'reporter_avatar_url' => \App\Http\Controllers\ProfileController::avatarUrlFor($r->user_id ? (int) $r->user_id : null),
                 'reporter_name' => $r->reporter?->name ?? 'Warga Sambas',
                 'created_at_wib' => $r->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d F Y, H:i') . ' WIB',
                 'status' => $r->status,
@@ -1066,14 +1067,14 @@
         const initialChars = (data.reporter_name || 'W').trim().substring(0, 2).toUpperCase() || 'W';
         const avatarImg = document.getElementById('drawer-avatar-img');
         const avatarInitial = document.getElementById('drawer-avatar-initial');
-        const savedReporterPp = data.reporter_id ? (localStorage.getItem('jagesambas_pp_' + data.reporter_id) || '') : '';
+        const savedReporterPp = data.reporter_avatar_url || (data.reporter_id ? (localStorage.getItem('jagesambas_pp_' + data.reporter_id) || '') : '');
         if (avatarImg && avatarInitial) {
             if (savedReporterPp && savedReporterPp.trim() !== '') {
-                avatarImg.src = savedReporterPp;
+                avatarImg.setAttribute('src', savedReporterPp);
                 avatarImg.classList.remove('hidden');
                 avatarInitial.classList.add('hidden');
             } else {
-                avatarImg.src = '';
+                avatarImg.removeAttribute('src');
                 avatarImg.classList.add('hidden');
                 avatarInitial.textContent = initialChars;
                 avatarInitial.classList.remove('hidden');

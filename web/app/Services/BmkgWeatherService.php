@@ -81,13 +81,36 @@ class BmkgWeatherService
             return [null, []];
         }
 
+        $maxSlotTs = max(array_map(static fn (array $s): int => (int) ($s['timestamp'] ?? 0), $slots));
+        $allSlotsStale = $maxSlotTs < ($nowTs - 6 * 3600);
+
         $bestIdx = 0;
         $bestDiff = PHP_INT_MAX;
-        foreach ($slots as $idx => $slot) {
-            $diff = abs(((int) ($slot['timestamp'] ?? 0)) - $nowTs);
-            if ($diff < $bestDiff) {
-                $bestDiff = $diff;
-                $bestIdx = $idx;
+
+        if ($allSlotsStale) {
+            // Bila seluruh slot berasal dari arsip hari sebelumnya, cocokkan berdasarkan jam WIB terdekat hari ini
+            // agar slot aktif tetap selaras dengan jam berjalan (bukan terjebak di slot terakhir 23:00).
+            $nowWib = Carbon::createFromTimestamp($nowTs, 'Asia/Jakarta');
+            $nowMin = ((int) $nowWib->format('H')) * 60 + (int) $nowWib->format('i');
+
+            foreach ($slots as $idx => $slot) {
+                $slotDt = Carbon::createFromTimestamp((int) ($slot['timestamp'] ?? 0), 'Asia/Jakarta');
+                $slotMin = ((int) $slotDt->format('H')) * 60 + (int) $slotDt->format('i');
+                $rawDiff = abs($slotMin - $nowMin);
+                $diff = min($rawDiff, 1440 - $rawDiff);
+                // Prefer later date on tie so newest archived day wins
+                if ($diff < $bestDiff || ($diff === $bestDiff && ((int) ($slot['timestamp'] ?? 0)) > ((int) ($slots[$bestIdx]['timestamp'] ?? 0)))) {
+                    $bestDiff = $diff;
+                    $bestIdx = $idx;
+                }
+            }
+        } else {
+            foreach ($slots as $idx => $slot) {
+                $diff = abs(((int) ($slot['timestamp'] ?? 0)) - $nowTs);
+                if ($diff < $bestDiff) {
+                    $bestDiff = $diff;
+                    $bestIdx = $idx;
+                }
             }
         }
 
@@ -242,6 +265,14 @@ class BmkgWeatherService
             $cached = Cache::get($cacheKey);
             if (is_array($cached) && ! empty($cached['current'])) {
                 $cached['provider'] ??= 'bmkg';
+                $cachedParsed = Cache::get($staleCacheKey);
+                if (is_array($cachedParsed) && ! empty($cachedParsed['parsed']) && is_array($cachedParsed['parsed'])) {
+                    [$freshCur, $freshWin] = $this->selectFourForecastWindow($cachedParsed['parsed'], $nowWib->timestamp);
+                    if ($freshCur !== null) {
+                        $cached['current'] = $freshCur;
+                        $cached['today_slots'] = $freshWin;
+                    }
+                }
 
                 return $cached;
             }
@@ -352,15 +383,18 @@ class BmkgWeatherService
 
         // Fallback lokal dari basis data observasi terbaru desa/kecamatan
         $dbSlots = WeatherObservation::where('village_id', $village->id)
-            ->orderBy('forecast_time')
-            ->limit(8)
-            ->get();
+            ->orderByDesc('forecast_time')
+            ->limit(16)
+            ->get()
+            ->sortBy('forecast_time')
+            ->values();
 
         if ($dbSlots->isEmpty() && $village->district_id) {
             $dbSlots = WeatherObservation::join('villages', 'villages.id', '=', 'weather_observations.village_id')
                 ->where('villages.district_id', $village->district_id)
                 ->orderByDesc('weather_observations.fetched_at')
-                ->limit(8)
+                ->orderByDesc('weather_observations.forecast_time')
+                ->limit(16)
                 ->get(['weather_observations.*'])
                 ->sortBy('forecast_time')
                 ->values();

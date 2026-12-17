@@ -114,6 +114,7 @@ class BpbdAdminController extends Controller
                 'people' => (int) $villages->sum('affected_people_count'),
                 'villages_reported' => $villages->filter(fn (Village $v) => $v->hasReportedFloodImpact())->count(),
                 'history_impacts_count' => VillageFloodImpact::count(),
+                'posko_occupancy' => (int) EvacuationPost::where('status', '!=', 'nonaktif')->sum('occupancy'),
             ],
         ];
 
@@ -139,6 +140,62 @@ class BpbdAdminController extends Controller
             'lstmForecast',
             'bpbdDepthSummary',
             'bpbd2026Summary',
+            'fieldOpsSummary',
+            'activeImpactsByVillage'
+        ));
+    }
+
+    public function kontrolDesa(): View
+    {
+        $villages = Village::select(Village::LIST_COLUMNS)
+            ->with('district')
+            ->withCount(['floodReports as verified_reports_count' => fn ($q) => $q->where('status', FloodReport::STATUS_TERVERIFIKASI)])
+            ->orderByRaw("CASE official_alert_status WHEN 'awas' THEN 1 WHEN 'siaga' THEN 2 WHEN 'waspada' THEN 3 ELSE 4 END")
+            ->orderBy('name')
+            ->get();
+
+        $districts = District::orderBy('name')->get(['id', 'name']);
+
+        $liveYearsByVillage = $this->mapCache->getVerifiedFloodYearsByVillage();
+        $villageHistories = $villages
+            ->mapWithKeys(fn (Village $v) => [$v->id => $v->combinedFloodHistory($liveYearsByVillage[$v->id] ?? [])])
+            ->all();
+        $allHistoryYears = collect($villageHistories)->flatMap(fn (array $h) => $h['years'])->all();
+        $historyEndYear = Village::floodHistoryEndYear($allHistoryYears);
+
+        $restrictedVillages = $villages->filter(fn (Village $v) => ($v->road_access_status ?: Village::ROAD_ACCESS_LANCAR) !== Village::ROAD_ACCESS_LANCAR)->values();
+        $statusCounts = [
+            'awas' => $villages->where('official_alert_status', 'awas')->count(),
+            'siaga' => $villages->where('official_alert_status', 'siaga')->count(),
+            'waspada' => $villages->where('official_alert_status', 'waspada')->count(),
+            'attention' => $villages->whereIn('official_alert_status', ['awas', 'siaga', 'waspada'])->count(),
+        ];
+
+        $fieldOpsSummary = [
+            'wajib_perahu_count' => $restrictedVillages->where('road_access_status', Village::ROAD_ACCESS_WAJIB_PERAHU)->count(),
+            'terbatas_count' => $restrictedVillages->where('road_access_status', Village::ROAD_ACCESS_TERBATAS)->count(),
+            'restricted_villages' => $restrictedVillages,
+            'impact_totals' => [
+                'houses' => (int) $villages->sum('affected_houses_count'),
+                'kk' => (int) $villages->sum('affected_kk_count'),
+                'people' => (int) $villages->sum('affected_people_count'),
+                'villages_reported' => $villages->filter(fn (Village $v) => $v->hasReportedFloodImpact())->count(),
+            ],
+        ];
+
+        $activeImpactsByVillage = VillageFloodImpact::where('status', VillageFloodImpact::STATUS_AKTIF)
+            ->orderByDesc('impact_date')
+            ->orderByDesc('id')
+            ->get()
+            ->unique('village_id')
+            ->keyBy('village_id');
+
+        return view('bpbd.kontrol-desa', compact(
+            'villages',
+            'districts',
+            'villageHistories',
+            'historyEndYear',
+            'statusCounts',
             'fieldOpsSummary',
             'activeImpactsByVillage'
         ));

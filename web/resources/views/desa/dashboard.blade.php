@@ -106,7 +106,11 @@
                 <span class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider block">Posko Evakuasi Aktif</span>
                 <span class="text-2xl font-black text-[#162A45] font-mono-num mt-0.5 block">{{ $counts['posko_aktif'] }}</span>
                 <span class="text-[10.5px] text-[#5A6B82] font-medium block truncate">
-                    {{ $counts['posko_aktif'] > 0 ? 'Titik aman di desa ini' : (($counts['posko_kecamatan'] ?? 0) . ' posko aktif di Kec. ' . ($village->district?->name ?? 'sekitar')) }}
+                    @if($counts['posko_aktif'] > 0)
+                        {{ number_format((int) ($counts['posko_occupancy'] ?? 0), 0, ',', '.') }} / {{ number_format((int) ($counts['posko_capacity'] ?? 0), 0, ',', '.') }} jiwa di posko
+                    @else
+                        {{ ($counts['posko_kecamatan'] ?? 0) . ' posko aktif di Kec. ' . ($village->district?->name ?? 'sekitar') }}
+                    @endif
                 </span>
             </div>
             <div class="w-9 h-9 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] text-[#162A45] flex items-center justify-center shrink-0">
@@ -345,12 +349,12 @@
                             <h2 class="text-xs font-extrabold text-[#162A45] truncate">Ramalan Cuaca Real-Time</h2>
                         </div>
                         @if($isLiveWeather)
-                            <span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">
+                            <span id="desa-weather-badge" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                 <span>Live BMKG</span>
                             </span>
                         @else
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 {{ $isWeatherStale ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-50 text-slate-700 border-slate-200' }}">
+                            <span id="desa-weather-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 {{ $isWeatherStale ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-50 text-slate-700 border-slate-200' }}">
                                 {{ $isWeatherStale ? 'Arsip Lokal' : 'BMKG' }}
                             </span>
                         @endif
@@ -360,7 +364,7 @@
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <span class="text-[10px] font-semibold text-slate-500 block truncate">Desa {{ $village->name }}</span>
-                                <p class="text-sm font-extrabold text-[#162A45] mt-0.5 leading-snug">
+                                <p id="desa-weather-cond" class="text-sm font-extrabold text-[#162A45] mt-0.5 leading-snug">
                                     @if($lw)
                                         {{ $displayWeatherText }}
                                     @else
@@ -368,45 +372,35 @@
                                     @endif
                                 </p>
                             </div>
-                            @if($tempC !== null)
-                                <span class="text-xl font-black text-[#162A45] leading-none shrink-0">{{ $tempC }}°C</span>
-                            @endif
+                            <span id="desa-weather-temp" class="text-xl font-black text-[#162A45] leading-none shrink-0 {{ $tempC !== null ? '' : 'hidden' }}">{{ $tempC !== null ? $tempC . '°C' : '' }}</span>
                         </div>
-                        @if($lw)
-                            <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] font-semibold text-slate-600">
-                                <span>Hujan: <strong class="text-[#162A45]">{{ number_format((float) $lw->rainfall_mm, 1) }} mm</strong></span>
-                                @if($humPct !== null)
-                                    <span>Kelembapan: <strong class="text-[#162A45]">{{ $humPct }}%</strong></span>
-                                @endif
-                            </div>
-                        @endif
-                        @if($fetchedWib || $forecastWib)
-                            <p class="text-[10px] text-slate-400">
-                                {{ $fetchedWib ? 'Diperbarui ' . $fetchedWib : 'Slot ' . $forecastWib }}
-                            </p>
-                        @endif
+                        <div id="desa-weather-metrics" class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] font-semibold text-slate-600 {{ $lw ? '' : 'hidden' }}">
+                            <span>Hujan: <strong id="desa-weather-rain" class="text-[#162A45]">{{ $lw ? number_format((float) $lw->rainfall_mm, 1) . ' mm' : '0.0 mm' }}</strong></span>
+                            <span id="desa-weather-hum-wrap" class="{{ $humPct !== null ? '' : 'hidden' }}">Kelembapan: <strong id="desa-weather-hum" class="text-[#162A45]">{{ $humPct !== null ? $humPct . '%' : '' }}</strong></span>
+                        </div>
+                        <p id="desa-weather-updated" class="text-[10px] text-slate-400 {{ ($fetchedWib || $forecastWib) ? '' : 'hidden' }}">
+                            {{ $fetchedWib ? 'Diperbarui ' . $fetchedWib : ($forecastWib ? 'Slot ' . $forecastWib : '') }}
+                        </p>
                     </div>
 
-                    @if(!empty($todaySlots))
-                        <div class="space-y-1.5">
-                            <span class="text-[10px] font-bold text-slate-500 block px-0.5">Prakiraan Hari Ini (Per 3 Jam)</span>
-                            <div class="grid grid-cols-2 gap-1.5">
-                                @foreach($todaySlots as $slot)
-                                    <div class="rounded-xl px-2 py-1.5 border text-center {{ !empty($slot['is_current']) ? 'bg-[#F26513]/10 border-[#F26513]/40' : 'bg-slate-50/80 border-slate-200/70' }}">
-                                        <span class="block text-[10.5px] font-extrabold {{ !empty($slot['is_current']) ? 'text-[#1D3557]' : 'text-[#162A45]' }}">
-                                            {{ $slot['time_wib'] }}
-                                        </span>
-                                        <span class="block text-[10px] font-semibold text-slate-700 truncate mt-0.5" title="{{ $slot['friendly_condition'] }}">
-                                            {{ $slot['friendly_condition'] }}
-                                        </span>
-                                        <span class="block text-[9.5px] text-slate-500 font-medium">
-                                            {{ $slot['temperature_c'] !== null ? round((float) $slot['temperature_c']) . '°' : '-' }} · {{ number_format((float) $slot['rainfall_mm'], 1) }}mm
-                                        </span>
-                                    </div>
-                                @endforeach
-                            </div>
+                    <div id="desa-weather-slots-wrap" class="space-y-1.5 {{ !empty($todaySlots) ? '' : 'hidden' }}">
+                        <span class="text-[10px] font-bold text-slate-500 block px-0.5">Prakiraan Hari Ini (Per 3 Jam)</span>
+                        <div id="desa-weather-slots" class="grid grid-cols-2 gap-1.5">
+                            @foreach($todaySlots as $slot)
+                                <div class="rounded-xl px-2 py-1.5 border text-center {{ !empty($slot['is_current']) ? 'bg-[#F26513]/10 border-[#F26513]/40' : 'bg-slate-50/80 border-slate-200/70' }}">
+                                    <span class="block text-[10.5px] font-extrabold {{ !empty($slot['is_current']) ? 'text-[#1D3557]' : 'text-[#162A45]' }}">
+                                        {{ $slot['time_wib'] }}
+                                    </span>
+                                    <span class="block text-[10px] font-semibold text-slate-700 truncate mt-0.5" title="{{ $slot['friendly_condition'] }}">
+                                        {{ $slot['friendly_condition'] }}
+                                    </span>
+                                    <span class="block text-[9.5px] text-slate-500 font-medium">
+                                        {{ $slot['temperature_c'] !== null ? round((float) $slot['temperature_c']) . '°' : '-' }} · {{ number_format((float) $slot['rainfall_mm'], 1) }}mm
+                                    </span>
+                                </div>
+                            @endforeach
                         </div>
-                    @endif
+                    </div>
 
                     @if($village->is_coastal && !empty($coastalTide))
                         @php
@@ -700,7 +694,7 @@
         </div>
     </section>
 
-    <!-- 4B. KESIAPSIAGAAN AKSES JALAN & PROFIL KELOMPOK RENTAN DESA (AGREGAT NON-PII) -->
+    <!-- 4B. RINGKASAN KESIAPSIAGAAN LAPANGAN (FORM LENGKAP DI MENU SIDEBAR KESIAPSIAGAAN) -->
     @php
         $desaRoadStatus = (string) ($village->road_access_status ?: \App\Models\Village::ROAD_ACCESS_LANCAR);
         $desaRoadBadge = match ($desaRoadStatus) {
@@ -712,186 +706,37 @@
         $desaHouses = (int) ($village->affected_houses_count ?? 0);
         $desaKk = (int) ($village->affected_kk_count ?? 0);
         $desaPeople = (int) ($village->affected_people_count ?? 0);
-        $desaEvacuees = (int) ($activeImpact?->evacuees_count ?? 0);
-        $desaImpactDate = $activeImpact?->impact_date?->format('Y-m-d') ?? now('Asia/Jakarta')->toDateString();
-        $desaImpactStatus = (string) ($activeImpact?->status ?? \App\Models\VillageFloodImpact::STATUS_AKTIF);
-        $desaImpactNotes = (string) ($activeImpact?->notes ?? '');
     @endphp
-    <section class="bg-white border border-slate-200/90 rounded-2xl shadow-2xs p-4 md:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
-            <div>
-                <h2 class="text-sm md:text-base font-extrabold text-[#162A45]">Kesiapsiagaan Lapangan · Akses Jalan, Kelompok Rentan &amp; Dampak Desa</h2>
-                <p class="text-[11px] text-slate-500">Pembaruan jalur darat/perahu, kelompok rentan, serta rekap agregat rumah/KK/jiwa terdampak (tanpa NIK)</p>
+    <section class="bg-white border border-slate-200/90 rounded-2xl shadow-2xs px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] text-[#F26513] border border-[#FDBA74]/60 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 text-[10.5px]">
-                <span class="px-2.5 py-1 rounded-full font-extrabold border {{ $desaRoadBadge }}">
-                    {{ $village->roadAccessLabel() }}
-                </span>
-                <span class="px-2.5 py-1 rounded-full font-bold bg-[#F8F9FB] text-[#162A45] border border-[#E5E9F0]">
-                    Total Rentan: {{ number_format($desaVulnTotal, 0, ',', '.') }} Jiwa
-                </span>
-                <span class="px-2.5 py-1 rounded-full font-bold bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60">
-                    Dampak: {{ number_format($desaHouses, 0, ',', '.') }} Rmh · {{ number_format($desaKk, 0, ',', '.') }} KK · {{ number_format($desaPeople, 0, ',', '.') }} Jiwa
-                </span>
+            <div class="min-w-0">
+                <h2 class="text-sm font-extrabold text-[#162A45] leading-tight">Kesiapsiagaan Lapangan</h2>
+                <p class="text-[11px] text-slate-500 mt-0.5">Akses jalan, kelompok rentan &amp; dampak banjir kini dikelola di menu sidebar Kesiapsiagaan</p>
             </div>
         </div>
-
-        <form method="POST" action="{{ route('desa.kesiapsiagaan.update') }}" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-            @csrf
-            @method('PATCH')
-
-            <div class="rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] p-3.5 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-extrabold text-[#162A45]">Status Akses Jalan Desa</span>
-                    @if($village->road_access_updated_at)
-                        <span class="text-[10px] text-slate-500 font-medium">Update {{ $village->road_access_updated_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M, H:i') }} WIB</span>
-                    @endif
-                </div>
-                <div>
-                    <label for="desa-road-status" class="block text-[11px] font-bold text-slate-700 mb-1">Kondisi Jalur Darat</label>
-                    <select id="desa-road-status" name="road_access_status"
-                            class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-3 text-xs font-bold text-[#162A45] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none">
-                        @foreach(\App\Models\Village::roadAccessStatuses() as $rKey => $rLbl)
-                            <option value="{{ $rKey }}" @selected(old('road_access_status', $desaRoadStatus) === $rKey)>{{ $rLbl }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="desa-road-note" class="block text-[11px] font-bold text-slate-700 mb-1">Catatan Titik Putus / Arah Dermaga <span class="font-normal text-slate-400">(Opsional)</span></label>
-                    <input type="text" id="desa-road-note" name="road_access_note" maxlength="300"
-                           value="{{ old('road_access_note', $village->road_access_note) }}"
-                           placeholder="Contoh: Jalan poros KM 3 terendam; evakuasi via Dermaga Pasar"
-                           class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-3 text-xs text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none">
-                </div>
-            </div>
-
-            <div class="rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] p-3.5 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-extrabold text-[#162A45]">Profil Kelompok Rentan (Agregat Non-PII)</span>
-                    @if($village->vulnerable_updated_at)
-                        <span class="text-[10px] text-slate-500 font-medium">Update {{ $village->vulnerable_updated_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M, H:i') }} WIB</span>
-                    @endif
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <div>
-                        <label for="vuln-elderly" class="block text-[10.5px] font-bold text-slate-700 mb-1">Lansia</label>
-                        <input type="number" id="vuln-elderly" name="vulnerable_elderly_count" min="0" max="50000" step="1" inputmode="numeric" onfocus="this.select()"
-                               value="{{ old('vulnerable_elderly_count', (int) ($village->vulnerable_elderly_count ?? 0)) }}"
-                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
-                    </div>
-                    <div>
-                        <label for="vuln-toddlers" class="block text-[10.5px] font-bold text-slate-700 mb-1">Balita</label>
-                        <input type="number" id="vuln-toddlers" name="vulnerable_toddlers_count" min="0" max="50000" step="1" inputmode="numeric" onfocus="this.select()"
-                               value="{{ old('vulnerable_toddlers_count', (int) ($village->vulnerable_toddlers_count ?? 0)) }}"
-                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
-                    </div>
-                    <div>
-                        <label for="vuln-pregnant" class="block text-[10.5px] font-bold text-slate-700 mb-1">Ibu Hamil</label>
-                        <input type="number" id="vuln-pregnant" name="vulnerable_pregnant_count" min="0" max="50000" step="1" inputmode="numeric" onfocus="this.select()"
-                               value="{{ old('vulnerable_pregnant_count', (int) ($village->vulnerable_pregnant_count ?? 0)) }}"
-                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
-                    </div>
-                    <div>
-                        <label for="vuln-disabled" class="block text-[10.5px] font-bold text-slate-700 mb-1">Disabilitas</label>
-                        <input type="number" id="vuln-disabled" name="vulnerable_disabled_count" min="0" max="50000" step="1" inputmode="numeric" onfocus="this.select()"
-                               value="{{ old('vulnerable_disabled_count', (int) ($village->vulnerable_disabled_count ?? 0)) }}"
-                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
-                    </div>
-                </div>
-                <div>
-                    <label for="vuln-notes" class="block text-[11px] font-bold text-slate-700 mb-1">Kebutuhan Evakuasi Khusus <span class="font-normal text-slate-400">(Dusun/RW saja, tanpa NIK)</span></label>
-                    <input type="text" id="vuln-notes" name="vulnerable_notes" maxlength="400"
-                           value="{{ old('vulnerable_notes', $village->vulnerable_notes) }}"
-                           placeholder="Contoh: Dusun Hilir butuh perahu landai & kursi roda"
-                           class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-3 text-xs text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] outline-none">
-                </div>
-            </div>
-
-            <div class="lg:col-span-2 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] p-3.5 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <span class="text-xs font-extrabold text-[#162A45]">Rekap Dampak Banjir Desa Per Tanggal (Agregat Resmi BPBD · Non-PII)</span>
-                        <p class="text-[10.5px] text-slate-500">Catat per tanggal kejadian (otomatis masuk rekap harian/bulanan/tahunan &amp; tidak ganda per laporan warga)</p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        @if($activeImpact)
-                            <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10px] font-extrabold">
-                                Aktif: {{ $activeImpact->impact_date?->translatedFormat('d M Y') }}
-                            </span>
-                        @endif
-                        @if($village->impact_updated_at)
-                            <span class="text-[10px] text-slate-500 font-medium">Update {{ $village->impact_updated_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M, H:i') }} WIB</span>
-                        @endif
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 items-end">
-                    <div>
-                        <label for="impact-date" class="block text-[10.5px] font-bold text-slate-700 mb-1">Tanggal Kejadian</label>
-                        <input type="date" id="impact-date" name="impact_date"
-                               value="{{ old('impact_date', $desaImpactDate) }}"
-                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-semibold text-[#162A45] focus:border-[#F26513] outline-none">
-                    </div>
-                    <div>
-                        <label for="impact-houses" class="block text-[10.5px] font-bold text-slate-700 mb-1">Rumah Terdampak</label>
-                        <input type="number" id="impact-houses" name="affected_houses_count" min="0" max="500000" step="1" inputmode="numeric" onfocus="this.select()"
-                               value="{{ old('affected_houses_count', $desaHouses) }}"
-                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
-                    </div>
-                    <div>
-                        <label for="impact-kk" class="block text-[10.5px] font-bold text-slate-700 mb-1">KK Terdampak</label>
-                        <input type="number" id="impact-kk" name="affected_kk_count" min="0" max="500000" step="1" inputmode="numeric" onfocus="this.select()"
-                               value="{{ old('affected_kk_count', $desaKk) }}"
-                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
-                    </div>
-                    <div>
-                        <label for="impact-people" class="block text-[10.5px] font-bold text-slate-700 mb-1">Jiwa Terdampak</label>
-                        <input type="number" id="impact-people" name="affected_people_count" min="0" max="500000" step="1" inputmode="numeric" onfocus="this.select()"
-                               value="{{ old('affected_people_count', $desaPeople) }}"
-                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
-                    </div>
-                    <div>
-                        <label for="impact-evacuees" class="block text-[10.5px] font-bold text-slate-700 mb-1">Pengungsi (Jiwa)</label>
-                        <input type="number" id="impact-evacuees" name="evacuees_count" min="0" max="500000" step="1" inputmode="numeric" onfocus="this.select()"
-                               value="{{ old('evacuees_count', $desaEvacuees) }}"
-                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
-                    </div>
-                    <div>
-                        <label for="impact-status" class="block text-[10.5px] font-bold text-slate-700 mb-1">Status Kejadian</label>
-                        <select id="impact-status" name="impact_status"
-                                class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2 text-xs font-bold text-[#162A45] focus:border-[#F26513] outline-none">
-                            @foreach(\App\Models\VillageFloodImpact::statusLabels() as $stKey => $stLbl)
-                                <option value="{{ $stKey }}" @selected(old('impact_status', $desaImpactStatus) === $stKey)>{{ $stLbl }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-                <div class="flex flex-wrap items-end gap-2.5">
-                    <div class="flex-1 min-w-[220px]">
-                        <label for="impact-notes" class="block text-[10.5px] font-bold text-slate-700 mb-1">Catatan Dampak Kejadian <span class="font-normal text-slate-400">(Opsional)</span></label>
-                        <input type="text" id="impact-notes" name="impact_notes" maxlength="400"
-                               value="{{ old('impact_notes', $desaImpactNotes) }}"
-                               placeholder="Contoh: Genangan di Dusun Hilir &amp; Pasar Tebas, 20 warga mengungsi ke balai"
-                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-3 text-xs text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] outline-none">
-                    </div>
-                    @if($activeImpact)
-                        <button type="submit" form="desa-resolve-impact-form"
-                                class="w-full sm:w-auto h-9 px-3.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white text-xs font-extrabold transition-colors cursor-pointer shrink-0">
-                            Tandai Surut / Selesai
-                        </button>
-                    @endif
-                    <button type="submit"
-                            class="w-full sm:w-auto h-9 px-4 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-extrabold transition-colors cursor-pointer shrink-0">
-                        Simpan Kesiapsiagaan Desa
-                    </button>
-                </div>
-            </div>
-        </form>
-        @if($activeImpact)
-            <form id="desa-resolve-impact-form" method="POST" action="{{ route('desa.dampak.resolve', $activeImpact) }}" class="hidden">
-                @csrf
-                @method('PATCH')
-            </form>
-        @endif
+        <div class="flex flex-wrap items-center gap-2 text-[10.5px]">
+            <span class="px-2.5 py-1 rounded-full font-extrabold border {{ $desaRoadBadge }}">
+                {{ $village->roadAccessLabel() }}
+            </span>
+            <span class="px-2.5 py-1 rounded-full font-bold bg-[#F8F9FB] text-[#162A45] border border-[#E5E9F0]">
+                Total Rentan: {{ number_format($desaVulnTotal, 0, ',', '.') }} Jiwa
+            </span>
+            <span class="px-2.5 py-1 rounded-full font-bold bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60">
+                Dampak: {{ number_format($desaHouses, 0, ',', '.') }} Rmh · {{ number_format($desaKk, 0, ',', '.') }} KK · {{ number_format($desaPeople, 0, ',', '.') }} Jiwa
+            </span>
+            <a href="{{ route('desa.kesiapsiagaan') }}"
+               class="inline-flex items-center gap-1.5 h-8 px-3 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-extrabold transition-colors whitespace-nowrap">
+                <span>Kelola Kesiapsiagaan</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
     </section>
 
     <!-- 5. GRAFIK STATISTIK 2 KOLOM SEJAJAR -->
@@ -1088,12 +933,15 @@
             if (supportCount > 0) parts.push(`+${supportCount}`);
             const hasAny = parts.length > 0;
             lbl.textContent = hasAny ? `Layer Analisis · ${parts.join(' ')}` : 'Layer Analisis';
+            btn.classList.remove('bg-[#F9FAFB]', 'border-[#E2E8F0]');
             btn.classList.toggle('bg-[#F26513]', hasAny);
+            btn.classList.toggle('hover:bg-[#EA580C]', hasAny);
             btn.classList.toggle('text-white', hasAny);
             btn.classList.toggle('border-[#F26513]', hasAny);
-            btn.classList.toggle('bg-[#F9FAFB]', !hasAny);
+            btn.classList.toggle('bg-slate-50', !hasAny);
+            btn.classList.toggle('hover:bg-slate-200/70', !hasAny);
             btn.classList.toggle('text-[#162A45]', !hasAny);
-            btn.classList.toggle('border-[#E2E8F0]', !hasAny);
+            btn.classList.toggle('border-slate-200', !hasAny);
         }
 
         function syncDesaMarkers(markers, isVisible) {
@@ -1107,12 +955,14 @@
         function setDesaBtnVisual(id, isActive, activeBg, activeBorder) {
             const btn = document.getElementById(id);
             if (!btn) return;
+            btn.classList.remove('bg-[#F9FAFB]', 'border-[#E2E8F0]');
             btn.classList.toggle(activeBg, isActive);
             btn.classList.toggle(activeBorder, isActive);
             btn.classList.toggle('text-white', isActive);
-            btn.classList.toggle('bg-[#F9FAFB]', !isActive);
+            btn.classList.toggle('bg-slate-50', !isActive);
+            btn.classList.toggle('hover:bg-slate-200/70', !isActive);
             btn.classList.toggle('text-[#162A45]', !isActive);
-            btn.classList.toggle('border-[#E2E8F0]', !isActive);
+            btn.classList.toggle('border-slate-200', !isActive);
         }
 
         window.setDesaBasemap = function (mode) {
@@ -1148,6 +998,7 @@
                 btn.classList.toggle('bg-[#F26513]', active);
                 btn.classList.toggle('text-white', active);
                 btn.classList.toggle('text-[#162A45]', !active);
+                btn.classList.toggle('hover:bg-slate-200/70', !active);
             });
 
             updateDesaAnalysisMenuLabel();
@@ -1738,6 +1589,97 @@
                 }
             }
         });
+
+        // Sinkronisasi cuaca real-time BMKG secara asinkron agar tidak stuck di arsip lokal saat cache dingin
+        (async function hydrateDesaLiveWeather() {
+            try {
+                const res = await fetch(@json(route('public.village-weather', $village)), {
+                    headers: { 'Accept': 'application/json' },
+                    credentials: 'same-origin',
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                const cur = data?.current;
+                if (!cur) return;
+
+                const badgeEl = document.getElementById('desa-weather-badge');
+                if (badgeEl) {
+                    if (data.is_live) {
+                        badgeEl.className = 'inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0';
+                        badgeEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>' + (data.provider === 'open_meteo' ? 'Live Open-Meteo' : 'Live BMKG') + '</span>';
+                    } else {
+                        badgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 bg-amber-50 text-amber-800 border-amber-200';
+                        badgeEl.textContent = data.source || 'Arsip Lokal';
+                    }
+                }
+
+                const condEl = document.getElementById('desa-weather-cond');
+                if (condEl) condEl.textContent = cur.friendly_condition || cur.weather_condition || 'Data cuaca belum tersedia';
+
+                const tempEl = document.getElementById('desa-weather-temp');
+                if (tempEl && cur.temperature_c !== null && cur.temperature_c !== undefined) {
+                    tempEl.textContent = `${Math.round(Number(cur.temperature_c))}°C`;
+                    tempEl.classList.remove('hidden');
+                }
+
+                const metricsEl = document.getElementById('desa-weather-metrics');
+                if (metricsEl) metricsEl.classList.remove('hidden');
+
+                const rainEl = document.getElementById('desa-weather-rain');
+                if (rainEl) rainEl.textContent = `${Number(cur.rainfall_mm || 0).toFixed(1)} mm`;
+
+                const humWrap = document.getElementById('desa-weather-hum-wrap');
+                const humEl = document.getElementById('desa-weather-hum');
+                if (humWrap && humEl && cur.humidity_pct !== null && cur.humidity_pct !== undefined) {
+                    humEl.textContent = `${Math.round(Number(cur.humidity_pct))}%`;
+                    humWrap.classList.remove('hidden');
+                }
+
+                const updEl = document.getElementById('desa-weather-updated');
+                if (updEl && (data.fetched_at_wib || cur.forecast_time_wib)) {
+                    updEl.textContent = data.fetched_at_wib ? `Diperbarui ${data.fetched_at_wib}` : `Slot ${cur.forecast_time_wib}`;
+                    updEl.classList.remove('hidden');
+                }
+
+                const slotsWrap = document.getElementById('desa-weather-slots-wrap');
+                const slotsEl = document.getElementById('desa-weather-slots');
+                if (slotsWrap && slotsEl && Array.isArray(data.today_slots) && data.today_slots.length > 0) {
+                    slotsEl.replaceChildren();
+                    data.today_slots.forEach((slot) => {
+                        const isCur = Boolean(slot.is_current);
+                        const box = document.createElement('div');
+                        box.className = isCur
+                            ? 'rounded-xl px-2 py-1.5 border text-center bg-[#F26513]/10 border-[#F26513]/40'
+                            : 'rounded-xl px-2 py-1.5 border text-center bg-slate-50/80 border-slate-200/70';
+
+                        const tSpan = document.createElement('span');
+                        tSpan.className = isCur
+                            ? 'block text-[10.5px] font-extrabold text-[#1D3557]'
+                            : 'block text-[10.5px] font-extrabold text-[#162A45]';
+                        tSpan.textContent = slot.time_wib || '-';
+
+                        const cSpan = document.createElement('span');
+                        cSpan.className = 'block text-[10px] font-semibold text-slate-700 truncate mt-0.5';
+                        const condText = slot.friendly_condition || slot.weather_condition || '-';
+                        cSpan.title = condText;
+                        cSpan.textContent = condText;
+
+                        const mSpan = document.createElement('span');
+                        mSpan.className = 'block text-[9.5px] text-slate-500 font-medium';
+                        const sTemp = (slot.temperature_c !== null && slot.temperature_c !== undefined)
+                            ? `${Math.round(Number(slot.temperature_c))}°`
+                            : '-';
+                        mSpan.textContent = `${sTemp} · ${Number(slot.rainfall_mm || 0).toFixed(1)}mm`;
+
+                        box.append(tSpan, cSpan, mSpan);
+                        slotsEl.appendChild(box);
+                    });
+                    slotsWrap.classList.remove('hidden');
+                }
+            } catch (_) {
+                // Pertahankan tampilan SSR bila jaringan sedang offline
+            }
+        })();
     });
 </script>
 @endpush

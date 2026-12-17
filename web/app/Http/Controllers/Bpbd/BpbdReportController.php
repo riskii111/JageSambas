@@ -198,20 +198,28 @@ class BpbdReportController extends Controller
 
         $this->mapCache->flushPublicMapCache();
 
-        if (in_array($newStatus, ['siaga', 'awas'], true) && $previousStatus !== $newStatus) {
+        if ($previousStatus !== $newStatus) {
             $recipients = User::where('village_id', $village->id)
                 ->where('is_active', true)
                 ->whereIn('role', [User::ROLE_OPERATOR_DESA, User::ROLE_WARGA])
                 ->get();
 
             if ($recipients->isNotEmpty()) {
+                $statusUpper = strtoupper($newStatus);
+                $prevUpper = strtoupper($previousStatus ?: 'normal');
+                $isNormal = $newStatus === 'normal';
+
                 Notification::send($recipients, new VillageAlertEscalatedNotification($village->fresh('district'), $previousStatus, $newStatus));
                 $webPush->sendToUsers($recipients, [
-                    'title' => 'Status Siaga ' . strtoupper($newStatus) . " · Desa {$village->name}",
-                    'body' => "BPBD menetapkan status siaga resmi Desa {$village->name} menjadi " . strtoupper($newStatus) . '.',
+                    'title' => $isNormal
+                        ? "Status Kembali NORMAL · Desa {$village->name}"
+                        : "Status Siaga {$statusUpper} · Desa {$village->name}",
+                    'body' => $isNormal
+                        ? "BPBD menetapkan status Desa {$village->name} kembali NORMAL (sebelumnya {$prevUpper})."
+                        : "BPBD menetapkan status siaga resmi Desa {$village->name} menjadi {$statusUpper}.",
                     'url' => route('public.map', ['village_id' => $village->id], false),
                     'tag' => "village-alert-{$village->id}",
-                    'severity' => $newStatus,
+                    'severity' => $isNormal ? 'info' : $newStatus,
                 ]);
             }
         }
