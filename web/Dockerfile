@@ -8,8 +8,8 @@ COPY resources ./resources
 COPY public/js ./public/js
 RUN npm run build
 
-# Stage 2: Production PHP 8.3-FPM + Nginx runtime
-FROM php:8.3-fpm
+# Stage 2: Production PHP 8.4-FPM + Nginx runtime
+FROM php:8.4-fpm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     nginx \
