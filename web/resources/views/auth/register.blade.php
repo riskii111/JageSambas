@@ -35,12 +35,7 @@
     }
 </style>
 
-<div class="relative flex items-start justify-center px-2 sm:px-4 pt-1 pb-4 rounded-2xl overflow-hidden bg-gradient-to-br from-[#F8F9FB] via-[#FFFFFF] to-[#FFF5EE]/65">
-    {{-- Subtle Ambient Decorative Shapes (60% White · Navy · Warm Orange) --}}
-    <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-[#FDBA74]/20 blur-2xl"></div>
-    <div class="pointer-events-none absolute -bottom-16 -right-16 w-64 h-64 rounded-full border border-[#162A45]/12"></div>
-    <div class="pointer-events-none absolute bottom-10 right-12 w-3.5 h-3.5 rounded-full bg-[#F26513]/85 hidden lg:block"></div>
-
+<div class="flex items-start justify-center px-2 sm:px-4 pt-2 pb-4">
     <div class="relative z-10 w-full max-w-5xl bg-white rounded-2xl border border-[#E5E9F0] shadow-[0_18px_45px_-16px_rgba(22,42,69,0.12)] grid grid-cols-1 lg:grid-cols-12">
 
         {{-- Left Visual & Registration Flow Panel (Airy Off-White + Soft Warm Orange Tint) --}}
@@ -217,7 +212,7 @@
                                 {{ $isOfficerRole ? 'required' : '' }}
                                 autocomplete="off"
                                 placeholder="Masukkan kode undangan resmi"
-                                class="w-full rounded-xl border border-[#DCE3EC] text-xs font-mono-num pl-3 pr-10 py-2.5 bg-white text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition"
+                                class="w-full h-[42px] rounded-xl border border-[#DCE3EC] text-sm font-mono-num pl-3.5 pr-10 bg-white text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition"
                             >
                             <button type="button" onclick="togglePassword('reg-code', this)" aria-label="Lihat Kode Undangan" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-[#EA580C] transition cursor-pointer">
                                 <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -232,18 +227,18 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label for="reg-name" class="block text-xs font-semibold text-[#162A45] mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
-                            <input id="reg-name" type="text" name="name" value="{{ old('name') }}" required autocomplete="name" enterkeyhint="next" placeholder="Contoh: Hendra Wijaya" class="w-full rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] hover:bg-white focus:bg-white text-sm px-3.5 py-2.5 text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition">
+                            <input id="reg-name" type="text" name="name" value="{{ old('name') }}" required autocomplete="name" enterkeyhint="next" placeholder="Contoh: Hendra Wijaya" class="w-full h-[42px] rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] hover:bg-white focus:bg-white text-sm px-3.5 text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition">
                         </div>
                         <div>
                             <label for="reg-phone" class="block text-xs font-semibold text-[#162A45] mb-1">Nomor HP / WhatsApp <span class="text-rose-500">*</span></label>
-                            <input id="reg-phone" type="tel" inputmode="tel" name="phone" value="{{ old('phone') }}" required autocomplete="tel" enterkeyhint="next" placeholder="0812xxxxxxxx" class="w-full rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] hover:bg-white focus:bg-white text-sm px-3.5 py-2.5 text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition">
+                            <input id="reg-phone" type="tel" inputmode="tel" name="phone" value="{{ old('phone') }}" required autocomplete="tel" enterkeyhint="next" placeholder="0812xxxxxxxx" class="w-full h-[42px] rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] hover:bg-white focus:bg-white text-sm px-3.5 text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div id="reg-email-wrap" class="{{ $isAdminRole ? 'sm:col-span-2' : '' }}">
                             <label for="reg-email" class="block text-xs font-semibold text-[#162A45] mb-1">Alamat Email (Untuk Kode OTP) <span class="text-rose-500">*</span></label>
-                            <input id="reg-email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" autocapitalize="none" autocorrect="off" enterkeyhint="next" placeholder="nama@gmail.com" class="w-full rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] hover:bg-white focus:bg-white text-sm px-3.5 py-2.5 text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition">
+                            <input id="reg-email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" autocapitalize="none" autocorrect="off" enterkeyhint="next" placeholder="nama@gmail.com" class="w-full h-[42px] rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] hover:bg-white focus:bg-white text-sm px-3.5 text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition">
                         </div>
                         <div id="reg-village-wrap" class="{{ $isAdminRole ? 'hidden' : '' }}">
                             <label id="reg-village-label" for="reg-village-select_search" class="block text-xs font-semibold text-[#162A45] mb-1">
@@ -257,6 +252,7 @@
                                 'required' => ! $isAdminRole,
                                 'showCode' => true,
                                 'theme' => 'guest',
+                                'inputClass' => '!h-[42px] !py-0 !text-sm !font-normal !rounded-xl placeholder:!text-slate-400 hover:!border-[#94A3B8] focus:!ring-4 focus:!ring-[#F26513]/12',
                                 'placeholder' => 'Cari desa di Kab. Sambas...',
                             ])
                         </div>
@@ -266,7 +262,7 @@
                         <div>
                             <label for="reg-password" class="block text-xs font-semibold text-[#162A45] mb-1">Kata Sandi <span class="text-rose-500">*</span></label>
                             <div class="relative">
-                                <input type="password" id="reg-password" name="password" required minlength="8" autocomplete="new-password" enterkeyhint="next" placeholder="Minimal 8 karakter" class="w-full rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] hover:bg-white focus:bg-white text-sm pl-3.5 pr-10 py-2.5 text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition">
+                                <input type="password" id="reg-password" name="password" required minlength="8" autocomplete="new-password" enterkeyhint="next" placeholder="Minimal 8 karakter" class="w-full h-[42px] rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] hover:bg-white focus:bg-white text-sm pl-3.5 pr-10 text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition">
                                 <button type="button" onclick="togglePassword('reg-password', this)" aria-label="Lihat Kata Sandi" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-[#EA580C] transition cursor-pointer">
                                     <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                     <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
@@ -276,7 +272,7 @@
                         <div>
                             <label for="reg-password-confirm" class="block text-xs font-semibold text-[#162A45] mb-1">Konfirmasi Kata Sandi <span class="text-rose-500">*</span></label>
                             <div class="relative">
-                                <input type="password" id="reg-password-confirm" name="password_confirmation" required minlength="8" autocomplete="new-password" enterkeyhint="done" placeholder="Ulangi kata sandi" class="w-full rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] hover:bg-white focus:bg-white text-sm pl-3.5 pr-10 py-2.5 text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition">
+                                <input type="password" id="reg-password-confirm" name="password_confirmation" required minlength="8" autocomplete="new-password" enterkeyhint="done" placeholder="Ulangi kata sandi" class="w-full h-[42px] rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] hover:bg-white focus:bg-white text-sm pl-3.5 pr-10 text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition">
                                 <button type="button" onclick="togglePassword('reg-password-confirm', this)" aria-label="Lihat Konfirmasi Kata Sandi" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-[#EA580C] transition cursor-pointer">
                                     <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                     <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
