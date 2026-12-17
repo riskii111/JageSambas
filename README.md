@@ -107,9 +107,32 @@ docker compose --profile local-db up -d --build
 
 ---
 
-## Akun Demo (Non-Produksi, Password: `password`)
+## Panduan Pengujian untuk Juri & Panitia
 
-- **Warga Pelapor:** `warga@jagesambas.test`
-- **Operator Desa (Tebas Kuala):** `operator.tebas@jagesambas.test`
-- **Admin BPBD (Kab. Sambas):** `bpbd@jagesambas.test`
-- **Publik:** Langsung buka `http://127.0.0.1:8000` tanpa login.
+### A. Akun Pengujian 4 Peran
+Login petugas (`Operator Desa` & `Admin BPBD`) **mewajibkan `ID Petugas`** selain email dan kata sandi.
+
+| Peran | Email | ID Petugas *(Wajib untuk Petugas)* | Kata Sandi *(Lokal)* | Cakupan Uji |
+| :--- | :--- | :--- | :--- | :--- |
+| **Publik** | Tanpa login (`/`) | — | — | Peta kerawanan 193 desa, rute posko, cuaca & LSTM |
+| **Warga Pelapor** | `warga@jagesambas.test` | — | `password` | Lapor banjir 1–3 foto, auto-simpan draft offline, pantau status |
+| **Operator Desa** *(Tebas Kuala)* | `operator.tebas@jagesambas.test` | `OPD-61.01.04.2001` | `password` | Verifikasi laporan, update akses jalan/rentan/dampak, ekspor Excel (`.xlsx`) desa |
+| **Admin BPBD** *(Kab. Sambas)* | `bpbd@jagesambas.test` | `PUSDALOPS-6101-001` | `password` | Dashboard komando, status siaga resmi, broadcast, ekspor Excel (`.xlsx`) kabupaten |
+
+- **Pengujian Lokal (`APP_ENV=local`):** Ketiga akun dibuat otomatis oleh `php artisan migrate --seed`, dan tombol isi otomatis tersedia di halaman `/login`.
+- **Server VPS Produksi (`APP_ENV=production`):** Tombol isi otomatis di `/login` disembunyikan demi keamanan. Administrator server cukup menjalankan 1 perintah untuk membuat/memperbarui 3 akun pengujian dengan kata sandi khusus:
+  ```bash
+  php artisan jagesambas:seed-demo --password="KataSandiAman#2026" --with-samples
+  ```
+  *(Kata sandi resmi untuk situs online disampaikan melalui dokumen pengumpulan lomba.)*
+
+### B. Arahan Uji Lokasi / GPS untuk Penguji di Luar Kabupaten Sambas (mis. Semarang)
+Peta, rute evakuasi jalan nyata, dan deteksi desa pada JageSambas dikhususkan untuk wilayah **Kabupaten Sambas, Kalimantan Barat**. Jika menguji dari luar Kab. Sambas:
+1. **Cara Langsung di Peta (Tanpa Pengaturan Browser):** Klik langsung titik mana saja di area peta Kabupaten Sambas atau pilih desa melalui kolom pencarian (misalnya *Sebayan* atau *Tebas Kuala*), lalu tekan **Rute Posko** atau **Buka Detail Desa**.
+2. **Simulasi GPS Browser (Untuk Menguji Tombol *"Lacak Lokasi Saya"*):** Di Google Chrome / Microsoft Edge tekan `F12` → menu `⋮` → **More tools** → **Sensors** → bagian **Location** pilih **Other...**, lalu arahkan koordinat ke wilayah Kabupaten Sambas dan sekitarnya (contoh titik: **Politeknik Negeri Sambas / Poltesa `1.382326, 109.317657`** atau **Desa Tebas Kuala `1.227875, 109.142292`**).
+
+### C. Alur Uji Singkat (±3 Menit)
+- **Publik (`/`):** Cek layer kerawanan + KRB BPBD, klik salah satu desa untuk melihat cuaca *real-time*, pasang surut PMKT Pemangkat, banjir kiriman 3 hari (LSTM GloFAS), dan rute posko terdekat.
+- **Warga (`/lapor`):** Kirim laporan banjir dengan foto + pratinjau titik desa otomatis (coba refresh halaman sebelum kirim untuk menguji fitur auto-simpan draft *offline*).
+- **Operator Desa (`/desa/dashboard`):** Verifikasi laporan warga, perbarui Status Akses Jalan, Kelompok Rentan, dan Dampak Banjir Per Tanggal, lalu unduh laporan **Ekspor Excel (`.xlsx`)**.
+- **Admin BPBD (`/bpbd/dashboard`):** Tinjau ringkasan kabupaten, tetapkan status siaga resmi desa, uji pengiriman peringatan dini, dan unduh **Ekspor Excel (`.xlsx`)** tingkat kabupaten.
