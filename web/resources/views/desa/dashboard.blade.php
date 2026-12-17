@@ -162,19 +162,6 @@
 
             <span class="hidden md:inline-block w-px h-5 bg-slate-200 mx-0.5"></span>
 
-            <button type="button" id="btn-desa-villages" onclick="toggleDesaVillages()"
-                    class="px-2.5 py-1.5 rounded-xl border border-[#162A45]/30 bg-[#162A45] hover:bg-[#F26513] text-white font-bold transition-colors cursor-pointer">
-                Desa Banjir
-            </button>
-            <button type="button" id="btn-desa-floods" onclick="toggleDesaFloods()"
-                    class="px-2.5 py-1.5 rounded-xl border border-purple-700/30 bg-purple-600 hover:bg-purple-700 text-white font-bold transition-colors cursor-pointer">
-                Banjir
-            </button>
-            <button type="button" id="btn-desa-posko" onclick="toggleDesaPosko()"
-                    class="px-2.5 py-1.5 rounded-xl border border-sky-700/30 bg-sky-600 hover:bg-sky-700 text-white font-bold transition-colors cursor-pointer">
-                Posko
-            </button>
-
             <div class="relative inline-block">
                 <button type="button"
                         id="btn-desa-analysis-menu"
@@ -187,7 +174,7 @@
                 </button>
                 <div id="desa-analysis-menu"
                      data-jage-dropdown-menu
-                     class="hidden absolute left-0 sm:right-0 sm:left-auto mt-1.5 w-60 rounded-2xl bg-white border border-slate-200 shadow-xl p-2.5 z-30 space-y-2">
+                     class="hidden absolute left-0 mt-1.5 w-60 rounded-2xl bg-white border border-slate-200 shadow-xl p-2.5 z-30 space-y-2">
                     <div class="space-y-1">
                         <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Overlay Tematik</p>
                         <div class="grid grid-cols-1 gap-1">
@@ -221,6 +208,19 @@
                     </div>
                 </div>
             </div>
+
+            <button type="button" id="btn-desa-villages" onclick="toggleDesaVillages()"
+                    class="px-2.5 py-1.5 rounded-xl border border-[#162A45]/30 bg-[#162A45] hover:bg-[#F26513] text-white font-bold transition-colors cursor-pointer">
+                Desa Banjir
+            </button>
+            <button type="button" id="btn-desa-floods" onclick="toggleDesaFloods()"
+                    class="px-2.5 py-1.5 rounded-xl border border-purple-700/30 bg-purple-600 hover:bg-purple-700 text-white font-bold transition-colors cursor-pointer">
+                Banjir
+            </button>
+            <button type="button" id="btn-desa-posko" onclick="toggleDesaPosko()"
+                    class="px-2.5 py-1.5 rounded-xl border border-sky-700/30 bg-sky-600 hover:bg-sky-700 text-white font-bold transition-colors cursor-pointer">
+                Posko
+            </button>
         </div>
 
         <!-- Kontainer Peta Responsif (3/4 Lebar Desktop) -->
@@ -239,8 +239,13 @@
                 </button>
             </div>
             <!-- Banner Status GPS Real-Time Operator -->
-            <div id="desa-gps-banner" class="hidden absolute top-3 left-3 max-w-sm bg-white/95 backdrop-blur-md border border-[#F26513]/50 rounded-2xl px-3 py-2 shadow-md z-10 text-[11px] text-[#162A45] flex items-center gap-2">
-                <span id="desa-gps-banner-text" class="flex-1 leading-snug font-semibold"></span>
+            <div id="desa-gps-banner" class="hidden absolute top-3 left-3 max-w-md bg-white/95 backdrop-blur-md border border-[#F26513]/50 rounded-2xl px-3 py-2 shadow-md z-10 text-[11px] text-[#162A45] flex flex-wrap items-center gap-1.5">
+                <span id="desa-gps-banner-text" class="flex-1 min-w-[140px] leading-snug font-semibold"></span>
+                <button type="button" onclick="focusDesaTugas()"
+                        title="Kembali fokus peta ke wilayah Desa {{ $village->name }}"
+                        class="px-2 py-1 rounded-lg bg-[#FFF3E8] hover:bg-[#FDBA74]/40 text-[#9A3412] border border-[#FDBA74]/60 text-[10px] font-bold shrink-0 cursor-pointer transition-colors">
+                    ↺ Desa Tugas
+                </button>
                 <button type="button" id="btn-desa-gps-watch" onclick="desaGpsToggleWatch()"
                         class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800 text-[10px] font-bold shrink-0 cursor-pointer transition-colors inline-flex items-center gap-1">
                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -1023,6 +1028,10 @@
         window.desaGpsLocate = () => desaGps.locateOnce();
         window.desaGpsToggleWatch = () => desaGps.toggleWatch();
         window.desaGpsStopAndHide = () => desaGps.stopWatch(true);
+        window.focusDesaTugas = () => {
+            desaGps.stopWatch(false);
+            map.flyTo({ center: [villageLng, villageLat], zoom: 13, speed: 1.2 });
+        };
 
         // Pin laporan desa yang masih dalam antrean/tinjauan (terverifikasi sudah dirender seragam dengan pin ungu se-Sambas)
         @foreach($recentReports as $rep)

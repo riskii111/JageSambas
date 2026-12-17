@@ -111,18 +111,6 @@
                             Satelit
                         </button>
                     </div>
-                    <button type="button" id="btn-bpbd-villages" onclick="toggleBpbdVillages()"
-                            class="px-2.5 py-1 rounded-xl font-bold border border-[#162A45]/30 bg-[#162A45] text-white hover:bg-[#1D3557] transition-colors cursor-pointer">
-                        Desa Banjir
-                    </button>
-                    <button type="button" id="btn-bpbd-floods" onclick="toggleBpbdFloods()"
-                            class="px-2.5 py-1 rounded-xl font-bold border border-purple-700/30 bg-purple-600 text-white hover:bg-purple-700 transition-colors cursor-pointer">
-                        Banjir
-                    </button>
-                    <button type="button" id="btn-bpbd-posko" onclick="toggleBpbdPosko()"
-                            class="px-2.5 py-1 rounded-xl font-bold border border-sky-700/30 bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer">
-                        Posko
-                    </button>
                     <div class="relative inline-block">
                         <button type="button"
                                 id="btn-bpbd-analysis-menu"
@@ -135,7 +123,7 @@
                         </button>
                         <div id="bpbd-analysis-menu"
                              data-jage-dropdown-menu
-                             class="hidden absolute right-0 mt-1.5 w-60 rounded-2xl bg-white border border-[#E5E9F0] shadow-xl p-2.5 z-30 space-y-2">
+                             class="hidden absolute left-0 mt-1.5 w-60 rounded-2xl bg-white border border-[#E5E9F0] shadow-xl p-2.5 z-30 space-y-2">
                             <div class="space-y-1">
                                 <p class="text-[10px] font-bold uppercase tracking-wider text-[#5A6B82] px-1">Overlay Tematik</p>
                                 <div class="grid grid-cols-1 gap-1">
@@ -175,6 +163,18 @@
                             </div>
                         </div>
                     </div>
+                    <button type="button" id="btn-bpbd-villages" onclick="toggleBpbdVillages()"
+                            class="px-2.5 py-1 rounded-xl font-bold border border-[#162A45]/30 bg-[#162A45] text-white hover:bg-[#1D3557] transition-colors cursor-pointer">
+                        Desa Banjir
+                    </button>
+                    <button type="button" id="btn-bpbd-floods" onclick="toggleBpbdFloods()"
+                            class="px-2.5 py-1 rounded-xl font-bold border border-purple-700/30 bg-purple-600 text-white hover:bg-purple-700 transition-colors cursor-pointer">
+                        Banjir
+                    </button>
+                    <button type="button" id="btn-bpbd-posko" onclick="toggleBpbdPosko()"
+                            class="px-2.5 py-1 rounded-xl font-bold border border-sky-700/30 bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer">
+                        Posko
+                    </button>
                 </div>
             </div>
 

@@ -336,6 +336,13 @@ class AuthHardeningTest extends TestCase
         $this->actingAs($warga)
             ->get('/')
             ->assertOk()
+            ->assertViewHas('selectedVillage', null)
+            ->assertViewHas('isUserDomisili', false)
+            ->assertSee('Desa Saya (Pemangkat Kota)');
+
+        $this->actingAs($warga)
+            ->get('/?village_id=' . $this->pemangkatKota->id)
+            ->assertOk()
             ->assertViewHas('selectedVillage', fn ($v) => $v && $v->id === $this->pemangkatKota->id)
             ->assertViewHas('isUserDomisili', true)
             ->assertSee('Desa Domisili Anda')
