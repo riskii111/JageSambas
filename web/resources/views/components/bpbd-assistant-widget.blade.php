@@ -184,13 +184,8 @@
              aria-relevant="additions"
              class="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-3 bg-slate-50/75 min-h-0">
             <!-- Bubble Sambutan Awal -->
-            <div class="flex items-start gap-2">
-                <div class="w-7 h-7 rounded-xl bg-gradient-to-br {{ $assistantTheme['grad'] }} text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                    </svg>
-                </div>
-                <div class="max-w-[85%] bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-2xs space-y-1.5">
+            <div class="flex items-start">
+                <div class="max-w-[92%] bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-2xs space-y-1.5">
                     <p class="text-xs text-slate-800 leading-relaxed">
                         {!! $assistantWelcomeHtml !!}
                     </p>
@@ -198,7 +193,7 @@
             </div>
 
             <!-- Pilihan Pertanyaan Cepat Adaptif per Role -->
-            <div id="bpbd-assistant-quick-chips" class="pl-9 space-y-1.5">
+            <div id="bpbd-assistant-quick-chips" class="space-y-1.5">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pertanyaan Cepat</p>
                 <div class="flex flex-wrap gap-1.5">
                     @foreach($assistantQuickChips as $chip)
@@ -255,7 +250,6 @@
     const storageKey = @json($assistantStorageKey);
     const defaultContextLabel = @json($assistantDefaultContextLabel);
     const userBubbleCls = @json($assistantTheme['userBubble']);
-    const avatarGradCls = @json($assistantTheme['grad']);
     const badgeSoftCls = @json($assistantTheme['accentSoft']);
 
     let isSubmitting = false;
@@ -500,15 +494,6 @@
         const showFollowUps = options.showFollowUps !== false;
         clearFollowUpChips();
 
-        const mode = data?.mode || 'fallback_grounded';
-        const modeMeta = mode === 'gemini_grounded'
-            ? { label: 'Gemini AI', dotCls: 'bg-emerald-500' }
-            : mode === 'openrouter_grounded'
-                ? { label: 'OpenRouter AI', dotCls: 'bg-emerald-500' }
-                : mode === 'off_topic_guard'
-                    ? { label: 'Filter Topik', dotCls: 'bg-amber-500' }
-                    : { label: 'Panduan Lokal', dotCls: 'bg-slate-400' };
-
         const locationsText = Array.isArray(data?.matched_locations) && data.matched_locations.length > 0
             ? data.matched_locations.join(' · ')
             : '';
@@ -518,31 +503,27 @@
             ? `<div class="flex flex-wrap gap-1 pt-1.5">${sources.map(s => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-[9.5px] font-semibold text-slate-600">${escapeHtml(s)}</span>`).join('')}</div>`
             : '';
 
-        const footerHtml = `
-            <details class="pt-1.5 border-t border-slate-100 text-[10px] text-slate-500 group">
-                <summary class="flex items-center justify-between gap-2 cursor-pointer select-none list-none hover:text-slate-700">
-                    <span class="inline-flex items-center gap-1.5 min-w-0">
-                        <span class="w-1.5 h-1.5 rounded-full ${modeMeta.dotCls} shrink-0"></span>
-                        <span class="font-bold text-slate-600 shrink-0">${escapeHtml(modeMeta.label)}</span>
-                        ${locationsText ? `<span class="truncate text-slate-400">· ${escapeHtml(locationsText)}</span>` : ''}
-                    </span>
-                    ${sources.length > 0 ? `<span class="font-semibold text-slate-400 shrink-0">Sumber (${sources.length}) &#9662;</span>` : ''}
-                </summary>
-                ${sourcesListHtml}
-            </details>
-        `;
+        let footerHtml = '';
+        if (sources.length > 0) {
+            footerHtml = `
+                <details class="pt-1.5 border-t border-slate-100 text-[10px] text-slate-500 group">
+                    <summary class="flex items-center justify-between gap-2 cursor-pointer select-none list-none hover:text-slate-700">
+                        ${locationsText ? `<span class="truncate text-slate-400 font-medium">${escapeHtml(locationsText)}</span>` : ''}
+                        <span class="font-semibold text-slate-400 shrink-0 ml-auto">Sumber (${sources.length}) &#9662;</span>
+                    </summary>
+                    ${sourcesListHtml}
+                </details>
+            `;
+        } else if (locationsText) {
+            footerHtml = `<div class="pt-1.5 border-t border-slate-100 text-[10px] text-slate-400 font-medium truncate">${escapeHtml(locationsText)}</div>`;
+        }
 
         const actionsHtml = renderActionsHtml(data?.actions);
 
         const row = document.createElement('div');
-        row.className = 'flex items-start gap-2';
+        row.className = 'flex items-start';
         row.innerHTML = `
-            <div class="w-7 h-7 rounded-xl bg-gradient-to-br ${avatarGradCls} text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                </svg>
-            </div>
-            <div class="max-w-[85%] bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-2xs space-y-2">
+            <div class="max-w-[92%] bg-white border border-slate-200/90 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-2xs space-y-2">
                 <div class="text-xs text-slate-800 leading-relaxed break-words">${formatAnswerHtml(data?.answer || 'Tidak ada respons.')}</div>
                 ${actionsHtml}
                 ${footerHtml}
@@ -552,7 +533,7 @@
 
         if (showFollowUps && Array.isArray(data?.suggested_questions) && data.suggested_questions.length > 0) {
             const followWrap = document.createElement('div');
-            followWrap.className = 'bpbd-assistant-followups pl-9 flex flex-wrap gap-1.5';
+            followWrap.className = 'bpbd-assistant-followups flex flex-wrap gap-1.5';
             data.suggested_questions.slice(0, 3).forEach(sq => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
@@ -576,7 +557,7 @@
         const box = document.getElementById('bpbd-assistant-messages');
         if (!box) return;
         const card = document.createElement('div');
-        card.className = 'ml-9 bg-rose-50 border border-rose-200 rounded-2xl px-3.5 py-2.5 text-xs text-rose-800 leading-relaxed';
+        card.className = 'max-w-[92%] bg-rose-50 border border-rose-200 rounded-2xl px-3.5 py-2.5 text-xs text-rose-800 leading-relaxed';
         card.textContent = message;
         box.appendChild(card);
         scrollMessagesToBottom();

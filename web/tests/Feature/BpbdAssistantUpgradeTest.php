@@ -428,7 +428,8 @@ class BpbdAssistantUpgradeTest extends TestCase
     {
         $guestHtml = view('components.bpbd-assistant-widget')->render();
         $this->assertStringContainsString('bpbd-assistant-panel', $guestHtml);
-        $this->assertStringContainsString('OpenRouter AI', $guestHtml);
+        $this->assertStringNotContainsString('Gemini AI', $guestHtml);
+        $this->assertStringNotContainsString('OpenRouter AI', $guestHtml);
         $this->assertStringContainsString('Sumber (', $guestHtml);
 
         $this->actingAs($this->operatorPemangkat);
