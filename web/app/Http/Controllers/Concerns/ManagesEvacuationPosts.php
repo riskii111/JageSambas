@@ -12,6 +12,8 @@ trait ManagesEvacuationPosts
      */
     private function validatePosko(Request $request, ?bool $requireVillage = true, bool $isUpdate = false): array
     {
+        $this->normalizeNumericInputs($request, ['capacity', 'occupancy']);
+
         $coordRules = SpatialVillageService::coordinateRules();
         $nameRule = ['required', 'string', 'max:150'];
 

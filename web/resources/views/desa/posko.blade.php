@@ -399,6 +399,16 @@
 
             <!-- Body Modal -->
             <div class="flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5 space-y-3.5">
+                @if($hasPoskoError)
+                    <div class="rounded-2xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700 space-y-1">
+                        <p class="font-extrabold">Periksa kembali data posko:</p>
+                        <ul class="list-disc pl-4 space-y-0.5 font-medium">
+                            @foreach($errors->all() as $err)
+                                <li>{{ $err }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
                 <div>
                     <label for="posko-input-name" class="block text-xs font-semibold text-slate-700 mb-1">Nama Posko / Gedung Evakuasi <span class="text-rose-500">*</span></label>
                     <input type="text" id="posko-input-name" name="name" required
@@ -447,12 +457,12 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="posko-input-capacity" class="block text-xs font-semibold text-slate-700 mb-1">Kapasitas Maksimal (Jiwa) <span class="text-rose-500">*</span></label>
-                        <input type="number" id="posko-input-capacity" name="capacity" min="1" required
+                        <input type="number" id="posko-input-capacity" name="capacity" min="1" required onfocus="this.select()"
                                class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs text-slate-800 bg-slate-50/75 focus:bg-white focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/15 outline-none transition">
                     </div>
                     <div>
                         <label for="posko-input-occupancy" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Terisi (Jiwa) <span class="text-rose-500">*</span></label>
-                        <input type="number" id="posko-input-occupancy" name="occupancy" min="0" required
+                        <input type="number" id="posko-input-occupancy" name="occupancy" min="0" required onfocus="this.select()"
                                class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs text-slate-800 bg-slate-50/75 focus:bg-white focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/15 outline-none transition">
                     </div>
                 </div>

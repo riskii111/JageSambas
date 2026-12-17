@@ -1917,8 +1917,8 @@ class JageSambasRbacTest extends TestCase
         $this->assertSame(0, $pemangkatJson['bpbd_flood_years_count'] ?? null);
         $this->assertSame('Belum tercatat', $pemangkatJson['flood_history_category'] ?? null);
 
-        // 2. Dashboard BPBD menampilkan header dinamis, badge kategori + Terakhir YYYY, & "Belum tercatat" untuk nilai 0
-        $dashHtml = $this->actingAs($this->adminBpbd)->get('/bpbd/dashboard')->assertOk()->getContent();
+        // 2. Halaman Kontrol Siaga Desa BPBD menampilkan header dinamis, badge kategori + Terakhir YYYY, & "Belum tercatat" untuk nilai 0
+        $dashHtml = $this->actingAs($this->adminBpbd)->get('/bpbd/kontrol-desa')->assertOk()->getContent();
         $this->assertStringContainsString('Riwayat Banjir (2017–Sekarang)', $dashHtml);
         $this->assertStringContainsString('Sering (3 thn)', $dashHtml);
         $this->assertStringContainsString('Terakhir 2026', $dashHtml);

@@ -58,6 +58,8 @@ class VillageOperatorController extends Controller
             'ditinjau' => (int) ($statusCounts[FloodReport::STATUS_DITINJAU] ?? 0),
             'terverifikasi' => (int) ($statusCounts[FloodReport::STATUS_TERVERIFIKASI] ?? 0),
             'posko_aktif' => EvacuationPost::where('village_id', $village->id)->where('status', 'aktif')->count(),
+            'posko_occupancy' => (int) EvacuationPost::where('village_id', $village->id)->where('status', '!=', 'nonaktif')->sum('occupancy'),
+            'posko_capacity' => (int) EvacuationPost::where('village_id', $village->id)->where('status', '!=', 'nonaktif')->sum('capacity'),
             'posko_kecamatan' => EvacuationPost::where('status', 'aktif')
                 ->whereHas('village', fn ($q) => $q->where('district_id', $village->district_id))
                 ->count(),
@@ -697,6 +699,29 @@ class VillageOperatorController extends Controller
         ], "rekap_desa_{$safeVillage}.xlsx");
     }
 
+    public function preparednessIndex(Request $request): View
+    {
+        $village = $this->operatorVillage($request);
+
+        $activeImpact = VillageFloodImpact::where('village_id', $village->id)
+            ->where('status', VillageFloodImpact::STATUS_AKTIF)
+            ->orderByDesc('impact_date')
+            ->orderByDesc('id')
+            ->first();
+
+        $recentImpacts = VillageFloodImpact::where('village_id', $village->id)
+            ->orderByDesc('impact_date')
+            ->orderByDesc('id')
+            ->limit(15)
+            ->get();
+
+        return view('desa.kesiapsiagaan', [
+            'village' => $village,
+            'activeImpact' => $activeImpact,
+            'recentImpacts' => $recentImpacts,
+        ]);
+    }
+
     public function updatePreparedness(Request $request): RedirectResponse
     {
         $village = $this->operatorVillage($request);
@@ -781,8 +806,12 @@ class VillageOperatorController extends Controller
         $this->mapCache->flushPublicMapCache();
         FloodReport::flushPublicCaches($village->id);
 
+        $targetRoute = $request->input('_redirect_to') === 'kesiapsiagaan'
+            ? 'desa.kesiapsiagaan'
+            : 'desa.dashboard';
+
         return redirect()
-            ->route('desa.dashboard')
+            ->route($targetRoute)
             ->with('success', "Data kesiapsiagaan & dampak banjir Desa {$village->name} berhasil diperbarui.");
     }
 

@@ -101,16 +101,19 @@
     <section aria-label="Ringkasan Profil" class="bg-[#162A45] border border-[#162A45] rounded-xl px-5 py-4 sm:px-6 sm:py-5 text-white">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-4 min-w-0">
+                @php
+                    $profileServerAvatarUrl = \App\Http\Controllers\ProfileController::avatarUrlFor((int) $user->id);
+                @endphp
                 <button type="button"
                         onclick="openProfileModal()"
                         title="Ganti Foto Profil"
                         aria-label="Ganti Foto Profil"
                         class="w-16 h-16 rounded-full bg-[#F26513] text-white ring-2 ring-[#FDBA74]/85 flex items-center justify-center text-lg font-extrabold overflow-hidden relative group shrink-0 cursor-pointer header-avatar-badge focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                    <img class="w-full h-full object-cover object-center bg-[#F5F7FA] hidden header-avatar-img"
-                         src=""
+                    <img class="w-full h-full object-cover object-center bg-[#F5F7FA] {{ $profileServerAvatarUrl ? '' : 'hidden' }} header-avatar-img"
+                         @if($profileServerAvatarUrl) src="{{ $profileServerAvatarUrl }}" @endif
                          alt="Foto profil {{ $user->name }}"
-                         onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');">
-                    <span class="header-avatar-initial leading-none select-none">{{ $initials }}</span>
+                         onerror="if(this.getAttribute('src')){this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');}">
+                    <span class="header-avatar-initial leading-none select-none {{ $profileServerAvatarUrl ? 'hidden' : '' }}">{{ $initials }}</span>
                     <span class="absolute inset-0 bg-[#0F1E33]/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-[11px] font-semibold text-white">
                         Ubah
                     </span>

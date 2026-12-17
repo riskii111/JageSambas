@@ -94,13 +94,18 @@
     <!-- 3. TATA LETAK 2 KOLOM (grid-cols-12, gap-6) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- KOLOM KIRI (lg:col-span-8): PETA KABUPATEN -->
-        <div class="lg:col-span-8 bg-white border border-[#E5E9F0] rounded-3xl p-4 shadow-xs space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#1D3557] animate-ping"></span>
-                    <h2 class="text-sm font-extrabold text-[#162A45]">Peta Spasial Kabupaten Sambas</h2>
+        <div class="lg:col-span-8 min-w-0 bg-white border border-[#E5E9F0] rounded-3xl p-4 shadow-xs space-y-3">
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#1D3557] animate-ping shrink-0"></span>
+                        <h2 class="text-sm font-extrabold text-[#162A45] truncate">Peta Spasial Kabupaten Sambas</h2>
+                    </div>
+                    <a href="{{ route('public.map') }}" target="_blank" class="text-[11px] text-[#1D3557] hover:text-[#162A45] font-bold hover:underline shrink-0">
+                        Buka Versi Publik &rarr;
+                    </a>
                 </div>
-                <div class="w-full sm:w-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 sm:flex-wrap sm:overflow-visible [&>*]:shrink-0 text-[11px]">
+                <div class="w-full flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 sm:flex-wrap sm:overflow-visible [&>*]:shrink-0 text-[11px]">
                     <div class="inline-flex rounded-xl border border-[#E5E9F0] bg-[#F8F9FB] p-0.5 font-bold">
                         <button type="button" data-bpbd-basemap="osm" onclick="setBpbdBasemap('osm')"
                                 class="bpbd-basemap-btn px-2 py-0.5 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
@@ -135,7 +140,7 @@
                         </button>
                         <div id="bpbd-analysis-menu"
                              data-jage-dropdown-menu
-                             class="hidden absolute right-0 mt-1.5 w-60 rounded-2xl bg-white border border-[#E5E9F0] shadow-xl p-2.5 z-30 space-y-2">
+                             class="hidden absolute left-0 sm:left-0 mt-1.5 w-60 rounded-2xl bg-white border border-[#E5E9F0] shadow-xl p-2.5 z-30 space-y-2">
                             <div class="space-y-1">
                                 <p class="text-[10px] font-bold uppercase tracking-wider text-[#5A6B82] px-1">Overlay Tematik</p>
                                 <div class="grid grid-cols-1 gap-1">
@@ -216,9 +221,6 @@
                         </svg>
                         <span>Legenda &amp; Cakupan Wilayah Kabupaten Sambas</span>
                     </span>
-                    <a href="{{ route('public.map') }}" target="_blank" class="text-[#1D3557] hover:text-[#162A45] font-bold hover:underline">
-                        Buka Versi Publik &rarr;
-                    </a>
                 </div>
                 <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[#162A45] font-semibold">
                     <span class="flex items-center gap-1.5" title="Penanda desa terdampak banjir BPBD 2017–2025">
@@ -241,7 +243,7 @@
                             Pos Duga Air ({{ count($bwskHydrology['stations']) }})
                         </span>
                     @endif
-                    <span id="bpbd-legend-scale" class="flex items-center gap-2 text-[11px] text-[#5A6B82]">
+                    <span id="bpbd-legend-scale" class="w-full flex flex-wrap items-center gap-2 text-[11px] text-[#5A6B82] min-h-[20px]">
                         <span>Layer kerawanan nonaktif</span>
                     </span>
                 </div>
@@ -260,7 +262,7 @@
         </div>
 
         <!-- KOLOM KANAN (lg:col-span-4): DAFTAR KECAMATAN & JENDELA PENGENDALIAN -->
-        <div class="lg:col-span-4 space-y-4 lg:sticky lg:top-4">
+        <div class="lg:col-span-4 min-w-0 space-y-4 lg:sticky lg:top-4">
             <!-- Jendela Kecamatan & Titik Pantau -->
             <div class="bg-white border border-[#E5E9F0] rounded-3xl p-5 shadow-xs space-y-3.5">
                 <div class="pb-2 border-b border-[#F5F7FA] flex items-center justify-between">
@@ -442,6 +444,7 @@
             btn.classList.toggle('text-white', hasAny);
             btn.classList.toggle('border-[#1D3557]', hasAny);
             btn.classList.toggle('bg-[#F8F9FB]', !hasAny);
+            btn.classList.toggle('hover:bg-[#F5F7FA]', !hasAny);
             btn.classList.toggle('text-[#162A45]', !hasAny);
             btn.classList.toggle('border-[#E5E9F0]', !hasAny);
         }
@@ -467,6 +470,7 @@
             btn.classList.toggle(activeBorder, isActive);
             btn.classList.toggle('text-white', isActive);
             btn.classList.toggle('bg-[#F8F9FB]', !isActive);
+            btn.classList.toggle('hover:bg-[#F5F7FA]', !isActive);
             btn.classList.toggle('text-[#162A45]', !isActive);
             btn.classList.toggle('border-[#E5E9F0]', !isActive);
         }
@@ -506,6 +510,7 @@
                 btn.classList.toggle('bg-[#1D3557]', active);
                 btn.classList.toggle('text-white', active);
                 btn.classList.toggle('text-[#162A45]', !active);
+                btn.classList.toggle('hover:bg-[#F5F7FA]', !active);
             });
 
             updateBpbdAnalysisMenuLabel();

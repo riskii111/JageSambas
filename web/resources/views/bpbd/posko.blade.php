@@ -378,6 +378,16 @@
 
             <!-- Scrollable Body -->
             <div class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 bg-[#F8F9FB]">
+                @if($errors->any())
+                    <div class="mb-3.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700 space-y-1">
+                        <p class="font-extrabold">Gagal menyimpan posko:</p>
+                        <ul class="list-disc pl-4 space-y-0.5 font-medium">
+                            @foreach($errors->all() as $err)
+                                <li>{{ $err }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
                     <!-- KIRI: IDENTITAS & KAPASITAS -->
                     <div class="lg:col-span-6 bg-white border border-[#E5E9F0] rounded-2xl p-4 space-y-3 shadow-2xs">
@@ -395,6 +405,7 @@
                                 'selected' => old('village_id'),
                                 'required' => true,
                                 'compact' => true,
+                                'clearOnLoad' => false,
                                 'theme' => 'bpbd',
                                 'inputClass' => 'h-9 !bg-white',
                                 'onSelect' => 'syncBpbdPoskoCoords',
@@ -448,7 +459,7 @@
                             <div>
                                 <label for="bpbd-posko-capacity" class="block text-[11px] font-bold text-[#162A45] mb-1">Kapasitas Maksimal <span class="text-[#F26513]">*</span></label>
                                 <div class="relative">
-                                    <input type="number" id="bpbd-posko-capacity" name="capacity" value="{{ old('capacity', 200) }}" min="1" required
+                                    <input type="number" id="bpbd-posko-capacity" name="capacity" value="{{ old('capacity', 200) }}" min="1" required onfocus="this.select()"
                                            class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white pl-3 pr-11 text-xs font-bold font-mono-num text-[#162A45] hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
                                     <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10.5px] font-semibold text-[#5A6B82]">Jiwa</span>
                                 </div>
@@ -456,7 +467,7 @@
                             <div>
                                 <label for="bpbd-posko-occupancy" class="block text-[11px] font-bold text-[#162A45] mb-1">Jumlah Terisi <span class="text-[#F26513]">*</span></label>
                                 <div class="relative">
-                                    <input type="number" id="bpbd-posko-occupancy" name="occupancy" value="{{ old('occupancy', 0) }}" min="0" required
+                                    <input type="number" id="bpbd-posko-occupancy" name="occupancy" value="{{ old('occupancy', 0) }}" min="0" required onfocus="this.select()"
                                            class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white pl-3 pr-11 text-xs font-bold font-mono-num text-[#162A45] hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
                                     <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10.5px] font-semibold text-[#5A6B82]">Jiwa</span>
                                 </div>
@@ -911,6 +922,10 @@
                 targetLng = Number(post.longitude);
             } else {
                 setBpbdModalStatus(document.getElementById('bpbd-posko-status')?.value || post.status || 'aktif');
+                const hiddenVil = vsRoot?.querySelector('.jage-vs-hidden');
+                if (vsRoot && typeof vsRoot._setVillageById === 'function' && (!hiddenVil || !hiddenVil.value) && post.village_id) {
+                    vsRoot._setVillageById(post.village_id);
+                }
                 targetLat = parseFloat(document.getElementById('bpbd-posko-lat').value) || Number(post.latitude);
                 targetLng = parseFloat(document.getElementById('bpbd-posko-lng').value) || Number(post.longitude);
             }
@@ -949,8 +964,12 @@
         syncBpbdFacilityChips();
         modal.classList.remove('hidden');
         requestAnimationFrame(() => {
-            ensurePoskoModalMap(targetLng, targetLat);
-            setTimeout(() => poskoModalMap && poskoModalMap.resize(), 60);
+            try {
+                ensurePoskoModalMap(targetLng, targetLat);
+                setTimeout(() => poskoModalMap && poskoModalMap.resize(), 60);
+            } catch (err) {
+                console.warn('Gagal inisialisasi peta modal posko:', err);
+            }
         });
     }
 

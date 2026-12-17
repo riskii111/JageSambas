@@ -90,7 +90,9 @@
                         : '<span class="w-2 h-2 rounded-full bg-slate-200 shrink-0 mt-1.5"></span>';
                     const catClass = item.level === 'danger' || item.level === 'awas'
                         ? 'bg-red-50 text-red-700 border-red-200'
-                        : (item.is_unread ? 'bg-[#FFF3E8] text-[#C2410C] border-[#FDBA74]/70' : 'bg-[#F5F7FA] text-[#5A6B82] border-[#E5E9F0]');
+                        : (item.level === 'normal'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : (item.is_unread ? 'bg-[#FFF3E8] text-[#C2410C] border-[#FDBA74]/70' : 'bg-[#F5F7FA] text-[#5A6B82] border-[#E5E9F0]'));
                     return `
                         <a href="${escNotif(item.open_url)}"
                            class="block px-4 py-3 ${unreadBg} transition-colors group">
@@ -163,9 +165,10 @@
                 const pop = document.getElementById('jage-notif-popover');
                 if (!pop) return;
 
-                // Tutup dropdown profil jika sedang terbuka
+                // Tutup dropdown profil & status siaga jika sedang terbuka
                 document.querySelectorAll('.profile-menu-dropdown').forEach(m => m.classList.add('hidden'));
                 document.querySelectorAll('.profile-chevron-icon').forEach(c => c.style.transform = 'rotate(0deg)');
+                if (typeof window.closeVillageAlertPopovers === 'function') window.closeVillageAlertPopovers();
 
                 const isOpen = !pop.classList.contains('hidden') && activeNotifTrigger === triggerBtn;
                 if (isOpen) {
