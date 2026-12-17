@@ -1423,17 +1423,24 @@ function escapeMapPopup(v) {
 let geolocateInFlight = false;
 
 function requestCurrentGeoFastFirst() {
+    if (typeof window.jageRequestAccurateGeo === 'function') {
+        return window.jageRequestAccurateGeo();
+    }
     return new Promise((resolve, reject) => {
         navigator.geolocation.getCurrentPosition(
             resolve,
-            () => {
+            (err) => {
+                if (err && err.code === err.PERMISSION_DENIED) {
+                    reject(err);
+                    return;
+                }
                 navigator.geolocation.getCurrentPosition(
                     resolve,
                     reject,
-                    { enableHighAccuracy: true, timeout: 6000, maximumAge: 15000 }
+                    { enableHighAccuracy: false, timeout: 5000, maximumAge: 30000 }
                 );
             },
-            { enableHighAccuracy: false, timeout: 4000, maximumAge: 30000 }
+            { enableHighAccuracy: true, timeout: 6000, maximumAge: 5000 }
         );
     });
 }
@@ -1442,11 +1449,19 @@ async function geolocateMe() {
     if (geolocateInFlight) return;
     const btn = document.getElementById('btn-lokasi-saya');
     if (!window.isSecureContext && !['localhost', '127.0.0.1'].includes(location.hostname)) {
-        alert('Browser HP memblokir GPS pada alamat HTTP non-HTTPS (misal IP LAN). Buka web melalui HTTPS / localhost, atau pilih desa secara manual di kotak pencarian.');
+        const httpsMsg = 'GPS browser HP membutuhkan HTTPS atau localhost. Pilih desa di kotak pencarian untuk simulasi.';
+        showGpsBanner(httpsMsg, null, null);
+        if (typeof window.showJageToast === 'function') {
+            window.showJageToast('warning', 'GPS Butuh HTTPS', httpsMsg, 4500);
+        }
         return;
     }
     if (!navigator.geolocation) {
-        alert('Browser Anda tidak mendukung layanan geolokasi GPS.');
+        const unsupportedMsg = 'Browser Anda tidak mendukung layanan geolokasi GPS.';
+        showGpsBanner(unsupportedMsg, null, null);
+        if (typeof window.showJageToast === 'function') {
+            window.showJageToast('warning', 'GPS Tidak Didukung', unsupportedMsg, 4500);
+        }
         return;
     }
 
@@ -1516,16 +1531,13 @@ async function geolocateMe() {
             }
         })();
     } catch (error) {
-        let pesan = 'Tidak dapat mendeteksi lokasi GPS.';
-        if (error && error.code === error.PERMISSION_DENIED) {
-            pesan = 'Izin akses lokasi ditolak oleh peramban. Aktifkan izin lokasi di pengaturan browser HP Anda.';
-        } else if (error && error.code === error.POSITION_UNAVAILABLE) {
-            pesan = 'Informasi lokasi perangkat tidak tersedia saat ini (pastikan GPS HP aktif).';
-        } else if (error && error.code === error.TIMEOUT) {
-            pesan = 'Waktu permintaan deteksi lokasi habis.';
+        let pesan = typeof window.jageFormatGeoError === 'function'
+            ? window.jageFormatGeoError(error)
+            : 'Tidak dapat mendeteksi lokasi GPS.';
+        showGpsBanner(pesan, null, null);
+        if (typeof window.showJageToast === 'function') {
+            window.showJageToast('warning', 'Lokasi GPS Tidak Aktif', pesan, 4500);
         }
-        document.getElementById('gps-auto-banner')?.classList.add('hidden');
-        alert(pesan);
     } finally {
         geolocateInFlight = false;
         if (btn) btn.classList.remove('animate-pulse');
@@ -2339,6 +2351,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         }, 200);
     };
 
+    let liveGpsOutsideNotified = false;
+
     window.toggleLiveGpsTracking = function () {
         const gpsBtn = document.getElementById('btn-live-gps');
         const setGpsLbl = (txt) => {
@@ -2350,6 +2364,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (gpsWatchId !== null) {
             navigator.geolocation.clearWatch(gpsWatchId);
             gpsWatchId = null;
+            liveGpsOutsideNotified = false;
             if (gpsBtn) {
                 setGpsLbl('Lacak GPS');
                 gpsBtn.classList.remove('bg-emerald-600', 'text-white');
@@ -2357,19 +2372,45 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             return;
         }
-        if (!navigator.geolocation) {
-            alert('Browser Anda tidak mendukung pelacakan GPS langsung.');
+        if (!window.isSecureContext && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+            const httpsMsg = 'Pelacakan GPS langsung di HP membutuhkan HTTPS atau localhost.';
+            showGpsBanner(httpsMsg, null, null);
+            if (typeof window.showJageToast === 'function') {
+                window.showJageToast('warning', 'GPS Butuh HTTPS', httpsMsg, 4500);
+            }
             return;
         }
+        if (!navigator.geolocation) {
+            const unsupportedMsg = 'Browser Anda tidak mendukung pelacakan GPS langsung.';
+            showGpsBanner(unsupportedMsg, null, null);
+            if (typeof window.showJageToast === 'function') {
+                window.showJageToast('warning', 'GPS Tidak Didukung', unsupportedMsg, 4500);
+            }
+            return;
+        }
+        liveGpsOutsideNotified = false;
         if (gpsBtn) {
             setGpsLbl('GPS Aktif (Stop)');
             gpsBtn.classList.remove('bg-sky-100', 'text-sky-800');
             gpsBtn.classList.add('bg-emerald-600', 'text-white');
         }
+        showGpsBanner('📡 Mengaktifkan pelacakan GPS real-time...');
         gpsWatchId = navigator.geolocation.watchPosition(
-            (pos) => {
-                const { latitude, longitude } = pos.coords;
+            async (pos) => {
+                const { latitude, longitude, accuracy } = pos.coords;
+                const insideSambas = await SambasMapGuard.isPointInSambasAsync(longitude, latitude);
+                if (!insideSambas) {
+                    if (!liveGpsOutsideNotified) {
+                        liveGpsOutsideNotified = true;
+                        SambasMapGuard.notifyOutsideSambas('Lokasi GPS Anda terdeteksi di luar wilayah Kabupaten Sambas. Peta tetap berfokus di Kab. Sambas.');
+                    }
+                    showGpsBanner(`Lokasi GPS Anda di luar Kab. Sambas (${latitude.toFixed(5)}, ${longitude.toFixed(5)}) — peta tetap berfokus di Kab. Sambas.`, null, null);
+                    return;
+                }
+                liveGpsOutsideNotified = false;
                 window.jageLastKnownGps = { lat: latitude, lng: longitude, ts: Date.now() };
+                const accNote = (isFinite(accuracy) && accuracy > 0 && accuracy <= 500) ? ` (±${Math.round(accuracy)}m)` : '';
+                showGpsBanner(`📍 Lokasi GPS Live: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}${accNote}`, [longitude, latitude], null);
                 if (window.jageMap) {
                     placeOrUpdateUserGpsMarker(longitude, latitude);
                     if (window.activeEvacRoute && !simTimer) {
@@ -2403,7 +2444,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     }
                 }
             },
-            () => {
+            (err) => {
                 if (gpsWatchId !== null) {
                     navigator.geolocation.clearWatch(gpsWatchId);
                     gpsWatchId = null;
@@ -2413,8 +2454,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                     gpsBtn.classList.remove('bg-emerald-600', 'text-white');
                     gpsBtn.classList.add('bg-sky-100', 'text-sky-800');
                 }
+                const errMsg = typeof window.jageFormatGeoError === 'function'
+                    ? window.jageFormatGeoError(err)
+                    : 'Tidak dapat melacak lokasi GPS.';
+                showGpsBanner(errMsg, null, null);
             },
-            { enableHighAccuracy: false, maximumAge: 10000, timeout: 8000 }
+            { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
         );
     };
 

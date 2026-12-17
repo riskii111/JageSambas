@@ -305,18 +305,61 @@ function updateCoords(lat, lng, fly = false, opts = {}) {
     return true;
 }
 
-function ambilGps() {
-    if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(async pos => {
-        const insideSambas = await SambasMapGuard.isPointInSambasAsync(pos.coords.longitude, pos.coords.latitude);
+let editGpsInFlight = false;
+
+async function ambilGps() {
+    if (editGpsInFlight) return;
+    const btn = document.getElementById('btn-gps');
+    if (!window.isSecureContext && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+        const msg = 'Akses GPS di HP membutuhkan HTTPS atau localhost. Silakan pilih titik lokasi langsung di peta.';
+        setGpsDetectStatus(msg, false);
+        if (typeof window.showJageToast === 'function') {
+            window.showJageToast('warning', 'GPS Butuh HTTPS', msg, 4500);
+        }
+        return;
+    }
+    if (!navigator.geolocation) {
+        const msg = 'Perangkat tidak mendukung geolokasi GPS otomatis. Silakan klik titik lokasi di peta.';
+        setGpsDetectStatus(msg, false);
+        if (typeof window.showJageToast === 'function') {
+            window.showJageToast('warning', 'GPS Tidak Didukung', msg, 4500);
+        }
+        return;
+    }
+
+    editGpsInFlight = true;
+    if (btn) btn.classList.add('animate-pulse');
+    setGpsDetectStatus('Mendeteksi lokasi GPS Anda...', true);
+
+    try {
+        const pos = typeof window.jageRequestAccurateGeo === 'function'
+            ? await window.jageRequestAccurateGeo()
+            : await new Promise((resolve, reject) => {
+                navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000, maximumAge: 3000 });
+            });
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const insideSambas = await SambasMapGuard.isPointInSambasAsync(lng, lat);
         if (!insideSambas) {
             SambasMapGuard.notifyOutsideSambas('Lokasi GPS Anda berada di luar wilayah Kabupaten Sambas. Silakan pilih titik di dalam peta Kabupaten Sambas.');
+            setGpsDetectStatus('Lokasi perangkat di luar Kabupaten Sambas. Pilih titik manual di peta.', false);
             return;
         }
-        if (updateCoords(pos.coords.latitude, pos.coords.longitude, true, { flash: true })) {
-            await detectAndSyncVillage(pos.coords.latitude, pos.coords.longitude);
+        if (updateCoords(lat, lng, true, { flash: true })) {
+            await detectAndSyncVillage(lat, lng);
         }
-    });
+    } catch (err) {
+        const msg = typeof window.jageFormatGeoError === 'function'
+            ? window.jageFormatGeoError(err)
+            : 'Gagal mendeteksi lokasi GPS. Pastikan izin lokasi aktif pada peramban Anda.';
+        setGpsDetectStatus(msg, false);
+        if (typeof window.showJageToast === 'function') {
+            window.showJageToast('warning', 'Lokasi GPS Tidak Aktif', msg, 4500);
+        }
+    } finally {
+        editGpsInFlight = false;
+        if (btn) btn.classList.remove('animate-pulse');
+    }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
