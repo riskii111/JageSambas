@@ -63,9 +63,9 @@
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
         <div class="h-full bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-center justify-between gap-2">
             <div>
-                <span class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider block">Total Laporan</span>
+                <span class="text-[11px] uppercase font-bold text-[#5A6B82] tracking-wider block">Total Laporan</span>
                 <span class="text-2xl font-black text-[#162A45] font-mono-num mt-0.5 block">{{ $totalReports }}</span>
-                <span class="text-[10.5px] text-[#5A6B82] font-medium">Seluruh riwayat</span>
+                <span class="text-[11px] text-[#5A6B82] font-medium">Seluruh riwayat</span>
             </div>
             <div class="w-9 h-9 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] text-[#162A45] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
@@ -76,9 +76,9 @@
 
         <div class="h-full bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-center justify-between gap-2">
             <div>
-                <span class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider block">Terverifikasi / Selesai</span>
+                <span class="text-[11px] uppercase font-bold text-[#5A6B82] tracking-wider block">Terverifikasi / Selesai</span>
                 <span class="text-2xl font-black text-emerald-700 font-mono-num mt-0.5 block">{{ $terverifikasiCount + $selesaiCount }}</span>
-                <span class="text-[10.5px] text-[#5A6B82] font-medium">{{ $terverifikasiCount }} aktif · {{ $selesaiCount }} selesai</span>
+                <span class="text-[11px] text-[#5A6B82] font-medium">{{ $terverifikasiCount }} aktif · {{ $selesaiCount }} selesai</span>
             </div>
             <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -89,9 +89,9 @@
 
         <div class="h-full bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-center justify-between gap-2">
             <div>
-                <span class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider block">Sedang Ditinjau</span>
+                <span class="text-[11px] uppercase font-bold text-[#5A6B82] tracking-wider block">Sedang Ditinjau</span>
                 <span class="text-2xl font-black text-[#162A45] font-mono-num mt-0.5 block">{{ $ditinjauCount }}</span>
-                <span class="text-[10.5px] text-[#5A6B82] font-medium">Pemeriksaan operator</span>
+                <span class="text-[11px] text-[#5A6B82] font-medium">Pemeriksaan operator</span>
             </div>
             <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/60 text-[#EA580C] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
@@ -102,9 +102,9 @@
 
         <div class="h-full bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-center justify-between gap-2">
             <div>
-                <span class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider block">Menunggu / Perbaikan</span>
+                <span class="text-[11px] uppercase font-bold text-[#5A6B82] tracking-wider block">Menunggu / Perbaikan</span>
                 <span class="text-2xl font-black text-[#EA580C] font-mono-num mt-0.5 block">{{ $menungguCount + $perbaikanCount }}</span>
-                <span class="text-[10.5px] text-[#5A6B82] font-medium">{{ $perbaikanCount > 0 ? "{$perbaikanCount} perlu perbaikan" : 'Antrean verifikasi' }}</span>
+                <span class="text-[11px] text-[#5A6B82] font-medium">{{ $perbaikanCount > 0 ? "{$perbaikanCount} perlu perbaikan" : 'Antrean verifikasi' }}</span>
             </div>
             <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-700 flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
@@ -175,13 +175,13 @@
         <div class="px-4 sm:px-5 py-2.5 border-b border-[#E5E9F0] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2 font-extrabold text-[#162A45]">
                 <span>Daftar Riwayat Laporan</span>
-                <span id="warga-visible-count" class="px-2 py-0.5 rounded-full bg-[#F8F9FB] border border-[#DCE3EC] text-[#162A45] text-[10px] font-mono-num">{{ $totalReports }}</span>
+                <span id="warga-visible-count" class="px-2 py-0.5 rounded-full bg-[#F8F9FB] border border-[#DCE3EC] text-[#162A45] text-[11px] font-mono-num">{{ $totalReports }}</span>
             </div>
             <span class="text-[11px] text-[#5A6B82]">Klik baris laporan untuk melihat rincian &amp; progres verifikasi</span>
         </div>
 
         <!-- Header Kolom Desktop (Menjangkar Kolom Status & Aksi agar Tidak Menggantung) -->
-        <div class="hidden lg:flex items-center justify-between gap-5 px-5 py-2 bg-[#F8F9FB]/85 border-b border-[#E5E9F0] text-[10.5px] font-bold uppercase tracking-wider text-[#64748B]">
+        <div class="hidden lg:flex items-center justify-between gap-5 px-5 py-2 bg-[#F8F9FB]/85 border-b border-[#E5E9F0] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
             <div class="flex-1 min-w-0">Laporan</div>
             <div class="w-[300px] shrink-0 border-l border-[#E5E9F0] pl-5 flex items-center justify-between gap-3">
                 <span>Status</span>
@@ -236,7 +236,7 @@
                             <div class="relative w-14 h-14 rounded-xl overflow-hidden border border-[#E5E9F0] bg-[#F8F9FB] shrink-0">
                                 <img src="{{ route('reports.photo', $report) }}" alt="Foto {{ $report->report_code }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
                                 @if($rowPhotoCount > 1)
-                                    <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-[#162A45]/90 text-white text-[9.5px] font-bold leading-none shadow-xs">
+                                    <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-[#162A45]/90 text-white text-[11px] font-bold leading-none shadow-xs">
                                         +{{ $rowPhotoCount - 1 }}
                                     </span>
                                 @endif
@@ -256,7 +256,7 @@
                                 <span class="text-xs font-mono font-extrabold text-[#162A45] group-hover:text-[#F26513] transition-colors">
                                     {{ $report->report_code }}
                                 </span>
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[10.5px] font-bold {{ $waterBadgeClass($report->water_level) }}">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-bold {{ $waterBadgeClass($report->water_level) }}">
                                     {{ $report->waterLevelLabel() }}
                                 </span>
                                 <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5A6B82]">
@@ -327,22 +327,51 @@
             @empty
                 <div class="p-10 text-center space-y-3">
                     <div class="w-12 h-12 rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0] text-[#5A6B82] mx-auto flex items-center justify-center">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
                         </svg>
                     </div>
-                    <h3 class="text-sm font-extrabold text-[#162A45]">Belum Ada Laporan Dikirim</h3>
-                    <p class="text-xs text-[#5A6B82] max-w-sm mx-auto">Anda belum pernah mengirim laporan banjir. Gunakan tombol Lapor Banjir untuk melaporkan genangan di sekitar Anda.</p>
-                    <a href="{{ route('warga.lapor') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F26513] text-white text-xs font-extrabold hover:bg-[#D9530A] transition-all shadow-xs">
-                        <span>+ Lapor Banjir Sekarang</span>
+                    <div class="space-y-1">
+                        <h3 class="text-sm font-extrabold text-[#162A45]">Belum Ada Laporan Dikirim</h3>
+                        <p class="text-xs text-[#5A6B82] max-w-sm mx-auto leading-relaxed">Anda belum pernah mengirim laporan banjir. Gunakan tombol Lapor Banjir untuk melaporkan genangan di sekitar Anda.</p>
+                    </div>
+                    <a href="{{ route('warga.lapor') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F26513] text-white text-xs font-extrabold hover:bg-[#D9530A] transition-all shadow-xs">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                        </svg>
+                        <span>Lapor Banjir Sekarang</span>
                     </a>
                 </div>
             @endforelse
         </div>
 
-        <div id="tab-empty-state" class="hidden p-10 text-center space-y-1">
-            <h3 class="text-xs font-extrabold text-[#162A45]">Tidak Ada Laporan yang Cocok</h3>
-            <p class="text-[11px] text-[#5A6B82]">Coba ubah kategori status atau kata kunci pencarian pada halaman ini.</p>
+        <div id="tab-empty-state" class="hidden p-10 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0] text-[#5A6B82] mx-auto flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+                </svg>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-sm font-extrabold text-[#162A45]">Tidak Ada Laporan yang Cocok</h3>
+                <p class="text-xs text-[#5A6B82] max-w-sm mx-auto leading-relaxed">Coba ubah kategori status atau kata kunci pencarian untuk melihat laporan Anda kembali.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+                <button type="button"
+                        onclick="resetWargaReportFilters()"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-extrabold transition-all shadow-xs cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
+                    </svg>
+                    <span>Reset Filter</span>
+                </button>
+                <a href="{{ route('warga.lapor') }}"
+                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white text-xs font-extrabold transition-all shadow-xs">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                    </svg>
+                    <span>Lapor Banjir</span>
+                </a>
+            </div>
         </div>
     </section>
 
@@ -411,15 +440,15 @@
                 </div>
                 <div class="flex items-center justify-between text-[11px] font-bold">
                     <span id="flow-step-1" class="flex items-center gap-1.5 text-[#162A45] shrink-0">
-                        <span class="w-5 h-5 rounded-full bg-[#162A45] text-white flex items-center justify-center text-[10px]">✓</span> Terkirim
+                        <span class="w-5 h-5 rounded-full bg-[#162A45] text-white flex items-center justify-center text-[11px]">✓</span> Terkirim
                     </span>
                     <span id="flow-line-1" class="h-0.5 flex-1 mx-2.5 rounded-full bg-slate-200 transition-colors"></span>
                     <span id="flow-step-2" class="flex items-center gap-1.5 text-slate-400 shrink-0">
-                        <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px]">2</span> Pemeriksaan
+                        <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[11px]">2</span> Pemeriksaan
                     </span>
                     <span id="flow-line-2" class="h-0.5 flex-1 mx-2.5 rounded-full bg-slate-200 transition-colors"></span>
                     <span id="flow-step-3" class="flex items-center gap-1.5 text-slate-400 shrink-0">
-                        <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px]">3</span> Tayang
+                        <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[11px]">3</span> Tayang
                     </span>
                 </div>
             </div>
@@ -453,7 +482,7 @@
                         onclick="openWargaDetailLightbox()"
                         class="w-full rounded-2xl overflow-hidden border border-slate-200/80 shadow-2xs max-h-52 relative group cursor-pointer text-left block">
                     <img id="detail-photo" src="" alt="Dokumentasi Lapangan" class="w-full h-52 object-cover group-hover:scale-[1.02] transition-transform duration-300">
-                    <span id="detail-photo-badge" class="hidden absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-[#162A45]/85 text-white text-[10.5px] font-bold backdrop-blur-xs">
+                    <span id="detail-photo-badge" class="hidden absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-[#162A45]/85 text-white text-[11px] font-bold backdrop-blur-xs">
                         Foto 1 / 1
                     </span>
                     <span class="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-full bg-[#162A45]/80 text-white text-[11px] font-bold backdrop-blur-xs">
@@ -634,7 +663,7 @@ function renderWargaDetailPhotoGallery() {
                     renderWargaDetailPhotoGallery();
                 };
                 btn.className = 'relative h-16 rounded-xl overflow-hidden border-2 transition cursor-pointer bg-slate-100 ' + (idx === wargaActivePhotoIndex ? 'border-[#F26513] ring-2 ring-[#F26513]/20' : 'border-[#E5E9F0] opacity-75 hover:opacity-100');
-                btn.innerHTML = `<img src="${item.url}" alt="Foto ${idx + 1}" class="w-full h-full object-cover"><span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-[#162A45]/80 text-white text-[9px] font-bold leading-none">${idx + 1}</span>`;
+                btn.innerHTML = `<img src="${item.url}" alt="Foto ${idx + 1}" class="w-full h-full object-cover"><span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-[#162A45]/80 text-white text-[11px] font-bold leading-none">${idx + 1}</span>`;
                 photoThumbs.appendChild(btn);
             });
         }
@@ -729,50 +758,50 @@ function openWargaReportModal(id) {
     const line2 = document.getElementById('flow-line-2');
 
     if (step1 && step2 && step3) {
-        step1.innerHTML = '<span class="w-5 h-5 rounded-full bg-[#162A45] text-white flex items-center justify-center text-[10px]">✓</span> Terkirim';
+        step1.innerHTML = '<span class="w-5 h-5 rounded-full bg-[#162A45] text-white flex items-center justify-center text-[11px]">✓</span> Terkirim';
         step1.className = 'flex items-center gap-1.5 text-[#162A45] font-bold shrink-0';
 
         if (data.status === 'sedang_ditinjau') {
             if (line1) line1.className = 'h-0.5 flex-1 mx-2.5 rounded-full bg-[#F26513]';
             if (line2) line2.className = 'h-0.5 flex-1 mx-2.5 rounded-full bg-slate-200';
-            step2.innerHTML = '<span class="w-5 h-5 rounded-full bg-[#5A6B82] text-white flex items-center justify-center text-[10px]">2</span> Diperiksa';
+            step2.innerHTML = '<span class="w-5 h-5 rounded-full bg-[#5A6B82] text-white flex items-center justify-center text-[11px]">2</span> Diperiksa';
             step2.className = 'flex items-center gap-1.5 text-[#162A45] font-bold shrink-0';
-            step3.innerHTML = '<span class="w-5 h-5 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[10px]">3</span> Tayang';
+            step3.innerHTML = '<span class="w-5 h-5 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[11px]">3</span> Tayang';
             step3.className = 'flex items-center gap-1.5 text-slate-400 font-medium shrink-0';
         } else if (data.status === 'memerlukan_perbaikan') {
             if (line1) line1.className = 'h-0.5 flex-1 mx-2.5 rounded-full bg-orange-400';
             if (line2) line2.className = 'h-0.5 flex-1 mx-2.5 rounded-full bg-slate-200';
-            step2.innerHTML = '<span class="w-5 h-5 rounded-full bg-orange-600 text-white flex items-center justify-center text-[10px]">!</span> Perbaikan';
+            step2.innerHTML = '<span class="w-5 h-5 rounded-full bg-orange-600 text-white flex items-center justify-center text-[11px]">!</span> Perbaikan';
             step2.className = 'flex items-center gap-1.5 text-orange-700 font-bold shrink-0';
-            step3.innerHTML = '<span class="w-5 h-5 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[10px]">3</span> Tayang';
+            step3.innerHTML = '<span class="w-5 h-5 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[11px]">3</span> Tayang';
             step3.className = 'flex items-center gap-1.5 text-slate-400 font-medium shrink-0';
         } else if (data.status === 'terverifikasi') {
             if (line1) line1.className = 'h-0.5 flex-1 mx-2.5 rounded-full bg-emerald-500';
             if (line2) line2.className = 'h-0.5 flex-1 mx-2.5 rounded-full bg-emerald-500';
-            step2.innerHTML = '<span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px]">✓</span> Diperiksa';
+            step2.innerHTML = '<span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[11px]">✓</span> Diperiksa';
             step2.className = 'flex items-center gap-1.5 text-emerald-700 font-bold shrink-0';
-            step3.innerHTML = '<span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px]">✓</span> Tayang';
+            step3.innerHTML = '<span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[11px]">✓</span> Tayang';
             step3.className = 'flex items-center gap-1.5 text-emerald-700 font-bold shrink-0';
         } else if (data.status === 'selesai') {
             if (line1) line1.className = 'h-0.5 flex-1 mx-2.5 rounded-full bg-slate-500';
             if (line2) line2.className = 'h-0.5 flex-1 mx-2.5 rounded-full bg-slate-500';
-            step2.innerHTML = '<span class="w-5 h-5 rounded-full bg-slate-600 text-white flex items-center justify-center text-[10px]">✓</span> Diperiksa';
+            step2.innerHTML = '<span class="w-5 h-5 rounded-full bg-slate-600 text-white flex items-center justify-center text-[11px]">✓</span> Diperiksa';
             step2.className = 'flex items-center gap-1.5 text-slate-700 font-bold shrink-0';
-            step3.innerHTML = '<span class="w-5 h-5 rounded-full bg-slate-700 text-white flex items-center justify-center text-[10px]">✓</span> Selesai';
+            step3.innerHTML = '<span class="w-5 h-5 rounded-full bg-slate-700 text-white flex items-center justify-center text-[11px]">✓</span> Selesai';
             step3.className = 'flex items-center gap-1.5 text-slate-700 font-bold shrink-0';
         } else if (data.status === 'ditolak') {
             if (line1) line1.className = 'h-0.5 flex-1 mx-2.5 rounded-full bg-rose-400';
             if (line2) line2.className = 'h-0.5 flex-1 mx-2.5 rounded-full bg-slate-200';
-            step2.innerHTML = '<span class="w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center text-[10px]">✕</span> Ditolak';
+            step2.innerHTML = '<span class="w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center text-[11px]">✕</span> Ditolak';
             step2.className = 'flex items-center gap-1.5 text-rose-700 font-bold shrink-0';
-            step3.innerHTML = '<span class="w-5 h-5 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center text-[10px]">3</span> Tutup';
+            step3.innerHTML = '<span class="w-5 h-5 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center text-[11px]">3</span> Tutup';
             step3.className = 'flex items-center gap-1.5 text-slate-400 font-medium shrink-0';
         } else {
             if (line1) line1.className = 'h-0.5 flex-1 mx-2.5 rounded-full bg-amber-400';
             if (line2) line2.className = 'h-0.5 flex-1 mx-2.5 rounded-full bg-slate-200';
-            step2.innerHTML = '<span class="w-5 h-5 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px]">2</span> Menunggu';
+            step2.innerHTML = '<span class="w-5 h-5 rounded-full bg-amber-500 text-white flex items-center justify-center text-[11px]">2</span> Menunggu';
             step2.className = 'flex items-center gap-1.5 text-amber-700 font-bold shrink-0';
-            step3.innerHTML = '<span class="w-5 h-5 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[10px]">3</span> Tayang';
+            step3.innerHTML = '<span class="w-5 h-5 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[11px]">3</span> Tayang';
             step3.className = 'flex items-center gap-1.5 text-slate-400 font-medium shrink-0';
         }
     }
@@ -880,6 +909,12 @@ function filterStatus(status) {
     }
 
     applyWargaReportFilters();
+}
+
+function resetWargaReportFilters() {
+    const searchInput = document.getElementById('warga-report-search');
+    if (searchInput) searchInput.value = '';
+    filterStatus('all');
 }
 
 document.addEventListener('keydown', (e) => {

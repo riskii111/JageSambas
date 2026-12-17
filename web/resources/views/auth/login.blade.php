@@ -53,7 +53,7 @@
             <div class="pointer-events-none absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-[#FDBA74]/20"></div>
 
             <div class="relative z-10">
-                <div class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#EA580C] bg-[#FFF3E8] border border-[#FDBA74]/70 px-2.5 py-0.5 rounded-full mb-2 shadow-2xs">
+                <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#EA580C] bg-[#FFF3E8] border border-[#FDBA74]/70 px-2.5 py-0.5 rounded-full mb-2 shadow-2xs">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#F26513]"></span>
                     <span>BPBD Kabupaten Sambas · Kalbar</span>
                 </div>
@@ -74,8 +74,8 @@
                     <div class="pointer-events-none absolute w-60 h-44 rounded-full bg-[#FDBA74]/20 blur-2xl"></div>
 
                     {{-- Floating Micro-Badge 1 (Top-Left) --}}
-                    <div class="hidden sm:inline-flex items-center gap-1.5 absolute -top-1 left-2 lg:left-0 z-20 px-2.5 py-1 rounded-xl bg-white/95 backdrop-blur-xs border border-[#E5E9F0] shadow-md text-[10px] font-bold text-[#162A45] animate-jage-badge-1">
-                        <span class="w-2 h-2 rounded-full bg-[#F26513] animate-pulse"></span>
+                    <div class="hidden sm:inline-flex items-center gap-1.5 absolute -top-1 left-2 lg:left-0 z-20 px-2.5 py-1 rounded-xl bg-white/95 backdrop-blur-xs border border-[#E5E9F0] shadow-md text-[11px] font-bold text-[#162A45] animate-jage-badge-1">
+                        <span class="w-2 h-2 rounded-full bg-[#F26513]"></span>
                         <span>193 Desa Terpantau</span>
                     </div>
 
@@ -91,7 +91,7 @@
                     </div>
 
                     {{-- Floating Micro-Badge 2 (Bottom-Right) --}}
-                    <div class="hidden sm:inline-flex items-center gap-1.5 absolute -bottom-1 right-2 lg:right-0 z-20 px-2.5 py-1 rounded-xl bg-[#162A45] text-white shadow-md text-[10px] font-bold">
+                    <div class="hidden sm:inline-flex items-center gap-1.5 absolute -bottom-1 right-2 lg:right-0 z-20 px-2.5 py-1 rounded-xl bg-[#162A45] text-white shadow-md text-[11px] font-bold">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                         <span>Verifikasi 2-Tahap BPBD</span>
                     </div>
@@ -101,21 +101,21 @@
             @if(! app()->isProduction())
             {{-- Quick Demo Credentials Box (hanya tampil di luar lingkungan produksi) --}}
             <div class="relative z-10 mt-auto pt-2.5 border-t border-[#E5E9F0] text-[11px]">
-                <p class="font-bold text-[#5A6B82] mb-1.5 uppercase tracking-wider text-[10px]">
+                <p class="font-bold text-[#5A6B82] mb-1.5 uppercase tracking-wider text-[11px]">
                     Akun Pengujian Cepat (Klik untuk Isi Otomatis)
                 </p>
                 <div class="grid grid-cols-1 gap-1.5">
                     <button type="button" onclick="fillDemo('petugas', 'bpbd@jagesambas.test', 'password', 'PUSDALOPS-6101-001')" class="text-left px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFF7F2] border border-[#E5E9F0] hover:border-[#FDBA74] transition flex items-center justify-between gap-2 shadow-2xs cursor-pointer">
                         <span class="text-[#162A45] font-semibold">Admin BPBD Kab. Sambas</span>
-                        <span class="font-mono-num text-[10px] font-bold text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded-md">PUSDALOPS-6101-001</span>
+                        <span class="font-mono-num text-[11px] font-bold text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded-md">PUSDALOPS-6101-001</span>
                     </button>
                     <button type="button" onclick="fillDemo('petugas', 'operator.tebas@jagesambas.test', 'password', 'OPD-61.01.04.2001')" class="text-left px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFF7F2] border border-[#E5E9F0] hover:border-[#FDBA74] transition flex items-center justify-between gap-2 shadow-2xs cursor-pointer">
                         <span class="text-[#162A45] font-semibold">Operator Desa Tebas Kuala</span>
-                        <span class="font-mono-num text-[10px] font-bold text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded-md">OPD-61.01.04.2001</span>
+                        <span class="font-mono-num text-[11px] font-bold text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded-md">OPD-61.01.04.2001</span>
                     </button>
                     <button type="button" onclick="fillDemo('warga', 'warga@jagesambas.test', 'password', '')" class="text-left px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFF7F2] border border-[#E5E9F0] hover:border-[#FDBA74] transition flex items-center justify-between gap-2 shadow-2xs cursor-pointer">
                         <span class="text-[#162A45] font-semibold">Warga Pelapor</span>
-                        <span class="font-mono-num text-[10px] font-bold text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded-md">warga@jagesambas.test</span>
+                        <span class="font-mono-num text-[11px] font-bold text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded-md">warga@jagesambas.test</span>
                     </button>
                 </div>
             </div>
@@ -180,7 +180,7 @@
                             <label for="login-officer-id" class="block text-xs font-bold text-[#162A45]">
                                 ID Petugas Resmi <span class="text-rose-500">*</span>
                             </label>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded border border-[#FDBA74]/60">Wajib Petugas</span>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded border border-[#FDBA74]/60">Wajib Petugas</span>
                         </div>
                         <input
                             type="text"
@@ -193,7 +193,7 @@
                             placeholder="PUSDALOPS-6101-001 / OPD-61.01.02.2001"
                             class="w-full rounded-xl border border-[#DCE3EC] text-xs font-mono-num uppercase px-3 py-2.5 bg-white text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition"
                         >
-                        <p class="text-[10px] text-[#5A6B82] mt-1 leading-snug">
+                        <p class="text-[11px] text-[#5A6B82] mt-1 leading-snug">
                             • Admin BPBD: <strong class="font-mono-num text-[#162A45]">PUSDALOPS-6101-XXX</strong> &nbsp;·&nbsp; Operator: <strong class="font-mono-num text-[#162A45]">OPD-61.01.XX.XXXX</strong>
                         </p>
                     </div>
