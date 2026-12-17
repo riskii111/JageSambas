@@ -29,12 +29,7 @@
     }
 </style>
 
-<div class="relative flex items-start justify-center px-2 sm:px-4 pt-1 pb-4 rounded-2xl overflow-hidden bg-gradient-to-br from-[#F8F9FB] via-[#FFFFFF] to-[#FFF5EE]/65">
-    {{-- Subtle Ambient Decorative Shapes (60% White · Navy · Warm Orange) --}}
-    <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-[#FDBA74]/20 blur-2xl"></div>
-    <div class="pointer-events-none absolute -bottom-16 -right-16 w-64 h-64 rounded-full border border-[#162A45]/12"></div>
-    <div class="pointer-events-none absolute bottom-10 right-12 w-3.5 h-3.5 rounded-full bg-[#F26513]/85 hidden lg:block"></div>
-
+<div class="flex items-start justify-center px-2 sm:px-4 pt-2 pb-4">
     <div class="relative z-10 w-full max-w-5xl bg-white rounded-2xl border border-[#E5E9F0] shadow-[0_18px_45px_-16px_rgba(22,42,69,0.12)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
 
         {{-- Left Visual & Demo Panel (Airy Off-White + Soft Warm Orange Tint) --}}
@@ -191,7 +186,7 @@
                             autocorrect="off"
                             enterkeyhint="next"
                             placeholder="PUSDALOPS-6101-001 / OPD-61.01.02.2001"
-                            class="w-full rounded-xl border border-[#DCE3EC] text-xs font-mono-num uppercase px-3 py-2.5 bg-white text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition"
+                            class="w-full h-[42px] rounded-xl border border-[#DCE3EC] text-sm font-mono-num uppercase px-3.5 bg-white text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition"
                         >
                         <p class="text-[10px] text-[#5A6B82] mt-1 leading-snug">
                             • Admin BPBD: <strong class="font-mono-num text-[#162A45]">PUSDALOPS-6101-XXX</strong> &nbsp;·&nbsp; Operator: <strong class="font-mono-num text-[#162A45]">OPD-61.01.XX.XXXX</strong>
