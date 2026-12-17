@@ -8,6 +8,16 @@
     $isBpbd = $user->isAdminBpbd();
     $isOp = $user->isOperatorDesa();
     $hasComposer = $isBpbd || $isOp;
+    $backUrl = match (true) {
+        $isBpbd => route('bpbd.dashboard'),
+        $isOp => route('desa.dashboard'),
+        default => route('public.map'),
+    };
+    $backTitle = match (true) {
+        $isBpbd => 'Kembali ke Dashboard BPBD',
+        $isOp => 'Kembali ke Dashboard Desa',
+        default => 'Kembali ke Peta Kerawanan',
+    };
 
     $filterTabs = [
         'all' => ['label' => 'Semua', 'count' => $counts['all'] ?? 0],
@@ -21,6 +31,14 @@
     <!-- 1. HEADER PUSAT NOTIFIKASI (60% PUTIH · NAVY #162A45 · ORANYE #F26513) -->
     <header class="bg-white border border-[#E5E9F0] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <a href="{{ $backUrl }}"
+               title="{{ $backTitle }}"
+               class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#F8F9FB] hover:bg-[#FFF3E8] text-[#162A45] hover:text-[#EA580C] border border-[#E5E9F0] hover:border-[#FDBA74]/70 text-xs font-bold transition-colors shrink-0">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+                <span>Kembali</span>
+            </a>
             <div class="w-8 h-8 rounded-xl bg-[#162A45] text-[#FDBA74] border border-[#F26513]/40 flex items-center justify-center shadow-inner shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>

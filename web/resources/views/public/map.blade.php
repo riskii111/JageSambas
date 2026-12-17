@@ -113,10 +113,10 @@
                     <span class="text-[10px] font-bold uppercase tracking-wider {{ ($isFromGps ?? false) ? 'text-sky-800 bg-sky-100 border border-sky-200/80' : 'text-[#375534] bg-[#E3EED4]' }} px-2 py-0.5 rounded-md inline-block">
                         @if($isFromGps ?? false)
                             📍 Lokasi Anda Saat Ini
-                        @elseif($isManualVillageSelection ?? false)
-                            Wilayah Terpilih
                         @elseif($isUserDomisili ?? false)
                             {{ auth()->user()?->isOperatorDesa() ? 'Wilayah Tugas Anda' : 'Desa Domisili Anda' }}
+                        @elseif($isManualVillageSelection ?? false)
+                            Wilayah Terpilih
                         @else
                             Ringkasan Wilayah · Kab. Sambas
                         @endif
@@ -142,11 +142,27 @@
                     <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border {{ $headerOfficialBadge }}">
                         BPBD: {{ ucfirst($headerOfficialStatus) }}
                     </span>
+                    <button type="button"
+                            onclick="focusSelectedVillage()"
+                            title="Kembali fokus peta ke poligon Desa {{ $selectedVillage->name }}"
+                            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold text-[#9A3412] bg-[#FFF3E8] hover:bg-[#FDBA74]/40 border border-[#FDBA74]/60 transition-colors cursor-pointer">
+                        <span>↺ Fokus {{ $selectedVillage->name }}</span>
+                    </button>
                     <a href="{{ route('public.map', ['reset' => 1]) }}"
                        title="Kembali ke ringkasan seluruh Kabupaten Sambas"
                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold text-[#375534] hover:text-[#0F2A1D] bg-white hover:bg-[#E3EED4] border border-[#DCE3EC] transition-colors">
                         <span>↺ Ringkasan Kab. Sambas</span>
                     </a>
+                    <button type="button"
+                            onclick="geolocateMe()"
+                            title="Deteksi lokasi GPS live Anda saat ini"
+                            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] transition-colors cursor-pointer shadow-2xs">
+                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span>Deteksi Lokasi Saya (GPS)</span>
+                    </button>
                 </div>
             </div>
         @else
@@ -169,6 +185,13 @@
                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">
                         ML Tinggi: {{ $kabSummaryHeader['high_risk_villages_count'] }} Desa
                     </span>
+                    @if(!empty($userDomisiliVillage))
+                        <a href="{{ route('public.map', ['village_id' => $userDomisiliVillage->id]) }}"
+                           title="Buka detail desa domisili terdaftar Anda"
+                           class="px-2.5 py-1 rounded-lg bg-[#FFF3E8] hover:bg-[#FDBA74]/40 text-[#9A3412] border border-[#FDBA74]/60 text-[11px] font-bold transition-colors inline-flex items-center gap-1 shadow-2xs">
+                            <span>🏠 Desa Saya ({{ $userDomisiliVillage->name }})</span>
+                        </a>
+                    @endif
                     <button type="button"
                             onclick="geolocateMe()"
                             class="px-2.5 py-1 rounded-lg bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] text-[11px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
@@ -292,18 +315,23 @@
                     </svg>
                 </button>
             </div>
-        </div>
 
-        <!-- Banner Non-Blocking Status Auto-GPS (Di Bawah Peta agar Tidak Menutupi Peta di Mobile) -->
-        <div id="gps-auto-banner" class="hidden w-full bg-[#F8FAF9] border border-[#AEC3B0]/60 rounded-2xl px-3 py-2 text-[11px] text-[#0F2A1D] flex flex-wrap items-center gap-2">
-            <span id="gps-auto-banner-text" class="flex-1 min-w-[180px] leading-snug font-semibold"></span>
-            <a id="gps-auto-village-link" href="#" class="hidden px-2.5 py-1 rounded-lg bg-[#F26513] hover:bg-[#D9530A] text-white text-[10px] font-bold shrink-0 transition-colors">
-                Buka Info Desa Ini →
-            </a>
-            <button type="button" id="gps-auto-zoom-btn" class="hidden px-2.5 py-1 rounded-lg bg-[#0F2A1D] text-[#E3EED4] text-[10px] font-bold shrink-0 cursor-pointer">
-                Zoom ke GPS Saya
-            </button>
-            <button type="button" onclick="document.getElementById('gps-auto-banner')?.classList.add('hidden')" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button>
+            <!-- Banner Status Live GPS Melayang di Pojok Kiri Atas Peta (Seragam dengan Operator & BPBD) -->
+            <div id="gps-auto-banner" class="hidden absolute top-3 left-3 right-16 max-w-md bg-white/95 backdrop-blur-md border border-[#AEC3B0]/80 rounded-2xl px-3 py-2 shadow-md z-10 text-[11px] text-[#0F2A1D] flex flex-wrap items-center gap-1.5">
+                <span id="gps-auto-banner-text" class="flex-1 min-w-[140px] leading-snug font-semibold"></span>
+                <a id="gps-auto-village-link" href="#" class="hidden px-2 py-1 rounded-lg bg-[#F26513] hover:bg-[#D9530A] text-white text-[10px] font-bold shrink-0 transition-colors">
+                    Buka Info Desa →
+                </a>
+                <button type="button" id="btn-public-gps-watch" onclick="toggleLiveGpsTracking()"
+                        title="Ikuti pergerakan posisi GPS secara otomatis saat bergerak"
+                        class="px-2 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-[10px] font-bold shrink-0 cursor-pointer transition-colors inline-flex items-center gap-1">
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
+                    </svg>
+                    <span data-gps-watch-label>Ikuti Posisi</span>
+                </button>
+                <button type="button" onclick="stopPublicGpsAndHide()" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button>
+            </div>
         </div>
 
         <!-- Panel Info Rute Evakuasi (Di Bawah Peta saat Rute Aktif) -->
@@ -330,7 +358,7 @@
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
                     </svg>
-                    <span data-gps-watch-label>Lacak GPS</span>
+                    <span data-gps-watch-label>Ikuti Posisi</span>
                 </button>
                 <a id="evac-gmaps-link"
                    href="https://www.google.com/maps/dir/?api=1&destination=1.363290,109.325049&travelmode=driving&dir_action=navigate"
@@ -1284,6 +1312,7 @@ let userGpsMarker = null;
 const villageIdByAdm4 = @json($villageIdByAdm4Map);
 const isManualSelection = @json($initManualSel);
 const isUserDomisili = @json($initUserDomisili);
+const isAuthenticatedWarga = @json(auth()->check() && auth()->user()?->isWarga());
 const isFromGps = @json($initFromGps);
 const isResetMode = @json($initReset);
 const initialGpsCoords = @json($initGpsLat !== null && $initGpsLng !== null ? [(float) $initGpsLng, (float) $initGpsLat] : null);
@@ -1364,7 +1393,6 @@ function showGpsBanner(msg, showZoomCoords = null, villageLinkUrl = null) {
     const banner = document.getElementById('gps-auto-banner');
     const txtEl = document.getElementById('gps-auto-banner-text');
     const villageLink = document.getElementById('gps-auto-village-link');
-    const zoomBtn = document.getElementById('gps-auto-zoom-btn');
     if (!banner || !txtEl) return;
     txtEl.textContent = msg;
     if (villageLink) {
@@ -1374,19 +1402,6 @@ function showGpsBanner(msg, showZoomCoords = null, villageLinkUrl = null) {
         } else {
             villageLink.href = '#';
             villageLink.classList.add('hidden');
-        }
-    }
-    if (zoomBtn) {
-        if (showZoomCoords) {
-            zoomBtn.classList.remove('hidden');
-            zoomBtn.onclick = () => {
-                if (window.jageMap) {
-                    placeOrUpdateUserGpsMarker(showZoomCoords[0], showZoomCoords[1]);
-                    window.jageMap.flyTo({ center: showZoomCoords, zoom: 13, speed: 1.2 });
-                }
-            };
-        } else {
-            zoomBtn.classList.add('hidden');
         }
     }
     banner.classList.remove('hidden');
@@ -1423,17 +1438,24 @@ function escapeMapPopup(v) {
 let geolocateInFlight = false;
 
 function requestCurrentGeoFastFirst() {
+    if (typeof window.jageRequestAccurateGeo === 'function') {
+        return window.jageRequestAccurateGeo();
+    }
     return new Promise((resolve, reject) => {
         navigator.geolocation.getCurrentPosition(
             resolve,
-            () => {
+            (err) => {
+                if (err && err.code === err.PERMISSION_DENIED) {
+                    reject(err);
+                    return;
+                }
                 navigator.geolocation.getCurrentPosition(
                     resolve,
                     reject,
-                    { enableHighAccuracy: true, timeout: 6000, maximumAge: 15000 }
+                    { enableHighAccuracy: false, timeout: 5000, maximumAge: 30000 }
                 );
             },
-            { enableHighAccuracy: false, timeout: 4000, maximumAge: 30000 }
+            { enableHighAccuracy: true, timeout: 6000, maximumAge: 5000 }
         );
     });
 }
@@ -1442,11 +1464,19 @@ async function geolocateMe() {
     if (geolocateInFlight) return;
     const btn = document.getElementById('btn-lokasi-saya');
     if (!window.isSecureContext && !['localhost', '127.0.0.1'].includes(location.hostname)) {
-        alert('Browser HP memblokir GPS pada alamat HTTP non-HTTPS (misal IP LAN). Buka web melalui HTTPS / localhost, atau pilih desa secara manual di kotak pencarian.');
+        const httpsMsg = 'GPS browser HP membutuhkan HTTPS atau localhost. Pilih desa di kotak pencarian untuk simulasi.';
+        showGpsBanner(httpsMsg, null, null);
+        if (typeof window.showJageToast === 'function') {
+            window.showJageToast('warning', 'GPS Butuh HTTPS', httpsMsg, 4500);
+        }
         return;
     }
     if (!navigator.geolocation) {
-        alert('Browser Anda tidak mendukung layanan geolokasi GPS.');
+        const unsupportedMsg = 'Browser Anda tidak mendukung layanan geolokasi GPS.';
+        showGpsBanner(unsupportedMsg, null, null);
+        if (typeof window.showJageToast === 'function') {
+            window.showJageToast('warning', 'GPS Tidak Didukung', unsupportedMsg, 4500);
+        }
         return;
     }
 
@@ -1456,13 +1486,14 @@ async function geolocateMe() {
 
     try {
         const position = await requestCurrentGeoFastFirst();
-        const { latitude, longitude } = position.coords;
+        const { latitude, longitude, accuracy } = position.coords;
         window.jageLastKnownGps = { lat: latitude, lng: longitude, ts: Date.now() };
+        const accNote = (isFinite(accuracy) && accuracy > 0 && accuracy <= 500) ? ` (±${Math.round(accuracy)}m)` : '';
 
         const insideSambas = await SambasMapGuard.isPointInSambasAsync(longitude, latitude);
         if (!insideSambas) {
             SambasMapGuard.notifyOutsideSambas('Lokasi GPS Anda terdeteksi di luar wilayah Kabupaten Sambas. Peta hanya menampilkan area Kabupaten Sambas.');
-            showGpsBanner('Lokasi GPS Anda di luar Kab. Sambas — peta tetap menampilkan Kab. Sambas. Pilih desa di kotak pencarian atau klik titik di peta Sambas untuk simulasi.', null, null);
+            showGpsBanner(`Lokasi GPS Anda di luar Kab. Sambas (${latitude.toFixed(5)}, ${longitude.toFixed(5)}) — peta tetap menampilkan Kab. Sambas.`, null, null);
             return;
         }
 
@@ -1507,25 +1538,22 @@ async function geolocateMe() {
                     if (userGpsMarker) {
                         userGpsMarker.getPopup()?.setHTML(richPopupHtml);
                     }
-                    showGpsBanner(`Lokasi terdeteksi di Desa ${info.village_name}, Kec. ${info.district_name}.`, [longitude, latitude], gpsUrl);
+                    showGpsBanner(`📍 Lokasi Live: Desa ${info.village_name}, Kec. ${info.district_name} (${latitude.toFixed(5)}, ${longitude.toFixed(5)})${accNote}`, [longitude, latitude], gpsUrl);
                 } else {
-                    showGpsBanner('Lokasi GPS Anda di luar poligon desa Sambas — menampilkan area Kab. Sambas.', null, null);
+                    showGpsBanner(`📍 Lokasi Live: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}${accNote} (di luar poligon desa Sambas)`, [longitude, latitude], null);
                 }
             } catch (_) {
-                document.getElementById('gps-auto-banner')?.classList.add('hidden');
+                showGpsBanner(`📍 Lokasi Live: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}${accNote}`, [longitude, latitude], null);
             }
         })();
     } catch (error) {
-        let pesan = 'Tidak dapat mendeteksi lokasi GPS.';
-        if (error && error.code === error.PERMISSION_DENIED) {
-            pesan = 'Izin akses lokasi ditolak oleh peramban. Aktifkan izin lokasi di pengaturan browser HP Anda.';
-        } else if (error && error.code === error.POSITION_UNAVAILABLE) {
-            pesan = 'Informasi lokasi perangkat tidak tersedia saat ini (pastikan GPS HP aktif).';
-        } else if (error && error.code === error.TIMEOUT) {
-            pesan = 'Waktu permintaan deteksi lokasi habis.';
+        let pesan = typeof window.jageFormatGeoError === 'function'
+            ? window.jageFormatGeoError(error)
+            : 'Tidak dapat mendeteksi lokasi GPS.';
+        showGpsBanner(pesan, null, null);
+        if (typeof window.showJageToast === 'function') {
+            window.showJageToast('warning', 'Lokasi GPS Tidak Aktif', pesan, 4500);
         }
-        document.getElementById('gps-auto-banner')?.classList.add('hidden');
-        alert(pesan);
     } finally {
         geolocateInFlight = false;
         if (btn) btn.classList.remove('animate-pulse');
@@ -1533,34 +1561,55 @@ async function geolocateMe() {
 }
 
 function autoLocateOnLoad() {
-    if (isManualSelection || isUserDomisili || isFromGps || isResetMode) return;
+    // Tampilan awal Publik (tamu) selalu overview Kabupaten Sambas (tanpa auto-GPS).
+    // Untuk Warga yang sudah login (seperti Operator Desa): tampilkan pin & banner Lokasi Live di posisi nyata
+    // tanpa memindahkan fokus peta dari desa domisilinya.
+    if (!isAuthenticatedWarga || isFromGps || isResetMode) return;
     if (!navigator.geolocation) return;
-    if (!window.isSecureContext && !['localhost', '127.0.0.1'].includes(location.hostname)) {
-        showGpsBanner('Tips HP: buka via HTTPS agar GPS otomatis mendeteksi desa Anda.');
-        return;
-    }
+    if (!window.isSecureContext && !['localhost', '127.0.0.1'].includes(location.hostname)) return;
 
-    navigator.geolocation.getCurrentPosition(
+    requestCurrentGeoFastFirst().then(
         async (position) => {
-            const { latitude, longitude } = position.coords;
+            const { latitude, longitude, accuracy } = position.coords;
+            const accNote = (isFinite(accuracy) && accuracy > 0 && accuracy <= 500) ? ` (±${Math.round(accuracy)}m)` : '';
+
+            let insideSambas = true;
+            if (typeof SambasMapGuard !== 'undefined' && typeof SambasMapGuard.isPointInSambasAsync === 'function') {
+                try {
+                    insideSambas = await SambasMapGuard.isPointInSambasAsync(longitude, latitude);
+                } catch (_) {
+                    insideSambas = true;
+                }
+            }
+            if (!insideSambas) {
+                return;
+            }
+
+            window.jageLastKnownGps = { lat: latitude, lng: longitude, ts: Date.now() };
+            const quickPopupHtml = `<div style="font-size:12px;color:#0F2A1D;"><strong>Lokasi GPS Anda</strong><br><span style="font-family:monospace;font-size:11px;">${latitude.toFixed(5)}, ${longitude.toFixed(5)}</span></div>`;
+            placeOrUpdateUserGpsMarker(longitude, latitude, quickPopupHtml);
+
             try {
                 const res = await fetch(`/api/spatial/detect-village?lat=${encodeURIComponent(latitude)}&lng=${encodeURIComponent(longitude)}`);
                 const info = await res.json();
-                if (res.ok && info.found && info.village_id) {
-                    window.jageLastKnownGps = { lat: latitude, lng: longitude, ts: Date.now() };
-                    window.location.replace(`/?village_id=${info.village_id}&from_gps=1&gps_lat=${latitude.toFixed(6)}&gps_lng=${longitude.toFixed(6)}`);
-                    return;
-                } else {
-                    showGpsBanner('Lokasi GPS Anda di luar Kab. Sambas — peta tetap menampilkan Kab. Sambas. Gunakan kotak pencarian desa atau klik titik di peta untuk simulasi.', null, null);
+                if (res.ok && info.found) {
+                    const gpsUrl = `/?village_id=${info.village_id}&from_gps=1&gps_lat=${latitude.toFixed(6)}&gps_lng=${longitude.toFixed(6)}`;
+                    const richPopupHtml = `
+                        <div style="font-size:12px;color:#0F2A1D;line-height:1.45;">
+                            <strong>Lokasi Anda Saat Ini</strong><br>
+                            <span>Desa <strong>${escapeMapPopup(info.village_name)}</strong>, Kec. ${escapeMapPopup(info.district_name)}</span><br>
+                            <a href="${gpsUrl}" style="display:inline-block;margin-top:6px;padding:4px 8px;border-radius:8px;background:#0F2A1D;color:#E3EED4;font-weight:700;font-size:11px;text-decoration:none;">Buka Info Desa Ini →</a>
+                        </div>
+                    `;
+                    if (userGpsMarker) {
+                        userGpsMarker.getPopup()?.setHTML(richPopupHtml);
+                    }
                 }
             } catch (_) {
-                // Diam saat gagal memeriksa batas wilayah agar tidak mengganggu peta
+                // Pertahankan popup dasar jika jaringan gagal
             }
         },
-        () => {
-            // Izin lokasi ditolak / tidak tersedia -> biarkan overview Kab. Sambas tanpa alert
-        },
-        { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+        () => {}
     );
 }
 
@@ -1862,6 +1911,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             const initialHighlightAdm4 = @json(($isManualVillageSelection || $isFromGps || ($isUserDomisili ?? false)) ? ($selectedVillage?->code_adm4 ?? '') : '');
             if (initialHighlightAdm4) {
                 window.highlightVillagePolygon(initialHighlightAdm4);
+                if (typeof window.jageFitVillagePolygon === 'function') {
+                    window.jageFitVillagePolygon(map, desaGj, initialHighlightAdm4, selectedVillageCenter, {
+                        padding: 48,
+                        maxZoom: 14.5,
+                        duration: 500
+                    });
+                }
             }
 
             map.on('mouseenter', 'batas-desa-hit', () => {
@@ -2339,39 +2395,111 @@ document.addEventListener('DOMContentLoaded', async () => {
         }, 200);
     };
 
-    window.toggleLiveGpsTracking = function () {
-        const gpsBtn = document.getElementById('btn-live-gps');
-        const setGpsLbl = (txt) => {
-            if (!gpsBtn) return;
-            const span = gpsBtn.querySelector('[data-gps-watch-label]');
+    let liveGpsOutsideNotified = false;
+    let lastLiveVillageLabel = '';
+    let liveGpsNeedsZoom = false;
+
+    function syncLiveGpsButtons(isActive) {
+        [
+            { id: 'btn-live-gps', inactiveText: 'Ikuti Posisi', activeText: 'Mengikuti (Stop)' },
+            { id: 'btn-public-gps-watch', inactiveText: 'Ikuti Posisi', activeText: 'Mengikuti (Stop)' },
+        ].forEach(cfg => {
+            const btn = document.getElementById(cfg.id);
+            if (!btn) return;
+            const span = btn.querySelector('[data-gps-watch-label]');
+            const txt = isActive ? cfg.activeText : cfg.inactiveText;
             if (span) span.textContent = txt;
-            else gpsBtn.textContent = txt;
-        };
+            else btn.textContent = txt;
+            btn.classList.toggle('bg-emerald-600', isActive);
+            btn.classList.toggle('text-white', isActive);
+            btn.classList.toggle('bg-sky-100', !isActive);
+            btn.classList.toggle('text-sky-800', !isActive);
+        });
+    }
+
+    window.stopPublicGpsAndHide = function () {
+        if (gpsWatchId !== null && navigator.geolocation) {
+            navigator.geolocation.clearWatch(gpsWatchId);
+            gpsWatchId = null;
+        }
+        liveGpsOutsideNotified = false;
+        liveGpsNeedsZoom = false;
+        syncLiveGpsButtons(false);
+        document.getElementById('gps-auto-banner')?.classList.add('hidden');
+    };
+
+    window.toggleLiveGpsTracking = function () {
         if (gpsWatchId !== null) {
             navigator.geolocation.clearWatch(gpsWatchId);
             gpsWatchId = null;
-            if (gpsBtn) {
-                setGpsLbl('Lacak GPS');
-                gpsBtn.classList.remove('bg-emerald-600', 'text-white');
-                gpsBtn.classList.add('bg-sky-100', 'text-sky-800');
+            liveGpsOutsideNotified = false;
+            liveGpsNeedsZoom = false;
+            syncLiveGpsButtons(false);
+            return;
+        }
+        if (!window.isSecureContext && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+            const httpsMsg = 'Pelacakan GPS langsung di HP membutuhkan HTTPS atau localhost.';
+            showGpsBanner(httpsMsg, null, null);
+            if (typeof window.showJageToast === 'function') {
+                window.showJageToast('warning', 'GPS Butuh HTTPS', httpsMsg, 4500);
             }
             return;
         }
         if (!navigator.geolocation) {
-            alert('Browser Anda tidak mendukung pelacakan GPS langsung.');
+            const unsupportedMsg = 'Browser Anda tidak mendukung pelacakan GPS langsung.';
+            showGpsBanner(unsupportedMsg, null, null);
+            if (typeof window.showJageToast === 'function') {
+                window.showJageToast('warning', 'GPS Tidak Didukung', unsupportedMsg, 4500);
+            }
             return;
         }
-        if (gpsBtn) {
-            setGpsLbl('GPS Aktif (Stop)');
-            gpsBtn.classList.remove('bg-sky-100', 'text-sky-800');
-            gpsBtn.classList.add('bg-emerald-600', 'text-white');
-        }
+        liveGpsOutsideNotified = false;
+        liveGpsNeedsZoom = true;
+        syncLiveGpsButtons(true);
+        showGpsBanner('📡 Mengaktifkan pelacakan GPS real-time...');
         gpsWatchId = navigator.geolocation.watchPosition(
-            (pos) => {
-                const { latitude, longitude } = pos.coords;
+            async (pos) => {
+                const { latitude, longitude, accuracy } = pos.coords;
+                const insideSambas = await SambasMapGuard.isPointInSambasAsync(longitude, latitude);
+                if (!insideSambas) {
+                    if (!liveGpsOutsideNotified) {
+                        liveGpsOutsideNotified = true;
+                        SambasMapGuard.notifyOutsideSambas('Lokasi GPS Anda terdeteksi di luar wilayah Kabupaten Sambas. Peta tetap berfokus di Kab. Sambas.');
+                    }
+                    showGpsBanner(`Lokasi GPS Anda di luar Kab. Sambas (${latitude.toFixed(5)}, ${longitude.toFixed(5)}) — peta tetap berfokus di Kab. Sambas.`, null, null);
+                    return;
+                }
+                liveGpsOutsideNotified = false;
+                const prevGps = window.jageLastKnownGps;
                 window.jageLastKnownGps = { lat: latitude, lng: longitude, ts: Date.now() };
+                const movedEnoughForLookup = !prevGps || (haversineKm([prevGps.lng, prevGps.lat], [longitude, latitude]) * 1000) > 50 || !lastLiveVillageLabel;
+                let detectedVillageUrl = null;
+                if (movedEnoughForLookup) {
+                    try {
+                        const res = await fetch(`/api/spatial/detect-village?lat=${encodeURIComponent(latitude)}&lng=${encodeURIComponent(longitude)}`);
+                        const info = await res.json();
+                        if (res.ok && info.found) {
+                            lastLiveVillageLabel = `Desa ${info.village_name}, Kec. ${info.district_name}`;
+                            detectedVillageUrl = `/?village_id=${info.village_id}&from_gps=1&gps_lat=${latitude.toFixed(6)}&gps_lng=${longitude.toFixed(6)}`;
+                        }
+                    } catch (_) {}
+                }
+                const accNote = (isFinite(accuracy) && accuracy > 0 && accuracy <= 500) ? ` (±${Math.round(accuracy)}m)` : '';
+                const bannerTxt = lastLiveVillageLabel
+                    ? `📍 Lokasi Live: ${lastLiveVillageLabel} (${latitude.toFixed(5)}, ${longitude.toFixed(5)})${accNote}`
+                    : `📍 Lokasi Live: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}${accNote}`;
+                showGpsBanner(bannerTxt, [longitude, latitude], detectedVillageUrl);
                 if (window.jageMap) {
                     placeOrUpdateUserGpsMarker(longitude, latitude);
+                    if (!window.activeEvacRoute && !simTimer) {
+                        const curZoom = typeof window.jageMap.getZoom === 'function' ? window.jageMap.getZoom() : 14;
+                        if (liveGpsNeedsZoom || curZoom < 13.5) {
+                            liveGpsNeedsZoom = false;
+                            window.jageMap.flyTo({ center: [longitude, latitude], zoom: Math.max(curZoom, 14), speed: 1.2 });
+                        } else {
+                            window.jageMap.panTo([longitude, latitude]);
+                        }
+                    }
                     if (window.activeEvacRoute && !simTimer) {
                         const active = window.activeEvacRoute;
                         const km = haversineKm([longitude, latitude], [active.destLng, active.destLat]).toFixed(2);
@@ -2403,19 +2531,49 @@ document.addEventListener('DOMContentLoaded', async () => {
                     }
                 }
             },
-            () => {
+            (err) => {
                 if (gpsWatchId !== null) {
                     navigator.geolocation.clearWatch(gpsWatchId);
                     gpsWatchId = null;
                 }
-                if (gpsBtn) {
-                    setGpsLbl('Lacak GPS');
-                    gpsBtn.classList.remove('bg-emerald-600', 'text-white');
-                    gpsBtn.classList.add('bg-sky-100', 'text-sky-800');
-                }
+                liveGpsOutsideNotified = false;
+                syncLiveGpsButtons(false);
+                const errMsg = typeof window.jageFormatGeoError === 'function'
+                    ? window.jageFormatGeoError(err)
+                    : 'Tidak dapat melacak lokasi GPS.';
+                showGpsBanner(errMsg, null, null);
             },
-            { enableHighAccuracy: false, maximumAge: 10000, timeout: 8000 }
+            { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
         );
+    };
+
+    const selectedVillageCenter = @json($selectedVillage ? [(float) $selectedVillage->longitude, (float) $selectedVillage->latitude] : null);
+    const selectedVillageAdm4 = @json($selectedVillage?->code_adm4 ?? '');
+    window.focusSelectedVillage = function () {
+        if (!window.jageMap || !Array.isArray(selectedVillageCenter)) return;
+        if (gpsWatchId !== null && navigator.geolocation) {
+            navigator.geolocation.clearWatch(gpsWatchId);
+            gpsWatchId = null;
+            liveGpsOutsideNotified = false;
+            syncLiveGpsButtons(false);
+        }
+        if (typeof window.closeAllMapPopups === 'function') {
+            window.closeAllMapPopups(true);
+        }
+        if (typeof window.clearClickedOriginPoint === 'function') {
+            window.clearClickedOriginPoint();
+        }
+        if (selectedVillageAdm4 && typeof window.highlightVillagePolygon === 'function') {
+            window.highlightVillagePolygon(selectedVillageAdm4);
+        }
+        if (typeof window.jageFitVillagePolygon === 'function') {
+            window.jageFitVillagePolygon(window.jageMap, window.jageDesaGeoJson, selectedVillageAdm4, selectedVillageCenter, {
+                padding: 48,
+                maxZoom: 14.5
+            });
+        } else {
+            window.jageMap.flyTo({ center: selectedVillageCenter, zoom: 13, speed: 1.2 });
+        }
     };
 
     window.clickedOriginPoint = null;

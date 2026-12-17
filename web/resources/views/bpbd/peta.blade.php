@@ -96,14 +96,28 @@
         <!-- KOLOM KIRI (lg:col-span-8): PETA KABUPATEN -->
         <div class="lg:col-span-8 min-w-0 bg-white border border-[#E5E9F0] rounded-3xl p-4 shadow-xs space-y-3">
             <div class="space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="w-2.5 h-2.5 rounded-full bg-[#1D3557] animate-ping shrink-0"></span>
                         <h2 class="text-sm font-extrabold text-[#162A45] truncate">Peta Spasial Kabupaten Sambas</h2>
                     </div>
-                    <a href="{{ route('public.map') }}" target="_blank" class="text-[11px] text-[#1D3557] hover:text-[#162A45] font-bold hover:underline shrink-0">
-                        Buka Versi Publik &rarr;
-                    </a>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <button type="button"
+                                onclick="bpbdGpsLocate()"
+                                title="Deteksi &amp; tampilkan lokasi GPS live Anda"
+                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer">
+                            <span>📍 Lokasi Saya</span>
+                        </button>
+                        <button type="button"
+                                onclick="resetBpbdMapOverview()"
+                                title="Kembali ke tampilan seluruh Kabupaten Sambas"
+                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#FFF3E8] hover:bg-[#FDBA74]/40 text-[#9A3412] border border-[#FDBA74]/60 text-[11px] font-bold transition-colors cursor-pointer">
+                            <span>↺ Seluruh Sambas</span>
+                        </button>
+                        <a href="{{ route('public.map') }}" target="_blank" class="text-[11px] text-[#1D3557] hover:text-[#162A45] font-bold hover:underline shrink-0 ml-1">
+                            Buka Versi Publik &rarr;
+                        </a>
+                    </div>
                 </div>
                 <div class="w-full flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 sm:flex-wrap sm:overflow-visible [&>*]:shrink-0 text-[11px]">
                     <div class="inline-flex rounded-xl border border-[#E5E9F0] bg-[#F8F9FB] p-0.5 font-bold">
@@ -116,18 +130,6 @@
                             Satelit
                         </button>
                     </div>
-                    <button type="button" id="btn-bpbd-villages" onclick="toggleBpbdVillages()"
-                            class="px-2.5 py-1 rounded-xl font-bold border border-[#162A45]/30 bg-[#162A45] text-white hover:bg-[#1D3557] transition-colors cursor-pointer">
-                        Desa Banjir
-                    </button>
-                    <button type="button" id="btn-bpbd-floods" onclick="toggleBpbdFloods()"
-                            class="px-2.5 py-1 rounded-xl font-bold border border-purple-700/30 bg-purple-600 text-white hover:bg-purple-700 transition-colors cursor-pointer">
-                        Banjir
-                    </button>
-                    <button type="button" id="btn-bpbd-posko" onclick="toggleBpbdPosko()"
-                            class="px-2.5 py-1 rounded-xl font-bold border border-sky-700/30 bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer">
-                        Posko
-                    </button>
                     <div class="relative inline-block">
                         <button type="button"
                                 id="btn-bpbd-analysis-menu"
@@ -140,7 +142,7 @@
                         </button>
                         <div id="bpbd-analysis-menu"
                              data-jage-dropdown-menu
-                             class="hidden absolute left-0 sm:left-0 mt-1.5 w-60 rounded-2xl bg-white border border-[#E5E9F0] shadow-xl p-2.5 z-30 space-y-2">
+                             class="hidden absolute left-0 mt-1.5 w-60 rounded-2xl bg-white border border-[#E5E9F0] shadow-xl p-2.5 z-30 space-y-2">
                             <div class="space-y-1">
                                 <p class="text-[10px] font-bold uppercase tracking-wider text-[#5A6B82] px-1">Overlay Tematik</p>
                                 <div class="grid grid-cols-1 gap-1">
@@ -180,6 +182,18 @@
                             </div>
                         </div>
                     </div>
+                    <button type="button" id="btn-bpbd-villages" onclick="toggleBpbdVillages()"
+                            class="px-2.5 py-1 rounded-xl font-bold border border-[#162A45]/30 bg-[#162A45] text-white hover:bg-[#1D3557] transition-colors cursor-pointer">
+                        Desa Banjir
+                    </button>
+                    <button type="button" id="btn-bpbd-floods" onclick="toggleBpbdFloods()"
+                            class="px-2.5 py-1 rounded-xl font-bold border border-purple-700/30 bg-purple-600 text-white hover:bg-purple-700 transition-colors cursor-pointer">
+                        Banjir
+                    </button>
+                    <button type="button" id="btn-bpbd-posko" onclick="toggleBpbdPosko()"
+                            class="px-2.5 py-1 rounded-xl font-bold border border-sky-700/30 bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer">
+                        Posko
+                    </button>
                 </div>
             </div>
 
@@ -199,14 +213,15 @@
                     </button>
                 </div>
                 <!-- Banner Status GPS Real-Time BPBD -->
-                <div id="bpbd-gps-banner" class="hidden absolute top-3 left-3 max-w-sm bg-white/95 backdrop-blur-md border border-[#1D3557]/40 rounded-2xl px-3 py-2 shadow-md z-10 text-[11px] text-[#162A45] flex items-center gap-2">
+                <div id="bpbd-gps-banner" class="hidden absolute top-3 left-3 right-16 max-w-md bg-white/95 backdrop-blur-md border border-[#1D3557]/40 rounded-2xl px-3 py-2 shadow-md z-10 text-[11px] text-[#162A45] flex flex-wrap items-center gap-1.5">
                     <span id="bpbd-gps-banner-text" class="flex-1 leading-snug font-semibold"></span>
                     <button type="button" id="btn-bpbd-gps-watch" onclick="bpbdGpsToggleWatch()"
+                            title="Ikuti pergerakan posisi GPS secara otomatis saat bergerak di lapangan"
                             class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800 text-[10px] font-bold shrink-0 cursor-pointer transition-colors inline-flex items-center gap-1">
                         <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
                         </svg>
-                        <span data-gps-watch-label>Lacak Live</span>
+                        <span data-gps-watch-label>Ikuti Posisi</span>
                     </button>
                     <button type="button" onclick="bpbdGpsStopAndHide()" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button>
                 </div>
@@ -325,6 +340,7 @@
 <script>
     let bpbdMapInstance = null;
     let bpbdFocusPopup = null;
+    let bpbdDesaGeoJson = null;
 
     function focusBpbdDistrict(districtId, lat, lng) {
         if (!bpbdMapInstance || lat === null || lng === null) return;
@@ -336,7 +352,17 @@
         if (typeof window.highlightBpbdVillage === 'function') {
             window.highlightBpbdVillage(village.code_adm4 || '');
         }
-        bpbdMapInstance.flyTo({ center: [village.lng, village.lat], zoom: 13.5, speed: 1.2 });
+        if (typeof window.jageFitVillagePolygon === 'function') {
+            window.jageFitVillagePolygon(
+                bpbdMapInstance,
+                bpbdDesaGeoJson,
+                village.code_adm4 || '',
+                [village.lng, village.lat],
+                { padding: 52, maxZoom: 14.5, fallbackZoom: 13.5 }
+            );
+        } else {
+            bpbdMapInstance.flyTo({ center: [village.lng, village.lat], zoom: 13.5, speed: 1.2 });
+        }
         if (bpbdFocusPopup) bpbdFocusPopup.remove();
         bpbdFocusPopup = new maplibregl.Popup({ offset: 14 })
             .setLngLat([village.lng, village.lat])
@@ -382,11 +408,25 @@
             btnWatchId: 'btn-bpbd-gps-watch',
             bannerId: 'bpbd-gps-banner',
             bannerTextId: 'bpbd-gps-banner-text',
-            accentColor: '#1D3557'
+            accentColor: '#1D3557',
+            watchIdleLabel: 'Ikuti Posisi',
+            watchActiveLabel: 'Mengikuti (Stop)',
+            showBannerOnSilent: false
         });
         window.bpbdGpsLocate = () => bpbdGps.locateOnce();
         window.bpbdGpsToggleWatch = () => bpbdGps.toggleWatch();
         window.bpbdGpsStopAndHide = () => bpbdGps.stopWatch(true);
+        window.resetBpbdMapOverview = () => {
+            bpbdGps.stopWatch(false);
+            if (bpbdFocusPopup) {
+                bpbdFocusPopup.remove();
+                bpbdFocusPopup = null;
+            }
+            if (typeof window.highlightBpbdVillage === 'function') {
+                window.highlightBpbdVillage('');
+            }
+            map.flyTo({ center: [109.30, 1.36], zoom: 10, speed: 1.2 });
+        };
 
         @php
             $bpbdLiveYearsMap = $liveYearsByVillage ?? [];
@@ -587,6 +627,7 @@
             try {
                 const res = await fetch('/data/batas_desa_kerawanan_sambas.geojson');
                 const desaGj = await res.json();
+                bpbdDesaGeoJson = desaGj;
                 const bpbdByAdm4 = {};
                 (bpbdVillagePointsData || []).forEach(v => {
                     if (v.code_adm4) bpbdByAdm4[v.code_adm4] = v;

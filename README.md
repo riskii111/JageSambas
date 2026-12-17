@@ -24,7 +24,7 @@ Dirancang untuk mendigitalisasi alur kesiapsiagaan, pelaporan cepat warga, verif
 
 ## Prasyarat Sistem
 
-- **PHP 8.3+** dengan ekstensi aktif: `pdo_pgsql` / `pgsql` (untuk PostgreSQL/Supabase) atau `pdo_sqlite` / `sqlite3` (lokal), `zip` (wajib untuk **Ekspor Excel `.xlsx`**), `gd`, `exif`, `mbstring`, `bcmath`, `openssl`.
+- **PHP 8.4+** dengan ekstensi aktif: `pdo_pgsql` / `pgsql` (untuk PostgreSQL/Supabase) atau `pdo_sqlite` / `sqlite3` (lokal), `zip` (wajib untuk **Ekspor Excel `.xlsx`**), `gd`, `exif`, `mbstring`, `bcmath`, `openssl`.
 - **Composer 2+**
 - **Node.js 20+ & npm** (untuk build Vite + Tailwind CSS v4)
 
@@ -93,7 +93,7 @@ php artisan test
 
 Repositori sudah menyediakan `web/Dockerfile` dan [`docker-compose.yml`](./docker-compose.yml) untuk menjalankan **3 kontainer aplikasi** secara terpisah (`web`, `worker`, `scheduler`) + `redis`:
 
-- **`web`:** Nginx + PHP-FPM 8.3 (otomatis menjalankan `storage:link`, cache konfigurasi/route/view, dan migrasi saat `RUN_MIGRATIONS=true`).
+- **`web`:** Nginx + PHP-FPM 8.4 (otomatis menjalankan `storage:link`, cache konfigurasi/route/view, dan migrasi saat `RUN_MIGRATIONS=true`).
 - **`worker`:** Menjalankan `php artisan queue:work` untuk sinkronisasi cuaca BMKG dan pengiriman broadcast BPBD massal (>50 penerima).
 - **`scheduler`:** Menjalankan `php artisan schedule:work` untuk 5 jadwal di [`web/routes/console.php`](./web/routes/console.php) (sinkron BMKG per 30 menit, LSTM GloFAS per 6 jam, auto-resolve laporan >72 jam per jam, BIG Tide mingguan, prune data harian).
 

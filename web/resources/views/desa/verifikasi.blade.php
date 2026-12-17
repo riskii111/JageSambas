@@ -80,14 +80,20 @@
     });
 
     $initialDrawerId = null;
+    $initialOpenAction = false;
     if ($errors->any() && old('_report_id') && isset($drawerReports[(int) old('_report_id')])) {
         $initialDrawerId = (int) old('_report_id');
+    } elseif (session()->has('open_action_report_id') && isset($drawerReports[(int) session('open_action_report_id')])) {
+        $initialDrawerId = (int) session('open_action_report_id');
+        $initialOpenAction = true;
     } elseif (request()->filled('report_id') && $selectedReport && isset($drawerReports[$selectedReport->id])) {
         $initialDrawerId = $selectedReport->id;
+        $initialOpenAction = request()->boolean('open_action');
     }
 
     $oldFormInputs = $errors->any() ? [
         'report_id' => old('_report_id'),
+        'form_type' => old('_form_type'),
         'dusun' => old('dusun'),
         'rt_rw' => old('rt_rw'),
         'water_level' => old('water_level'),
@@ -95,6 +101,9 @@
         'depth_reference' => old('depth_reference'),
         'status' => old('status'),
         'verifier_note' => old('verifier_note'),
+        'action_title' => old('action_title'),
+        'action_note' => old('action_note'),
+        'escalate_bpbd' => (bool) old('escalate_bpbd'),
     ] : null;
 @endphp
 
@@ -356,11 +365,13 @@
                         $statusLabels[$report->status] ?? $report->status,
                     ])));
                 @endphp
-                <button type="button"
-                        data-report-row="{{ $report->id }}"
-                        data-search="{{ $rowSearch }}"
-                        onclick="openReportDrawer({{ $report->id }})"
-                        class="verifikasi-row w-full text-left px-4 md:px-5 py-4 hover:bg-[#F8F9FB] transition-colors flex flex-col lg:flex-row lg:items-stretch justify-between gap-3.5 lg:gap-5 cursor-pointer group">
+                <div role="button"
+                     tabindex="0"
+                     data-report-row="{{ $report->id }}"
+                     data-search="{{ $rowSearch }}"
+                     onclick="openReportDrawer({{ $report->id }})"
+                     onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openReportDrawer({{ $report->id }}); }"
+                     class="verifikasi-row w-full text-left px-4 md:px-5 py-4 hover:bg-[#F8F9FB] transition-colors flex flex-col lg:flex-row lg:items-stretch justify-between gap-3.5 lg:gap-5 cursor-pointer group">
 
                     <div class="flex items-start gap-3.5 min-w-0 flex-1">
                         <!-- Thumbnail Foto / Placeholder (+Badge Jumlah jika > 1 Foto) -->
@@ -439,14 +450,26 @@
                             <span class="w-2 h-2 rounded-full shrink-0 {{ $statusDot }}"></span>
                             <span>{{ $statusLabels[$report->status] ?? $report->status }}</span>
                         </span>
-                        <span class="inline-flex items-center justify-end gap-1 text-xs font-semibold text-[#64748B] group-hover:text-[#162A45] transition-colors whitespace-nowrap shrink-0">
-                            <span>Periksa</span>
-                            <svg class="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                            </svg>
-                        </span>
+                        <div class="flex items-center justify-end gap-2 shrink-0">
+                            @if($report->status === \App\Models\FloodReport::STATUS_TERVERIFIKASI)
+                                <button type="button"
+                                        data-quick-action-btn="{{ $report->id }}"
+                                        onclick="event.stopPropagation(); openReportDrawer({{ $report->id }}, false, true);"
+                                        title="Langsung buka panel kirim notifikasi tindakan lapangan"
+                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#FDBA74] bg-[#FFF3E8] hover:bg-[#FFE4CC] hover:border-[#F26513] text-[#C2410C] hover:text-[#9A3412] text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                                    <span>Tindakan</span>
+                                </button>
+                            @endif
+                            <span class="inline-flex items-center justify-end gap-1 text-xs font-semibold text-[#64748B] group-hover:text-[#162A45] transition-colors whitespace-nowrap shrink-0">
+                                <span>Periksa</span>
+                                <svg class="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </span>
+                        </div>
                     </div>
-                </button>
+                </div>
             @empty
                 <div class="p-10 text-center text-[#5A6B82] text-xs space-y-1">
                     <p class="font-extrabold text-[#162A45]">Belum ada laporan pada filter ini</p>
@@ -483,45 +506,82 @@
     <!-- Panel Modal di Tengah -->
     <div id="drawer-panel"
          class="relative z-10 w-full max-w-2xl max-h-[90vh] bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col overflow-hidden opacity-0 scale-95 translate-y-2 transition-all duration-200 ease-out">
-        <form id="drawer-verify-form" method="POST" action="" class="flex flex-col max-h-[90vh]">
+        <!-- Header Modal (Shared Across Tabs) -->
+        <div class="px-5 py-4 sm:px-6 border-b border-slate-200 bg-white flex items-start justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <div id="drawer-avatar-box"
+                     class="w-10 h-10 rounded-xl bg-[#162A45] text-white border border-slate-200 font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+                    <img id="drawer-avatar-img" src="" alt="Foto profil pelapor" onerror="this.classList.add('hidden'); document.getElementById('drawer-avatar-initial')?.classList.remove('hidden');" class="w-full h-full object-cover hidden">
+                    <span id="drawer-avatar-initial">W</span>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 id="drawer-report-code" class="text-base font-extrabold text-[#162A45] font-mono tracking-tight">-</h2>
+                        <span id="drawer-water-badge" class="px-2 py-0.5 rounded-md border text-[11px] font-bold"></span>
+                        <span id="drawer-status-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold"></span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5 truncate">
+                        <span id="drawer-reporter-name" class="font-semibold text-slate-700">-</span>
+                        <span class="mx-1.5 text-slate-300">·</span>
+                        <span id="drawer-created-at" class="text-slate-500">-</span>
+                    </p>
+                </div>
+            </div>
+
+            <button type="button"
+                    onclick="closeReportDrawer()"
+                    aria-label="Tutup panel detail"
+                    class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-500 hover:text-[#162A45] flex items-center justify-center transition cursor-pointer shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Bar Navigasi Tab Modal -->
+        <div role="tablist" aria-label="Panel laporan warga"
+             class="px-5 sm:px-6 border-b border-slate-200 bg-[#F8F9FB] flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-1 -mb-px">
+                <button type="button"
+                        id="drawer-tab-verify-btn"
+                        role="tab"
+                        aria-selected="true"
+                        aria-controls="drawer-verify-form"
+                        onclick="switchDrawerTab('verify')"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-extrabold border-b-2 border-[#162A45] text-[#162A45] bg-white rounded-t-lg transition-colors cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>Detail &amp; Verifikasi</span>
+                </button>
+                <button type="button"
+                        id="drawer-tab-action-btn"
+                        role="tab"
+                        aria-selected="false"
+                        aria-controls="drawer-action-notify-form"
+                        onclick="switchDrawerTab('action')"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-600 hover:text-[#162A45] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:text-slate-600 rounded-t-lg transition-colors cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                    </svg>
+                    <span>Notifikasi Tindakan</span>
+                    <span id="drawer-tab-action-lock-badge" class="hidden px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-500 text-[9.5px] font-bold">
+                        Terkunci
+                    </span>
+                </button>
+            </div>
+            <span id="drawer-action-notify-lock-hint" class="hidden text-[10.5px] font-medium text-slate-500 py-1">
+                Simpan Terverifikasi dulu untuk membuka tab ini
+            </span>
+        </div>
+
+        <form id="drawer-verify-form" method="POST" action="" class="flex flex-col flex-1 min-h-0">
             @csrf
             @method('PATCH')
             <input type="hidden" name="_report_id" id="drawer-hidden-report-id" value="">
 
-            <!-- Header Modal -->
-            <div class="px-5 py-4 sm:px-6 border-b border-slate-200 bg-white flex items-start justify-between gap-3 shrink-0">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div id="drawer-avatar-box"
-                         class="w-10 h-10 rounded-xl bg-[#162A45] text-white border border-slate-200 font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
-                        <img id="drawer-avatar-img" src="" alt="Foto profil pelapor" onerror="this.classList.add('hidden'); document.getElementById('drawer-avatar-initial')?.classList.remove('hidden');" class="w-full h-full object-cover hidden">
-                        <span id="drawer-avatar-initial">W</span>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 id="drawer-report-code" class="text-base font-extrabold text-[#162A45] font-mono tracking-tight">-</h2>
-                            <span id="drawer-water-badge" class="px-2 py-0.5 rounded-md border text-[11px] font-bold"></span>
-                            <span id="drawer-status-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold"></span>
-                        </div>
-                        <p class="text-xs text-slate-500 mt-0.5 truncate">
-                            <span id="drawer-reporter-name" class="font-semibold text-slate-700">-</span>
-                            <span class="mx-1.5 text-slate-300">·</span>
-                            <span id="drawer-created-at" class="text-slate-500">-</span>
-                        </p>
-                    </div>
-                </div>
-
-                <button type="button"
-                        onclick="closeReportDrawer()"
-                        aria-label="Tutup panel detail"
-                        class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-500 hover:text-[#162A45] flex items-center justify-center transition cursor-pointer shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-
             <!-- Isi Modal (Scrollable) -->
-            <div class="flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5 space-y-5">
+            <div class="flex-1 min-h-0 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5 space-y-5">
 
                 <!-- 1. Bukti Foto & Laporan Pelapor -->
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
@@ -721,7 +781,7 @@
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
                             <label for="drawer-verifier-note" class="block text-xs font-semibold text-slate-700">Catatan untuk Pelapor</label>
-                            <span class="text-[11px] text-slate-500 font-medium">Tampil di riwayat laporan warga</span>
+                            <span class="text-[11px] text-slate-500 font-medium">Tampil di riwayat warga · perubahan status otomatis kirim notifikasi</span>
                         </div>
                         <textarea id="drawer-verifier-note" name="verifier_note" rows="2"
                                   placeholder="Contoh: Laporan terverifikasi valid. Tim posko desa sedang menuju lokasi."
@@ -730,13 +790,14 @@
                 </div>
             </div>
 
-            <!-- Footer Modal -->
+            <!-- Footer Tab 1 -->
             <div class="px-5 py-3.5 sm:px-6 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
                 <button type="button"
-                        onclick="toggleDrawerActionNotify()"
-                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#FDBA74] bg-[#FFF3E8] hover:bg-[#F26513] text-[#EA580C] hover:text-white text-xs font-bold transition-colors cursor-pointer">
+                        id="drawer-action-notify-btn"
+                        onclick="switchDrawerTab('action')"
+                        class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#FDBA74] bg-[#FFF3E8] hover:bg-[#FFE4CC] hover:border-[#F26513] text-[#C2410C] hover:text-[#9A3412] text-xs font-bold transition-colors cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                    <span>Kirim Notifikasi Tindakan</span>
+                    <span id="drawer-action-notify-btn-label">Notifikasi Tindakan &rarr;</span>
                 </button>
                 <div class="flex items-center gap-2 ml-auto">
                     <button type="button"
@@ -755,39 +816,101 @@
             </div>
         </form>
 
-        <!-- Panel Terpisah: Kirim Notifikasi Tindakan Lapangan ke Pelapor (+ Opsional Eskalasi BPBD) -->
-        <form id="drawer-action-notify-form" method="POST" action="" class="hidden px-5 py-4 sm:px-6 border-t border-[#FDBA74]/80 bg-[#FFF7F2] space-y-2.5 shrink-0">
+        <!-- Tab 2: Kirim Notifikasi Tindakan Lapangan ke Pelapor (+ Opsional Eskalasi BPBD) -->
+        <form id="drawer-action-notify-form" method="POST" action="" class="hidden flex flex-col flex-1 min-h-0 bg-white">
             @csrf
-            <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-[#162A45]">Kirim Notifikasi Tindakan Lapangan</span>
-                <button type="button" onclick="toggleDrawerActionNotify(false)" class="text-xs font-bold text-[#5A6B82] hover:text-[#162A45] cursor-pointer">&times;</button>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-                @foreach([
-                    ['Tim Menuju Lokasi', 'Tim relawan desa sedang menuju titik genangan untuk pengecekan dan bantuan awal.'],
-                    ['Evakuasi ke Posko', 'Proses evakuasi warga terdampak menuju posko aman desa sedang berlangsung.'],
-                    ['Logistik & Perahu Dikerahkan', 'Bantuan perahu lokal dan paket logistik darurat sedang dikerahkan ke lokasi.'],
-                ] as [$tTitle, $tNote])
-                    <button type="button" onclick="fillDrawerActionTemplate({{ json_encode($tTitle) }}, {{ json_encode($tNote) }})"
-                            class="px-2 py-0.5 rounded-md bg-white border border-[#FDBA74] text-[#EA580C] hover:bg-[#F26513] hover:text-white text-[10px] font-bold transition-colors cursor-pointer">
-                        {{ $tTitle }}
-                    </button>
-                @endforeach
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <input type="text" id="drawer-action-title" name="action_title" required maxlength="120" placeholder="Judul tindakan (mis. Tim Menuju Lokasi)"
-                       class="h-8 rounded-lg border border-[#DCE3EC] bg-white px-2.5 text-xs text-[#162A45] focus:border-[#F26513] outline-none">
-                <input type="text" id="drawer-action-note" name="action_note" required maxlength="600" placeholder="Detail singkat tindakan lapangan..."
-                       class="h-8 rounded-lg border border-[#DCE3EC] bg-white px-2.5 text-xs text-[#162A45] focus:border-[#F26513] outline-none">
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#162A45] cursor-pointer">
-                    <input type="checkbox" name="escalate_bpbd" value="1" class="rounded border-[#DCE3EC] text-[#F26513]">
-                    <span>Eskalasi / teruskan juga ke Admin BPBD</span>
+            <input type="hidden" name="_report_id" id="drawer-action-hidden-report-id" value="">
+            <input type="hidden" name="_form_type" value="action_notify">
+
+            <div class="flex-1 min-h-0 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5 space-y-4">
+                @if ($errors->hasAny(['action_notify', 'action_title', 'action_note']))
+                    <div id="drawer-action-notify-errors" class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-700 space-y-0.5">
+                        @foreach (['action_notify', 'action_title', 'action_note'] as $errKey)
+                            @error($errKey)
+                                <p>{{ $message }}</p>
+                            @enderror
+                        @endforeach
+                    </div>
+                @endif
+                @if (session('open_action_report_id') && session('success'))
+                    <div id="drawer-action-verified-banner" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        <span>Laporan sudah <strong>Terverifikasi</strong>! Pilih template di bawah untuk langsung mengabari warga/BPBD, atau klik <strong>Tutup</strong>.</span>
+                    </div>
+                @endif
+
+                <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                        <span class="block text-[10.5px] font-bold uppercase tracking-wide text-slate-500">Tujuan Utama (Warga Pelapor)</span>
+                        <span id="drawer-action-recipient-name" class="font-extrabold text-[#162A45]">-</span>
+                    </div>
+                    <div class="sm:text-right">
+                        <span class="block text-[10.5px] font-bold uppercase tracking-wide text-slate-500">Wilayah / Dusun</span>
+                        <span id="drawer-action-recipient-dusun" class="font-bold text-slate-700">-</span>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-[#162A45]">Template Cepat Lapangan</span>
+                        <span class="text-[11px] text-slate-500">Klik untuk mengisi otomatis</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach([
+                            ['Tim Menuju Lokasi', 'Tim relawan desa sedang menuju titik genangan untuk pengecekan dan bantuan awal.'],
+                            ['Evakuasi ke Posko', 'Proses evakuasi warga terdampak menuju posko aman desa sedang berlangsung.'],
+                            ['Logistik & Perahu Dikerahkan', 'Bantuan perahu lokal dan paket logistik darurat sedang dikerahkan ke lokasi.'],
+                        ] as [$tTitle, $tNote])
+                            <button type="button" onclick="fillDrawerActionTemplate({{ json_encode($tTitle) }}, {{ json_encode($tNote) }})"
+                                    class="px-3 py-1.5 rounded-lg bg-[#FFF7F2] border border-[#FDBA74] text-[#C2410C] hover:bg-[#FFE4CC] hover:border-[#F26513] hover:text-[#9A3412] text-xs font-bold transition-colors cursor-pointer">
+                                {{ $tTitle }}
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="drawer-action-title" class="block text-xs font-bold text-[#162A45]">Judul Tindakan</label>
+                    <input type="text" id="drawer-action-title" name="action_title" required maxlength="120"
+                           placeholder="Contoh: Tim Menuju Lokasi"
+                           class="w-full h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="drawer-action-note" class="block text-xs font-bold text-[#162A45]">Detail Tindakan Lapangan</label>
+                    <textarea id="drawer-action-note" name="action_note" rows="3" required maxlength="600"
+                              placeholder="Jelaskan progres penanganan lapangan, lokasi posko evakuasi, atau jenis bantuan yang sedang dikerahkan..."
+                              class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition"></textarea>
+                </div>
+
+                <label class="flex items-start gap-2.5 rounded-xl border border-[#FDBA74]/80 bg-[#FFF7F2] px-3.5 py-3 cursor-pointer hover:border-[#F26513] transition-colors">
+                    <input type="checkbox" id="drawer-action-escalate" name="escalate_bpbd" value="1" class="mt-0.5 rounded border-[#DCE3EC] text-[#F26513] focus:ring-[#F26513]/20">
+                    <span class="text-xs leading-snug">
+                        <span class="block font-extrabold text-[#162A45]">Eskalasi / teruskan juga ke Admin BPBD</span>
+                        <span class="block text-[11px] text-slate-600 mt-0.5">Admin BPBD kabupaten langsung menerima notifikasi level Siaga untuk dukungan perahu, logistik, atau evakuasi lanjutan.</span>
+                    </span>
                 </label>
-                <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#F26513] hover:bg-[#D9530A] text-white text-xs font-extrabold cursor-pointer">
-                    Kirim Notifikasi
+            </div>
+
+            <!-- Footer Tab 2 -->
+            <div class="px-5 py-3.5 sm:px-6 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+                <button type="button"
+                        onclick="switchDrawerTab('verify')"
+                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer">
+                    <span>&larr; Kembali ke Detail</span>
                 </button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button type="button"
+                            onclick="closeReportDrawer()"
+                            class="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer">
+                        Tutup
+                    </button>
+                    <button type="submit"
+                            class="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#F26513] hover:bg-[#D9530A] text-white text-xs font-extrabold transition-colors cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                        <span>Kirim Notifikasi</span>
+                    </button>
+                </div>
             </div>
         </form>
     </div>
@@ -797,15 +920,52 @@
     const jageDrawerReports = @json($drawerReports);
     const jageOldInputs = @json($oldFormInputs);
     const jageInitialDrawerId = @json($initialDrawerId);
+    const jageInitialOpenAction = @json($initialOpenAction);
+    let jageVerifiedBannerReportId = @json(session('open_action_report_id'));
     let jageDrawerCloseTimer = null;
 
+    function switchDrawerTab(tab) {
+        const verifyForm = document.getElementById('drawer-verify-form');
+        const actionForm = document.getElementById('drawer-action-notify-form');
+        const verifyTabBtn = document.getElementById('drawer-tab-verify-btn');
+        const actionTabBtn = document.getElementById('drawer-tab-action-btn');
+        if (!verifyForm || !actionForm || !verifyTabBtn || !actionTabBtn) return;
+
+        const targetTab = (tab === 'action' && !actionTabBtn.disabled) ? 'action' : 'verify';
+        const isAction = targetTab === 'action';
+
+        verifyForm.classList.toggle('hidden', isAction);
+        actionForm.classList.toggle('hidden', !isAction);
+
+        verifyTabBtn.setAttribute('aria-selected', isAction ? 'false' : 'true');
+        actionTabBtn.setAttribute('aria-selected', isAction ? 'true' : 'false');
+
+        verifyTabBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs border-b-2 rounded-t-lg transition-colors cursor-pointer '
+            + (isAction
+                ? 'border-transparent text-slate-600 hover:text-[#162A45] font-bold'
+                : 'border-[#162A45] text-[#162A45] bg-white font-extrabold');
+
+        actionTabBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs border-b-2 rounded-t-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:text-slate-600 '
+            + (isAction
+                ? 'border-[#F26513] text-[#EA580C] bg-white font-extrabold'
+                : 'border-transparent text-slate-600 hover:text-[#162A45] font-bold');
+
+        if (isAction) {
+            setTimeout(function () {
+                document.getElementById('drawer-action-title')?.focus();
+            }, 20);
+        }
+    }
+
     function toggleDrawerActionNotify(forceState) {
-        const panel = document.getElementById('drawer-action-notify-form');
-        if (!panel) return;
-        if (typeof forceState === 'boolean') {
-            panel.classList.toggle('hidden', !forceState);
+        if (forceState === false) {
+            switchDrawerTab('verify');
+        } else if (forceState === true) {
+            switchDrawerTab('action');
         } else {
-            panel.classList.toggle('hidden');
+            const actionForm = document.getElementById('drawer-action-notify-form');
+            const isCurrentlyAction = actionForm && !actionForm.classList.contains('hidden');
+            switchDrawerTab(isCurrentlyAction ? 'verify' : 'action');
         }
     }
 
@@ -816,7 +976,7 @@
         if (n) n.value = note;
     }
 
-    function openReportDrawer(reportId, useOldInputs) {
+    function openReportDrawer(reportId, useOldInputs, autoOpenAction) {
         const data = jageDrawerReports[reportId];
         if (!data) return;
 
@@ -831,10 +991,76 @@
         const form = document.getElementById('drawer-verify-form');
 
         form.action = data.update_url;
+        const applyOld = Boolean(useOldInputs && jageOldInputs && String(jageOldInputs.report_id) === String(data.id));
+        const canSendActionNotify = data.status === 'terverifikasi';
+        const actionNotifyBtn = document.getElementById('drawer-action-notify-btn');
+        const actionTabBtn = document.getElementById('drawer-tab-action-btn');
+        const actionTabLockBadge = document.getElementById('drawer-tab-action-lock-badge');
+        const actionNotifyLockHint = document.getElementById('drawer-action-notify-lock-hint');
         const actionNotifyForm = document.getElementById('drawer-action-notify-form');
+        const actionHiddenReportId = document.getElementById('drawer-action-hidden-report-id');
+        const actionTitleEl = document.getElementById('drawer-action-title');
+        const actionNoteEl = document.getElementById('drawer-action-note');
+        const actionEscalateEl = document.getElementById('drawer-action-escalate');
+        const actionErrorsEl = document.getElementById('drawer-action-notify-errors');
+        const actionVerifiedBannerEl = document.getElementById('drawer-action-verified-banner');
+        const actionRecipientNameEl = document.getElementById('drawer-action-recipient-name');
+        const actionRecipientDusunEl = document.getElementById('drawer-action-recipient-dusun');
+
+        if (actionHiddenReportId) {
+            actionHiddenReportId.value = data.id;
+        }
+        if (actionRecipientNameEl) {
+            actionRecipientNameEl.textContent = data.reporter_name || 'Warga Sambas';
+        }
+        if (actionRecipientDusunEl) {
+            actionRecipientDusunEl.textContent = data.dusun || 'Belum diketahui';
+        }
+        if (actionTabBtn) {
+            actionTabBtn.disabled = !canSendActionNotify;
+            actionTabBtn.title = canSendActionNotify
+                ? 'Kirim update tindakan lapangan ke pelapor (+ opsional eskalasi BPBD)'
+                : 'Simpan status menjadi Terverifikasi terlebih dahulu untuk mengirim notifikasi tindakan lapangan';
+        }
+        if (actionTabLockBadge) {
+            actionTabLockBadge.classList.toggle('hidden', canSendActionNotify);
+        }
+        if (actionNotifyBtn) {
+            actionNotifyBtn.classList.toggle('hidden', !canSendActionNotify);
+        }
+        if (actionNotifyLockHint) {
+            actionNotifyLockHint.classList.toggle('hidden', canSendActionNotify);
+            if (!canSendActionNotify) {
+                actionNotifyLockHint.textContent = (data.status === 'selesai' || data.status === 'ditolak')
+                    ? 'Terkunci — laporan sudah selesai/ditolak'
+                    : 'Simpan Terverifikasi dulu untuk membuka tab ini';
+            }
+        }
         if (actionNotifyForm) {
             actionNotifyForm.action = data.action_notify_url || '';
-            actionNotifyForm.classList.add('hidden');
+        }
+        if (actionTitleEl) actionTitleEl.value = '';
+        if (actionNoteEl) actionNoteEl.value = '';
+        if (actionEscalateEl) actionEscalateEl.checked = false;
+        if (actionErrorsEl) {
+            actionErrorsEl.classList.toggle('hidden', !(applyOld && jageOldInputs.form_type === 'action_notify'));
+        }
+        if (actionVerifiedBannerEl) {
+            const showVerifiedBanner = Boolean(autoOpenAction && jageVerifiedBannerReportId && String(jageVerifiedBannerReportId) === String(data.id));
+            actionVerifiedBannerEl.classList.toggle('hidden', !showVerifiedBanner);
+            if (showVerifiedBanner) {
+                jageVerifiedBannerReportId = null;
+            }
+        }
+        if (applyOld && jageOldInputs.form_type === 'action_notify' && canSendActionNotify) {
+            if (actionTitleEl && jageOldInputs.action_title !== null) actionTitleEl.value = jageOldInputs.action_title || '';
+            if (actionNoteEl && jageOldInputs.action_note !== null) actionNoteEl.value = jageOldInputs.action_note || '';
+            if (actionEscalateEl) actionEscalateEl.checked = Boolean(jageOldInputs.escalate_bpbd);
+            switchDrawerTab('action');
+        } else if (autoOpenAction && canSendActionNotify) {
+            switchDrawerTab('action');
+        } else {
+            switchDrawerTab('verify');
         }
         document.getElementById('drawer-hidden-report-id').value = data.id;
 
@@ -898,7 +1124,6 @@
         document.getElementById('drawer-copy-btn').dataset.coords = coordsStr;
         document.getElementById('drawer-gmaps-link').href = 'https://www.google.com/maps?q=' + encodeURIComponent(data.latitude + ',' + data.longitude);
 
-        const applyOld = Boolean(useOldInputs && jageOldInputs && String(jageOldInputs.report_id) === String(data.id));
         document.getElementById('drawer-view-dusun').textContent = data.dusun || 'Belum diketahui';
         document.getElementById('drawer-view-rtrw').textContent = data.rt_rw || 'Belum diketahui';
         document.getElementById('drawer-view-water').textContent = data.water_level_label || '-';
@@ -1068,7 +1293,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         if (jageInitialDrawerId) {
-            openReportDrawer(jageInitialDrawerId, true);
+            openReportDrawer(jageInitialDrawerId, true, Boolean(jageInitialOpenAction));
         }
     });
 </script>

@@ -890,12 +890,15 @@ function startLaporLiveLocation() {
                 setLiveGpsBadge('idle', 'Mode Pilih Manual');
             }
         },
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 }
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 3000 }
     );
 }
 
+let laporGpsInFlight = false;
+
 // Kembali / Sinkronkan ke Lokasi GPS Live Perangkat
-function ambilGps() {
+async function ambilGps() {
+    if (laporGpsInFlight) return;
     const btn = document.getElementById('btn-gps');
     if (!window.isSecureContext && !['localhost', '127.0.0.1'].includes(location.hostname)) {
         if (typeof window.showJageToast === 'function') {
@@ -912,32 +915,34 @@ function ambilGps() {
         return;
     }
 
+    laporGpsInFlight = true;
     laporManualLocationLocked = false;
     setLiveGpsBadge('loading', 'Menyelaraskan lokasi live...');
     if (btn) btn.classList.add('animate-pulse');
 
-    navigator.geolocation.getCurrentPosition(
-        async pos => {
-            if (btn) btn.classList.remove('animate-pulse');
-            await applyLivePosition(pos, true);
-            if (laporLiveWatchId === null) {
-                startLaporLiveLocation();
-            }
-        },
-        err => {
-            if (btn) btn.classList.remove('animate-pulse');
-            let msg = 'Gagal mendeteksi lokasi GPS. Pastikan izin lokasi aktif pada peramban Anda.';
-            if (err.code === err.PERMISSION_DENIED) {
-                msg = 'Izin lokasi ditolak browser. Aktifkan izin lokasi lalu klik lagi, atau pilih titik manual di peta.';
-            }
-            setLiveGpsBadge('idle', 'Mode Pilih Manual');
-            if (typeof window.showJageToast === 'function') {
-                window.showJageToast('warning', 'Lokasi Live Tidak Aktif', msg, 4800);
-            }
-            setGpsDetectStatus(msg, false);
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
+    try {
+        const pos = typeof window.jageRequestAccurateGeo === 'function'
+            ? await window.jageRequestAccurateGeo()
+            : await new Promise((resolve, reject) => {
+                navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000, maximumAge: 3000 });
+            });
+        await applyLivePosition(pos, true);
+        if (laporLiveWatchId === null) {
+            startLaporLiveLocation();
+        }
+    } catch (err) {
+        const msg = typeof window.jageFormatGeoError === 'function'
+            ? window.jageFormatGeoError(err)
+            : 'Gagal mendeteksi lokasi GPS. Pastikan izin lokasi aktif pada peramban Anda.';
+        setLiveGpsBadge('idle', 'Mode Pilih Manual');
+        if (typeof window.showJageToast === 'function') {
+            window.showJageToast('warning', 'Lokasi Live Tidak Aktif', msg, 4800);
+        }
+        setGpsDetectStatus(msg, false);
+    } finally {
+        laporGpsInFlight = false;
+        if (btn) btn.classList.remove('animate-pulse');
+    }
 }
 
 // Penempatan Responsif: di Desktop pada kolom kanan, di Mobile tepat di bawah input koordinat
