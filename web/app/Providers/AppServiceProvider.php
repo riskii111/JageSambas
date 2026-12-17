@@ -60,8 +60,9 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('assistant-ask', function (Request $request) {
-            if ($request->user()) {
-                return Limit::perMinute(15)->by('user:' . $request->user()->id);
+            $user = $request->user();
+            if ($user && $user->is_active) {
+                return Limit::perMinute(15)->by('user:' . $user->id);
             }
 
             return Limit::perMinute(10)->by('ip:' . $request->ip());

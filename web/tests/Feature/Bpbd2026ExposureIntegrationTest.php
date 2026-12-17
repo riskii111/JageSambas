@@ -144,15 +144,15 @@ class Bpbd2026ExposureIntegrationTest extends TestCase
         /** @var AssistantFallbackPresenter $presenter */
         $presenter = app(AssistantFallbackPresenter::class);
 
-        $live = $builder->build('Berapa potensi sekolah terendam banjir di Bukit Segoler?', $bukitSegoler->id, null, 'publik');
+        $live = $builder->build('Berapa potensi sekolah terendam banjir di Bukit Segoler?', $bukitSegoler->id, null, 'public');
         $this->assertStringContainsString('Data Potensi Terdampak Banjir BPBD Mendatang', $live['text']);
         $this->assertStringContainsString('Rekap Kejadian BPBD Nov 2026', $live['text']);
 
         $reply = $presenter->buildDeterministicFallback(
             'Berapa potensi sekolah terendam banjir di Bukit Segoler?',
             $live,
-            BpbdKnowledgeBase::selectRelevantSections('Berapa potensi sekolah terendam banjir di Bukit Segoler?', 'publik', true),
-            'publik'
+            BpbdKnowledgeBase::selectRelevantSections('Berapa potensi sekolah terendam banjir di Bukit Segoler?', 'public', true),
+            'public'
         );
         $this->assertStringContainsString('Potensi Terdampak BPBD', $reply);
         $this->assertStringContainsString('42 sekolah', $reply);

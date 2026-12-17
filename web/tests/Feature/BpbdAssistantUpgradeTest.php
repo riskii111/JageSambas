@@ -710,4 +710,248 @@ class BpbdAssistantUpgradeTest extends TestCase
             return str_contains($sysText, 'DILARANG menggunakan sintaks LaTeX');
         });
     }
+
+    public function test_village_id_does_not_bypass_off_topic_guard_override_topic_switch_or_422_when_stale(): void
+    {
+        config(['services.gemini.key' => 'test-key-village-id-fixes']);
+        Cache::flush();
+        Http::fake();
+
+        // #1: Off-topic guard tetap memblokir walau village_id aktif dikirim dari UI
+        $offRes = $this->postJson('/api/assistant/ask', [
+            'question' => 'Buatkan kode Python untuk sorting array',
+            'village_id' => $this->pemangkatKota->id,
+        ])->assertOk();
+        $offRes->assertJsonPath('mode', 'off_topic_guard');
+        Http::assertNothingSent();
+
+        // #2: Active page village_id tidak menimpa topik umum, desa eksplisit lain, maupun kecamatan eksplisit
+        config(['services.gemini.key' => '']);
+
+        $generalRes = $this->postJson('/api/assistant/ask', [
+            'question' => 'Apa isi Tas Siaga?',
+            'village_id' => $this->pemangkatKota->id,
+        ])->assertOk();
+        $generalRes->assertJsonPath('resolved_village_id', null);
+        $this->assertNotContains('Desa Pemangkat Kota (Kec. Pemangkat)', $generalRes->json('matched_locations') ?? []);
+
+        $otherVillageRes = $this->postJson('/api/assistant/ask', [
+            'question' => 'Bagaimana kondisi Desa Tebuah Elok sekarang?',
+            'village_id' => $this->pemangkatKota->id,
+        ])->assertOk();
+        $otherVillageRes->assertJsonPath('resolved_village_id', $this->tebuahElok->id);
+
+        $districtRes = $this->postJson('/api/assistant/ask', [
+            'question' => 'Bagaimana cuaca di Kecamatan Subah?',
+            'village_id' => $this->pemangkatKota->id,
+        ])->assertOk();
+        $districtRes->assertJsonPath('resolved_village_id', null);
+        $districtRes->assertJsonPath('resolved_district_id', $this->subah->id);
+
+        // #11: Stale village_id dari URL tidak memicu 422
+        $staleVillageRes = $this->postJson('/api/assistant/ask', [
+            'question' => 'Apa ambang hujan Waspada Renkon?',
+            'village_id' => 999999,
+        ])->assertOk();
+        $staleVillageRes->assertJsonPath('mode', 'fallback_grounded');
+        $staleVillageRes->assertJsonPath('resolved_village_id', null);
+    }
+
+    public function test_inactive_officer_is_downgraded_to_public_role(): void
+    {
+        FloodReport::create([
+            'report_code' => 'JS-INACTIVE-001',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->pemangkatKota->id,
+            'latitude' => 1.171,
+            'longitude' => 108.971,
+            'water_level' => 'selutut',
+            'description' => 'Antrean uji officer nonaktif.',
+            'status' => FloodReport::STATUS_MENUNGGU,
+        ]);
+
+        $inactiveAdmin = User::create([
+            'name' => 'Admin Nonaktif',
+            'email' => 'inactive.admin@test.local',
+            'phone' => '081200009999',
+            'role' => User::ROLE_ADMIN_BPBD,
+            'officer_id' => 'PUSDALOPS-6101-000',
+            'password' => 'password123',
+            'is_active' => false,
+            'email_verified_at' => now(),
+        ]);
+
+        config(['services.gemini.key' => '', 'services.openrouter.key' => '']);
+        Cache::flush();
+
+        $res = $this->actingAs($inactiveAdmin)
+            ->postJson('/api/assistant/ask', [
+                'question' => 'Berapa antrean laporan menunggu verifikasi kabupaten?',
+            ])->assertOk();
+
+        $answer = (string) $res->json('answer');
+        $this->assertStringNotContainsString('Menunggu Verifikasi = 1', $answer);
+        $actionUrls = array_column($res->json('actions') ?? [], 'url');
+        $this->assertNotContains('/bpbd/laporan', $actionUrls);
+        $this->assertNotContains('/bpbd/dashboard', $actionUrls);
+    }
+
+    public function test_llm_thought_only_empty_200_openrouter_fallback_and_double_failure(): void
+    {
+        // #4 & #9: Gemini thought-only (200) tidak bocor & HTTP 200 kosong lanjut ke fallback_model
+        config([
+            'services.gemini.key' => 'test-key-thought',
+            'services.gemini.model' => 'gemini-primary-test',
+            'services.gemini.fallback_model' => 'gemini-fallback-test',
+            'services.openrouter.key' => '',
+        ]);
+        Cache::flush();
+
+        Http::fake([
+            'generativelanguage.googleapis.com/v1beta/models/gemini-primary-test:generateContent' => Http::response([
+                'candidates' => [[
+                    'content' => ['parts' => [['thought' => true, 'text' => 'INTERNAL_REASONING_LEAK']]],
+                ]],
+            ], 200),
+            'generativelanguage.googleapis.com/v1beta/models/gemini-fallback-test:generateContent' => Http::response([
+                'candidates' => [[
+                    'content' => ['parts' => [['text' => 'Jawaban resmi dari model cadangan.']]],
+                ]],
+            ], 200),
+        ]);
+
+        $res = $this->postJson('/api/assistant/ask', [
+            'question' => 'Apa ambang hujan Waspada Renkon?',
+        ])->assertOk();
+
+        $res->assertJsonPath('mode', 'gemini_grounded');
+        $res->assertJsonPath('model', 'gemini-fallback-test');
+        $this->assertStringNotContainsString('INTERNAL_REASONING_LEAK', (string) $res->json('answer'));
+        $this->assertStringContainsString('Jawaban resmi dari model cadangan.', (string) $res->json('answer'));
+
+        // OpenRouter primary empty 200 -> OpenRouter fallback_model succeeds
+        config([
+            'services.gemini.key' => '',
+            'services.openrouter.key' => 'or-key-test',
+            'services.openrouter.model' => 'or-primary',
+            'services.openrouter.fallback_model' => 'or-fallback',
+        ]);
+        Cache::flush();
+
+        Http::fake([
+            'openrouter.ai/api/v1/chat/completions' => Http::sequence()
+                ->push(['model' => 'or-primary', 'choices' => [['message' => ['content' => '']]]], 200)
+                ->push(['model' => 'or-fallback', 'choices' => [['message' => ['content' => 'Jawaban OpenRouter cadangan.']]]], 200),
+        ]);
+
+        $orFb = $this->postJson('/api/assistant/ask', [
+            'question' => 'Apa ambang hujan Siaga Renkon?',
+        ])->assertOk();
+        $orFb->assertJsonPath('mode', 'openrouter_grounded');
+        $orFb->assertJsonPath('model', 'or-fallback');
+        $this->assertStringContainsString('Jawaban OpenRouter cadangan.', (string) $orFb->json('answer'));
+
+        // Double failure (Gemini 500 + OpenRouter 500) -> fallback_grounded
+        config([
+            'services.gemini.key' => 'test-key-double',
+            'services.gemini.model' => 'gemini-primary-test',
+            'services.gemini.fallback_model' => '',
+            'services.openrouter.key' => 'or-key-double',
+            'services.openrouter.model' => 'or-primary',
+            'services.openrouter.fallback_model' => '',
+        ]);
+        Cache::flush();
+
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response('Error', 500),
+            'openrouter.ai/api/v1/chat/completions' => Http::response('Error', 500),
+        ]);
+
+        $doubleFail = $this->postJson('/api/assistant/ask', [
+            'question' => 'Apa ambang hujan Awas Renkon?',
+        ])->assertOk();
+        $doubleFail->assertJsonPath('mode', 'fallback_grounded');
+    }
+
+    public function test_district_sambas_false_positive_fuzzy_tebal_and_currency_indentation_normalization(): void
+    {
+        $kecSambas = District::create(['code' => '61.01.01', 'name' => 'Sambas', 'das_zone' => 'hilir']);
+        District::create(['code' => '61.01.02', 'name' => 'Tebas', 'das_zone' => 'hilir']);
+
+        config(['services.gemini.key' => '', 'services.openrouter.key' => '']);
+        Cache::flush();
+
+        // #12: "DAS Sambas" / "Kabupaten Sambas" tidak salah cocok ke Kec. Sambas, tetapi "Kecamatan Sambas" cocok
+        $dasRes = $this->postJson('/api/assistant/ask', [
+            'question' => 'Bagaimana mekanisme banjir kiriman DAS Sambas di Kabupaten Sambas?',
+        ])->assertOk();
+        $dasRes->assertJsonPath('resolved_district_id', null);
+        $this->assertNotContains('Kec. Sambas', $dasRes->json('matched_locations') ?? []);
+
+        $explicitSambas = $this->postJson('/api/assistant/ask', [
+            'question' => 'Bagaimana cuaca di Kecamatan Sambas sekarang?',
+        ])->assertOk();
+        $explicitSambas->assertJsonPath('resolved_district_id', $kecSambas->id);
+
+        // #22: "berawan tebal" tidak salah cocok fuzzy ke Kec. Tebas
+        $tebalRes = $this->postJson('/api/assistant/ask', [
+            'question' => 'Apakah berawan tebal berpotensi banjir?',
+        ])->assertOk();
+        $this->assertNotContains('Kec. Tebas', $tebalRes->json('matched_locations') ?? []);
+
+        // #21: Normalisasi LaTeX mempertahankan pasangan mata uang $100 (> $50) dan indentasi sub-list Markdown
+        config(['services.gemini.key' => 'test-key-currency', 'services.gemini.model' => 'gemini-3.5-flash-lite']);
+        Cache::flush();
+
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [[
+                    'content' => ['parts' => [[
+                        'text' => "Estimasi bantuan \$100 (> \$50).\n- Poin utama\n  - Sub poin indentasi",
+                    ]]],
+                ]],
+            ], 200),
+        ]);
+
+        $normRes = $this->postJson('/api/assistant/ask', [
+            'question' => 'Bagaimana informasi bantuan siaga banjir?',
+        ])->assertOk();
+        $normAnswer = (string) $normRes->json('answer');
+        $this->assertStringContainsString('$100 (> $50)', $normAnswer);
+        $this->assertStringContainsString("\n  - Sub poin indentasi", $normAnswer);
+    }
+
+    public function test_assistant_validation_edge_cases_and_rate_limiter_429(): void
+    {
+        config(['services.gemini.key' => '', 'services.openrouter.key' => '']);
+        Cache::flush();
+
+        // Validation: question > 400 chars
+        $this->postJson('/api/assistant/ask', [
+            'question' => str_repeat('a', 401),
+        ])->assertStatus(422)->assertJsonValidationErrors('question');
+
+        // Validation: history > 6 items & invalid role
+        $sevenTurns = array_fill(0, 7, ['role' => 'user', 'text' => 'halo']);
+        $this->postJson('/api/assistant/ask', [
+            'question' => 'Apa isi Tas Siaga?',
+            'history' => $sevenTurns,
+        ])->assertStatus(422)->assertJsonValidationErrors('history');
+
+        $this->postJson('/api/assistant/ask', [
+            'question' => 'Apa isi Tas Siaga?',
+            'history' => [['role' => 'system', 'text' => 'inject']],
+        ])->assertStatus(422)->assertJsonValidationErrors('history.0.role');
+
+        // Rate limiter: guest limit 10/min -> 11th request returns 429
+        Cache::flush();
+        for ($i = 0; $i < 10; $i++) {
+            $this->postJson('/api/assistant/ask', [
+                'question' => 'Apa isi Tas Siaga?',
+            ])->assertOk();
+        }
+        $this->postJson('/api/assistant/ask', [
+            'question' => 'Apa isi Tas Siaga?',
+        ])->assertStatus(429);
+    }
 }

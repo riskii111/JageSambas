@@ -57,21 +57,23 @@ class AssistantLiveContextBuilder
     {
         if ($role === User::ROLE_OPERATOR_DESA && $user?->village_id) {
             $counts = FloodReport::where('village_id', $user->village_id)
-                ->whereIn('status', [FloodReport::STATUS_MENUNGGU, FloodReport::STATUS_DITINJAU, FloodReport::STATUS_TERVERIFIKASI])
+                ->whereIn('status', [FloodReport::STATUS_MENUNGGU, FloodReport::STATUS_DITINJAU, FloodReport::STATUS_PERBAIKAN])
                 ->selectRaw('status, count(*) as total')
                 ->groupBy('status')
                 ->pluck('total', 'status')
                 ->all();
+            $counts['active_verified'] = FloodReport::activeOnMap()->where('village_id', $user->village_id)->count();
 
             return md5(json_encode($counts) ?: '');
         }
 
         if ($role === User::ROLE_ADMIN_BPBD) {
-            $counts = FloodReport::whereIn('status', [FloodReport::STATUS_MENUNGGU, FloodReport::STATUS_DITINJAU, FloodReport::STATUS_TERVERIFIKASI])
+            $counts = FloodReport::whereIn('status', [FloodReport::STATUS_MENUNGGU, FloodReport::STATUS_DITINJAU])
                 ->selectRaw('status, count(*) as total')
                 ->groupBy('status')
                 ->pluck('total', 'status')
                 ->all();
+            $counts['active_verified'] = FloodReport::activeOnMap()->count();
 
             return md5(json_encode($counts) ?: '');
         }
@@ -99,7 +101,9 @@ class AssistantLiveContextBuilder
         }
 
         $districtWeatherMap = $this->bmkg->resolveCurrentDistrictWeatherMap();
-        $kalbarNowcast = $this->bmkg->fetchKalbarNowcast();
+        $villageWeatherMap = $this->mapCache->getLatestWeatherByVillage();
+        $liveYearsByVillage = $this->mapCache->getVerifiedFloodYearsByVillage();
+        $kalbarNowcast = $this->bmkg->fetchKalbarNowcast(allowNetwork: false);
         $coastalTide = $this->bigTide->getCurrentSummary();
         $bwskHydrology = $this->bwsk->publicPayload();
         $lstmForecast = $this->lstm->publicSummary();
@@ -133,7 +137,7 @@ class AssistantLiveContextBuilder
             $verifiedCount = $villageVerified->count();
             $maxWaterLevel = $verifiedCount > 0 ? FloodReport::maxWaterLevel($villageVerified->pluck('water_level')) : null;
 
-            $wArr = $districtWeatherMap[$v->district_id] ?? null;
+            $wArr = $villageWeatherMap[$v->id] ?? ($districtWeatherMap[$v->district_id] ?? null);
             $weatherObj = $wArr ? (object) $wArr : null;
             $sysAlert = Village::evaluateAlertMatrix(
                 $v,
@@ -150,6 +154,8 @@ class AssistantLiveContextBuilder
                 $posts = $activePostsByDistrict->get($v->district_id, collect())->take(5);
             }
 
+            $combinedHist = $v->combinedFloodHistory($liveYearsByVillage[$v->id] ?? []);
+
             $matchedVillagesData[] = [
                 'id' => $v->id,
                 'name' => $v->name,
@@ -159,8 +165,8 @@ class AssistantLiveContextBuilder
                 'krb_bahaya_kelas' => $v->krb_bahaya_kelas,
                 'krb_risiko_kelas' => $v->krb_risiko_kelas,
                 'krb_kapasitas_kelas' => $v->krb_kapasitas_kelas,
-                'bpbd_flood_years_count' => (int) ($v->bpbd_flood_years_count ?? 0),
-                'bpbd_flood_years' => is_array($v->bpbd_flood_years_json) ? $v->bpbd_flood_years_json : [],
+                'bpbd_flood_years_count' => $combinedHist['count'],
+                'bpbd_flood_years' => $combinedHist['years'],
                 'bpbd_flood_types' => $v->bpbd_flood_types,
                 'bpbd_depth_2024_2025' => $this->bpbdArchive->villageProfileByAdm4($v->code_adm4),
                 'bpbd_exposure_2026' => $this->bpbdArchive->villageExposureByAdm4($v->code_adm4),
@@ -175,7 +181,7 @@ class AssistantLiveContextBuilder
                 'verified_reports_count' => $verifiedCount,
                 'system_alert' => $sysAlert,
                 'guidance' => $guidance,
-                'posts' => $posts->map(fn (EvacuationPost $p) => $this->formatPostData($p, $v->name))->values()->all(),
+                'posts' => $posts->map(fn (EvacuationPost $p) => $this->formatPostData($p, $p->village?->name ?? $v->name))->values()->all(),
             ];
         }
 
@@ -184,11 +190,17 @@ class AssistantLiveContextBuilder
 
             $districtVillages = $villages->where('district_id', $d->id);
             $highRiskCount = $districtVillages->where('susceptibility_level', 'tinggi')->count();
-            $floodHistoryVillages = $districtVillages->where('bpbd_flood_years_count', '>', 0);
-            $topHistoryVillages = $floodHistoryVillages
-                ->sortByDesc('bpbd_flood_years_count')
+            $districtHistEntries = $districtVillages
+                ->map(static function (Village $dv) use ($liveYearsByVillage): array {
+                    $h = $dv->combinedFloodHistory($liveYearsByVillage[$dv->id] ?? []);
+
+                    return ['name' => $dv->name, 'count' => (int) ($h['count'] ?? 0)];
+                })
+                ->filter(static fn (array $e): bool => $e['count'] > 0);
+            $topHistoryVillages = $districtHistEntries
+                ->sortByDesc('count')
                 ->take(4)
-                ->map(fn (Village $hv) => "{$hv->name} ({$hv->bpbd_flood_years_count} thn)")
+                ->map(static fn (array $e): string => "{$e['name']} ({$e['count']} thn)")
                 ->values()
                 ->all();
             $wArr = $districtWeatherMap[$d->id] ?? null;
@@ -202,7 +214,7 @@ class AssistantLiveContextBuilder
                 'das_zone' => $d->das_zone,
                 'village_count' => $districtVillages->count(),
                 'high_risk_village_count' => $highRiskCount,
-                'flood_history_village_count' => $floodHistoryVillages->count(),
+                'flood_history_village_count' => $districtHistEntries->count(),
                 'top_history_villages' => $topHistoryVillages,
                 'weather' => $wArr,
                 'posts' => $posts->map(fn (EvacuationPost $p) => $this->formatPostData($p, $p->village?->name ?? '-'))->values()->all(),
@@ -239,7 +251,7 @@ class AssistantLiveContextBuilder
             ? $this->buildHeavyRainDistricts($districts, $districtWeatherMap)
             : [];
         $activeAlertVillages = ($wantsAlertLive || $role === User::ROLE_ADMIN_BPBD)
-            ? $this->buildActiveAlertVillages($villages, $districtWeatherMap, $verifiedReportsByVillage, $upstreamHeavySummary, $coastalTide)
+            ? $this->buildActiveAlertVillages($villages, $villageWeatherMap, $districtWeatherMap, $verifiedReportsByVillage, $upstreamHeavySummary, $coastalTide)
             : [];
         $latestVerifiedVillages = ($wantsReportsLive || $role === User::ROLE_ADMIN_BPBD)
             ? $this->buildLatestVerifiedVillages($villages, $verifiedReportsByVillage)
@@ -249,7 +261,7 @@ class AssistantLiveContextBuilder
             : [];
 
         $bpbd2026Summary = $this->bpbdArchive->summary2026();
-        $roleOperational = $this->buildRoleOperationalSummary($role, $user, $villages, $activePostsByVillage, $staleDistrictNames);
+        $roleOperational = $this->buildRoleOperationalSummary($role, $user, $villages, $activePostsByVillage, $staleDistrictNames, $verifiedReportsByVillage, $totalVerifiedReports);
 
         $lines = [];
         $lines[] = 'Ringkasan Kondisi Operasional Kabupaten Sambas Saat Ini (Non-PII):';
@@ -506,6 +518,7 @@ class AssistantLiveContextBuilder
 
     private function buildActiveAlertVillages(
         Collection $villages,
+        array $villageWeatherMap,
         array $districtWeatherMap,
         Collection $verifiedReportsByVillage,
         ?string $upstreamHeavySummary,
@@ -523,7 +536,7 @@ class AssistantLiveContextBuilder
             $villageVerified = $verifiedReportsByVillage->get($v->id, collect());
             $verifiedCount = $villageVerified->count();
             $maxWaterLevel = $verifiedCount > 0 ? FloodReport::maxWaterLevel($villageVerified->pluck('water_level')) : null;
-            $wArr = $districtWeatherMap[$v->district_id] ?? null;
+            $wArr = $villageWeatherMap[$v->id] ?? ($districtWeatherMap[$v->district_id] ?? null);
             $weatherObj = $wArr ? (object) $wArr : null;
 
             $sysAlert = Village::evaluateAlertMatrix(
@@ -579,12 +592,19 @@ class AssistantLiveContextBuilder
             }
             $latest = $reports->first();
             $verifiedAt = $latest?->verified_at;
+            $maxLevel = FloodReport::maxWaterLevel($reports->pluck('water_level'));
+            $levelKey = $maxLevel ?? ($latest?->water_level ?? '');
+            $levelLabel = $waterLabels[$levelKey] ?? match ($levelKey) {
+                'sedada' => 'Sedada (~110 cm)',
+                'di_atas_kepala' => 'Di Atas Kepala (>150 cm)',
+                default => 'Belum ditentukan',
+            };
             $rows[] = [
                 'id' => $v->id,
                 'name' => $v->name,
                 'district' => $v->district?->name ?? '-',
                 'count' => $reports->count(),
-                'water_level_label' => $waterLabels[$latest?->water_level ?? ''] ?? 'Belum ditentukan',
+                'water_level_label' => $levelLabel,
                 'verified_at_ts' => $verifiedAt?->timestamp ?? 0,
                 'verified_at_wib' => $verifiedAt ? $verifiedAt->timezone('Asia/Jakarta')->format('d/m H:i') . ' WIB' : '-',
             ];
@@ -611,6 +631,8 @@ class AssistantLiveContextBuilder
         Collection $villages,
         Collection $activePostsByVillage,
         array $staleDistrictNames,
+        Collection $verifiedReportsByVillage,
+        int $totalVerifiedReports,
     ): array {
         if ($role === User::ROLE_OPERATOR_DESA && $user?->village_id) {
             $vid = (int) $user->village_id;
@@ -618,6 +640,7 @@ class AssistantLiveContextBuilder
             $villageLabel = $village ? "Desa {$village->name} (Kec. " . ($village->district?->name ?? '-') . ')' : "Desa ID {$vid}";
 
             $counts = FloodReport::where('village_id', $vid)
+                ->whereIn('status', [FloodReport::STATUS_MENUNGGU, FloodReport::STATUS_DITINJAU, FloodReport::STATUS_PERBAIKAN])
                 ->selectRaw('status, count(*) as total')
                 ->groupBy('status')
                 ->pluck('total', 'status')
@@ -626,7 +649,7 @@ class AssistantLiveContextBuilder
             $menunggu = (int) ($counts[FloodReport::STATUS_MENUNGGU] ?? 0);
             $ditinjau = (int) ($counts[FloodReport::STATUS_DITINJAU] ?? 0);
             $perbaikan = (int) ($counts[FloodReport::STATUS_PERBAIKAN] ?? 0);
-            $terverifikasi = (int) ($counts[FloodReport::STATUS_TERVERIFIKASI] ?? 0);
+            $terverifikasi = $verifiedReportsByVillage->get($vid, collect())->count();
 
             $posts = $activePostsByVillage->get($vid, collect());
             $postTxt = $posts->isEmpty()
@@ -644,14 +667,15 @@ class AssistantLiveContextBuilder
         }
 
         if ($role === User::ROLE_ADMIN_BPBD) {
-            $counts = FloodReport::selectRaw('status, count(*) as total')
+            $counts = FloodReport::whereIn('status', [FloodReport::STATUS_MENUNGGU, FloodReport::STATUS_DITINJAU])
+                ->selectRaw('status, count(*) as total')
                 ->groupBy('status')
                 ->pluck('total', 'status')
                 ->all();
 
             $menunggu = (int) ($counts[FloodReport::STATUS_MENUNGGU] ?? 0);
             $ditinjau = (int) ($counts[FloodReport::STATUS_DITINJAU] ?? 0);
-            $terverifikasi = (int) ($counts[FloodReport::STATUS_TERVERIFIKASI] ?? 0);
+            $terverifikasi = $totalVerifiedReports;
 
             $officialActiveVillages = $villages
                 ->filter(fn (Village $v) => strtolower((string) ($v->official_alert_status ?? 'normal')) !== 'normal')

@@ -19,6 +19,8 @@ class AssistantLocationResolver
         'tolong', 'bantu', 'beritahu', 'terbaru', 'tinggi', 'rendah', 'sedang',
         'tentang', 'apakah', 'dimana', 'adakah', 'daftar', 'sebutkan', 'jelaskan',
         'wilayah', 'daerah', 'ambang', 'batas', 'renkon', 'resmi', 'paling',
+        'tebal', 'berawan', 'cerah', 'kabut', 'berkabut', 'asap', 'berasap',
+        'petir', 'angin', 'gerimis', 'mendung', 'ringan',
     ];
 
     public function questionMentionsAnyLocation(string $question, Collection $villages, Collection $districts): bool
@@ -28,8 +30,9 @@ class AssistantLocationResolver
                 return true;
             }
         }
+        $districtQuestion = $this->stripCountySambasPhrases($question);
         foreach ($districts as $d) {
-            if ($this->mentionsName($question, (string) $d->name)) {
+            if ($this->mentionsName($districtQuestion, (string) $d->name)) {
                 return true;
             }
         }
@@ -41,7 +44,7 @@ class AssistantLocationResolver
         }
 
         $dummyDistricts = collect();
-        $this->appendFuzzyMatches($question, $districts, $dummyDistricts, 1);
+        $this->appendFuzzyMatches($districtQuestion, $districts, $dummyDistricts, 1);
 
         return $dummyDistricts->isNotEmpty();
     }
@@ -59,20 +62,17 @@ class AssistantLocationResolver
         bool $explicitLocationInQuestion,
         Collection $villages,
     ): ?int {
-        if ($villageId !== null) {
-            return $villageId;
-        }
-
         $hasAnaphora = $this->hasAnaphoraFollowUp($question);
         $asksOwnVillage = $this->asksOwnVillage($question);
         $isCountyOrGeneral = $this->isCountyWideOrGeneralTopic($question, $hasAnaphora, $asksOwnVillage);
-
-        if ($asksOwnVillage && $user?->village_id !== null) {
-            return (int) $user->village_id;
-        }
+        $validPageVillageId = ($villageId !== null && $villages->contains('id', $villageId)) ? $villageId : null;
 
         if ($explicitLocationInQuestion) {
             return null;
+        }
+
+        if ($asksOwnVillage && $user?->village_id !== null) {
+            return (int) $user->village_id;
         }
 
         if ($isCountyOrGeneral && ! $hasAnaphora) {
@@ -84,22 +84,28 @@ class AssistantLocationResolver
                 return $lastVillageId;
             }
 
-            if ($lastDistrictId === null) {
-                $sortedVillages = $villages
-                    ->filter(fn (Village $v) => mb_strlen((string) $v->name) >= 3)
-                    ->sortByDesc(fn (Village $v) => mb_strlen((string) $v->name));
+            if ($lastDistrictId !== null) {
+                return null;
+            }
 
-                foreach (array_reverse($history) as $turn) {
-                    if ($turn['role'] !== 'user') {
-                        continue;
-                    }
-                    foreach ($sortedVillages as $v) {
-                        if ($this->mentionsName($turn['text'], (string) $v->name)) {
-                            return $v->id;
-                        }
+            $sortedVillages = $villages
+                ->filter(fn (Village $v) => mb_strlen((string) $v->name) >= 3)
+                ->sortByDesc(fn (Village $v) => mb_strlen((string) $v->name));
+
+            foreach (array_reverse($history) as $turn) {
+                if ($turn['role'] !== 'user') {
+                    continue;
+                }
+                foreach ($sortedVillages as $v) {
+                    if ($this->mentionsName($turn['text'], (string) $v->name)) {
+                        return $v->id;
                     }
                 }
             }
+        }
+
+        if ($validPageVillageId !== null && ! $isCountyOrGeneral && $lastDistrictId === null) {
+            return $validPageVillageId;
         }
 
         if ($user?->village_id !== null && ! $isCountyOrGeneral && $lastDistrictId === null && ! $hasAnaphora) {
@@ -142,8 +148,9 @@ class AssistantLocationResolver
                 if ($turn['role'] !== 'user') {
                     continue;
                 }
+                $districtTurnText = $this->stripCountySambasPhrases($turn['text']);
                 foreach ($sortedDistricts as $d) {
-                    if ($this->mentionsName($turn['text'], (string) $d->name)) {
+                    if ($this->mentionsName($districtTurnText, (string) $d->name)) {
                         return $d->id;
                     }
                 }
@@ -200,6 +207,7 @@ class AssistantLocationResolver
             }
         }
 
+        $districtQuestion = $this->stripCountySambasPhrases($question);
         $sortedDistrictsByLen = $districts->sortByDesc(fn (District $d) => mb_strlen((string) $d->name));
 
         foreach ($sortedDistrictsByLen as $d) {
@@ -209,13 +217,13 @@ class AssistantLocationResolver
             if ($matchedDistrictCollection->has($d->id)) {
                 continue;
             }
-            if ($this->mentionsName($question, (string) $d->name)) {
+            if ($this->mentionsName($districtQuestion, (string) $d->name)) {
                 $matchedDistrictCollection->put($d->id, $d);
             }
         }
 
         if ($matchedDistrictCollection->count() < 3) {
-            $this->appendFuzzyMatches($question, $sortedDistrictsByLen, $matchedDistrictCollection, 3);
+            $this->appendFuzzyMatches($districtQuestion, $sortedDistrictsByLen, $matchedDistrictCollection, 3);
         }
 
         return $matchedDistrictCollection;
@@ -327,6 +335,15 @@ class AssistantLocationResolver
         }
 
         return array_values(array_unique($phrases));
+    }
+
+    private function stripCountySambasPhrases(string $text): string
+    {
+        return (string) preg_replace(
+            '/\b(?:kabupaten|kab\.?|bpbd|das|pemkab|bupati|sungai|jage)\s+sambas(?:\s+besar)?\b/iu',
+            ' ',
+            $text
+        );
     }
 
     private function normalizeLocationToken(string $text): string

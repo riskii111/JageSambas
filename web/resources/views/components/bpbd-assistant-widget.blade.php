@@ -124,8 +124,10 @@
     <!-- Panel Chat Asisten Siaga BPBD (Bottom Sheet di Mobile, Floating Card Rapi di Desktop) -->
     <div id="bpbd-assistant-panel"
          role="dialog"
+         aria-modal="true"
          aria-label="Asisten Siaga BPBD Kabupaten Sambas"
-         class="fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-20 sm:right-5 z-[65] w-full sm:w-[400px] h-[82dvh] sm:h-[550px] max-h-[82dvh] sm:max-h-[78vh] hidden flex-col bg-white border border-slate-200/90 rounded-t-3xl sm:rounded-3xl shadow-[0_24px_56px_-12px_rgba(15,23,42,0.34)] overflow-hidden">
+         tabindex="-1"
+         class="fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-20 sm:right-5 z-[65] w-full sm:w-[400px] h-[82dvh] sm:h-[550px] max-h-[82dvh] sm:max-h-[min(78vh,calc(100dvh-6rem))] hidden flex-col bg-white border border-slate-200/90 rounded-t-3xl sm:rounded-3xl shadow-[0_24px_56px_-12px_rgba(15,23,42,0.34)] overflow-hidden focus:outline-none">
 
         <!-- Header Panel -->
         <div class="bg-gradient-to-r {{ $assistantTheme['grad'] }} text-white px-4 pt-2.5 pb-3 sm:py-3 shrink-0">
@@ -177,7 +179,10 @@
         </div>
 
         <!-- Area Percakapan Scrollable -->
-        <div id="bpbd-assistant-messages" class="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-3 bg-slate-50/75 min-h-[200px]">
+        <div id="bpbd-assistant-messages"
+             aria-live="polite"
+             aria-relevant="additions"
+             class="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-3 bg-slate-50/75 min-h-0">
             <!-- Bubble Sambutan Awal -->
             <div class="flex items-start gap-2">
                 <div class="w-7 h-7 rounded-xl bg-gradient-to-br {{ $assistantTheme['grad'] }} text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
@@ -254,11 +259,24 @@
     const badgeSoftCls = @json($assistantTheme['accentSoft']);
 
     let isSubmitting = false;
+    let activeRequestController = null;
+    let requestSeq = 0;
     let initialMessagesHtml = '';
     let chatHistory = [];
     let storedMessages = [];
     let lastVillageId = null;
     let lastDistrictId = null;
+
+    const ALLOWED_EXTERNAL_HOSTS = new Set([
+        'www.google.com',
+        'maps.google.com',
+        'google.com',
+        'wa.me',
+        'api.whatsapp.com',
+        'bmkg.go.id',
+        'www.bmkg.go.id',
+        window.location.hostname.toLowerCase(),
+    ]);
 
     function escapeHtml(str) {
         return String(str ?? '')
@@ -270,7 +288,20 @@
     }
 
     function isSafeActionUrl(url) {
-        return /^(\/(?!\/)|https:\/\/|tel:)/i.test(String(url ?? '').trim());
+        const trimmed = String(url ?? '').trim();
+        if (!trimmed) return false;
+        if (/^tel:[0-9+\-\s()]+$/i.test(trimmed)) return true;
+        if (trimmed.startsWith('/')) {
+            if (trimmed.startsWith('//') || trimmed.includes('\\')) return false;
+            return true;
+        }
+        try {
+            const parsed = new URL(trimmed);
+            if (parsed.protocol !== 'https:') return false;
+            return ALLOWED_EXTERNAL_HOSTS.has(parsed.hostname.toLowerCase());
+        } catch (e) {
+            return false;
+        }
     }
 
     function normalizeMathFormatting(str) {
@@ -278,7 +309,7 @@
             .replace(/\$\$([\s\S]*?)\$\$/g, '$1')
             .replace(/\\\(([\s\S]*?)\\\)/g, '$1')
             .replace(/\\\[([\s\S]*?)\\\]/g, '$1')
-            .replace(/\$([^\n$]*(?:\\[a-zA-Z%]+|[<>=≥≤±×≈≠→^_{}])[^\n$]*)\$/g, '$1')
+            .replace(/\$([^\n$]*(?:\\[a-zA-Z%]+|[<>=≥≤±×≈≠→^_{}])[^\n$]*)\$(?!\d)/g, '$1')
             .replace(/\\(?:text|mathrm|textbf|textit)\{([^{}]*)\}/g, '$1')
             .replace(/\^\s*\{\s*\\circ\s*\}|\^\s*\\circ|\\degree(?![a-zA-Z])/g, '°')
             .replace(/\\(?:geqslant|geq|ge)(?![a-zA-Z])/g, '≥')
@@ -291,19 +322,28 @@
             .replace(/\\%/g, '%')
             .replace(/\(\s+/g, '(')
             .replace(/\s+\)/g, ')')
-            .replace(/[ \t]{2,}/g, ' ');
+            .replace(/([^\n \t])[ \t]{2,}/g, '$1 ');
     }
 
     function formatAnswerHtml(str) {
         const escaped = escapeHtml(normalizeMathFormatting(str));
-        return escaped
-            .replace(/^\s*[\*\-]\s+/gm, '• ')
-            .replace(/`([^`\n]+?)`/g, '<code class="px-1 py-0.5 rounded bg-slate-100 text-[11px] font-mono text-slate-800">$1</code>')
-            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-            .replace(/(^|[^*])\*([^\s*][^*]*?)\*(?!\*)/g, '$1<em>$2</em>')
-            .replace(/(^|\s)_([^_\n]+?)_(?=\s|$|[.,!?:;])/g, '$1<em>$2</em>')
+        const codeTokens = [];
+        const withCodePlaceholders = escaped.replace(/`([^`\n]+?)`/g, (_, code) => {
+            const idx = codeTokens.push(
+                `<code class="px-1 py-0.5 rounded bg-slate-100 text-[11px] font-mono text-slate-800">${code}</code>`
+            ) - 1;
+            return `\u0000CODE${idx}\u0000`;
+        });
+
+        const formatted = withCodePlaceholders
+            .replace(/^([ \t]*)[\*\-]\s+/gm, '$1• ')
+            .replace(/\*\*([^\n*](?:[^\n]*?[^\n*])?)\*\*/g, '<strong>$1</strong>')
+            .replace(/(^|[\s(>])\*([^\s*<\n][^*\n<]*?[^\s*<\n]|[^\s*<\n])\*(?=[\s.,!?:;)<]|$)/g, '$1<em>$2</em>')
+            .replace(/(^|\s)_([^_\n<]+?)_(?=\s|$|[.,!?:;])/g, '$1<em>$2</em>')
             .replace(/\b0821-4930-0028\b/g, '<a href="tel:082149300028" class="underline font-semibold text-slate-900">0821-4930-0028</a>')
             .replace(/\n/g, '<br>');
+
+        return formatted.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => codeTokens[Number(i)] || '');
     }
 
     function saveSessionState() {
@@ -352,7 +392,10 @@
     }
 
     function resolveActiveVillageContext() {
-        const hiddenVillage = document.querySelector('input[name="village_id"].jage-vs-hidden');
+        const namedHidden = document.querySelector('input[name="village_id"].jage-vs-hidden');
+        const hiddenVillage = (namedHidden && namedHidden.value)
+            ? namedHidden
+            : Array.from(document.querySelectorAll('input.jage-vs-hidden')).find(el => el.value);
         if (hiddenVillage && hiddenVillage.value) {
             const name = hiddenVillage.dataset.name || '';
             const district = hiddenVillage.dataset.district || '';
@@ -443,7 +486,7 @@
                         ? 'bg-sky-50 hover:bg-sky-100 text-sky-800 border-sky-200'
                         : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200';
 
-            return `<a href="${escapeHtml(a.url)}"${targetAttr} class="inline-flex items-center gap-1 max-w-full break-words leading-snug px-2.5 py-1 rounded-xl border text-[10.5px] font-bold transition-colors ${cls}">${escapeHtml(a.label)}</a>`;
+            return `<a href="${escapeHtml(String(a.url).trim())}"${targetAttr} class="inline-flex items-center gap-1 max-w-full break-words leading-snug px-2.5 py-1 rounded-xl border text-[10.5px] font-bold transition-colors ${cls}">${escapeHtml(a.label)}</a>`;
         }).join('');
 
         return `<div class="flex flex-wrap gap-1.5 pt-1">${buttons}</div>`;
@@ -563,23 +606,37 @@
         const toggleBtn = document.getElementById('bpbd-assistant-toggle');
         if (!panel) return;
 
+        const wasOpen = !panel.classList.contains('hidden');
         panel.classList.toggle('hidden', !willOpen);
         panel.classList.toggle('flex', willOpen);
         if (backdrop) backdrop.classList.toggle('hidden', !willOpen);
-        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            toggleBtn.setAttribute('aria-label', willOpen ? 'Tutup Asisten Siaga BPBD' : 'Buka Asisten Siaga BPBD');
+        }
 
         if (willOpen) {
             syncContextLabel();
             scrollMessagesToBottom();
             if (window.innerWidth >= 640) {
                 document.getElementById('bpbd-assistant-input')?.focus();
+            } else {
+                panel.focus();
             }
+        } else if (wasOpen && toggleBtn) {
+            toggleBtn.focus();
         }
     }
 
     async function submitQuestion(rawQuestion) {
         const question = String(rawQuestion || '').trim();
         if (question.length < 3 || isSubmitting) return;
+
+        const mySeq = ++requestSeq;
+        if (activeRequestController) {
+            activeRequestController.abort();
+        }
+        activeRequestController = typeof AbortController !== 'undefined' ? new AbortController() : null;
 
         const historySnapshot = chatHistory.slice(-6);
         const lastVillageSnapshot = lastVillageId;
@@ -589,11 +646,13 @@
         setLoading(true);
 
         const ctx = resolveActiveVillageContext();
+        syncContextLabel();
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
         try {
             const res = await fetch(endpointUrl, {
                 method: 'POST',
+                signal: activeRequestController ? activeRequestController.signal : undefined,
                 headers: {
                     'Accept': 'application/json',
                     'Content-Type': 'application/json',
@@ -608,6 +667,8 @@
                 }),
             });
 
+            if (mySeq !== requestSeq) return;
+
             if (res.status === 429) {
                 rollbackLastStoredUserMessage();
                 appendErrorBubble('Terlalu banyak permintaan dalam 1 menit. Tunggu sebentar ya sebelum bertanya lagi.');
@@ -621,20 +682,22 @@
             }
 
             const payload = await res.json().catch(() => null);
-            if (!res.ok) {
+            if (mySeq !== requestSeq) return;
+
+            if (!res.ok || !payload || typeof payload !== 'object') {
                 rollbackLastStoredUserMessage();
                 const msg = payload?.errors?.question?.[0] || payload?.message || 'Gagal memproses pertanyaan ke Asisten BPBD.';
                 appendErrorBubble(msg);
                 return;
             }
 
-            if (payload && Object.prototype.hasOwnProperty.call(payload, 'resolved_village_id')) {
+            if (Object.prototype.hasOwnProperty.call(payload, 'resolved_village_id')) {
                 lastVillageId = Number.isInteger(payload.resolved_village_id) ? payload.resolved_village_id : null;
             } else if (ctx.villageId) {
                 lastVillageId = ctx.villageId;
             }
 
-            if (payload && Object.prototype.hasOwnProperty.call(payload, 'resolved_district_id')) {
+            if (Object.prototype.hasOwnProperty.call(payload, 'resolved_district_id')) {
                 lastDistrictId = Number.isInteger(payload.resolved_district_id) ? payload.resolved_district_id : null;
             }
 
@@ -647,12 +710,16 @@
 
             appendAssistantBubble(payload, { persist: true, showFollowUps: true });
         } catch (err) {
+            if (mySeq !== requestSeq || err?.name === 'AbortError') return;
             rollbackLastStoredUserMessage();
             appendErrorBubble('Koneksi terputus saat menghubungi Asisten Siaga BPBD. Untuk darurat hubungi Pusdalops 0821-4930-0028.');
         } finally {
-            setLoading(false);
-            if (window.innerWidth >= 640) {
-                document.getElementById('bpbd-assistant-input')?.focus();
+            if (mySeq === requestSeq) {
+                activeRequestController = null;
+                setLoading(false);
+                if (window.innerWidth >= 640) {
+                    document.getElementById('bpbd-assistant-input')?.focus();
+                }
             }
         }
     }
@@ -664,6 +731,13 @@
     };
 
     window.resetBpbdAssistantChat = function () {
+        requestSeq++;
+        if (activeRequestController) {
+            activeRequestController.abort();
+            activeRequestController = null;
+        }
+        setLoading(false);
+
         const box = document.getElementById('bpbd-assistant-messages');
         chatHistory = [];
         storedMessages = [];
@@ -674,6 +748,7 @@
             box.innerHTML = initialMessagesHtml;
             scrollMessagesToBottom();
         }
+        syncContextLabel();
     };
 
     window.openBpbdAssistant = function (prefillQuestion = '') {
@@ -726,6 +801,19 @@
                 submitQuestion(val);
             });
         }
+
+        document.addEventListener('change', function (e) {
+            const target = e.target;
+            if (target && target.matches && target.matches('input.jage-vs-hidden, select[name="village_id"], #village-select')) {
+                syncContextLabel();
+            }
+        });
+
+        document.addEventListener('click', function (e) {
+            if (e.target && e.target.closest && e.target.closest('.jage-vs-clear')) {
+                setTimeout(syncContextLabel, 0);
+            }
+        });
 
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {

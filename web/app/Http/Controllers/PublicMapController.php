@@ -590,7 +590,7 @@ class PublicMapController extends Controller
     {
         $validated = $request->validate([
             'question' => ['required', 'string', 'min:3', 'max:400'],
-            'village_id' => ['nullable', 'integer', 'exists:villages,id'],
+            'village_id' => ['nullable', 'integer', 'min:1'],
             'last_village_id' => ['nullable', 'integer', 'min:1'],
             'last_district_id' => ['nullable', 'integer', 'min:1'],
             'history' => ['nullable', 'array', 'max:6'],
