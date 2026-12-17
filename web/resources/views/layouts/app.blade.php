@@ -1304,7 +1304,7 @@
     @endauth
 
     <!-- MODAL PERINGATAN FITUR TAMU (60% WHITE · NAVY · ORANGE) -->
-    <div id="modal-guest-warning" style="display: none;" class="native-sheet-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#162A45]/55 backdrop-blur-xs transition-opacity duration-300" onclick="if (event.target === this) tutupModalGuest()">
+    <div id="modal-guest-warning" style="display: none;" class="native-sheet-backdrop fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[#162A45]/55 backdrop-blur-xs transition-opacity duration-300" onclick="if (event.target === this) tutupModalGuest()">
         <div class="native-sheet-card bg-white border border-[#E5E9F0] rounded-3xl p-6 shadow-2xl max-w-md w-full space-y-4 animate-in fade-in zoom-in-95">
             <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-2 mb-1"></div>
             <!-- Header Modal -->
@@ -1356,7 +1356,7 @@
     </div>
 
     <!-- MODAL PANDUAN SIAGA BANJIR KABUPATEN SAMBAS -->
-    <div id="modal-panduan-banjir" style="display: none;" class="native-sheet-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs transition-opacity duration-300" onclick="if (event.target === this) tutupPanduanBanjir()">
+    <div id="modal-panduan-banjir" style="display: none;" class="native-sheet-backdrop fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs transition-opacity duration-300" onclick="if (event.target === this) tutupPanduanBanjir()">
         <div class="native-sheet-card bg-white border border-[#AEC3B0]/60 rounded-3xl p-6 shadow-2xl max-w-lg w-full space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-2 mb-1"></div>
             <div class="flex items-center justify-between pb-3 border-b border-[#AEC3B0]/30">

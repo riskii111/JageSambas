@@ -206,6 +206,17 @@ class AssistantFallbackPresenter
                 . "• **Nowcast Kalbar (Stamet Singkawang):** {$nowcastTxt}";
         }
 
+        $hasCoastalMatch = collect($live['matched_villages'] ?? [])->contains(fn (array $mv): bool => ! empty($mv['is_coastal']));
+        if (($hasCoastalMatch || preg_match('/\b(pasang|surut|rob|pesisir|ina-tide|pmkt|big)\b/i', $q)) && ! empty($live['coastal_tide'])) {
+            $topicMatched = true;
+            $ct = $live['coastal_tide'];
+            $peakH = $ct['peak_high']['height_m'] ?? '-';
+            $peakTime = $ct['peak_high']['time_wib'] ?? '-';
+            $parts[] = "**Pantauan Pasang Surut Pesisir (BIG SRGI Ina-Tide — {$ct['station_code']} {$ct['station_name']}):**\n"
+                . "• **Tinggi Air Laut Saat Ini:** **{$ct['current_height_m']} m** ({$ct['current_trend']}, status: **{$ct['status_label']}**).\n"
+                . "• **Puncak Pasang Hari Ini:** **{$peakH} m** pukul **{$peakTime}**.";
+        }
+
         if (preg_match('/\b(potensi|sekolah|sarana\s+ibadah|ibadah|terdampak|november\s+2026|2026)\b/i', $q) && ! empty($live['bpbd_2026_summary']['available'])) {
             $topicMatched = true;
             $s26 = $live['bpbd_2026_summary'];

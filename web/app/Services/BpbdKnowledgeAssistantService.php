@@ -35,23 +35,23 @@ class BpbdKnowledgeAssistantService
         ?int $lastVillageId = null,
         ?int $lastDistrictId = null,
     ): array {
-        $role = $this->resolveUserRole($user);
+        $activeUser = ($user && $user->is_active) ? $user : null;
+        $role = $this->resolveUserRole($activeUser);
         $sanitizedHistory = $this->sanitizeHistory($history);
         $hasFollowUpContext = ! empty($sanitizedHistory) || $lastVillageId !== null || $lastDistrictId !== null;
         $normalizedQuestion = mb_strtolower((string) preg_replace('/\s+/', ' ', trim($question)));
 
         [$districts, $villages] = $this->contextBuilder->loadReferenceLocations();
         $explicitLocationInQuestion = $this->locationResolver->questionMentionsAnyLocation($question, $villages, $districts);
-        $hasExplicitLocationOrParam = $explicitLocationInQuestion || $villageId !== null;
 
         // Pre-filter konservatif untuk pertanyaan yang jelas di luar domain kebencanaan Sambas
         $sectionsForOffTopicCheck = BpbdKnowledgeBase::selectRelevantSections(
             $question,
             $role,
-            $hasExplicitLocationOrParam
+            $explicitLocationInQuestion
         );
         $sectionIdsForCheck = array_map(static fn (array $s): string => $s['id'], $sectionsForOffTopicCheck);
-        if (BpbdKnowledgeBase::isClearlyOffTopic($question, $hasExplicitLocationOrParam, $sectionIdsForCheck, $hasFollowUpContext)) {
+        if (BpbdKnowledgeBase::isClearlyOffTopic($question, $explicitLocationInQuestion, $sectionIdsForCheck, $hasFollowUpContext)) {
             return [
                 'answer' => 'Maaf, saya adalah **Asisten Siaga BPBD Kabupaten Sambas** yang khusus membantu informasi kesiapsiagaan banjir, prakiraan cuaca BMKG, pasang surut pesisir, posko evakuasi, serta alur pelaporan di WebGIS JageSambas. Silakan ajukan pertanyaan terkait kebencanaan atau kondisi wilayah di Kabupaten Sambas.',
                 'mode' => 'off_topic_guard',
@@ -73,7 +73,7 @@ class BpbdKnowledgeAssistantService
         $effectiveVillageId = $this->locationResolver->resolveEffectiveVillageId(
             $question,
             $villageId,
-            $user,
+            $activeUser,
             $sanitizedHistory,
             $lastVillageId,
             $lastDistrictId,
@@ -93,11 +93,11 @@ class BpbdKnowledgeAssistantService
         $cacheKey = null;
         if ($canUseCache) {
             $roleOpsSuffix = in_array($role, ['operator_desa', 'admin_bpbd'], true)
-                ? ':' . $this->contextBuilder->roleOperationalCacheFingerprint($role, $user)
+                ? ':' . $this->contextBuilder->roleOperationalCacheFingerprint($role, $activeUser)
                 : '';
             $cacheKey = 'assistant_ask_v' . $this->mapCache->cacheVersion()
                 . ':' . $role
-                . ':' . ($user?->village_id ?? 0)
+                . ':' . ($activeUser?->village_id ?? 0)
                 . ':' . ($effectiveVillageId ?? 0)
                 . ':' . ($effectiveDistrictId ?? 0)
                 . $roleOpsSuffix
@@ -109,7 +109,7 @@ class BpbdKnowledgeAssistantService
             }
         }
 
-        $live = $this->buildLiveContext($question, $effectiveVillageId, $user, $role, $districts, $villages, $effectiveDistrictId);
+        $live = $this->buildLiveContext($question, $effectiveVillageId, $activeUser, $role, $districts, $villages, $effectiveDistrictId);
         $hasLocationMatch = ! empty($live['matched_villages']) || ! empty($live['matched_districts']);
         $selectedSections = BpbdKnowledgeBase::selectRelevantSections($question, $role, $hasLocationMatch);
         $sources = $this->presenter->resolveSources($question, $selectedSections, $live);
@@ -166,12 +166,13 @@ class BpbdKnowledgeAssistantService
         ?Collection $prefetchedVillages = null,
         ?int $districtId = null,
     ): array {
-        $resolvedRole = $role ?? $this->resolveUserRole($user);
+        $activeUser = ($user && $user->is_active) ? $user : null;
+        $resolvedRole = $role ?? $this->resolveUserRole($activeUser);
 
         return $this->contextBuilder->build(
             $question,
             $villageId,
-            $user,
+            $activeUser,
             $resolvedRole,
             $prefetchedDistricts,
             $prefetchedVillages,
@@ -181,7 +182,7 @@ class BpbdKnowledgeAssistantService
 
     private function resolveUserRole(?User $user): string
     {
-        if (! $user) {
+        if (! $user || ! $user->is_active) {
             return 'public';
         }
 

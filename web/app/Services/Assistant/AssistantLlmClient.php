@@ -43,7 +43,7 @@ class AssistantLlmClient
         $normalized = preg_replace('/\$\$([\s\S]*?)\$\$/u', '$1', $text) ?? $text;
         $normalized = preg_replace('/\\\\\(([\s\S]*?)\\\\\)/u', '$1', $normalized) ?? $normalized;
         $normalized = preg_replace('/\\\\\[([\s\S]*?)\\\\\]/u', '$1', $normalized) ?? $normalized;
-        $normalized = preg_replace('/\$([^\n$]*(?:\\\\[a-zA-Z%]+|[<>=≥≤±×≈≠→^_{}])[^\n$]*)\$/u', '$1', $normalized) ?? $normalized;
+        $normalized = preg_replace('/(?<!\\\\)\$(?!\s)([^\n$]*(?:\\\\[a-zA-Z%]+|[<>=≥≤±×≈≠→^_{}])[^\n$]*?)(?<!\s)\$(?!\d)/u', '$1', $normalized) ?? $normalized;
 
         $normalized = preg_replace('/\\\\(?:text|mathrm|textbf|textit)\{([^{}]*)\}/u', '$1', $normalized) ?? $normalized;
         $normalized = preg_replace('/\^\s*\{\s*\\\\circ\s*\}|\^\s*\\\\circ|\\\\degree(?![a-zA-Z])/u', '°', $normalized) ?? $normalized;
@@ -58,7 +58,7 @@ class AssistantLlmClient
 
         $normalized = preg_replace('/\(\s+/u', '(', $normalized) ?? $normalized;
         $normalized = preg_replace('/\s+\)/u', ')', $normalized) ?? $normalized;
-        $normalized = preg_replace('/[ \t]{2,}/u', ' ', $normalized) ?? $normalized;
+        $normalized = preg_replace('/(?<=\S)[ \t]{2,}/u', ' ', $normalized) ?? $normalized;
 
         return trim($normalized);
     }
@@ -197,7 +197,7 @@ class AssistantLlmClient
                     'error' => mb_substr((string) $response->body(), 0, 200),
                 ]);
 
-                if (! in_array($status, [404, 429], true) && $status < 500) {
+                if ($status >= 400 && ! in_array($status, [404, 429], true) && $status < 500) {
                     break;
                 }
             } catch (\Throwable $e) {
@@ -224,10 +224,6 @@ class AssistantLlmClient
             if (is_array($part) && empty($part['thought']) && isset($part['text'])) {
                 $rawText .= (string) $part['text'];
             }
-        }
-
-        if ($rawText === '') {
-            $rawText = (string) data_get($payload, 'candidates.0.content.parts.0.text', '');
         }
 
         return trim($rawText);
@@ -315,7 +311,7 @@ class AssistantLlmClient
                     'error' => mb_substr((string) $response->body(), 0, 200),
                 ]);
 
-                if (! in_array($status, [404, 429], true) && $status < 500) {
+                if ($status >= 400 && ! in_array($status, [404, 429], true) && $status < 500) {
                     break;
                 }
             } catch (\Throwable $e) {
