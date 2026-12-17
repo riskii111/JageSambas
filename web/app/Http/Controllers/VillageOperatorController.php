@@ -218,9 +218,13 @@ class VillageOperatorController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        $selectedReport = $request->filled('report_id')
-            ? ($reports->getCollection()->firstWhere('id', $request->integer('report_id'))
-                ?? FloodReport::with('reporter')->where('village_id', $village->id)->find($request->integer('report_id')))
+        $requestedReportId = $request->filled('report_id')
+            ? $request->integer('report_id')
+            : (session()->has('open_action_report_id') ? (int) session('open_action_report_id') : null);
+
+        $selectedReport = $requestedReportId
+            ? ($reports->getCollection()->firstWhere('id', $requestedReportId)
+                ?? FloodReport::with('reporter')->where('village_id', $village->id)->find($requestedReportId))
             : $reports->first();
 
         $activeImpact = VillageFloodImpact::where('village_id', $village->id)
@@ -323,9 +327,15 @@ class VillageOperatorController extends Controller
             }
         }
 
-        return redirect()
-            ->route('desa.verifikasi')
-            ->with('success', "Status laporan {$floodReport->report_code} berhasil diperbarui.");
+        $redirect = redirect()->route('desa.verifikasi');
+
+        if ($newStatus === FloodReport::STATUS_TERVERIFIKASI) {
+            return $redirect
+                ->with('open_action_report_id', $floodReport->id)
+                ->with('success', "Status laporan {$floodReport->report_code} berhasil diperbarui menjadi Terverifikasi. Lanjutkan kirim notifikasi tindakan lapangan di bawah jika diperlukan.");
+        }
+
+        return $redirect->with('success', "Status laporan {$floodReport->report_code} berhasil diperbarui.");
     }
 
     /**
@@ -337,6 +347,14 @@ class VillageOperatorController extends Controller
 
         if (! Gate::forUser($request->user())->allows('verify', $floodReport)) {
             abort(403, 'Operator Desa hanya boleh mengirim notifikasi tindakan untuk laporan di wilayah tugasnya.');
+        }
+
+        if ($floodReport->status !== FloodReport::STATUS_TERVERIFIKASI) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'action_notify' => 'Notifikasi tindakan lapangan hanya dapat dikirim untuk laporan yang berstatus Terverifikasi.',
+                ]);
         }
 
         $validated = $request->validate([

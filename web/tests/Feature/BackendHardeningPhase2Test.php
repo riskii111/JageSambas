@@ -876,4 +876,93 @@ class BackendHardeningPhase2Test extends TestCase
             ->get(route('reports.photo', $verifiedReport))
             ->assertStatus(429);
     }
+
+    public function test_9_operator_action_notify_requires_terverifikasi_status_and_delivers_with_escalation(): void
+    {
+        $this->actingAs($this->operatorTebas);
+
+        foreach ([FloodReport::STATUS_MENUNGGU, FloodReport::STATUS_SELESAI, FloodReport::STATUS_DITOLAK] as $blockedStatus) {
+            $blockedReport = FloodReport::create([
+                'report_code' => 'JS-BLK-' . strtoupper(substr($blockedStatus, 0, 4)) . '-' . Str::random(3),
+                'user_id' => $this->warga->id,
+                'village_id' => $this->tebasKuala->id,
+                'latitude' => 1.221,
+                'longitude' => 109.171,
+                'water_level' => 'selutut',
+                'description' => "Laporan status {$blockedStatus} tidak boleh kirim tindakan.",
+                'status' => $blockedStatus,
+            ]);
+
+            $this->post(route('desa.verifikasi.action-notify', $blockedReport), [
+                'action_title' => 'Tim Menuju Lokasi',
+                'action_note' => 'Relawan berangkat menuju titik banjir.',
+                'escalate_bpbd' => 1,
+            ])->assertRedirect()->assertSessionHasErrors('action_notify');
+        }
+
+        $this->assertDatabaseCount('notifications', 0);
+        $this->assertDatabaseMissing('audit_logs', [
+            'action' => 'operator_action_notification',
+        ]);
+
+        $verifiedReport = FloodReport::create([
+            'report_code' => 'JS-ACT-OK1',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.222,
+            'longitude' => 109.172,
+            'water_level' => 'sepinggang',
+            'description' => 'Laporan terverifikasi siap dikirim notifikasi tindakan.',
+            'status' => FloodReport::STATUS_TERVERIFIKASI,
+            'verified_by' => $this->operatorTebas->id,
+            'verified_at' => now(),
+        ]);
+
+        $this->post(route('desa.verifikasi.action-notify', $verifiedReport), [
+            'action_title' => 'Logistik & Perahu Dikerahkan',
+            'action_note' => 'Perahu karet dan logistik sedang menuju lokasi terdampak.',
+            'escalate_bpbd' => 1,
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $this->assertDatabaseHas('notifications', [
+            'notifiable_id' => $this->warga->id,
+            'type' => OperatorFieldActionNotification::class,
+        ]);
+        $this->assertDatabaseHas('notifications', [
+            'notifiable_id' => $this->adminBpbd->id,
+            'type' => OperatorFieldActionNotification::class,
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'operator_action_notification',
+            'target_type' => 'FloodReport',
+            'target_id' => $verifiedReport->id,
+        ]);
+
+        // Menyimpan verifikasi menjadi Terverifikasi otomatis memberi session flash agar panel tindakan langsung terbuka
+        $pendingReport = FloodReport::create([
+            'report_code' => 'JS-AUTO-OPEN1',
+            'user_id' => $this->warga->id,
+            'village_id' => $this->tebasKuala->id,
+            'latitude' => 1.223,
+            'longitude' => 109.173,
+            'water_level' => 'selutut',
+            'description' => 'Laporan baru diverifikasi.',
+            'status' => FloodReport::STATUS_MENUNGGU,
+        ]);
+
+        $this->patch(route('desa.verifikasi.update', $pendingReport), [
+            'status' => FloodReport::STATUS_TERVERIFIKASI,
+            'verifier_note' => 'Terverifikasi di lapangan.',
+        ])
+            ->assertRedirect(route('desa.verifikasi'))
+            ->assertSessionHas('open_action_report_id', $pendingReport->id);
+
+        // Menyimpan status Selesai tidak memicu auto-open panel tindakan
+        $this->patch(route('desa.verifikasi.update', $pendingReport), [
+            'status' => FloodReport::STATUS_SELESAI,
+            'verifier_note' => 'Air sudah surut.',
+        ])
+            ->assertRedirect(route('desa.verifikasi'))
+            ->assertSessionMissing('open_action_report_id');
+    }
 }
