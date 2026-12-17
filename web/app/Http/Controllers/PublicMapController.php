@@ -64,7 +64,9 @@ class PublicMapController extends Controller
         $selectedVillage = $request->filled('village_id')
             ? ($allVillages->firstWhere('id', $request->integer('village_id'))
                 ?? Village::select(Village::LIST_COLUMNS)->with('district')->find($request->integer('village_id')))
-            : null;
+            : ((! $request->filled('district_id') && ! $isReset && $userDomisiliVillage)
+                ? $userDomisiliVillage
+                : null);
 
         $isUserDomisili = $selectedVillage !== null
             && $userDomisiliVillage !== null

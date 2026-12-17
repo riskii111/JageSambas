@@ -147,6 +147,16 @@
                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold text-[#375534] hover:text-[#0F2A1D] bg-white hover:bg-[#E3EED4] border border-[#DCE3EC] transition-colors">
                         <span>↺ Ringkasan Kab. Sambas</span>
                     </a>
+                    <button type="button"
+                            onclick="geolocateMe()"
+                            title="Deteksi lokasi GPS live Anda saat ini"
+                            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#0F2A1D] hover:bg-[#375534] text-[#E3EED4] transition-colors cursor-pointer shadow-2xs">
+                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span>Deteksi Lokasi Saya (GPS)</span>
+                    </button>
                 </div>
             </div>
         @else
@@ -1298,6 +1308,7 @@ let userGpsMarker = null;
 const villageIdByAdm4 = @json($villageIdByAdm4Map);
 const isManualSelection = @json($initManualSel);
 const isUserDomisili = @json($initUserDomisili);
+const isAuthenticatedWarga = @json(auth()->check() && auth()->user()?->isWarga());
 const isFromGps = @json($initFromGps);
 const isResetMode = @json($initReset);
 const initialGpsCoords = @json($initGpsLat !== null && $initGpsLng !== null ? [(float) $initGpsLng, (float) $initGpsLat] : null);
@@ -1560,8 +1571,60 @@ async function geolocateMe() {
 }
 
 function autoLocateOnLoad() {
-    // Tampilan awal Publik & Warga selalu memulai dari overview Kabupaten Sambas;
-    // deteksi lokasi live & pengalihan ke desa hanya berjalan saat pengguna menekan tombol Deteksi Lokasi Saya (GPS).
+    // Tampilan awal Publik (tamu) selalu overview Kabupaten Sambas (tanpa auto-GPS).
+    // Untuk Warga yang sudah login (seperti Operator Desa): tampilkan pin & banner Lokasi Live di posisi nyata
+    // tanpa memindahkan fokus peta dari desa domisilinya.
+    if (!isAuthenticatedWarga || isFromGps || isResetMode) return;
+    if (!navigator.geolocation) return;
+    if (!window.isSecureContext && !['localhost', '127.0.0.1'].includes(location.hostname)) return;
+
+    requestCurrentGeoFastFirst().then(
+        async (position) => {
+            const { latitude, longitude, accuracy } = position.coords;
+            const accNote = (isFinite(accuracy) && accuracy > 0 && accuracy <= 500) ? ` (±${Math.round(accuracy)}m)` : '';
+
+            let insideSambas = true;
+            if (typeof SambasMapGuard !== 'undefined' && typeof SambasMapGuard.isPointInSambasAsync === 'function') {
+                try {
+                    insideSambas = await SambasMapGuard.isPointInSambasAsync(longitude, latitude);
+                } catch (_) {
+                    insideSambas = true;
+                }
+            }
+            if (!insideSambas) {
+                showGpsBanner(`Lokasi GPS Anda di luar Kab. Sambas (${latitude.toFixed(5)}, ${longitude.toFixed(5)}) — peta tetap berfokus di Kab. Sambas.`, null, null);
+                return;
+            }
+
+            window.jageLastKnownGps = { lat: latitude, lng: longitude, ts: Date.now() };
+            const quickPopupHtml = `<div style="font-size:12px;color:#0F2A1D;"><strong>Lokasi GPS Anda</strong><br><span style="font-family:monospace;font-size:11px;">${latitude.toFixed(5)}, ${longitude.toFixed(5)}</span></div>`;
+            placeOrUpdateUserGpsMarker(longitude, latitude, quickPopupHtml);
+
+            try {
+                const res = await fetch(`/api/spatial/detect-village?lat=${encodeURIComponent(latitude)}&lng=${encodeURIComponent(longitude)}`);
+                const info = await res.json();
+                if (res.ok && info.found) {
+                    const gpsUrl = `/?village_id=${info.village_id}&from_gps=1&gps_lat=${latitude.toFixed(6)}&gps_lng=${longitude.toFixed(6)}`;
+                    const richPopupHtml = `
+                        <div style="font-size:12px;color:#0F2A1D;line-height:1.45;">
+                            <strong>Lokasi Anda Saat Ini</strong><br>
+                            <span>Desa <strong>${escapeMapPopup(info.village_name)}</strong>, Kec. ${escapeMapPopup(info.district_name)}</span><br>
+                            <a href="${gpsUrl}" style="display:inline-block;margin-top:6px;padding:4px 8px;border-radius:8px;background:#0F2A1D;color:#E3EED4;font-weight:700;font-size:11px;text-decoration:none;">Buka Info Desa Ini →</a>
+                        </div>
+                    `;
+                    if (userGpsMarker) {
+                        userGpsMarker.getPopup()?.setHTML(richPopupHtml);
+                    }
+                    showGpsBanner(`📍 Lokasi Live: Desa ${info.village_name}, Kec. ${info.district_name} (${latitude.toFixed(5)}, ${longitude.toFixed(5)})${accNote}`, [longitude, latitude], gpsUrl);
+                } else {
+                    showGpsBanner(`📍 Lokasi Live: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}${accNote}`, [longitude, latitude], null);
+                }
+            } catch (_) {
+                showGpsBanner(`📍 Lokasi Live: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}${accNote}`, [longitude, latitude], null);
+            }
+        },
+        () => {}
+    );
 }
 
 document.addEventListener('DOMContentLoaded', async () => {

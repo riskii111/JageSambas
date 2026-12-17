@@ -336,22 +336,18 @@ class AuthHardeningTest extends TestCase
         $this->actingAs($warga)
             ->get('/')
             ->assertOk()
-            ->assertViewHas('selectedVillage', null)
-            ->assertViewHas('isUserDomisili', false)
-            ->assertSee('Desa Saya (Pemangkat Kota)');
-
-        $this->actingAs($warga)
-            ->get('/?village_id=' . $this->pemangkatKota->id)
-            ->assertOk()
             ->assertViewHas('selectedVillage', fn ($v) => $v && $v->id === $this->pemangkatKota->id)
             ->assertViewHas('isUserDomisili', true)
             ->assertSee('Desa Domisili Anda')
-            ->assertSee('Desa Pemangkat Kota');
+            ->assertSee('Desa Pemangkat Kota')
+            ->assertSee('Deteksi Lokasi Saya (GPS)');
 
         $this->actingAs($warga)
             ->get('/?reset=1')
             ->assertOk()
-            ->assertViewHas('isUserDomisili', false);
+            ->assertViewHas('selectedVillage', null)
+            ->assertViewHas('isUserDomisili', false)
+            ->assertSee('Desa Saya (Pemangkat Kota)');
 
         // Wrong current_password rejected
         $this->patch('/profil/password', [
