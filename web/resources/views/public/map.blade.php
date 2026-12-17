@@ -130,7 +130,7 @@
                     </p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
                     <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border {{ $badgeColor }}">
                         Rawan: {{ ucfirst($level) }}
                     </span>
@@ -162,7 +162,7 @@
                     <span class="text-[11.5px] text-[#6B9071] font-medium">· {{ $kabSummaryHeader['districts_count'] }} Kecamatan · {{ $kabSummaryHeader['villages_count'] }} Desa</span>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-[#0F2A1D] border border-[#DCE3EC]">
                         Pernah Banjir: {{ $kabSummaryHeader['flooded_villages_count'] }} Desa
                     </span>

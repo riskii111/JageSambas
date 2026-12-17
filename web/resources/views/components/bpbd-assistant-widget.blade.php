@@ -443,7 +443,7 @@
                         ? 'bg-sky-50 hover:bg-sky-100 text-sky-800 border-sky-200'
                         : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200';
 
-            return `<a href="${escapeHtml(a.url)}"${targetAttr} class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[10.5px] font-bold transition-colors ${cls}">${escapeHtml(a.label)}</a>`;
+            return `<a href="${escapeHtml(a.url)}"${targetAttr} class="inline-flex items-center gap-1 max-w-full break-words leading-snug px-2.5 py-1 rounded-xl border text-[10.5px] font-bold transition-colors ${cls}">${escapeHtml(a.label)}</a>`;
         }).join('');
 
         return `<div class="flex flex-wrap gap-1.5 pt-1">${buttons}</div>`;

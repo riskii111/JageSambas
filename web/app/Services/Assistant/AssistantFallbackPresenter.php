@@ -282,9 +282,16 @@ class AssistantFallbackPresenter
                 continue;
             }
             $seenPosts[$name] = true;
+            $shortName = trim((string) preg_replace('/^.*?\s+[—-]\s+/u', '', $name));
+            $shortName = str_replace('Kabupaten ', 'Kab. ', $shortName !== '' ? $shortName : $name);
+            if (mb_strlen($shortName) > 30) {
+                $cut = mb_substr($shortName, 0, 30);
+                $lastSpace = mb_strrpos($cut, ' ');
+                $shortName = ($lastSpace !== false && $lastSpace > 12 ? mb_substr($cut, 0, $lastSpace) : rtrim($cut)) . '…';
+            }
             $actions[] = [
                 'type' => 'maps',
-                'label' => 'Rute: ' . mb_substr($name, 0, 26),
+                'label' => 'Rute: ' . $shortName,
                 'url' => 'https://www.google.com/maps/dir/?api=1&destination=' . rawurlencode($lat . ',' . $lng),
                 'external' => true,
             ];
