@@ -207,7 +207,7 @@
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <h3 class="font-extrabold text-sm text-[#162A45] truncate">{{ $op->name }}</h3>
-                                    <span class="px-2 py-0.5 rounded-md text-[9.5px] font-extrabold uppercase tracking-wide {{ $isAdminRole ? 'bg-[#162A45] text-white' : 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60' }}">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-bold tracking-wide leading-tight {{ $isAdminRole ? 'bg-[#FFF3E8] text-[#EA580C] border-[#FDBA74]/70' : 'bg-[#F1F5F9] text-[#5A6B82] border-[#CBD5E1]' }}">
                                         {{ $op->roleLabel() }}
                                     </span>
                                 </div>

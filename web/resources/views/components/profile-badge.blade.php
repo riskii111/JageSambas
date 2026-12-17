@@ -1,5 +1,6 @@
 @auth
 @php
+    $isMobileHeader = !empty($mobileHeader);
     $isOp = auth()->user()->isOperatorDesa();
     $isBpbd = auth()->user()->isAdminBpbd() || auth()->user()->role === 'admin';
     $profileUnreadNotifCount = $unreadNotifCount ?? auth()->user()->unreadNotifications()->count();
@@ -9,7 +10,10 @@
         ? 'bg-[#FFF3E8] border-[#F26513] text-[#EA580C]'
         : 'bg-[#F8F9FB] hover:bg-[#FFF7F2] border-[#E5E9F0] hover:border-[#FDBA74]/80 text-[#162A45]';
 
-    $triggerBtnClass = 'bg-[#F8F9FB] hover:bg-[#FFF7F2] border border-[#E5E9F0] hover:border-[#FDBA74]/80';
+    $triggerBtnClass = $isMobileHeader
+        ? 'h-9 gap-1.5 pl-1 pr-2 bg-white/10 hover:bg-white/20 border border-white/15 text-white'
+        : 'h-10 gap-2.5 pl-1.5 pr-3 bg-[#F8F9FB] hover:bg-[#FFF7F2] border border-[#E5E9F0] hover:border-[#FDBA74]/80';
+    $triggerAvatarSizeCls = $isMobileHeader ? 'w-7 h-7' : 'w-8 h-8';
 
     $avatarCls = $isBpbd
         ? 'bg-[#162A45] text-white ring-1 ring-[#F26513]/60'
@@ -17,14 +21,17 @@
 
     $nameCls = 'text-[#162A45]';
     $subCls = $isBpbd ? 'text-[#EA580C]' : 'text-[#5A6B82]';
+    $triggerNameCls = $isMobileHeader ? 'text-white' : $nameCls;
+    $triggerSubCls = $isMobileHeader ? 'text-white/75' : $subCls;
+    $chevronCls = $isMobileHeader ? 'text-white/75' : $subCls;
     $dropdownBorderCls = 'border-[#E5E9F0]';
     $dropdownHeaderCls = 'border-[#E5E9F0] bg-[#F8F9FB]';
 
     $roleTagCls = $isBpbd
-        ? 'bg-[#162A45] text-[#FDBA74] border border-[#162A45]'
-        : ($isOp ? 'bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC]' : 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70');
+        ? 'bg-[#FFF3E8] text-[#EA580C] border-[#FDBA74]/70'
+        : 'bg-[#F1F5F9] text-[#5A6B82] border-[#CBD5E1]';
 @endphp
-<div class="{{ !empty($mobileHeader) ? 'inline-flex' : 'hidden md:inline-flex' }} items-center gap-2 shrink-0">
+<div class="{{ $isMobileHeader ? 'inline-flex' : 'hidden md:inline-flex' }} items-center gap-2 shrink-0">
     <button type="button"
             data-notif-link
             onclick="toggleNotifPopover(event, this)"
@@ -42,10 +49,10 @@
     <div class="relative inline-block text-left shrink-0 profile-dropdown-container">
         <button type="button"
                 onclick="toggleProfileDropdown(event, this)"
-                class="h-10 flex items-center gap-2.5 pl-1.5 pr-3 rounded-xl {{ $triggerBtnClass }} transition-all duration-200 hover:scale-[1.01] shadow-2xs cursor-pointer outline-none">
+                class="flex items-center rounded-xl {{ $triggerBtnClass }} transition-all duration-200 hover:scale-[1.01] shadow-2xs cursor-pointer outline-none">
 
             <!-- Avatar Inisial / Foto Profil (PP) -->
-            <div class="w-8 h-8 rounded-lg {{ $avatarCls }} flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0 header-avatar-badge">
+            <div class="{{ $triggerAvatarSizeCls }} rounded-lg {{ $avatarCls }} flex items-center justify-center text-xs font-bold shadow-xs overflow-hidden shrink-0 header-avatar-badge">
                 <img class="w-full h-full object-cover object-center bg-slate-100 hidden header-avatar-img"
                      src=""
                      alt="PP"
@@ -54,8 +61,8 @@
             </div>
 
             <div class="text-left hidden sm:block leading-tight">
-                <p class="text-xs font-extrabold {{ $nameCls }} leading-tight">{{ auth()->user()->name }}</p>
-                <span class="block text-[8.5px] uppercase font-bold {{ $subCls }} tracking-wider mt-0.5">
+                <p class="text-xs font-extrabold {{ $triggerNameCls }} leading-tight">{{ auth()->user()->name }}</p>
+                <span class="block text-[8.5px] uppercase font-bold {{ $triggerSubCls }} tracking-wider mt-0.5">
                     @if($isOp)
                         OPERATOR DESA · {{ auth()->user()->village?->name }}
                     @elseif($isBpbd)
@@ -65,7 +72,7 @@
                     @endif
                 </span>
             </div>
-            <svg class="w-3.5 h-3.5 {{ $subCls }} transition-transform duration-200 profile-chevron-icon shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-3.5 h-3.5 {{ $chevronCls }} transition-transform duration-200 profile-chevron-icon shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
             </svg>
         </button>
@@ -84,8 +91,8 @@
                 <div class="overflow-hidden">
                     <p class="text-xs font-bold {{ $nameCls }} truncate">{{ auth()->user()->name }}</p>
                     <p class="text-[10px] {{ $subCls }} truncate">{{ auth()->user()->email }}</p>
-                    <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full {{ $roleTagCls }} text-[9px] font-extrabold uppercase">
-                        {{ strtoupper(auth()->user()->role) }}
+                    <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded-full border {{ $roleTagCls }} text-[10px] font-bold tracking-wide leading-tight">
+                        {{ auth()->user()->roleLabel() }}
                     </span>
                 </div>
             </div>

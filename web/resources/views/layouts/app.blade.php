@@ -998,32 +998,34 @@
     </script>
 
     <!-- HEADER MOBILE KHUSUS PENGGUNA LOGIN (DEEP NAVY STICKY FULL-WIDTH) -->
-    <header class="native-safe-top md:hidden sticky top-0 z-50 w-full px-3.5 py-2.5 text-white shadow-md border-b border-white/15 flex items-center justify-between gap-3 no-print"
+    <header class="native-safe-top md:hidden sticky top-0 z-50 w-full text-white shadow-md border-b border-white/15 no-print"
             style="background: linear-gradient(135deg, #162A45 0%, #0F1E33 100%);">
-        <a href="{{ route('public.map') }}" class="flex items-center gap-2 min-w-0">
-            <div class="w-8 h-8 rounded-lg bg-white p-1 flex items-center justify-center shrink-0">
-                <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
+        <div class="w-full h-14 px-3.5 flex items-center justify-between gap-3">
+            <a href="{{ route('public.map') }}" class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
+                </div>
+                <div class="min-w-0">
+                    <span class="font-extrabold text-[13px] tracking-tight block leading-tight truncate">JageSambas</span>
+                    <span class="text-[10.5px] text-white/75 block leading-snug mt-0.5 truncate">{{ auth()->user()->name }}</span>
+                </div>
+            </a>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button"
+                        data-notif-link
+                        onclick="toggleNotifPopover(event, this)"
+                        aria-haspopup="dialog"
+                        aria-expanded="false"
+                        class="relative w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition-colors cursor-pointer {{ request()->routeIs('notifications.*') ? 'ring-1 ring-white/70 bg-white/20' : '' }}"
+                        title="Notifikasi{{ $unreadNotifCount > 0 ? " ({$unreadNotifCount})" : '' }}"
+                        aria-label="Notifikasi">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
+                    <span data-notif-badge class="{{ $unreadNotifCount > 0 ? '' : 'hidden ' }}absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
+                </button>
+                @include('components.profile-badge', ['mobileHeader' => true])
             </div>
-            <div class="truncate">
-                <span class="font-extrabold text-xs tracking-tight block leading-tight">JageSambas</span>
-                <span class="text-[10px] opacity-80 block leading-none truncate">{{ auth()->user()->name }}</span>
-            </div>
-        </a>
-        <div class="flex items-center gap-2 shrink-0">
-            <button type="button"
-                    data-notif-link
-                    onclick="toggleNotifPopover(event, this)"
-                    aria-haspopup="dialog"
-                    aria-expanded="false"
-                    class="relative w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer {{ request()->routeIs('notifications.*') ? 'ring-1 ring-white/70 bg-white/20' : '' }}"
-                    title="Notifikasi{{ $unreadNotifCount > 0 ? " ({$unreadNotifCount})" : '' }}"
-                    aria-label="Notifikasi">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                </svg>
-                <span data-notif-badge class="{{ $unreadNotifCount > 0 ? '' : 'hidden ' }}absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none shadow-sm">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
-            </button>
-            @include('components.profile-badge', ['mobileHeader' => true])
         </div>
     </header>
     @endauth

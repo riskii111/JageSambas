@@ -91,7 +91,7 @@ class User extends Authenticatable
     public function roleLabel(): string
     {
         return match ($this->role) {
-            self::ROLE_ADMIN_BPBD => 'Admin BPBD',
+            self::ROLE_ADMIN_BPBD, 'admin' => 'Admin BPBD',
             self::ROLE_OPERATOR_DESA => 'Operator Desa',
             default => 'Warga Pelapor',
         };
