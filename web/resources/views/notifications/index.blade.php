@@ -258,9 +258,9 @@
                                     'siaga' => ['Siaga', 'peer-checked:bg-[#F26513] peer-checked:text-white'],
                                     'awas' => ['Awas', 'peer-checked:bg-red-600 peer-checked:text-white'],
                                 ] as $sevKey => [$sevLbl, $sevActiveCls])
-                                    <label class="cursor-pointer">
+                                    <label class="relative block cursor-pointer">
                                         <input type="radio" name="severity" value="{{ $sevKey }}" @checked($oldSeverity === $sevKey) class="peer sr-only">
-                                        <span class="block text-center py-1.5 rounded-lg text-[11px] font-extrabold text-[#5A6B82] hover:text-[#162A45] transition-all {{ $sevActiveCls }}">
+                                        <span class="block text-center py-1.5 rounded-lg text-[11px] font-extrabold text-[#5A6B82] hover:text-[#162A45] peer-checked:hover:text-white transition-all {{ $sevActiveCls }}">
                                             {{ $sevLbl }}
                                         </span>
                                     </label>

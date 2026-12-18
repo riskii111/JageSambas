@@ -483,7 +483,7 @@
 
 <!-- MODAL TENGAH DETAIL & VERIFIKASI LAPORAN -->
 <div id="report-detail-drawer"
-     class="native-sheet-backdrop fixed inset-0 z-[70] hidden flex items-center justify-center p-3 sm:p-6"
+     class="native-sheet-backdrop fixed inset-0 z-[80] hidden flex items-center justify-center p-3 sm:p-6"
      role="dialog"
      aria-modal="true"
      aria-labelledby="drawer-report-code">
@@ -495,7 +495,7 @@
 
     <!-- Panel Modal di Tengah -->
     <div id="drawer-panel"
-         class="native-sheet-card native-sheet-card--flex relative z-10 w-full max-w-2xl max-h-[90dvh] bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col overflow-hidden opacity-0 scale-95 translate-y-2 transition-all duration-200 ease-out">
+         class="native-sheet-card native-sheet-card--flex relative z-10 w-full max-w-2xl max-h-[90dvh] bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col overflow-clip opacity-0 scale-95 translate-y-2 transition-all duration-200 ease-out">
         <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto mt-2.5 shrink-0"></div>
         <!-- Header Modal (Shared Across Tabs) -->
         <div class="px-5 py-4 sm:px-6 border-b border-slate-200 bg-white flex items-start justify-between gap-3 shrink-0">
@@ -714,33 +714,33 @@
                     <div class="space-y-2">
                         <label class="block text-xs font-extrabold text-[#162A45]">Keputusan Verifikasi</label>
                         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
-                            <label class="cursor-pointer">
+                            <label class="relative block cursor-pointer">
                                 <input type="radio" name="status" value="sedang_ditinjau" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
-                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-slate-700 hover:bg-sky-50 hover:border-sky-300 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 peer-checked:shadow-xs transition-colors">
+                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-slate-700 hover:bg-sky-50 hover:border-sky-300 peer-checked:bg-sky-600 peer-checked:hover:bg-sky-700 peer-checked:text-white peer-checked:border-sky-600 peer-checked:hover:border-sky-700 peer-checked:shadow-xs transition-colors">
                                     Ditinjau
                                 </div>
                             </label>
-                            <label class="cursor-pointer">
+                            <label class="relative block cursor-pointer">
                                 <input type="radio" name="status" value="memerlukan_perbaikan" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
-                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-[#C2410C] hover:bg-[#FFF3E8] hover:border-[#FDBA74] peer-checked:bg-[#F26513] peer-checked:text-white peer-checked:border-[#F26513] peer-checked:shadow-xs transition-colors">
+                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-[#C2410C] hover:bg-[#FFF3E8] hover:border-[#FDBA74] peer-checked:bg-[#F26513] peer-checked:hover:bg-[#D9530A] peer-checked:text-white peer-checked:border-[#F26513] peer-checked:hover:border-[#D9530A] peer-checked:shadow-xs transition-colors">
                                     Perbaikan
                                 </div>
                             </label>
-                            <label class="cursor-pointer">
+                            <label class="relative block cursor-pointer">
                                 <input type="radio" name="status" value="terverifikasi" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
-                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-emerald-700 hover:bg-emerald-50 hover:border-emerald-300 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 peer-checked:shadow-xs transition-colors">
+                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-emerald-700 hover:bg-emerald-50 hover:border-emerald-300 peer-checked:bg-emerald-600 peer-checked:hover:bg-emerald-700 peer-checked:text-white peer-checked:border-emerald-600 peer-checked:hover:border-emerald-700 peer-checked:shadow-xs transition-colors">
                                     Terverifikasi
                                 </div>
                             </label>
-                            <label class="cursor-pointer">
+                            <label class="relative block cursor-pointer">
                                 <input type="radio" name="status" value="selesai" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
-                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-slate-700 hover:bg-slate-100 hover:border-slate-300 peer-checked:bg-[#162A45] peer-checked:text-white peer-checked:border-[#162A45] peer-checked:shadow-xs transition-colors">
+                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-slate-700 hover:bg-slate-100 hover:border-slate-300 peer-checked:bg-[#162A45] peer-checked:hover:bg-[#1E3A5F] peer-checked:text-white peer-checked:border-[#162A45] peer-checked:hover:border-[#1E3A5F] peer-checked:shadow-xs transition-colors">
                                     Selesai
                                 </div>
                             </label>
-                            <label class="cursor-pointer col-span-2 sm:col-span-1">
+                            <label class="relative block cursor-pointer col-span-2 sm:col-span-1">
                                 <input type="radio" name="status" value="ditolak" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
-                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-rose-700 hover:bg-rose-50 hover:border-rose-300 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 peer-checked:shadow-xs transition-colors">
+                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-rose-700 hover:bg-rose-50 hover:border-rose-300 peer-checked:bg-rose-600 peer-checked:hover:bg-rose-700 peer-checked:text-white peer-checked:border-rose-600 peer-checked:hover:border-rose-700 peer-checked:shadow-xs transition-colors">
                                     Ditolak
                                 </div>
                             </label>
@@ -1161,6 +1161,12 @@
 
         drawer.classList.remove('hidden');
         document.body.classList.add('overflow-hidden');
+
+        if (panel) panel.scrollTop = 0;
+        const verifyScrollEl = form?.querySelector('.overflow-y-auto');
+        if (verifyScrollEl) verifyScrollEl.scrollTop = 0;
+        const actionScrollEl = actionNotifyForm?.querySelector('.overflow-y-auto');
+        if (actionScrollEl) actionScrollEl.scrollTop = 0;
 
         requestAnimationFrame(function () {
             backdrop.classList.remove('opacity-0');

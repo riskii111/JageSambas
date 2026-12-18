@@ -199,6 +199,11 @@ nav a:active,
     }
 }
 
+.native-sheet-card.native-sheet-card--flex {
+    overflow: hidden;
+    overflow: clip;
+}
+
 @media (min-width: 640px) {
     .native-sheet-card {
         animation: nativeDialogIn 180ms var(--native-ease-out);
@@ -228,6 +233,7 @@ nav a:active,
 
     .native-sheet-card.native-sheet-card--flex {
         overflow: hidden !important;
+        overflow: clip !important;
         padding-bottom: env(safe-area-inset-bottom, 0px) !important;
     }
 
@@ -351,6 +357,11 @@ nav a:active,
 #bpbd-assistant-backdrop[data-state="open"] {
     opacity: 1;
     pointer-events: auto;
+}
+
+.native-sheet-card.native-sheet-card--flex {
+    overflow: hidden;
+    overflow: clip;
 }
 
 @media (min-width: 640px) {
