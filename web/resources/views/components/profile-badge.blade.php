@@ -98,7 +98,7 @@
         }
     }
 @endphp
-<div class="{{ $isMobileHeader ? 'inline-flex' : 'hidden md:inline-flex' }} items-center gap-2 shrink-0">
+<div class="{{ $isMobileHeader ? 'inline-flex' : 'hidden md:inline-flex' }} items-center gap-1.5 sm:gap-2 shrink-0">
     @if($showAlertPill)
     <div class="relative inline-block text-left shrink-0 village-alert-dropdown-container">
         <button type="button"
@@ -106,7 +106,7 @@
                 aria-haspopup="dialog"
                 aria-expanded="false"
                 title="Status {{ $alertTheme['short'] }} — Desa {{ $alertVillage->name }}"
-                class="h-8 px-2 text-[10px] sm:h-10 sm:px-2.5 sm:text-[11px] rounded-xl font-black uppercase tracking-wide inline-flex items-center gap-1.5 transition-all duration-200 hover:scale-[1.02] cursor-pointer outline-none shrink-0 {{ $alertTheme['pill'] }}">
+                class="h-8 px-1.5 text-[10px] sm:h-10 sm:px-2.5 sm:text-[11px] rounded-xl font-black uppercase tracking-wide inline-flex items-center gap-1 sm:gap-1.5 transition-all duration-200 hover:scale-[1.02] cursor-pointer outline-none shrink-0 {{ $alertTheme['pill'] }}">
             <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $alertTheme['dot'] }}"></span>
             <span>{{ $alertTheme['short'] }}</span>
             <svg class="w-3 h-3 opacity-80 hidden sm:inline shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

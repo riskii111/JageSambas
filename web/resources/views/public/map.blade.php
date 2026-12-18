@@ -134,45 +134,49 @@
                     </p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $badgeColor }}">
-                        Rawan: {{ ucfirst($level) }}
-                    </span>
-                    @if($histCount > 0)
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $histBadge }}">
-                            Riwayat: {{ $histCount }} Thn
+                <div class="w-full lg:w-auto flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1.5 lg:justify-end min-w-0 max-w-full">
+                    <div class="grid {{ $histCount > 0 ? 'grid-cols-3' : 'grid-cols-2' }} sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
+                        <span class="px-2 sm:px-2.5 py-1 sm:py-0.5 rounded-full text-[10.5px] sm:text-[11px] font-bold border text-center truncate {{ $badgeColor }}">
+                            Rawan: {{ ucfirst($level) }}
                         </span>
-                    @endif
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $headerOfficialBadge }}">
-                        BPBD: {{ ucfirst($headerOfficialStatus) }}
-                    </span>
-                    <button type="button"
-                            onclick="focusSelectedVillage()"
-                            title="Kembali fokus peta ke poligon Desa {{ $selectedVillage->name }}"
-                            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-[#9A3412] bg-[#FFF3E8] hover:bg-[#FDBA74]/40 border border-[#FDBA74]/60 transition-colors cursor-pointer">
-                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                        </svg>
-                        <span>Fokus {{ $selectedVillage->name }}</span>
-                    </button>
-                    <a href="{{ route('public.map', ['reset' => 1]) }}"
-                       title="Kembali ke ringkasan seluruh Kabupaten Sambas"
-                       class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-[#162A45] hover:text-[#EA580C] bg-white hover:bg-[#FFF3E8] border border-[#DCE3EC] hover:border-[#FDBA74]/70 transition-colors">
-                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/>
-                        </svg>
-                        <span>Ringkasan Kab. Sambas</span>
-                    </a>
-                    <button type="button"
-                            onclick="geolocateMe()"
-                            title="Deteksi lokasi GPS live Anda saat ini"
-                            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#162A45] hover:bg-[#1E3A5F] text-white transition-colors cursor-pointer shadow-2xs">
-                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        </svg>
-                        <span>Deteksi Lokasi Saya (GPS)</span>
-                    </button>
+                        @if($histCount > 0)
+                            <span class="px-2 sm:px-2.5 py-1 sm:py-0.5 rounded-full text-[10.5px] sm:text-[11px] font-bold border text-center truncate {{ $histBadge }}">
+                                Riwayat: {{ $histCount }} Thn
+                            </span>
+                        @endif
+                        <span class="px-2 sm:px-2.5 py-1 sm:py-0.5 rounded-full text-[10.5px] sm:text-[11px] font-bold border text-center truncate {{ $headerOfficialBadge }}">
+                            BPBD: {{ ucfirst($headerOfficialStatus) }}
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
+                        <button type="button"
+                                onclick="focusSelectedVillage()"
+                                title="Kembali fokus peta ke poligon Desa {{ $selectedVillage->name }}"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 sm:py-0.5 rounded-full text-[11px] font-bold text-[#9A3412] bg-[#FFF3E8] hover:bg-[#FDBA74]/40 border border-[#FDBA74]/60 transition-colors cursor-pointer min-w-0">
+                            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            <span class="truncate">Fokus {{ $selectedVillage->name }}</span>
+                        </button>
+                        <a href="{{ route('public.map', ['reset' => 1]) }}"
+                           title="Kembali ke ringkasan seluruh Kabupaten Sambas"
+                           class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 sm:py-0.5 rounded-full text-[11px] font-bold text-[#162A45] hover:text-[#EA580C] bg-white hover:bg-[#FFF3E8] border border-[#DCE3EC] hover:border-[#FDBA74]/70 transition-colors min-w-0">
+                            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/>
+                            </svg>
+                            <span class="truncate">Ringkasan Kab. Sambas</span>
+                        </a>
+                        <button type="button"
+                                onclick="geolocateMe()"
+                                title="Deteksi lokasi GPS live Anda saat ini"
+                                class="col-span-2 sm:col-span-1 w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 sm:py-0.5 rounded-full text-[11px] font-bold bg-[#162A45] hover:bg-[#1E3A5F] text-white transition-colors cursor-pointer shadow-2xs">
+                            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span>Deteksi Lokasi Saya (GPS)</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         @else
@@ -187,35 +191,39 @@
                     <span class="text-[11px] font-bold uppercase tracking-wider text-[#5A6B82] bg-[#F5F7FA] border border-[#DCE3EC] px-2 py-0.5 rounded-md inline-block">
                         Ringkasan Wilayah · Kab. Sambas
                     </span>
-                    <span class="text-[11.5px] text-[#5A6B82] font-medium">· {{ $kabSummaryHeader['districts_count'] }} Kecamatan · {{ $kabSummaryHeader['villages_count'] }} Desa</span>
+                    <span class="text-[11.5px] text-[#5A6B82] font-medium"><span class="hidden sm:inline">· </span>{{ $kabSummaryHeader['districts_count'] }} Kecamatan · {{ $kabSummaryHeader['villages_count'] }} Desa</span>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-[#162A45] border border-[#DCE3EC]">
-                        Pernah Banjir: {{ $kabSummaryHeader['flooded_villages_count'] }} Desa
-                    </span>
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">
-                        ML Tinggi: {{ $kabSummaryHeader['high_risk_villages_count'] }} Desa
-                    </span>
-                    @if(!empty($userDomisiliVillage))
-                        <a href="{{ route('public.map', ['village_id' => $userDomisiliVillage->id]) }}"
-                           title="Buka detail desa domisili terdaftar Anda"
-                           class="px-2.5 py-1 rounded-lg bg-[#FFF3E8] hover:bg-[#FDBA74]/40 text-[#9A3412] border border-[#FDBA74]/60 text-[11px] font-bold transition-colors inline-flex items-center gap-1 shadow-2xs">
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                <div class="w-full lg:w-auto flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1.5 lg:justify-end min-w-0 max-w-full">
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
+                        <span class="px-2 sm:px-2.5 py-1 sm:py-0.5 rounded-full text-[11px] font-bold bg-white text-[#162A45] border border-[#DCE3EC] text-center truncate">
+                            Pernah Banjir: {{ $kabSummaryHeader['flooded_villages_count'] }} Desa
+                        </span>
+                        <span class="px-2 sm:px-2.5 py-1 sm:py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 text-center truncate">
+                            ML Tinggi: {{ $kabSummaryHeader['high_risk_villages_count'] }} Desa
+                        </span>
+                    </div>
+                    <div class="grid {{ !empty($userDomisiliVillage) ? 'grid-cols-2' : 'grid-cols-1' }} sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
+                        @if(!empty($userDomisiliVillage))
+                            <a href="{{ route('public.map', ['village_id' => $userDomisiliVillage->id]) }}"
+                               title="Buka detail desa domisili terdaftar Anda"
+                               class="w-full sm:w-auto px-2.5 py-1.5 sm:py-1 rounded-lg bg-[#FFF3E8] hover:bg-[#FDBA74]/40 text-[#9A3412] border border-[#FDBA74]/60 text-[11px] font-bold transition-colors inline-flex items-center justify-center gap-1 shadow-2xs min-w-0">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                                </svg>
+                                <span class="truncate">Desa Saya ({{ $userDomisiliVillage->name }})</span>
+                            </a>
+                        @endif
+                        <button type="button"
+                                onclick="geolocateMe()"
+                                class="w-full sm:w-auto px-2.5 py-1.5 sm:py-1 rounded-lg bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-2xs">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                             </svg>
-                            <span>Desa Saya ({{ $userDomisiliVillage->name }})</span>
-                        </a>
-                    @endif
-                    <button type="button"
-                            onclick="geolocateMe()"
-                            class="px-2.5 py-1 rounded-lg bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
-                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        </svg>
-                        <span>Deteksi Lokasi Saya (GPS)</span>
-                    </button>
+                            <span>Deteksi Lokasi Saya (GPS)</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         @endif
@@ -227,29 +235,29 @@
         <div class="lg:col-span-8 xl:col-span-9 bg-white border border-[#E5E9F0] rounded-2xl p-3.5 shadow-xs flex flex-col justify-between gap-2.5 relative overflow-visible">
 
         <!-- Header Mini di Atas Peta -->
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2">
             <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#162A45] shrink-0"></span>
                 <h2 class="text-sm font-extrabold text-[#162A45]">Peta Kerawanan Kab. Sambas</h2>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-                <div class="inline-flex rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] p-0.5 text-[11px] font-bold">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
+                <div class="grid grid-cols-2 sm:inline-flex rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] p-0.5 text-[11px] font-bold w-full sm:w-auto">
                     <button type="button" data-basemap="osm" onclick="setBasemap('osm')"
-                            class="basemap-btn px-2 py-0.5 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
+                            class="basemap-btn w-full sm:w-auto text-center px-2 py-1 sm:py-0.5 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
                         Default
                     </button>
                     <button type="button" data-basemap="satelit" onclick="setBasemap('satelit')"
-                            class="basemap-btn px-2 py-0.5 rounded-lg text-[#162A45] hover:bg-[#FFF3E8] cursor-pointer transition-colors">
+                            class="basemap-btn w-full sm:w-auto text-center px-2 py-1 sm:py-0.5 rounded-lg text-[#162A45] hover:bg-[#FFF3E8] cursor-pointer transition-colors">
                         Satelit
                     </button>
                 </div>
-                <div class="relative inline-block">
+                <div class="relative block sm:inline-block w-full sm:w-auto">
                     <button type="button"
                             id="btn-public-analysis-menu"
                             data-jage-dropdown-trigger
                             aria-expanded="false"
                             onclick="jageToggleDropdown('public-analysis-menu', this)"
-                            class="px-2.5 py-1 rounded-xl text-xs font-bold border border-[#DCE3EC] bg-[#F8F9FB] text-[#162A45] hover:bg-[#FFF3E8] transition-colors cursor-pointer inline-flex items-center gap-1">
+                            class="w-full sm:w-auto justify-center px-2.5 py-1.5 sm:py-1 rounded-xl text-xs font-bold border border-[#DCE3EC] bg-[#F8F9FB] text-[#162A45] hover:bg-[#FFF3E8] transition-colors cursor-pointer inline-flex items-center gap-1">
                         <span id="public-analysis-label">Layer Analisis</span>
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
@@ -297,20 +305,22 @@
                         </div>
                     </div>
                 </div>
-                <button type="button" id="btn-toggle-villages" onclick="toggleVillagePointsLayer()"
-                        class="px-2.5 py-1 rounded-xl text-xs font-bold border border-[#162A45]/30 bg-[#162A45] text-white hover:bg-[#1E3A5F] transition-colors cursor-pointer">
-                    Desa Banjir
-                </button>
-                <button type="button" id="btn-toggle-floods" onclick="toggleFloodMarkers()"
-                        class="px-2.5 py-1 rounded-xl text-xs font-bold border border-purple-700/30 bg-purple-600 text-white hover:bg-purple-700 transition-colors cursor-pointer">
-                    Banjir
-                </button>
-                <button type="button" id="btn-toggle-posko" onclick="togglePoskoMarkers()"
-                        class="px-2.5 py-1 rounded-xl text-xs font-bold border border-sky-700/30 bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer">
-                    Posko
-                </button>
+                <div class="col-span-2 grid grid-cols-3 gap-1.5 sm:contents">
+                    <button type="button" id="btn-toggle-villages" onclick="toggleVillagePointsLayer()"
+                            class="w-full sm:w-auto text-center px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl text-xs font-bold border border-[#162A45]/30 bg-[#162A45] text-white hover:bg-[#1E3A5F] transition-colors cursor-pointer truncate">
+                        Desa Banjir
+                    </button>
+                    <button type="button" id="btn-toggle-floods" onclick="toggleFloodMarkers()"
+                            class="w-full sm:w-auto text-center px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl text-xs font-bold border border-purple-700/30 bg-purple-600 text-white hover:bg-purple-700 transition-colors cursor-pointer truncate">
+                        Banjir
+                    </button>
+                    <button type="button" id="btn-toggle-posko" onclick="togglePoskoMarkers()"
+                            class="w-full sm:w-auto text-center px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl text-xs font-bold border border-sky-700/30 bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer truncate">
+                        Posko
+                    </button>
+                </div>
                 <button type="button" id="btn-route-nearest" onclick="toggleNearestPostRoute()" aria-pressed="false"
-                        class="px-2.5 py-1 rounded-xl text-xs font-bold border border-[#DCE3EC] bg-[#F8F9FB] text-[#162A45] hover:bg-[#FFF3E8] transition-colors cursor-pointer">
+                        class="col-span-2 sm:col-span-1 w-full sm:w-auto text-center px-2.5 py-1.5 sm:py-1 rounded-xl text-xs font-bold border border-[#DCE3EC] bg-[#F8F9FB] text-[#162A45] hover:bg-[#FFF3E8] transition-colors cursor-pointer">
                     Rute Posko Terdekat
                 </button>
             </div>
@@ -1190,10 +1200,10 @@
                                 <div class="h-1.5 w-full rounded-full bg-[#E5E9F0] overflow-hidden">
                                     <div class="h-full rounded-full bg-[#162A45]" style="width: {{ $postPct }}%"></div>
                                 </div>
-                                <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 pt-0.5">
                                     <button type="button"
                                             onclick="drawEvacRouteTo({{ (float) $post->longitude }}, {{ (float) $post->latitude }}, '{{ addslashes($post->name) }}')"
-                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer">
+                                            class="col-span-2 sm:col-span-1 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-6m6 0v6"/>
                                         </svg>
@@ -1202,13 +1212,13 @@
                                     <a href="https://www.google.com/maps/dir/?api=1&destination={{ number_format((float) $post->latitude, 6, '.', '') }},{{ number_format((float) $post->longitude, 6, '.', '') }}&travelmode=driving&dir_action=navigate"
                                        target="_blank"
                                        rel="noopener noreferrer"
-                                       class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-bold transition-colors">
+                                       class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-bold transition-colors">
                                         <span>Rute Maps ↗</span>
                                     </a>
                                     <a href="https://www.google.com/maps/search/?api=1&query={{ number_format((float) $post->latitude, 6, '.', '') }},{{ number_format((float) $post->longitude, 6, '.', '') }}"
                                        target="_blank"
                                        rel="noopener noreferrer"
-                                       class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-[11px] font-bold transition-colors">
+                                       class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-[11px] font-bold transition-colors">
                                         <span>Google Maps &amp; 360° ↗</span>
                                     </a>
                                 </div>
@@ -1248,10 +1258,10 @@
                                         <div class="h-1.5 w-full rounded-full bg-[#E5E9F0] overflow-hidden">
                                             <div class="h-full rounded-full bg-[#162A45]" style="width: {{ $nearPct }}%"></div>
                                         </div>
-                                        <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 pt-0.5">
                                             <button type="button"
                                                     onclick="drawEvacRouteTo({{ (float) $nearPost->longitude }}, {{ (float) $nearPost->latitude }}, '{{ addslashes($nearPost->name) }}')"
-                                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer">
+                                                    class="col-span-2 sm:col-span-1 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer">
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-6m6 0v6"/>
                                                 </svg>
@@ -1260,13 +1270,13 @@
                                             <a href="https://www.google.com/maps/dir/?api=1&destination={{ number_format((float) $nearPost->latitude, 6, '.', '') }},{{ number_format((float) $nearPost->longitude, 6, '.', '') }}&travelmode=driving&dir_action=navigate"
                                                target="_blank"
                                                rel="noopener noreferrer"
-                                               class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-bold transition-colors">
+                                               class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-bold transition-colors">
                                                 <span>Rute Maps ↗</span>
                                             </a>
                                             <a href="https://www.google.com/maps/search/?api=1&query={{ number_format((float) $nearPost->latitude, 6, '.', '') }},{{ number_format((float) $nearPost->longitude, 6, '.', '') }}"
                                                target="_blank"
                                                rel="noopener noreferrer"
-                                               class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-[11px] font-bold transition-colors">
+                                               class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-[11px] font-bold transition-colors">
                                                 <span>Google Maps &amp; 360° ↗</span>
                                             </a>
                                         </div>
@@ -1277,7 +1287,7 @@
                                     <p>Belum ada posko aktif terdaftar di desa ini. Gunakan tombol di bawah untuk mencari rute posko terdekat.</p>
                                     <button type="button"
                                             onclick="routeToNearestPost()"
-                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer">
+                                            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer">
                                         <span>Rute Posko Terdekat</span>
                                     </button>
                                 </div>

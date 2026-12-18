@@ -539,7 +539,8 @@ class VillageOperatorController extends Controller
             ->paginate(25)
             ->withQueryString();
 
-        $impactRecords = VillageFloodImpact::where('village_id', $village->id)
+        $impactRecords = VillageFloodImpact::with('recorder:id,name,role')
+            ->where('village_id', $village->id)
             ->when($startDate, fn ($q) => $q->whereDate('impact_date', '>=', $startDate))
             ->when($endDate, fn ($q) => $q->whereDate('impact_date', '<=', $endDate))
             ->orderByDesc('impact_date')
@@ -727,7 +728,8 @@ class VillageOperatorController extends Controller
             ->orderByDesc('id')
             ->first();
 
-        $recentImpacts = VillageFloodImpact::where('village_id', $village->id)
+        $recentImpacts = VillageFloodImpact::with('recorder:id,name,role')
+            ->where('village_id', $village->id)
             ->orderByDesc('impact_date')
             ->orderByDesc('id')
             ->limit(15)
@@ -791,20 +793,33 @@ class VillageOperatorController extends Controller
                 ? (string) $validated['impact_date']
                 : now('Asia/Jakarta')->toDateString();
             $impactStatus = (string) ($validated['impact_status'] ?? VillageFloodImpact::STATUS_AKTIF);
-            VillageFloodImpact::upsertForVillageDate(
-                $village,
-                $impactDate,
-                [
-                    'houses' => (int) ($validated['affected_houses_count'] ?? 0),
-                    'kk' => (int) ($validated['affected_kk_count'] ?? 0),
-                    'people' => (int) ($validated['affected_people_count'] ?? 0),
-                    'evacuees' => (int) ($validated['evacuees_count'] ?? 0),
-                ],
-                $request->user()->id,
-                $impactStatus,
-                $validated['impact_notes'] ?? null,
-            );
-            $village->refresh();
+            $houses = (int) ($validated['affected_houses_count'] ?? 0);
+            $kk = (int) ($validated['affected_kk_count'] ?? 0);
+            $people = (int) ($validated['affected_people_count'] ?? 0);
+            $evacuees = (int) ($validated['evacuees_count'] ?? 0);
+            $impactNotes = filled($validated['impact_notes'] ?? null) ? trim((string) $validated['impact_notes']) : null;
+
+            $existingOnDate = VillageFloodImpact::where('village_id', $village->id)
+                ->whereDate('impact_date', $impactDate)
+                ->first();
+
+            // Hindari menciptakan baris dampak kosong (0/0/0/0) ketika operator hanya memperbarui akses jalan atau kelompok rentan
+            if ($existingOnDate !== null || ($houses + $kk + $people + $evacuees) > 0 || $impactNotes !== null) {
+                VillageFloodImpact::upsertForVillageDate(
+                    $village,
+                    $impactDate,
+                    [
+                        'houses' => $houses,
+                        'kk' => $kk,
+                        'people' => $people,
+                        'evacuees' => $evacuees,
+                    ],
+                    $request->user()->id,
+                    $impactStatus,
+                    $impactNotes,
+                );
+                $village->refresh();
+            }
         }
 
         AuditLog::record(

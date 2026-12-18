@@ -531,6 +531,202 @@ class FloodImpactAndExcelExportTest extends TestCase
             ->assertSee('jagesambas_lapor_draft_', false);
     }
 
+    public function test_separated_vulnerable_group_breakdown_appears_in_excel_and_operator_bpbd_recaps(): void
+    {
+        $this->tebasKuala->update([
+            'vulnerable_elderly_count' => 12,
+            'vulnerable_toddlers_count' => 7,
+            'vulnerable_pregnant_count' => 3,
+            'vulnerable_disabled_count' => 2,
+            'affected_houses_count' => 10,
+            'affected_kk_count' => 12,
+            'affected_people_count' => 40,
+            'impact_updated_at' => now(),
+        ]);
+
+        $this->pemangkatKota->update([
+            'vulnerable_elderly_count' => 8,
+            'vulnerable_toddlers_count' => 4,
+            'vulnerable_pregnant_count' => 1,
+            'vulnerable_disabled_count' => 5,
+            'affected_houses_count' => 5,
+            'affected_kk_count' => 6,
+            'affected_people_count' => 20,
+            'impact_updated_at' => now(),
+        ]);
+
+        // 1. Operator desa rekap & summary Excel (5 kolom rentan terpisah)
+        $this->actingAs($this->operatorTebas)
+            ->get(route('desa.rekap'))
+            ->assertOk()
+            ->assertSee('Kelompok Rentan (24 Jiwa)')
+            ->assertSee('Lansia:')
+            ->assertSee('Balita:')
+            ->assertSee('Ibu Hamil:')
+            ->assertSee('Disabilitas:');
+
+        $summaryXlsx = $this->actingAs($this->operatorTebas)->get(route('desa.rekap.excel'))->assertOk();
+        $summaryParts = $this->readXlsxArchive($summaryXlsx->streamedContent());
+        $sheet1Summary = $summaryParts['xl/worksheets/sheet1.xml'];
+        foreach (['Lansia', 'Balita', 'Ibu Hamil', 'Disabilitas', 'Total Rentan'] as $colLabel) {
+            $this->assertStringContainsString($colLabel, $sheet1Summary);
+        }
+        $this->assertStringNotContainsString('Kelompok Rentan (Jiwa)', $sheet1Summary);
+        foreach ([12, 7, 3, 2, 24] as $val) {
+            $this->assertStringContainsString("<v>{$val}</v>", $sheet1Summary);
+        }
+
+        // 2. Rekap tanggal kejadian ganda untuk desa yang sama: total rentan di dated Excel tidak dijumlah ganda
+        $today = now('Asia/Jakarta')->toDateString();
+        $yesterday = now('Asia/Jakarta')->subDay()->toDateString();
+        VillageFloodImpact::upsertForVillageDate($this->tebasKuala, $yesterday, ['houses' => 4, 'kk' => 5, 'people' => 15, 'evacuees' => 0], $this->operatorTebas->id);
+        VillageFloodImpact::upsertForVillageDate($this->tebasKuala, $today, ['houses' => 10, 'kk' => 12, 'people' => 40, 'evacuees' => 2], $this->operatorTebas->id);
+        VillageFloodImpact::upsertForVillageDate($this->pemangkatKota, $today, ['houses' => 5, 'kk' => 6, 'people' => 20, 'evacuees' => 1], $this->adminBpbd->id);
+
+        $this->actingAs($this->adminBpbd)
+            ->get(route('bpbd.laporan'))
+            ->assertOk()
+            ->assertSee('Kelompok Rentan Wilayah (42 Jiwa)')
+            ->assertSee('Lansia 12 · Balita 7 · Bumil 3 · Disabilitas 2')
+            ->assertSee('Lansia 8 · Balita 4 · Bumil 1 · Disabilitas 5');
+
+        $this->actingAs($this->adminBpbd)
+            ->get(route('bpbd.kontrol-desa'))
+            ->assertOk()
+            ->assertSee('"vulnerable_elderly":12', false)
+            ->assertSee('"vulnerable_toddlers":7', false)
+            ->assertSee('"vulnerable_pregnant":3', false)
+            ->assertSee('"vulnerable_disabled":2', false);
+
+        $datedXlsx = $this->actingAs($this->adminBpbd)->get(route('bpbd.rekap.excel'))->assertOk();
+        $datedParts = $this->readXlsxArchive($datedXlsx->streamedContent());
+        $sheet1Dated = $datedParts['xl/worksheets/sheet1.xml'];
+        foreach (['Lansia', 'Balita', 'Ibu Hamil', 'Disabilitas', 'Total Rentan'] as $colLabel) {
+            $this->assertStringContainsString($colLabel, $sheet1Dated);
+        }
+        // Total unik 2 desa: Lansia 20, Balita 11, Bumil 4, Disabilitas 7, Total Rentan 42
+        foreach ([20, 11, 4, 7, 42] as $uniqueTotal) {
+            $this->assertStringContainsString("<v>{$uniqueTotal}</v>", $sheet1Dated);
+        }
+
+        // 3. Admin BPBD dapat memperbarui 4 kategori kelompok rentan langsung dari modal Kontrol Desa (tanpa me-reset jika diabaikan)
+        $this->actingAs($this->adminBpbd)
+            ->patch(route('bpbd.dampak-banjir.update', $this->pemangkatKota), [
+                'affected_houses_count' => 11,
+                'affected_kk_count' => 12,
+                'affected_people_count' => 45,
+                'evacuees_count' => 6,
+                'vulnerable_elderly_count' => '015',
+                'vulnerable_toddlers_count' => 9,
+                'vulnerable_pregnant_count' => 4,
+                'vulnerable_disabled_count' => 3,
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->pemangkatKota->refresh();
+        $this->assertSame(15, $this->pemangkatKota->vulnerable_elderly_count);
+        $this->assertSame(9, $this->pemangkatKota->vulnerable_toddlers_count);
+        $this->assertSame(4, $this->pemangkatKota->vulnerable_pregnant_count);
+        $this->assertSame(3, $this->pemangkatKota->vulnerable_disabled_count);
+
+        // Payload tanpa field vulnerable_* harus mempertahankan angka yang sudah tersimpan
+        $this->actingAs($this->adminBpbd)
+            ->patch(route('bpbd.dampak-banjir.update', $this->pemangkatKota), [
+                'affected_houses_count' => 14,
+                'affected_kk_count' => 15,
+                'affected_people_count' => 50,
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->pemangkatKota->refresh();
+        $this->assertSame(15, $this->pemangkatKota->vulnerable_elderly_count);
+        $this->assertSame(9, $this->pemangkatKota->vulnerable_toddlers_count);
+        $this->assertSame(4, $this->pemangkatKota->vulnerable_pregnant_count);
+        $this->assertSame(3, $this->pemangkatKota->vulnerable_disabled_count);
+    }
+
+    public function test_operator_preparedness_update_with_zero_impact_skips_phantom_row_and_syncs_actor_labels(): void
+    {
+        $today = now('Asia/Jakarta')->toDateString();
+
+        // 1. Operator hanya mengubah akses jalan & kelompok rentan dengan kolom dampak tetap 0 -> tidak boleh membuat baris dampak kosong
+        $this->actingAs($this->operatorTebas)
+            ->patch(route('desa.kesiapsiagaan.update'), [
+                '_redirect_to' => 'kesiapsiagaan',
+                'road_access_status' => Village::ROAD_ACCESS_TERBATAS,
+                'vulnerable_elderly_count' => 6,
+                'vulnerable_toddlers_count' => 4,
+                'vulnerable_pregnant_count' => 2,
+                'vulnerable_disabled_count' => 1,
+                'impact_date' => $today,
+                'affected_houses_count' => 0,
+                'affected_kk_count' => 0,
+                'affected_people_count' => 0,
+                'evacuees_count' => 0,
+                'impact_status' => VillageFloodImpact::STATUS_AKTIF,
+            ])
+            ->assertRedirect(route('desa.kesiapsiagaan'))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(0, VillageFloodImpact::where('village_id', $this->tebasKuala->id)->count());
+
+        // 2. Operator mencatat kejadian banjir hari ini -> tercatat Operator Desa di kedua sisi
+        $this->actingAs($this->operatorTebas)
+            ->patch(route('desa.kesiapsiagaan.update'), [
+                '_redirect_to' => 'kesiapsiagaan',
+                'road_access_status' => Village::ROAD_ACCESS_TERBATAS,
+                'vulnerable_elderly_count' => 6,
+                'vulnerable_toddlers_count' => 4,
+                'vulnerable_pregnant_count' => 2,
+                'vulnerable_disabled_count' => 1,
+                'impact_date' => $today,
+                'affected_houses_count' => 20,
+                'affected_kk_count' => 22,
+                'affected_people_count' => 75,
+                'evacuees_count' => 10,
+                'impact_status' => VillageFloodImpact::STATUS_AKTIF,
+            ])
+            ->assertRedirect(route('desa.kesiapsiagaan'));
+
+        $this->actingAs($this->adminBpbd)
+            ->get(route('bpbd.laporan'))
+            ->assertOk()
+            ->assertSee('75')
+            ->assertSee('Operator Desa');
+
+        // 3. Admin BPBD memperbarui tanggal yang sama & angka rentan -> tetap 1 baris & langsung sinkron ke sisi Operator Desa
+        $this->actingAs($this->adminBpbd)
+            ->patch(route('bpbd.dampak-banjir.update', $this->tebasKuala), [
+                'impact_date' => $today,
+                'affected_houses_count' => 28,
+                'affected_kk_count' => 30,
+                'affected_people_count' => 105,
+                'evacuees_count' => 18,
+                'vulnerable_elderly_count' => 9,
+                'vulnerable_toddlers_count' => 5,
+                'vulnerable_pregnant_count' => 3,
+                'vulnerable_disabled_count' => 2,
+            ])
+            ->assertRedirect();
+
+        $this->assertSame(1, VillageFloodImpact::where('village_id', $this->tebasKuala->id)->count());
+
+        $this->actingAs($this->operatorTebas->fresh())
+            ->get(route('desa.kesiapsiagaan'))
+            ->assertOk()
+            ->assertSee('105')
+            ->assertSee('Admin BPBD');
+
+        $this->actingAs($this->operatorTebas->fresh())
+            ->get(route('desa.rekap'))
+            ->assertOk()
+            ->assertSee('105')
+            ->assertSee('Kelompok Rentan (19 Jiwa)')
+            ->assertSee('Admin BPBD');
+    }
+
     /**
      * @return array<string, string>
      */

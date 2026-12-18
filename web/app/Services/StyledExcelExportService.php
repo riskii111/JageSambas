@@ -81,6 +81,10 @@ class StyledExcelExportService
         $sumHouses = 0;
         $sumKk = 0;
         $sumPeople = 0;
+        $sumElderly = 0;
+        $sumToddlers = 0;
+        $sumPregnant = 0;
+        $sumDisabled = 0;
         $sumVulnerable = 0;
         $sumReports = 0;
         $sumActive = 0;
@@ -91,7 +95,11 @@ class StyledExcelExportService
             $houses = max(0, (int) ($village->affected_houses_count ?? 0));
             $kk = max(0, (int) ($village->affected_kk_count ?? 0));
             $people = max(0, (int) ($village->affected_people_count ?? 0));
-            $vulnerable = $village->totalVulnerableCount();
+            $elderly = max(0, (int) ($village->vulnerable_elderly_count ?? 0));
+            $toddlers = max(0, (int) ($village->vulnerable_toddlers_count ?? 0));
+            $pregnant = max(0, (int) ($village->vulnerable_pregnant_count ?? 0));
+            $disabled = max(0, (int) ($village->vulnerable_disabled_count ?? 0));
+            $vulnerable = $elderly + $toddlers + $pregnant + $disabled;
             $totalReports = (int) ($stats['total'] ?? 0);
             $activeReports = (int) ($stats['active'] ?? 0);
             $maxDepth = $stats['max_depth_cm'] ?? null;
@@ -99,6 +107,10 @@ class StyledExcelExportService
             $sumHouses += $houses;
             $sumKk += $kk;
             $sumPeople += $people;
+            $sumElderly += $elderly;
+            $sumToddlers += $toddlers;
+            $sumPregnant += $pregnant;
+            $sumDisabled += $disabled;
             $sumVulnerable += $vulnerable;
             $sumReports += $totalReports;
             $sumActive += $activeReports;
@@ -129,6 +141,10 @@ class StyledExcelExportService
                 ['value' => $houses, 'type' => 'int'],
                 ['value' => $kk, 'type' => 'int'],
                 ['value' => $people, 'type' => 'int'],
+                ['value' => $elderly, 'type' => 'int'],
+                ['value' => $toddlers, 'type' => 'int'],
+                ['value' => $pregnant, 'type' => 'int'],
+                ['value' => $disabled, 'type' => 'int'],
                 ['value' => $vulnerable, 'type' => 'int'],
                 ['value' => $totalReports, 'type' => 'int'],
                 ['value' => $activeReports, 'type' => 'int'],
@@ -143,6 +159,10 @@ class StyledExcelExportService
                 '-',
                 '-',
                 '-',
+                ['value' => 0, 'type' => 'int'],
+                ['value' => 0, 'type' => 'int'],
+                ['value' => 0, 'type' => 'int'],
+                ['value' => 0, 'type' => 'int'],
                 ['value' => 0, 'type' => 'int'],
                 ['value' => 0, 'type' => 'int'],
                 ['value' => 0, 'type' => 'int'],
@@ -166,7 +186,11 @@ class StyledExcelExportService
                 ['label' => 'Rumah Terdampak', 'width' => 17, 'align' => 'right', 'type' => 'int'],
                 ['label' => 'KK Terdampak', 'width' => 15, 'align' => 'right', 'type' => 'int'],
                 ['label' => 'Jiwa Terdampak', 'width' => 16, 'align' => 'right', 'type' => 'int'],
-                ['label' => 'Kelompok Rentan (Jiwa)', 'width' => 21, 'align' => 'right', 'type' => 'int'],
+                ['label' => 'Lansia', 'width' => 11, 'align' => 'right', 'type' => 'int'],
+                ['label' => 'Balita', 'width' => 11, 'align' => 'right', 'type' => 'int'],
+                ['label' => 'Ibu Hamil', 'width' => 12, 'align' => 'right', 'type' => 'int'],
+                ['label' => 'Disabilitas', 'width' => 13, 'align' => 'right', 'type' => 'int'],
+                ['label' => 'Total Rentan', 'width' => 14, 'align' => 'right', 'type' => 'int'],
                 ['label' => 'Total Laporan', 'width' => 14, 'align' => 'right', 'type' => 'int'],
                 ['label' => 'Laporan Terverifikasi / Selesai', 'width' => 24, 'align' => 'right', 'type' => 'int'],
             ],
@@ -181,6 +205,10 @@ class StyledExcelExportService
                 ['value' => $sumHouses, 'type' => 'int'],
                 ['value' => $sumKk, 'type' => 'int'],
                 ['value' => $sumPeople, 'type' => 'int'],
+                ['value' => $sumElderly, 'type' => 'int'],
+                ['value' => $sumToddlers, 'type' => 'int'],
+                ['value' => $sumPregnant, 'type' => 'int'],
+                ['value' => $sumDisabled, 'type' => 'int'],
                 ['value' => $sumVulnerable, 'type' => 'int'],
                 ['value' => $sumReports, 'type' => 'int'],
                 ['value' => $sumActive, 'type' => 'int'],
@@ -207,18 +235,26 @@ class StyledExcelExportService
         $sumEvacuees = 0;
         $overallMaxDepth = null;
         $uniqueVillages = [];
+        $uniqueVillageModels = [];
 
         foreach ($impactRecords->values() as $idx => $rec) {
             $village = $rec->village;
             $vId = (int) ($village?->id ?? $rec->village_id);
             $uniqueVillages[$vId] = true;
+            if ($village && ! isset($uniqueVillageModels[$vId])) {
+                $uniqueVillageModels[$vId] = $village;
+            }
 
             $stats = $reportStatsByVillage[$vId] ?? ['total' => 0, 'active' => 0, 'max_depth_cm' => null];
             $houses = max(0, (int) $rec->affected_houses_count);
             $kk = max(0, (int) $rec->affected_kk_count);
             $people = max(0, (int) $rec->affected_people_count);
             $evacuees = max(0, (int) $rec->evacuees_count);
-            $vulnerable = $village ? $village->totalVulnerableCount() : 0;
+            $elderly = $village ? max(0, (int) ($village->vulnerable_elderly_count ?? 0)) : 0;
+            $toddlers = $village ? max(0, (int) ($village->vulnerable_toddlers_count ?? 0)) : 0;
+            $pregnant = $village ? max(0, (int) ($village->vulnerable_pregnant_count ?? 0)) : 0;
+            $disabled = $village ? max(0, (int) ($village->vulnerable_disabled_count ?? 0)) : 0;
+            $vulnerable = $elderly + $toddlers + $pregnant + $disabled;
             $totalReports = (int) ($stats['total'] ?? 0);
             $maxDepth = $stats['max_depth_cm'] ?? null;
 
@@ -264,10 +300,26 @@ class StyledExcelExportService
                 ['value' => $kk, 'type' => 'int'],
                 ['value' => $people, 'type' => 'int'],
                 ['value' => $evacuees, 'type' => 'int'],
+                ['value' => $elderly, 'type' => 'int'],
+                ['value' => $toddlers, 'type' => 'int'],
+                ['value' => $pregnant, 'type' => 'int'],
+                ['value' => $disabled, 'type' => 'int'],
                 ['value' => $vulnerable, 'type' => 'int'],
                 ['value' => $totalReports, 'type' => 'int'],
             ];
         }
+
+        $sumUniqueElderly = 0;
+        $sumUniqueToddlers = 0;
+        $sumUniquePregnant = 0;
+        $sumUniqueDisabled = 0;
+        foreach ($uniqueVillageModels as $uv) {
+            $sumUniqueElderly += max(0, (int) ($uv->vulnerable_elderly_count ?? 0));
+            $sumUniqueToddlers += max(0, (int) ($uv->vulnerable_toddlers_count ?? 0));
+            $sumUniquePregnant += max(0, (int) ($uv->vulnerable_pregnant_count ?? 0));
+            $sumUniqueDisabled += max(0, (int) ($uv->vulnerable_disabled_count ?? 0));
+        }
+        $sumUniqueVulnerable = $sumUniqueElderly + $sumUniqueToddlers + $sumUniquePregnant + $sumUniqueDisabled;
 
         if ($rows === []) {
             $rows[] = [
@@ -279,6 +331,10 @@ class StyledExcelExportService
                 '-',
                 '-',
                 '-',
+                ['value' => 0, 'type' => 'int'],
+                ['value' => 0, 'type' => 'int'],
+                ['value' => 0, 'type' => 'int'],
+                ['value' => 0, 'type' => 'int'],
                 ['value' => 0, 'type' => 'int'],
                 ['value' => 0, 'type' => 'int'],
                 ['value' => 0, 'type' => 'int'],
@@ -305,7 +361,11 @@ class StyledExcelExportService
                 ['label' => 'KK Terdampak', 'width' => 15, 'align' => 'right', 'type' => 'int'],
                 ['label' => 'Jiwa Terdampak', 'width' => 16, 'align' => 'right', 'type' => 'int'],
                 ['label' => 'Pengungsi (Jiwa)', 'width' => 16, 'align' => 'right', 'type' => 'int'],
-                ['label' => 'Kelompok Rentan (Jiwa)', 'width' => 20, 'align' => 'right', 'type' => 'int'],
+                ['label' => 'Lansia', 'width' => 11, 'align' => 'right', 'type' => 'int'],
+                ['label' => 'Balita', 'width' => 11, 'align' => 'right', 'type' => 'int'],
+                ['label' => 'Ibu Hamil', 'width' => 12, 'align' => 'right', 'type' => 'int'],
+                ['label' => 'Disabilitas', 'width' => 13, 'align' => 'right', 'type' => 'int'],
+                ['label' => 'Total Rentan', 'width' => 14, 'align' => 'right', 'type' => 'int'],
                 ['label' => 'Total Laporan', 'width' => 14, 'align' => 'right', 'type' => 'int'],
             ],
             'rows' => $rows,
@@ -322,7 +382,11 @@ class StyledExcelExportService
                 ['value' => $sumKk, 'type' => 'int'],
                 ['value' => $sumPeople, 'type' => 'int'],
                 ['value' => $sumEvacuees, 'type' => 'int'],
-                '-',
+                ['value' => $sumUniqueElderly, 'type' => 'int'],
+                ['value' => $sumUniqueToddlers, 'type' => 'int'],
+                ['value' => $sumUniquePregnant, 'type' => 'int'],
+                ['value' => $sumUniqueDisabled, 'type' => 'int'],
+                ['value' => $sumUniqueVulnerable, 'type' => 'int'],
                 '-',
             ],
         ];

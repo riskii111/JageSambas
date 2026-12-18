@@ -250,25 +250,25 @@
     <!-- 3. FILTER BAR & AKSI CETAK (no-print) -->
     <div class="no-print bg-white border border-[#E5E9F0] rounded-3xl p-4 sm:p-5 shadow-2xs">
         <form method="GET" action="{{ route('desa.rekap') }}" class="flex flex-wrap items-end justify-between gap-3.5">
-            <div class="flex flex-wrap items-end gap-2.5">
+            <div class="w-full lg:w-auto grid grid-cols-2 sm:flex sm:flex-wrap sm:items-end gap-2.5">
                 <!-- Tanggal Mulai -->
                 <div>
                     <label class="block text-[11px] font-bold text-[#162A45] mb-1">Tanggal Mulai</label>
                     <input type="date" name="start_date" value="{{ $startDate }}"
-                           class="block h-9 rounded-xl border border-[#DCE3EC] px-3 text-xs bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
+                           class="w-full h-9 rounded-xl border border-[#DCE3EC] px-2.5 sm:px-3 text-xs bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
                 </div>
 
                 <!-- Tanggal Akhir -->
                 <div>
                     <label class="block text-[11px] font-bold text-[#162A45] mb-1">Tanggal Akhir</label>
                     <input type="date" name="end_date" value="{{ $endDate }}"
-                           class="block h-9 rounded-xl border border-[#DCE3EC] px-3 text-xs bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
+                           class="w-full h-9 rounded-xl border border-[#DCE3EC] px-2.5 sm:px-3 text-xs bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
                 </div>
 
                 <!-- Filter Status -->
-                <div>
+                <div class="col-span-2 sm:col-span-1 sm:w-auto">
                     <label class="block text-[11px] font-bold text-[#162A45] mb-1">Status Laporan</label>
-                    <select name="status" class="block h-9 rounded-xl border border-[#DCE3EC] px-3 text-xs leading-none bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
+                    <select name="status" class="w-full sm:w-auto sm:min-w-[175px] h-9 rounded-xl border border-[#DCE3EC] px-3 text-xs bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
                         <option value="">Semua Status</option>
                         @foreach($statusLabels as $k => $lbl)
                             <option value="{{ $k }}" @selected($selectedStatus === $k)>{{ $lbl }}</option>
@@ -277,13 +277,13 @@
                 </div>
 
                 <!-- Tombol Terapkan Filter -->
-                <div class="flex items-center gap-1.5">
+                <div class="col-span-2 sm:col-span-1 flex items-center gap-2">
                     <button type="submit"
-                            class="h-9 px-4 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-colors shadow-2xs cursor-pointer">
+                            class="flex-1 sm:flex-none h-9 px-4 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-colors shadow-2xs cursor-pointer">
                         Terapkan Filter
                     </button>
                     @if($startDate || $endDate || $selectedStatus || ($activePeriod ?? 'all') !== 'all')
-                        <a href="{{ route('desa.rekap') }}" class="h-9 inline-flex items-center px-3 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-xs font-bold text-[#5A6B82] transition-colors">
+                        <a href="{{ route('desa.rekap') }}" class="h-9 inline-flex items-center px-3 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-xs font-bold text-[#5A6B82] transition-colors shrink-0">
                             Reset
                         </a>
                     @endif
@@ -291,24 +291,24 @@
             </div>
 
             <!-- Tombol Utama Ekspor CSV, Ekspor Excel & Cetak Rekap Laporan -->
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="w-full lg:w-auto grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
                 <a href="{{ route('desa.rekap.csv', request()->query()) }}"
-                   class="h-9 px-3.5 rounded-xl bg-white hover:bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-xs font-bold shadow-2xs transition-colors inline-flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-[#162A45]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   class="h-9 px-3.5 rounded-xl bg-white hover:bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-xs font-bold shadow-2xs transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <svg class="w-4 h-4 text-[#162A45] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                     </svg>
                     <span>Ekspor CSV</span>
                 </a>
                 <a href="{{ route('desa.rekap.excel', request()->query()) }}"
-                   class="h-9 px-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-2xs transition-colors inline-flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   class="h-9 px-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-2xs transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
                     <span>Ekspor Excel (.xlsx)</span>
                 </a>
                 <button type="button"
                         onclick="window.print()"
-                        class="h-9 px-4 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white text-xs font-extrabold shadow-2xs transition-colors inline-flex items-center gap-1.5 cursor-pointer">
+                        class="col-span-2 sm:col-span-1 h-9 px-4 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white text-xs font-extrabold shadow-2xs transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer">
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                     </svg>
@@ -328,21 +328,25 @@
             $desaPresetBase = request()->except('period', 'start_date', 'end_date', 'page');
             $curDesaPeriod = $activePeriod ?? 'all';
         @endphp
-        <div class="mt-3 pt-3 border-t border-[#F1F5F9] flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
-            <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[10.5px] uppercase tracking-wider text-[#5A6B82] mr-1">Filter Cepat:</span>
+        <div class="mt-3 pt-3 border-t border-[#F1F5F9] flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2 text-[11px] font-bold">
+            <div class="flex sm:hidden items-center justify-between gap-2">
+                <span class="text-[10.5px] uppercase tracking-wider text-[#5A6B82]">Filter Cepat</span>
+                <span class="text-[10.5px] font-semibold text-[#5A6B82]">{{ $periodLabel ?? 'Seluruh Periode' }}</span>
+            </div>
+            <div class="w-full sm:w-auto grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center gap-1.5">
+                <span class="hidden sm:inline text-[10.5px] uppercase tracking-wider text-[#5A6B82] mr-1">Filter Cepat:</span>
                 @foreach($desaPresets as $pKey => $pLbl)
                     @php
                         $isPActive = $curDesaPeriod === $pKey;
                         $pUrl = route('desa.rekap', $pKey === 'all' ? $desaPresetBase : array_merge($desaPresetBase, ['period' => $pKey]));
                     @endphp
                     <a href="{{ $pUrl }}"
-                       class="px-2.5 py-1 rounded-lg border transition-colors {{ $isPActive ? 'bg-[#F26513] text-white border-[#F26513] shadow-2xs' : 'bg-[#F8F9FB] text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]' }}">
+                       class="px-2.5 py-1.5 sm:py-1 rounded-lg border text-center whitespace-nowrap transition-colors {{ $pKey === 'all' ? 'col-span-2 sm:col-span-1' : '' }} {{ $isPActive ? 'bg-[#F26513] text-white border-[#F26513] shadow-2xs' : 'bg-[#F8F9FB] text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]' }}">
                         {{ $pLbl }}
                     </a>
                 @endforeach
             </div>
-            <span class="text-[10.5px] font-semibold text-[#5A6B82]">Menampilkan: {{ $periodLabel ?? 'Seluruh Periode' }}</span>
+            <span class="hidden sm:inline text-[10.5px] font-semibold text-[#5A6B82]">Menampilkan: {{ $periodLabel ?? 'Seluruh Periode' }}</span>
         </div>
     </div>
 
@@ -390,29 +394,46 @@
 
     <!-- 4B. RIWAYAT & RINGKASAN DAMPAK BANJIR DESA PER TANGGAL (REKAP EXCEL & CETAK) -->
     <div class="bg-white border border-[#E5E9F0] rounded-2xl p-4 shadow-2xs space-y-3 print-table-card print-impact-section">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-2">
             <div>
                 <p class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider">Riwayat Dampak Banjir Desa ({{ $periodLabel ?? 'Seluruh Periode' }})</p>
                 <p class="text-[11px] text-[#5A6B82]">Tercatat per tanggal kejadian (masuk otomatis ke Sheet 1 <strong class="text-[#162A45]">Ekspor Excel (.xlsx)</strong>)</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span class="px-2.5 py-1 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[#162A45]">
+            <div class="w-full sm:w-auto grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
+                <span class="px-2.5 py-1 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[#162A45] text-center">
                     Rumah: <span class="font-mono-num font-black">{{ number_format((int) (($impactRecords ?? collect())->isNotEmpty() ? ($impactTotals['houses'] ?? 0) : ($village->affected_houses_count ?? 0)), 0, ',', '.') }}</span>
                 </span>
-                <span class="px-2.5 py-1 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[#162A45]">
+                <span class="px-2.5 py-1 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[#162A45] text-center">
                     KK: <span class="font-mono-num font-black">{{ number_format((int) (($impactRecords ?? collect())->isNotEmpty() ? ($impactTotals['kk'] ?? 0) : ($village->affected_kk_count ?? 0)), 0, ',', '.') }}</span>
                 </span>
-                <span class="px-2.5 py-1 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/60 font-bold text-[#EA580C]">
+                <span class="px-2.5 py-1 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/60 font-bold text-[#EA580C] text-center">
                     Jiwa: <span class="font-mono-num font-black">{{ number_format((int) (($impactRecords ?? collect())->isNotEmpty() ? ($impactTotals['people'] ?? 0) : ($village->affected_people_count ?? 0)), 0, ',', '.') }}</span>
                 </span>
-                <span class="px-2.5 py-1 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[#162A45]">
+                <span class="px-2.5 py-1 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[#162A45] text-center">
                     Pengungsi: <span class="font-mono-num font-black">{{ number_format((int) ($impactTotals['evacuees'] ?? 0), 0, ',', '.') }}</span>
                 </span>
-                <span class="px-2.5 py-1 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[#162A45]">
-                    Rentan: <span class="font-mono-num font-black">{{ number_format($village->totalVulnerableCount(), 0, ',', '.') }}</span> Jiwa
-                </span>
-                <span class="px-2.5 py-1 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[#162A45]">
+                <span class="col-span-2 sm:col-span-1 px-2.5 py-1 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[#162A45] text-center">
                     Akses: {{ $village->roadAccessLabel() }}
+                </span>
+            </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-1.5 rounded-xl border border-[#E5E9F0] bg-[#F8F9FB] px-3 py-2.5 sm:py-2 text-[11px]">
+            <span class="font-extrabold text-[#162A45] sm:mr-1">
+                Kelompok Rentan ({{ number_format($village->totalVulnerableCount(), 0, ',', '.') }} Jiwa):
+            </span>
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 w-full sm:w-auto">
+                <span class="px-2 py-1 sm:py-0.5 rounded-lg bg-white border border-[#E5E9F0] font-bold text-[#162A45] text-center">
+                    Lansia: <span class="font-mono-num font-black">{{ number_format((int) ($village->vulnerable_elderly_count ?? 0), 0, ',', '.') }}</span>
+                </span>
+                <span class="px-2 py-1 sm:py-0.5 rounded-lg bg-white border border-[#E5E9F0] font-bold text-[#162A45] text-center">
+                    Balita: <span class="font-mono-num font-black">{{ number_format((int) ($village->vulnerable_toddlers_count ?? 0), 0, ',', '.') }}</span>
+                </span>
+                <span class="px-2 py-1 sm:py-0.5 rounded-lg bg-white border border-[#E5E9F0] font-bold text-[#162A45] text-center">
+                    Ibu Hamil: <span class="font-mono-num font-black">{{ number_format((int) ($village->vulnerable_pregnant_count ?? 0), 0, ',', '.') }}</span>
+                </span>
+                <span class="px-2 py-1 sm:py-0.5 rounded-lg bg-white border border-[#E5E9F0] font-bold text-[#162A45] text-center">
+                    Disabilitas: <span class="font-mono-num font-black">{{ number_format((int) ($village->vulnerable_disabled_count ?? 0), 0, ',', '.') }}</span>
                 </span>
             </div>
         </div>
@@ -435,8 +456,19 @@
                     </thead>
                     <tbody class="divide-y divide-[#E5E9F0]">
                         @foreach($impactRecords as $imp)
+                            @php
+                                $impUpdatedWib = $imp->updated_at?->copy()->timezone('Asia/Jakarta')->format('H:i');
+                                $impActorLabel = $imp->recorder
+                                    ? ($imp->recorder->role === \App\Models\User::ROLE_ADMIN_BPBD ? 'Admin BPBD' : 'Operator Desa')
+                                    : null;
+                            @endphp
                             <tr class="hover:bg-[#F9FAFB]">
-                                <td class="native-sticky-col bg-white py-2 px-3 font-bold text-[#162A45] whitespace-nowrap">{{ $imp->impact_date?->translatedFormat('d M Y') }}</td>
+                                <td class="native-sticky-col bg-white py-2 px-3 whitespace-nowrap">
+                                    <span class="block font-bold text-[#162A45]">{{ $imp->impact_date?->translatedFormat('d M Y') }}</span>
+                                    @if($impUpdatedWib)
+                                        <span class="block text-[10px] font-medium text-[#5A6B82]">{{ $impUpdatedWib }} WIB{{ $impActorLabel ? ' · ' . $impActorLabel : '' }}</span>
+                                    @endif
+                                </td>
                                 <td class="py-2 px-3 text-center whitespace-nowrap">
                                     @if($imp->status === \App\Models\VillageFloodImpact::STATUS_SELESAI)
                                         <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Selesai / Surut</span>

@@ -41,3 +41,11 @@
         cursor: pointer;
     }
 }
+
+@layer utilities {
+    .hidden.inline-flex,
+    .hidden.inline-block,
+    .hidden.inline {
+        display: none;
+    }
+}

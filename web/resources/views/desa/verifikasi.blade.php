@@ -141,32 +141,32 @@
 
     <!-- BAR CATAT CEPAT DAMPAK DESA SAAT MENINJAU LAPORAN WARGA -->
     <div class="bg-white border border-[#E5E9F0] rounded-2xl p-3.5 shadow-2xs space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-2">
+            <div class="w-full sm:w-auto flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1.5 sm:gap-2 text-xs">
                 <span class="font-extrabold text-[#162A45]">Dampak Banjir Desa Aktif:</span>
                 @if($activeImpact)
-                    <span class="px-2.5 py-0.5 rounded-full bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#EA580C] font-extrabold font-mono-num">
+                    <span class="w-full sm:w-auto text-center px-2.5 py-1 sm:py-0.5 rounded-full bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#EA580C] font-extrabold font-mono-num">
                         {{ number_format($activeImpact->affected_houses_count, 0, ',', '.') }} Rmh · {{ number_format($activeImpact->affected_kk_count, 0, ',', '.') }} KK · {{ number_format($activeImpact->affected_people_count, 0, ',', '.') }} Jiwa
                         @if($activeImpact->evacuees_count > 0) · {{ number_format($activeImpact->evacuees_count, 0, ',', '.') }} Pengungsi @endif
                     </span>
                     <span class="text-[11px] text-[#5A6B82]">Tanggal {{ $activeImpact->impact_date?->translatedFormat('d M Y') }}</span>
                 @else
-                    <span class="px-2.5 py-0.5 rounded-full bg-[#F8F9FB] border border-[#E5E9F0] text-[#5A6B82] font-bold">Belum ada kejadian aktif tercatat</span>
+                    <span class="w-full sm:w-auto text-center px-2.5 py-1 sm:py-0.5 rounded-full bg-[#F8F9FB] border border-[#E5E9F0] text-[#5A6B82] font-bold">Belum ada kejadian aktif tercatat</span>
                 @endif
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="w-full sm:w-auto grid {{ $activeImpact ? 'grid-cols-2' : 'grid-cols-1' }} sm:flex sm:flex-wrap items-center gap-2">
                 @if($activeImpact)
-                    <form method="POST" action="{{ route('desa.dampak.resolve', $activeImpact) }}" class="inline">
+                    <form method="POST" action="{{ route('desa.dampak.resolve', $activeImpact) }}" class="w-full sm:w-auto">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" class="h-8 px-3 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white text-[11px] font-extrabold transition-colors cursor-pointer">
+                        <button type="submit" class="w-full sm:w-auto h-9 sm:h-8 px-3 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white text-[11px] font-extrabold inline-flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap">
                             Tandai Surut / Selesai
                         </button>
                     </form>
                 @endif
                 <button type="button"
                         onclick="document.getElementById('verifikasi-quick-impact-form')?.classList.toggle('hidden')"
-                        class="h-8 px-3 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-[11px] font-extrabold transition-colors cursor-pointer">
+                        class="w-full sm:w-auto h-9 sm:h-8 px-3 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-[11px] font-extrabold inline-flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap">
                     Catat / Perbarui Dampak
                 </button>
             </div>
@@ -483,7 +483,7 @@
 
 <!-- MODAL TENGAH DETAIL & VERIFIKASI LAPORAN -->
 <div id="report-detail-drawer"
-     class="native-sheet-backdrop fixed inset-0 z-[70] hidden flex items-center justify-center p-3 sm:p-6"
+     class="native-sheet-backdrop fixed inset-0 z-[80] hidden flex items-center justify-center p-3 sm:p-6"
      role="dialog"
      aria-modal="true"
      aria-labelledby="drawer-report-code">
@@ -495,10 +495,10 @@
 
     <!-- Panel Modal di Tengah -->
     <div id="drawer-panel"
-         class="native-sheet-card native-sheet-card--flex relative z-10 w-full max-w-2xl max-h-[90dvh] bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col overflow-hidden opacity-0 scale-95 translate-y-2 transition-all duration-200 ease-out">
+         class="native-sheet-card native-sheet-card--flex relative z-10 w-full max-w-2xl max-h-[90dvh] bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col overflow-clip opacity-0 scale-95 translate-y-2 transition-all duration-200 ease-out">
         <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto mt-2.5 shrink-0"></div>
         <!-- Header Modal (Shared Across Tabs) -->
-        <div class="px-5 py-4 sm:px-6 border-b border-slate-200 bg-white flex items-start justify-between gap-3 shrink-0">
+        <div class="px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-200 bg-white flex items-start justify-between gap-3 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
                 <div id="drawer-avatar-box"
                      class="w-10 h-10 rounded-xl bg-[#162A45] text-white border border-slate-200 font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
@@ -531,16 +531,16 @@
 
         <!-- Bar Navigasi Tab Modal -->
         <div role="tablist" aria-label="Panel laporan warga"
-             class="px-5 sm:px-6 border-b border-slate-200 bg-[#F8F9FB] flex flex-wrap items-center justify-between gap-2 shrink-0">
-            <div class="flex items-center gap-1 -mb-px">
+             class="px-3 sm:px-6 border-b border-slate-200 bg-[#F8F9FB] flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="grid grid-cols-2 w-full sm:w-auto sm:flex items-center gap-1 -mb-px">
                 <button type="button"
                         id="drawer-tab-verify-btn"
                         role="tab"
                         aria-selected="true"
                         aria-controls="drawer-verify-form"
                         onclick="switchDrawerTab('verify')"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-extrabold border-b-2 border-[#162A45] text-[#162A45] bg-white rounded-t-lg transition-colors cursor-pointer">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2.5 text-[11.5px] sm:text-xs font-extrabold border-b-2 border-[#162A45] text-[#162A45] bg-white rounded-t-lg transition-colors cursor-pointer whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <span>Detail &amp; Verifikasi</span>
@@ -551,12 +551,12 @@
                         aria-selected="false"
                         aria-controls="drawer-action-notify-form"
                         onclick="switchDrawerTab('action')"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-600 hover:text-[#162A45] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:text-slate-600 rounded-t-lg transition-colors cursor-pointer">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2.5 text-[11.5px] sm:text-xs font-bold border-b-2 border-transparent text-slate-600 hover:text-[#162A45] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:text-slate-600 rounded-t-lg transition-colors cursor-pointer whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
                     </svg>
                     <span>Notifikasi Tindakan</span>
-                    <span id="drawer-tab-action-lock-badge" class="hidden px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-500 text-[9.5px] font-bold">
+                    <span id="drawer-tab-action-lock-badge" class="hidden px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-500 text-[9.5px] font-bold shrink-0">
                         Terkunci
                     </span>
                 </button>
@@ -572,7 +572,7 @@
             <input type="hidden" name="_report_id" id="drawer-hidden-report-id" value="">
 
             <!-- Isi Modal (Scrollable) -->
-            <div class="flex-1 min-h-0 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5 space-y-5">
+            <div class="flex-1 min-h-0 overflow-y-auto px-4 py-3.5 sm:px-6 sm:py-5 space-y-5">
 
                 <!-- 1. Bukti Foto & Laporan Pelapor -->
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
@@ -714,33 +714,33 @@
                     <div class="space-y-2">
                         <label class="block text-xs font-extrabold text-[#162A45]">Keputusan Verifikasi</label>
                         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
-                            <label class="cursor-pointer">
+                            <label class="relative block cursor-pointer">
                                 <input type="radio" name="status" value="sedang_ditinjau" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
-                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-slate-700 hover:bg-sky-50 hover:border-sky-300 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 peer-checked:shadow-xs transition-colors">
+                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-slate-700 hover:bg-sky-50 hover:border-sky-300 peer-checked:bg-sky-600 peer-checked:hover:bg-sky-700 peer-checked:text-white peer-checked:border-sky-600 peer-checked:hover:border-sky-700 peer-checked:shadow-xs transition-colors">
                                     Ditinjau
                                 </div>
                             </label>
-                            <label class="cursor-pointer">
+                            <label class="relative block cursor-pointer">
                                 <input type="radio" name="status" value="memerlukan_perbaikan" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
-                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-[#C2410C] hover:bg-[#FFF3E8] hover:border-[#FDBA74] peer-checked:bg-[#F26513] peer-checked:text-white peer-checked:border-[#F26513] peer-checked:shadow-xs transition-colors">
+                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-[#C2410C] hover:bg-[#FFF3E8] hover:border-[#FDBA74] peer-checked:bg-[#F26513] peer-checked:hover:bg-[#D9530A] peer-checked:text-white peer-checked:border-[#F26513] peer-checked:hover:border-[#D9530A] peer-checked:shadow-xs transition-colors">
                                     Perbaikan
                                 </div>
                             </label>
-                            <label class="cursor-pointer">
+                            <label class="relative block cursor-pointer">
                                 <input type="radio" name="status" value="terverifikasi" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
-                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-emerald-700 hover:bg-emerald-50 hover:border-emerald-300 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 peer-checked:shadow-xs transition-colors">
+                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-emerald-700 hover:bg-emerald-50 hover:border-emerald-300 peer-checked:bg-emerald-600 peer-checked:hover:bg-emerald-700 peer-checked:text-white peer-checked:border-emerald-600 peer-checked:hover:border-emerald-700 peer-checked:shadow-xs transition-colors">
                                     Terverifikasi
                                 </div>
                             </label>
-                            <label class="cursor-pointer">
+                            <label class="relative block cursor-pointer">
                                 <input type="radio" name="status" value="selesai" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
-                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-slate-700 hover:bg-slate-100 hover:border-slate-300 peer-checked:bg-[#162A45] peer-checked:text-white peer-checked:border-[#162A45] peer-checked:shadow-xs transition-colors">
+                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-slate-700 hover:bg-slate-100 hover:border-slate-300 peer-checked:bg-[#162A45] peer-checked:hover:bg-[#1E3A5F] peer-checked:text-white peer-checked:border-[#162A45] peer-checked:hover:border-[#1E3A5F] peer-checked:shadow-xs transition-colors">
                                     Selesai
                                 </div>
                             </label>
-                            <label class="cursor-pointer col-span-2 sm:col-span-1">
+                            <label class="relative block cursor-pointer col-span-2 sm:col-span-1">
                                 <input type="radio" name="status" value="ditolak" onchange="updateStatusHint(this.value)" class="peer sr-only drawer-status-radio">
-                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-rose-700 hover:bg-rose-50 hover:border-rose-300 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 peer-checked:shadow-xs transition-colors">
+                                <div class="px-3 py-2 rounded-lg border border-slate-200 bg-[#F8F9FB] text-center text-xs font-bold text-rose-700 hover:bg-rose-50 hover:border-rose-300 peer-checked:bg-rose-600 peer-checked:hover:bg-rose-700 peer-checked:text-white peer-checked:border-rose-600 peer-checked:hover:border-rose-700 peer-checked:shadow-xs transition-colors">
                                     Ditolak
                                 </div>
                             </label>
@@ -770,7 +770,7 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <div class="flex items-center justify-between gap-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
                             <label for="drawer-verifier-note" class="block text-xs font-semibold text-slate-700">Catatan untuk Pelapor</label>
                             <span class="text-[11px] text-slate-500 font-medium">Tampil di riwayat warga · perubahan status otomatis kirim notifikasi</span>
                         </div>
@@ -782,28 +782,26 @@
             </div>
 
             <!-- Footer Tab 1 -->
-            <div class="px-5 py-3.5 sm:px-6 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+            <div class="px-4 py-3 sm:px-6 sm:py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2 shrink-0">
                 <button type="button"
                         id="drawer-action-notify-btn"
                         onclick="switchDrawerTab('action')"
-                        class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#FDBA74] bg-[#FFF3E8] hover:bg-[#FFE4CC] hover:border-[#F26513] text-[#C2410C] hover:text-[#9A3412] text-xs font-bold transition-colors cursor-pointer">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                    <span id="drawer-action-notify-btn-label">Notifikasi Tindakan &rarr;</span>
+                        class="hidden inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-lg border border-[#FDBA74] bg-[#FFF3E8] hover:bg-[#FFE4CC] hover:border-[#F26513] text-[#C2410C] hover:text-[#9A3412] text-[11.5px] sm:text-xs font-bold transition-colors cursor-pointer whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                    <span id="drawer-action-notify-btn-label"><span class="hidden sm:inline">Notifikasi </span>Tindakan &rarr;</span>
                 </button>
-                <div class="flex items-center gap-2 ml-auto">
-                    <button type="button"
-                            onclick="closeReportDrawer()"
-                            class="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer">
-                        Tutup
-                    </button>
-                    <button type="submit"
-                            class="px-5 py-2 rounded-lg bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-extrabold transition-colors flex items-center justify-center gap-2 cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                        </svg>
-                        <span>Simpan Verifikasi</span>
-                    </button>
-                </div>
+                <button type="button"
+                        onclick="closeReportDrawer()"
+                        class="px-3 sm:px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11.5px] sm:text-xs font-bold text-slate-700 transition cursor-pointer whitespace-nowrap">
+                    Tutup
+                </button>
+                <button type="submit"
+                        class="px-3.5 sm:px-5 py-2 rounded-lg bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11.5px] sm:text-xs font-extrabold transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    <span>Simpan<span class="hidden sm:inline"> Verifikasi</span></span>
+                </button>
             </div>
         </form>
 
@@ -813,7 +811,7 @@
             <input type="hidden" name="_report_id" id="drawer-action-hidden-report-id" value="">
             <input type="hidden" name="_form_type" value="action_notify">
 
-            <div class="flex-1 min-h-0 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5 space-y-4">
+            <div class="flex-1 min-h-0 overflow-y-auto px-4 py-3.5 sm:px-6 sm:py-5 space-y-4">
                 @if ($errors->hasAny(['action_notify', 'action_title', 'action_note']))
                     <div id="drawer-action-notify-errors" class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-700 space-y-0.5">
                         @foreach (['action_notify', 'action_title', 'action_note'] as $errKey)
@@ -842,18 +840,18 @@
                 </div>
 
                 <div class="space-y-2">
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
                         <span class="text-xs font-extrabold text-[#162A45]">Template Cepat Lapangan</span>
                         <span class="text-[11px] text-slate-500">Klik untuk mengisi otomatis</span>
                     </div>
-                    <div class="flex flex-wrap gap-2">
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
                         @foreach([
                             ['Tim Menuju Lokasi', 'Tim relawan desa sedang menuju titik genangan untuk pengecekan dan bantuan awal.'],
                             ['Evakuasi ke Posko', 'Proses evakuasi warga terdampak menuju posko aman desa sedang berlangsung.'],
                             ['Logistik & Perahu Dikerahkan', 'Bantuan perahu lokal dan paket logistik darurat sedang dikerahkan ke lokasi.'],
-                        ] as [$tTitle, $tNote])
+                        ] as $tIdx => [$tTitle, $tNote])
                             <button type="button" onclick="fillDrawerActionTemplate({{ json_encode($tTitle) }}, {{ json_encode($tNote) }})"
-                                    class="px-3 py-1.5 rounded-lg bg-[#FFF7F2] border border-[#FDBA74] text-[#C2410C] hover:bg-[#FFE4CC] hover:border-[#F26513] hover:text-[#9A3412] text-xs font-bold transition-colors cursor-pointer">
+                                    class="{{ $tIdx === 2 ? 'col-span-2 sm:col-span-1' : '' }} inline-flex items-center justify-center text-center px-3 py-2 sm:py-1.5 rounded-lg bg-[#FFF7F2] border border-[#FDBA74] text-[#C2410C] hover:bg-[#FFE4CC] hover:border-[#F26513] hover:text-[#9A3412] text-[11.5px] sm:text-xs font-bold transition-colors cursor-pointer">
                                 {{ $tTitle }}
                             </button>
                         @endforeach
@@ -884,24 +882,22 @@
             </div>
 
             <!-- Footer Tab 2 -->
-            <div class="px-5 py-3.5 sm:px-6 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+            <div class="px-4 py-3 sm:px-6 sm:py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2 shrink-0">
                 <button type="button"
                         onclick="switchDrawerTab('verify')"
-                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer">
-                    <span>&larr; Kembali ke Detail</span>
+                        class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11.5px] sm:text-xs font-bold text-slate-700 transition cursor-pointer whitespace-nowrap">
+                    <span>&larr; <span class="hidden sm:inline">Kembali ke </span>Detail</span>
                 </button>
-                <div class="flex items-center gap-2 ml-auto">
-                    <button type="button"
-                            onclick="closeReportDrawer()"
-                            class="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer">
-                        Tutup
-                    </button>
-                    <button type="submit"
-                            class="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#F26513] hover:bg-[#D9530A] text-white text-xs font-extrabold transition-colors cursor-pointer">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                        <span>Kirim Notifikasi</span>
-                    </button>
-                </div>
+                <button type="button"
+                        onclick="closeReportDrawer()"
+                        class="px-3 sm:px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11.5px] sm:text-xs font-bold text-slate-700 transition cursor-pointer whitespace-nowrap">
+                    Tutup
+                </button>
+                <button type="submit"
+                        class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2 rounded-lg bg-[#F26513] hover:bg-[#D9530A] text-white text-[11.5px] sm:text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                    <span>Kirim<span class="hidden sm:inline"> Notifikasi</span></span>
+                </button>
             </div>
         </form>
     </div>
@@ -931,12 +927,12 @@
         verifyTabBtn.setAttribute('aria-selected', isAction ? 'false' : 'true');
         actionTabBtn.setAttribute('aria-selected', isAction ? 'true' : 'false');
 
-        verifyTabBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs border-b-2 rounded-t-lg transition-colors cursor-pointer '
+        verifyTabBtn.className = 'inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2.5 text-[11.5px] sm:text-xs border-b-2 rounded-t-lg transition-colors cursor-pointer whitespace-nowrap '
             + (isAction
                 ? 'border-transparent text-slate-600 hover:text-[#162A45] font-bold'
                 : 'border-[#162A45] text-[#162A45] bg-white font-extrabold');
 
-        actionTabBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs border-b-2 rounded-t-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:text-slate-600 '
+        actionTabBtn.className = 'inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2.5 text-[11.5px] sm:text-xs border-b-2 rounded-t-lg transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:text-slate-600 '
             + (isAction
                 ? 'border-[#F26513] text-[#EA580C] bg-white font-extrabold'
                 : 'border-transparent text-slate-600 hover:text-[#162A45] font-bold');
@@ -1018,6 +1014,7 @@
         }
         if (actionNotifyBtn) {
             actionNotifyBtn.classList.toggle('hidden', !canSendActionNotify);
+            actionNotifyBtn.disabled = !canSendActionNotify;
         }
         if (actionNotifyLockHint) {
             actionNotifyLockHint.classList.toggle('hidden', canSendActionNotify);
@@ -1161,6 +1158,12 @@
 
         drawer.classList.remove('hidden');
         document.body.classList.add('overflow-hidden');
+
+        if (panel) panel.scrollTop = 0;
+        const verifyScrollEl = form?.querySelector('.overflow-y-auto');
+        if (verifyScrollEl) verifyScrollEl.scrollTop = 0;
+        const actionScrollEl = actionNotifyForm?.querySelector('.overflow-y-auto');
+        if (actionScrollEl) actionScrollEl.scrollTop = 0;
 
         requestAnimationFrame(function () {
             backdrop.classList.remove('opacity-0');

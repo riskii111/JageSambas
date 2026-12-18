@@ -90,16 +90,16 @@
                 <h2 class="text-sm font-extrabold text-[#162A45]">Daftar Kontrol 193 Desa</h2>
                 <p class="text-[11px] text-[#5A6B82]">Kewenangan manual Administrator BPBD · ubah dropdown lalu klik Simpan di ujung kanan baris</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="w-full sm:w-auto grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
                 <a href="{{ route('bpbd.rekap.csv') }}"
-                   class="h-9 px-3.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-all shadow-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                   class="h-9 px-3.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-all shadow-xs inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                     </svg>
                     <span>Unduh CSV</span>
                 </a>
                 <a href="{{ route('bpbd.rekap.excel') }}"
-                   class="h-9 px-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition-all shadow-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                   class="h-9 px-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition-all shadow-xs inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
@@ -109,9 +109,9 @@
         </div>
 
         <!-- Toolbar Filter -->
-        <div class="bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl p-2.5 flex flex-wrap items-center gap-2">
+        <div class="bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl p-2.5 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
             <select id="bpbd-status-filter" onchange="applyBpbdVillageFilters(true)"
-                    class="h-9 rounded-xl border border-[#DCE3EC] px-3 text-xs bg-white text-[#162A45] font-semibold focus:ring-2 focus:ring-[#1E3A5F]/20 focus:border-[#162A45] outline-none">
+                    class="w-full sm:w-auto h-9 rounded-xl border border-[#DCE3EC] px-2.5 sm:px-3 text-xs bg-white text-[#162A45] font-semibold focus:ring-2 focus:ring-[#1E3A5F]/20 focus:border-[#162A45] outline-none">
                 <option value="">Semua Status Siaga</option>
                 <option value="attention">Perlu Perhatian (Waspada/Siaga/Awas)</option>
                 <option value="awas">Awas</option>
@@ -120,7 +120,7 @@
                 <option value="normal">Normal</option>
             </select>
             <select id="bpbd-district-filter" onchange="applyBpbdVillageFilters(true)"
-                    class="h-9 rounded-xl border border-[#DCE3EC] px-3 text-xs bg-white text-[#162A45] font-semibold focus:ring-2 focus:ring-[#1E3A5F]/20 focus:border-[#162A45] outline-none">
+                    class="w-full sm:w-auto h-9 rounded-xl border border-[#DCE3EC] px-2.5 sm:px-3 text-xs bg-white text-[#162A45] font-semibold focus:ring-2 focus:ring-[#1E3A5F]/20 focus:border-[#162A45] outline-none">
                 <option value="">Semua Kecamatan</option>
                 @foreach($districts as $dist)
                     <option value="{{ $dist->id }}">Kec. {{ $dist->name }}</option>
@@ -133,7 +133,7 @@
                 'compact' => true,
                 'allowEmpty' => true,
                 'theme' => 'bpbd',
-                'wrapperClass' => 'flex-1 min-w-[210px] max-w-sm',
+                'wrapperClass' => 'col-span-2 sm:col-span-1 flex-1 sm:min-w-[210px] sm:max-w-sm',
                 'inputClass' => 'h-9 !bg-white',
                 'onSelect' => 'filterBpbdDashboardVillages',
                 'placeholder' => 'Cari desa di Kab. Sambas...',
@@ -157,6 +157,10 @@
                     'alert_status' => (string) ($village->official_alert_status ?: 'normal'),
                     'road_access' => (string) ($village->road_access_status ?: 'lancar'),
                     'vulnerable_count' => (int) $village->totalVulnerableCount(),
+                    'vulnerable_elderly' => (int) ($village->vulnerable_elderly_count ?? 0),
+                    'vulnerable_toddlers' => (int) ($village->vulnerable_toddlers_count ?? 0),
+                    'vulnerable_pregnant' => (int) ($village->vulnerable_pregnant_count ?? 0),
+                    'vulnerable_disabled' => (int) ($village->vulnerable_disabled_count ?? 0),
                     'hist_count' => (int) ($vHist['count'] ?? 0),
                     'hist_cat' => (string) ($vHist['category_label'] ?? 'Belum tercatat'),
                     'hist_latest' => $vHist['latest_year'] ?? null,
@@ -220,16 +224,25 @@
                             <td class="pl-4 pr-2.5 py-2.5 text-left">
                                 <div class="font-extrabold text-[#162A45] leading-snug">{{ $village->name }}</div>
                                 <div class="text-[11px] text-[#5A6B82] font-medium leading-tight mt-0.5">Kec. {{ $village->district?->name }}</div>
-                                @if(($village->road_access_status ?? 'lancar') !== 'lancar' || $village->totalVulnerableCount() > 0)
+                                @if(($village->road_access_status ?? 'lancar') !== 'lancar')
                                     <div class="flex flex-wrap items-center gap-1 mt-1">
                                         @if(($village->road_access_status ?? 'lancar') === 'wajib_perahu')
                                             <span class="px-1.5 py-0.5 rounded bg-red-50 border border-red-200 text-red-700 text-[11px] font-extrabold">Wajib Perahu</span>
                                         @elseif(($village->road_access_status ?? 'lancar') === 'terbatas')
                                             <span class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-extrabold">Akses Terbatas</span>
                                         @endif
-                                        @if($village->totalVulnerableCount() > 0)
-                                            <span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-bold">{{ $village->totalVulnerableCount() }} rentan</span>
-                                        @endif
+                                    </div>
+                                @endif
+                                @if($village->totalVulnerableCount() > 0)
+                                    @php
+                                        $ssrVulnParts = [];
+                                        if ((int) ($village->vulnerable_elderly_count ?? 0) > 0) $ssrVulnParts[] = 'Lansia ' . (int) $village->vulnerable_elderly_count;
+                                        if ((int) ($village->vulnerable_toddlers_count ?? 0) > 0) $ssrVulnParts[] = 'Balita ' . (int) $village->vulnerable_toddlers_count;
+                                        if ((int) ($village->vulnerable_pregnant_count ?? 0) > 0) $ssrVulnParts[] = 'Bumil ' . (int) $village->vulnerable_pregnant_count;
+                                        if ((int) ($village->vulnerable_disabled_count ?? 0) > 0) $ssrVulnParts[] = 'Disabilitas ' . (int) $village->vulnerable_disabled_count;
+                                    @endphp
+                                    <div class="text-[11px] font-semibold text-[#5A6B82] mt-1 leading-snug">
+                                        {{ implode(' · ', $ssrVulnParts) }}
                                     </div>
                                 @endif
                             </td>
@@ -383,7 +396,7 @@
      style="z-index: 95;"
      class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <form id="bpbd-impact-form" method="POST" action=""
-          class="bg-white border border-[#E5E9F0] rounded-3xl shadow-2xl w-full max-w-md p-5 md:p-6 space-y-4">
+          class="bg-white border border-[#E5E9F0] rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 md:p-6 space-y-4">
         @csrf
         @method('PATCH')
         <div class="flex items-start justify-between gap-3 pb-3 border-b border-[#F5F7FA]">
@@ -452,6 +465,35 @@
             </div>
         </div>
 
+        <div class="rounded-2xl border border-[#E5E9F0] bg-[#F8F9FB] p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold text-[#162A45]">Kelompok Rentan Desa (Non-PII)</span>
+                <span class="text-[10px] text-[#5A6B82]">Prioritas evakuasi</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div>
+                    <label for="bpbd-impact-elderly" class="block text-[10.5px] font-bold text-[#162A45] mb-1">Lansia</label>
+                    <input type="number" id="bpbd-impact-elderly" name="vulnerable_elderly_count" min="0" max="50000" step="1" inputmode="numeric" onfocus="this.select()" value="0"
+                           class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
+                </div>
+                <div>
+                    <label for="bpbd-impact-toddlers" class="block text-[10.5px] font-bold text-[#162A45] mb-1">Balita</label>
+                    <input type="number" id="bpbd-impact-toddlers" name="vulnerable_toddlers_count" min="0" max="50000" step="1" inputmode="numeric" onfocus="this.select()" value="0"
+                           class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
+                </div>
+                <div>
+                    <label for="bpbd-impact-pregnant" class="block text-[10.5px] font-bold text-[#162A45] mb-1">Ibu Hamil</label>
+                    <input type="number" id="bpbd-impact-pregnant" name="vulnerable_pregnant_count" min="0" max="50000" step="1" inputmode="numeric" onfocus="this.select()" value="0"
+                           class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
+                </div>
+                <div>
+                    <label for="bpbd-impact-disabled" class="block text-[10.5px] font-bold text-[#162A45] mb-1">Disabilitas</label>
+                    <input type="number" id="bpbd-impact-disabled" name="vulnerable_disabled_count" min="0" max="50000" step="1" inputmode="numeric" onfocus="this.select()" value="0"
+                           class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-bold font-mono-num text-[#162A45] focus:border-[#F26513] outline-none">
+                </div>
+            </div>
+        </div>
+
         <div>
             <label for="bpbd-impact-notes" class="block text-[11px] font-bold text-[#162A45] mb-1">Catatan Kejadian <span class="font-normal text-[#5A6B82]">(Opsional)</span></label>
             <input type="text" id="bpbd-impact-notes" name="notes" maxlength="400"
@@ -505,17 +547,24 @@
         const suscLabel = v.susceptibility ? (v.susceptibility.charAt(0).toUpperCase() + v.susceptibility.slice(1)) : 'Rendah';
 
         let accessChips = '';
-        if (v.road_access !== 'lancar' || v.vulnerable_count > 0) {
+        if (v.road_access !== 'lancar') {
             let parts = [];
             if (v.road_access === 'wajib_perahu') {
                 parts.push('<span class="px-1.5 py-0.5 rounded bg-red-50 border border-red-200 text-red-700 text-[11px] font-extrabold">Wajib Perahu</span>');
             } else if (v.road_access === 'terbatas') {
                 parts.push('<span class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-extrabold">Akses Terbatas</span>');
             }
-            if (v.vulnerable_count > 0) {
-                parts.push(`<span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-bold">${Number(v.vulnerable_count)} rentan</span>`);
+            accessChips += `<div class="flex flex-wrap items-center gap-1 mt-1">${parts.join('')}</div>`;
+        }
+        if (v.vulnerable_count > 0) {
+            const vulnBreakdown = [];
+            if (Number(v.vulnerable_elderly) > 0) vulnBreakdown.push(`Lansia ${Number(v.vulnerable_elderly)}`);
+            if (Number(v.vulnerable_toddlers) > 0) vulnBreakdown.push(`Balita ${Number(v.vulnerable_toddlers)}`);
+            if (Number(v.vulnerable_pregnant) > 0) vulnBreakdown.push(`Bumil ${Number(v.vulnerable_pregnant)}`);
+            if (Number(v.vulnerable_disabled) > 0) vulnBreakdown.push(`Disabilitas ${Number(v.vulnerable_disabled)}`);
+            if (vulnBreakdown.length > 0) {
+                accessChips += `<div class="text-[11px] font-semibold text-[#5A6B82] mt-1 leading-snug">${vulnBreakdown.join(' · ')}</div>`;
             }
-            accessChips = `<div class="flex flex-wrap items-center gap-1 mt-1">${parts.join('')}</div>`;
         }
 
         const histTextHtml = v.hist_count > 0
@@ -676,7 +725,13 @@
             v.impact_date,
             v.evacuees,
             'aktif',
-            v.impact_notes
+            v.impact_notes,
+            {
+                elderly: v.vulnerable_elderly,
+                toddlers: v.vulnerable_toddlers,
+                pregnant: v.vulnerable_pregnant,
+                disabled: v.vulnerable_disabled,
+            }
         );
     }
 
@@ -861,7 +916,7 @@
         document.getElementById('bpbd-alert-confirm-modal')?.classList.add('hidden');
     }
 
-    function openBpbdImpactModal(actionUrl, villageName, districtName, houses, kk, people, impactDate = '', evacuees = 0, status = 'aktif', notes = '') {
+    function openBpbdImpactModal(actionUrl, villageName, districtName, houses, kk, people, impactDate = '', evacuees = 0, status = 'aktif', notes = '', vulnerable = {}) {
         const modal = document.getElementById('bpbd-impact-modal');
         const form = document.getElementById('bpbd-impact-form');
         const label = document.getElementById('bpbd-impact-village-label');
@@ -872,6 +927,10 @@
         const evacEl = document.getElementById('bpbd-impact-evacuees');
         const statusEl = document.getElementById('bpbd-impact-status');
         const notesEl = document.getElementById('bpbd-impact-notes');
+        const elderlyEl = document.getElementById('bpbd-impact-elderly');
+        const toddlersEl = document.getElementById('bpbd-impact-toddlers');
+        const pregnantEl = document.getElementById('bpbd-impact-pregnant');
+        const disabledEl = document.getElementById('bpbd-impact-disabled');
         if (!modal || !form) return;
 
         if (modal.parentElement !== document.body) document.body.appendChild(modal);
@@ -890,6 +949,10 @@
         if (evacEl) evacEl.value = Number(evacuees || 0);
         if (statusEl) statusEl.value = status || 'aktif';
         if (notesEl) notesEl.value = notes || '';
+        if (elderlyEl) elderlyEl.value = Number(vulnerable?.elderly || 0);
+        if (toddlersEl) toddlersEl.value = Number(vulnerable?.toddlers || 0);
+        if (pregnantEl) pregnantEl.value = Number(vulnerable?.pregnant || 0);
+        if (disabledEl) disabledEl.value = Number(vulnerable?.disabled || 0);
 
         modal.classList.remove('hidden');
         requestAnimationFrame(() => housesEl?.focus());

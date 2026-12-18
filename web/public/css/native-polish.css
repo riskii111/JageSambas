@@ -86,19 +86,17 @@ nav a:active,
         background-attachment: scroll !important;
     }
 
-    /* Cegah auto-zoom iOS Safari saat input fokus (<16px) tanpa mematikan pinch-zoom */
-    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]),
-    textarea,
+    /* Jaga keselarasan vertikal <select> di layar sentuh tanpa membesarkan ukuran huruf */
     select {
-        font-size: 16px !important;
+        line-height: 1.35;
     }
 
-    /* Target sentuh minimal 44px untuk kontrol utama di header & nav */
+    /* Target sentuh rapi sejajar tombol header h-9 (36px) */
     header a,
     header button,
     .kec-btn,
     .basemap-btn {
-        min-height: 40px;
+        min-height: 36px;
     }
 }
 
@@ -152,13 +150,23 @@ nav a:active,
 
 @media (max-width: 767px) {
     body:not(.guest-mode) > main {
-        padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)) !important;
+        padding-bottom: calc(7.75rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    select:not(.h-8) {
+        line-height: 1.35;
     }
 }
 
 @media (max-width: 1023px) {
     body.guest-mode > main {
-        padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)) !important;
+        padding-bottom: calc(7.75rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+}
+
+@media (min-width: 1024px) {
+    body.guest-mode > main {
+        padding-bottom: 5rem !important;
     }
 }
 
@@ -185,6 +193,11 @@ nav a:active,
     }
 }
 
+.native-sheet-card.native-sheet-card--flex {
+    overflow: hidden;
+    overflow: clip;
+}
+
 @media (min-width: 640px) {
     .native-sheet-card {
         animation: nativeDialogIn 180ms var(--native-ease-out);
@@ -193,6 +206,8 @@ nav a:active,
 
 @media (max-width: 639px) {
     .native-sheet-backdrop {
+        inset: 0 !important;
+        width: 100% !important;
         align-items: flex-end !important;
         padding: 0 !important;
     }
@@ -214,6 +229,7 @@ nav a:active,
 
     .native-sheet-card.native-sheet-card--flex {
         overflow: hidden !important;
+        overflow: clip !important;
         padding-bottom: env(safe-area-inset-bottom, 0px) !important;
     }
 
@@ -293,10 +309,12 @@ nav a:active,
 
 @media (max-width: 639px) {
     #bpbd-assistant-toggle {
-        padding: 0.75rem !important;
+        padding: 0.625rem !important;
         border-radius: 9999px !important;
-        min-width: 48px;
-        min-height: 48px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
         justify-content: center;
     }
 
@@ -324,6 +342,13 @@ nav a:active,
     }
 }
 
+/* Sembunyikan tombol apung Asisten BPBD saat modal/drawer terbuka agar tidak mengintip di belakang/sudut modal */
+body.overflow-hidden #bpbd-assistant-toggle {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: scale(0.88) !important;
+}
+
 /* Transisi Native Backdrop & Pop-out Desktop Asisten BPBD */
 #bpbd-assistant-backdrop {
     transition: opacity 220ms ease;
@@ -337,6 +362,11 @@ nav a:active,
 #bpbd-assistant-backdrop[data-state="open"] {
     opacity: 1;
     pointer-events: auto;
+}
+
+.native-sheet-card.native-sheet-card--flex {
+    overflow: hidden;
+    overflow: clip;
 }
 
 @media (min-width: 640px) {
@@ -457,6 +487,10 @@ table th {
     outline: none;
 }
 
+#bpbd-assistant-input:focus-visible {
+    outline: none !important;
+}
+
 /* Standalone PWA tweaks */
 @media (display-mode: standalone) {
     header.sticky {
@@ -466,6 +500,10 @@ table th {
 
 /* 9. Compact Mobile Viewport Polish (360px - 420px) */
 @media (max-width: 420px) {
+    html {
+        scrollbar-gutter: auto;
+    }
+
     .maplibregl-popup-content {
         max-width: min(290px, calc(100vw - 24px)) !important;
     }

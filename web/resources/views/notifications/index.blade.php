@@ -83,15 +83,15 @@
                     <p class="text-[11px] text-[#5A6B82] mt-0.5">Klik <strong>Buka</strong> pada notifikasi untuk langsung menuju halaman terkait &amp; menandai terbaca</p>
                 </div>
                 @if(!empty($webPushPublicKey))
-                    <div class="flex items-center gap-2">
+                    <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
                         <span id="push-status-pill"
-                              class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border {{ !empty($hasPushSubscription) ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-[#F8F9FB] text-[#5A6B82] border-[#E5E9F0]' }}">
+                              class="px-2.5 py-1.5 sm:py-1 rounded-full text-[11px] font-extrabold border text-center {{ !empty($hasPushSubscription) ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-[#F8F9FB] text-[#5A6B82] border-[#E5E9F0]' }}">
                             {{ !empty($hasPushSubscription) ? 'Push HP/Browser Aktif' : 'Push HP Nonaktif' }}
                         </span>
                         <button type="button"
                                 id="btn-toggle-push"
                                 onclick="toggleWebPushSubscription()"
-                                class="px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-[11px] font-bold transition-colors cursor-pointer">
+                                class="w-full sm:w-auto px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-[11px] font-bold transition-colors cursor-pointer text-center justify-center">
                             {{ !empty($hasPushSubscription) ? 'Nonaktifkan Push' : 'Aktifkan Notif HP' }}
                         </button>
                     </div>
@@ -99,7 +99,7 @@
             </div>
 
             <!-- Filter Tabs -->
-            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 text-[11px] font-bold">
                 @foreach($filterTabs as $tabKey => $tab)
                     @php
                         $isActive = ($activeFilter ?? 'all') === $tabKey;
@@ -108,7 +108,7 @@
                             : 'bg-[#162A45] text-white border-[#162A45] shadow-2xs';
                     @endphp
                     <a href="{{ route('notifications.index', $tabKey === 'all' ? [] : ['filter' => $tabKey]) }}"
-                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border transition-colors {{ $isActive ? $activeCls : 'bg-[#F8F9FB] text-[#5A6B82] border-[#E5E9F0] hover:bg-white hover:text-[#162A45]' }}">
+                       class="w-full sm:w-auto inline-flex items-center justify-between sm:justify-center gap-1.5 px-3 py-1.5 rounded-xl border transition-colors {{ $isActive ? $activeCls : 'bg-[#F8F9FB] text-[#5A6B82] border-[#E5E9F0] hover:bg-white hover:text-[#162A45]' }}">
                         <span>{{ $tab['label'] }}</span>
                         <span class="px-1.5 py-0.5 rounded-md text-[11px] font-extrabold font-mono-num {{ $isActive ? 'bg-white/20 text-white' : 'bg-white text-[#5A6B82] border border-[#E5E9F0]' }}">{{ $tab['count'] }}</span>
                     </a>
@@ -258,9 +258,9 @@
                                     'siaga' => ['Siaga', 'peer-checked:bg-[#F26513] peer-checked:text-white'],
                                     'awas' => ['Awas', 'peer-checked:bg-red-600 peer-checked:text-white'],
                                 ] as $sevKey => [$sevLbl, $sevActiveCls])
-                                    <label class="cursor-pointer">
+                                    <label class="relative block cursor-pointer">
                                         <input type="radio" name="severity" value="{{ $sevKey }}" @checked($oldSeverity === $sevKey) class="peer sr-only">
-                                        <span class="block text-center py-1.5 rounded-lg text-[11px] font-extrabold text-[#5A6B82] hover:text-[#162A45] transition-all {{ $sevActiveCls }}">
+                                        <span class="block text-center py-1.5 rounded-lg text-[11px] font-extrabold text-[#5A6B82] hover:text-[#162A45] peer-checked:hover:text-white transition-all {{ $sevActiveCls }}">
                                             {{ $sevLbl }}
                                         </span>
                                     </label>

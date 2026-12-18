@@ -101,48 +101,48 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-[#1D3557] animate-ping shrink-0"></span>
                         <h2 class="text-sm font-extrabold text-[#162A45] truncate">Peta Spasial Kabupaten Sambas</h2>
                     </div>
-                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
                         <button type="button"
                                 onclick="bpbdGpsLocate()"
                                 title="Deteksi &amp; tampilkan lokasi GPS live Anda"
-                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer">
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer">
                             <span>📍 Lokasi Saya</span>
                         </button>
                         <button type="button"
                                 onclick="resetBpbdMapOverview()"
                                 title="Kembali ke tampilan seluruh Kabupaten Sambas"
-                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#FFF3E8] hover:bg-[#FDBA74]/40 text-[#9A3412] border border-[#FDBA74]/60 text-[11px] font-bold transition-colors cursor-pointer">
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-xl bg-[#FFF3E8] hover:bg-[#FDBA74]/40 text-[#9A3412] border border-[#FDBA74]/60 text-[11px] font-bold transition-colors cursor-pointer">
                             <span>↺ Seluruh Sambas</span>
                         </button>
-                        <a href="{{ route('public.map') }}" target="_blank" class="text-[11px] text-[#1D3557] hover:text-[#162A45] font-bold hover:underline shrink-0 ml-1">
+                        <a href="{{ route('public.map') }}" target="_blank" class="col-span-2 sm:col-span-1 text-center sm:text-left py-0.5 sm:py-0 text-[11px] text-[#1D3557] hover:text-[#162A45] font-bold hover:underline shrink-0 sm:ml-1">
                             Buka Versi Publik &rarr;
                         </a>
                     </div>
                 </div>
-                <div class="w-full flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 sm:flex-wrap sm:overflow-visible [&>*]:shrink-0 text-[11px]">
-                    <div class="inline-flex rounded-xl border border-[#E5E9F0] bg-[#F8F9FB] p-0.5 font-bold">
+                <div class="w-full grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 text-[11px]">
+                    <div class="grid grid-cols-2 sm:inline-flex rounded-xl border border-[#E5E9F0] bg-[#F8F9FB] p-0.5 font-bold w-full sm:w-auto">
                         <button type="button" data-bpbd-basemap="osm" onclick="setBpbdBasemap('osm')"
-                                class="bpbd-basemap-btn px-2 py-0.5 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
+                                class="bpbd-basemap-btn w-full sm:w-auto text-center px-2 py-1 sm:py-0.5 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
                             Default
                         </button>
                         <button type="button" data-bpbd-basemap="satelit" onclick="setBpbdBasemap('satelit')"
-                                class="bpbd-basemap-btn px-2 py-0.5 rounded-lg text-[#162A45] hover:bg-[#F5F7FA] cursor-pointer transition-colors">
+                                class="bpbd-basemap-btn w-full sm:w-auto text-center px-2 py-1 sm:py-0.5 rounded-lg text-[#162A45] hover:bg-[#F5F7FA] cursor-pointer transition-colors">
                             Satelit
                         </button>
                     </div>
-                    <div class="relative inline-block">
+                    <div class="relative block sm:inline-block w-full sm:w-auto">
                         <button type="button"
                                 id="btn-bpbd-analysis-menu"
                                 data-jage-dropdown-trigger
                                 aria-expanded="false"
                                 onclick="jageToggleDropdown('bpbd-analysis-menu', this)"
-                                class="px-2.5 py-1 rounded-xl font-bold border border-[#E5E9F0] bg-[#F8F9FB] text-[#162A45] hover:bg-[#F5F7FA] transition-colors cursor-pointer inline-flex items-center gap-1">
+                                class="w-full sm:w-auto justify-center px-2.5 py-1.5 sm:py-1 rounded-xl font-bold border border-[#E5E9F0] bg-[#F8F9FB] text-[#162A45] hover:bg-[#F5F7FA] transition-colors cursor-pointer inline-flex items-center gap-1">
                             <span id="bpbd-analysis-label">Layer Analisis</span>
                             <span>▾</span>
                         </button>
                         <div id="bpbd-analysis-menu"
                              data-jage-dropdown-menu
-                             class="hidden absolute left-0 mt-1.5 w-60 rounded-2xl bg-white border border-[#E5E9F0] shadow-xl p-2.5 z-30 space-y-2">
+                             class="hidden absolute right-0 sm:right-auto sm:left-0 mt-1.5 w-60 rounded-2xl bg-white border border-[#E5E9F0] shadow-xl p-2.5 z-30 space-y-2">
                             <div class="space-y-1">
                                 <p class="text-[11px] font-bold uppercase tracking-wider text-[#5A6B82] px-1">Overlay Tematik</p>
                                 <div class="grid grid-cols-1 gap-1">
@@ -182,18 +182,20 @@
                             </div>
                         </div>
                     </div>
-                    <button type="button" id="btn-bpbd-villages" onclick="toggleBpbdVillages()"
-                            class="px-2.5 py-1 rounded-xl font-bold border border-[#162A45]/30 bg-[#162A45] text-white hover:bg-[#1D3557] transition-colors cursor-pointer">
-                        Desa Banjir
-                    </button>
-                    <button type="button" id="btn-bpbd-floods" onclick="toggleBpbdFloods()"
-                            class="px-2.5 py-1 rounded-xl font-bold border border-purple-700/30 bg-purple-600 text-white hover:bg-purple-700 transition-colors cursor-pointer">
-                        Banjir
-                    </button>
-                    <button type="button" id="btn-bpbd-posko" onclick="toggleBpbdPosko()"
-                            class="px-2.5 py-1 rounded-xl font-bold border border-sky-700/30 bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer">
-                        Posko
-                    </button>
+                    <div class="col-span-2 grid grid-cols-3 gap-1.5 sm:contents">
+                        <button type="button" id="btn-bpbd-villages" onclick="toggleBpbdVillages()"
+                                class="w-full sm:w-auto text-center px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl font-bold border border-[#162A45]/30 bg-[#162A45] text-white hover:bg-[#1D3557] transition-colors cursor-pointer truncate">
+                            Desa Banjir
+                        </button>
+                        <button type="button" id="btn-bpbd-floods" onclick="toggleBpbdFloods()"
+                                class="w-full sm:w-auto text-center px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl font-bold border border-purple-700/30 bg-purple-600 text-white hover:bg-purple-700 transition-colors cursor-pointer truncate">
+                            Banjir
+                        </button>
+                        <button type="button" id="btn-bpbd-posko" onclick="toggleBpbdPosko()"
+                                class="w-full sm:w-auto text-center px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl font-bold border border-sky-700/30 bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer truncate">
+                            Posko
+                        </button>
+                    </div>
                 </div>
             </div>
 
