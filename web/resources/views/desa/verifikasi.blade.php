@@ -1014,6 +1014,7 @@
         }
         if (actionNotifyBtn) {
             actionNotifyBtn.classList.toggle('hidden', !canSendActionNotify);
+            actionNotifyBtn.disabled = !canSendActionNotify;
         }
         if (actionNotifyLockHint) {
             actionNotifyLockHint.classList.toggle('hidden', canSendActionNotify);
