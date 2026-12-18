@@ -304,13 +304,13 @@
                     <thead>
                         <tr class="bg-[#F5F7FA] text-[#5A6B82] border-b border-[#E5E9F0] text-[10px] uppercase tracking-wider">
                             <th class="py-2.5 px-3 font-extrabold">Tanggal</th>
-                            <th class="py-2.5 px-3 font-extrabold text-right">Rumah</th>
-                            <th class="py-2.5 px-3 font-extrabold text-right">KK</th>
-                            <th class="py-2.5 px-3 font-extrabold text-right">Jiwa</th>
-                            <th class="py-2.5 px-3 font-extrabold text-right">Pengungsi</th>
+                            <th class="py-2.5 px-3 font-extrabold text-center whitespace-nowrap">Rumah</th>
+                            <th class="py-2.5 px-3 font-extrabold text-center whitespace-nowrap">KK</th>
+                            <th class="py-2.5 px-3 font-extrabold text-center whitespace-nowrap">Jiwa</th>
+                            <th class="py-2.5 px-3 font-extrabold text-center whitespace-nowrap">Pengungsi</th>
                             <th class="py-2.5 px-3 font-extrabold">Catatan</th>
                             <th class="py-2.5 px-3 font-extrabold text-center">Status</th>
-                            <th class="py-2.5 px-3 font-extrabold text-right">Aksi</th>
+                            <th class="py-2.5 px-3 font-extrabold text-center whitespace-nowrap">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#F1F5F9]">
@@ -328,10 +328,10 @@
                                         <span class="block text-[10px] font-medium text-[#5A6B82]">{{ $impUpdatedWib }} WIB{{ $impActorLabel ? ' · ' . $impActorLabel : '' }}</span>
                                     @endif
                                 </td>
-                                <td class="py-2.5 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_houses_count, 0, ',', '.') }}</td>
-                                <td class="py-2.5 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_kk_count, 0, ',', '.') }}</td>
-                                <td class="py-2.5 px-3 text-right font-mono-num font-black text-[#EA580C]">{{ number_format($imp->affected_people_count, 0, ',', '.') }}</td>
-                                <td class="py-2.5 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->evacuees_count, 0, ',', '.') }}</td>
+                                <td class="py-2.5 px-3 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_houses_count, 0, ',', '.') }}</td>
+                                <td class="py-2.5 px-3 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_kk_count, 0, ',', '.') }}</td>
+                                <td class="py-2.5 px-3 text-center whitespace-nowrap font-mono-num font-black text-[#EA580C]">{{ number_format($imp->affected_people_count, 0, ',', '.') }}</td>
+                                <td class="py-2.5 px-3 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->evacuees_count, 0, ',', '.') }}</td>
                                 <td class="py-2.5 px-3 text-[11px] text-[#5A6B82] max-w-[240px] truncate" title="{{ $imp->notes }}">{{ $imp->notes ?: '—' }}</td>
                                 <td class="py-2.5 px-3 text-center whitespace-nowrap">
                                     @if($imp->status === \App\Models\VillageFloodImpact::STATUS_SELESAI)
@@ -340,7 +340,7 @@
                                         <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold">Aktif</span>
                                     @endif
                                 </td>
-                                <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                                <td class="py-2.5 px-3 text-center whitespace-nowrap">
                                     @if($imp->status === \App\Models\VillageFloodImpact::STATUS_AKTIF)
                                         <form method="POST" action="{{ route('desa.dampak.resolve', $imp) }}" class="inline">
                                             @csrf

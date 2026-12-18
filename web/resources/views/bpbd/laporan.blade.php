@@ -171,11 +171,11 @@
                         <thead class="sticky top-0 z-10">
                             <tr class="bg-[#F5F7FA] text-[#5A6B82] border-b border-[#E5E9F0] text-[11px] uppercase tracking-wider">
                                 <th class="native-sticky-col bg-[#F5F7FA] py-2 px-3 font-extrabold whitespace-nowrap">Tanggal</th>
-                                <th class="py-2 px-3 font-extrabold">Desa / Kec.</th>
-                                <th class="py-2 px-3 font-extrabold text-right">Rumah</th>
-                                <th class="py-2 px-3 font-extrabold text-right">KK</th>
-                                <th class="py-2 px-3 font-extrabold text-right">Jiwa</th>
-                                <th class="py-2 px-3 font-extrabold text-right">Pengungsi</th>
+                                <th class="py-2 px-3 font-extrabold whitespace-nowrap">Desa / Kec.</th>
+                                <th class="py-2 px-3 font-extrabold text-center whitespace-nowrap">Rumah</th>
+                                <th class="py-2 px-3 font-extrabold text-center whitespace-nowrap">KK</th>
+                                <th class="py-2 px-3 font-extrabold text-center whitespace-nowrap">Jiwa</th>
+                                <th class="py-2 px-3 font-extrabold text-center whitespace-nowrap">Pengungsi</th>
                                 <th class="py-2 px-3 font-extrabold whitespace-nowrap">Kelompok Rentan</th>
                                 <th class="py-2 px-3 font-extrabold text-center">Status</th>
                                 <th class="py-2 px-3 font-extrabold text-center">Aksi</th>
@@ -204,11 +204,14 @@
                                             <span class="block text-[9.5px] font-medium text-[#5A6B82]">{{ $impUpdatedWib }} WIB{{ $impActorLabel ? ' · ' . $impActorLabel : '' }}</span>
                                         @endif
                                     </td>
-                                    <td class="py-2 px-3 font-bold text-[#162A45]">Desa {{ $imp->village?->name }} <span class="font-normal text-[#5A6B82]">· Kec. {{ $imp->village?->district?->name }}</span></td>
-                                    <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_houses_count, 0, ',', '.') }}</td>
-                                    <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_kk_count, 0, ',', '.') }}</td>
-                                    <td class="py-2 px-3 text-right font-mono-num font-black text-[#C2410C]">{{ number_format($imp->affected_people_count, 0, ',', '.') }}</td>
-                                    <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->evacuees_count, 0, ',', '.') }}</td>
+                                    <td class="py-2 px-3 whitespace-nowrap">
+                                        <span class="block font-bold text-[#162A45]">Desa {{ $imp->village?->name }}</span>
+                                        <span class="block text-[10px] font-medium text-[#5A6B82]">Kec. {{ $imp->village?->district?->name }}</span>
+                                    </td>
+                                    <td class="py-2 px-3 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_houses_count, 0, ',', '.') }}</td>
+                                    <td class="py-2 px-3 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_kk_count, 0, ',', '.') }}</td>
+                                    <td class="py-2 px-3 text-center whitespace-nowrap font-mono-num font-black text-[#C2410C]">{{ number_format($imp->affected_people_count, 0, ',', '.') }}</td>
+                                    <td class="py-2 px-3 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->evacuees_count, 0, ',', '.') }}</td>
                                     <td class="py-2 px-3 text-[10.5px] font-semibold text-[#5A6B82] whitespace-nowrap">{{ $impVulnParts !== [] ? implode(' · ', $impVulnParts) : '-' }}</td>
                                     <td class="py-2 px-3 text-center whitespace-nowrap">
                                         @if($imp->status === \App\Models\VillageFloodImpact::STATUS_SELESAI)

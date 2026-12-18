@@ -446,10 +446,10 @@
                         <tr class="bg-[#F8F9FB] text-[#475569] border-b border-[#E5E9F0] text-[10.5px] uppercase font-bold">
                             <th class="native-sticky-col bg-[#F8F9FB] py-2 px-3 whitespace-nowrap">Tanggal</th>
                             <th class="py-2 px-3 text-center">Status</th>
-                            <th class="py-2 px-3 text-right">Rumah</th>
-                            <th class="py-2 px-3 text-right">KK</th>
-                            <th class="py-2 px-3 text-right">Jiwa</th>
-                            <th class="py-2 px-3 text-right">Pengungsi</th>
+                            <th class="py-2 px-3 text-center whitespace-nowrap">Rumah</th>
+                            <th class="py-2 px-3 text-center whitespace-nowrap">KK</th>
+                            <th class="py-2 px-3 text-center whitespace-nowrap">Jiwa</th>
+                            <th class="py-2 px-3 text-center whitespace-nowrap">Pengungsi</th>
                             <th class="py-2 px-3 whitespace-nowrap">Kelompok Rentan</th>
                             <th class="py-2 px-3">Catatan</th>
                             <th class="no-print py-2 px-3 text-center">Aksi</th>
@@ -482,10 +482,10 @@
                                         <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold">Aktif</span>
                                     @endif
                                 </td>
-                                <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_houses_count, 0, ',', '.') }}</td>
-                                <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_kk_count, 0, ',', '.') }}</td>
-                                <td class="py-2 px-3 text-right font-mono-num font-black text-[#EA580C]">{{ number_format($imp->affected_people_count, 0, ',', '.') }}</td>
-                                <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->evacuees_count, 0, ',', '.') }}</td>
+                                <td class="py-2 px-3 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_houses_count, 0, ',', '.') }}</td>
+                                <td class="py-2 px-3 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_kk_count, 0, ',', '.') }}</td>
+                                <td class="py-2 px-3 text-center whitespace-nowrap font-mono-num font-black text-[#EA580C]">{{ number_format($imp->affected_people_count, 0, ',', '.') }}</td>
+                                <td class="py-2 px-3 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->evacuees_count, 0, ',', '.') }}</td>
                                 <td class="py-2 px-3 text-[11px] font-semibold text-[#5A6B82] whitespace-nowrap">{{ $impVulnParts !== [] ? implode(' · ', $impVulnParts) : '-' }}</td>
                                 <td class="py-2 px-3 text-slate-600">{{ $imp->notes ?: '-' }}</td>
                                 <td class="no-print py-2 px-3 text-center whitespace-nowrap">
