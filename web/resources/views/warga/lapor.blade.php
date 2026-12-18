@@ -452,12 +452,12 @@
                             <span class="w-2.5 h-2.5 rounded-full bg-red-600 shrink-0"></span>
                             <span>Pin Laporan Anda</span>
                         </span>
-                        <span class="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-start gap-x-2 gap-y-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E9F0]" title="Penanda desa terdampak banjir BPBD 2017–2025">
+                        <span class="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-start gap-x-1 sm:gap-x-2 gap-y-1 px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E9F0] text-[9.5px] sm:text-[11px]" title="Penanda desa terdampak banjir BPBD 2017–2025">
                             <span>Pin Banjir (<span id="lapor-legend-flood-villages">124</span>):</span>
-                            <span class="inline-flex items-center gap-2">
-                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
-                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
-                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
+                            <span class="inline-flex items-center gap-1 sm:gap-2">
+                                <span class="inline-flex items-center gap-0.5 sm:gap-1"><span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
+                                <span class="inline-flex items-center gap-0.5 sm:gap-1"><span class="w-2 h-2 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
+                                <span class="inline-flex items-center gap-0.5 sm:gap-1"><span class="w-2 h-2 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
                             </span>
                         </span>
                         <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">

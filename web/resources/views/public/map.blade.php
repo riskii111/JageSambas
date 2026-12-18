@@ -423,12 +423,12 @@
         <!-- Legenda & Keterangan Peta (Di Bawah Peta, Bebas Halangan Popup) -->
         <div id="map-legend" class="w-full bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl p-2.5 sm:p-3 space-y-2 text-[11px] font-semibold text-[#162A45]">
             <div class="flex flex-wrap items-center gap-1.5">
-                <span class="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-start gap-x-2 gap-y-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E9F0]" title="Penanda desa yang pernah terdampak banjir (Rekap BPBD 2017–Sekarang)">
+                <span class="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-start gap-x-1.5 sm:gap-x-2 gap-y-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E9F0] text-[10px] sm:text-[11px]" title="Penanda desa yang pernah terdampak banjir (Rekap BPBD 2017–Sekarang)">
                     <span>Pin Desa Banjir (<span id="legend-village-count">124</span>):</span>
-                    <span class="inline-flex items-center gap-2">
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 border border-white ring-1 ring-red-700/40 inline-block"></span>&ge;5th</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-600 border border-white ring-1 ring-orange-700/40 inline-block"></span>3–4th</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-yellow-500 border border-white ring-1 ring-yellow-700/40 inline-block"></span>1–2th</span>
+                    <span class="inline-flex items-center gap-1.5 sm:gap-2">
+                        <span class="inline-flex items-center gap-0.5 sm:gap-1"><span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-red-600 border border-white ring-1 ring-red-700/40 inline-block"></span>&ge;5th</span>
+                        <span class="inline-flex items-center gap-0.5 sm:gap-1"><span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-orange-600 border border-white ring-1 ring-orange-700/40 inline-block"></span>3–4th</span>
+                        <span class="inline-flex items-center gap-0.5 sm:gap-1"><span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-yellow-500 border border-white ring-1 ring-yellow-700/40 inline-block"></span>1–2th</span>
                     </span>
                 </span>
                 <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">

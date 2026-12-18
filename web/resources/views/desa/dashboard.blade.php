@@ -276,12 +276,12 @@
                 </span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-                <span class="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-start gap-x-2 gap-y-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E9F0]" title="Penanda desa terdampak banjir BPBD 2017–2025">
+                <span class="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-start gap-x-1.5 sm:gap-x-2 gap-y-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E9F0] text-[10px] sm:text-[11px]" title="Penanda desa terdampak banjir BPBD 2017–2025">
                     <span>Pin Desa Banjir (<span id="desa-legend-flood-villages">124</span>):</span>
-                    <span class="inline-flex items-center gap-2">
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
+                    <span class="inline-flex items-center gap-1.5 sm:gap-2">
+                        <span class="inline-flex items-center gap-0.5 sm:gap-1"><span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
+                        <span class="inline-flex items-center gap-0.5 sm:gap-1"><span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
+                        <span class="inline-flex items-center gap-0.5 sm:gap-1"><span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
                     </span>
                 </span>
                 <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
