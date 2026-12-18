@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jagesambas-offline-v2';
+const CACHE_NAME = 'jagesambas-offline-v3';
 const OFFLINE_ASSETS = [
     '/offline.html',
     '/images/logo.png',

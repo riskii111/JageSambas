@@ -1,21 +1,21 @@
 @extends('layouts.app')
 
-@section('title', 'Kontrol Status Siaga Resmi Desa — Admin BPBD')
+@section('title', 'Kontrol Status Siaga Resmi Desa | Admin BPBD')
 
 @section('content')
 <div class="space-y-4 w-full">
 
     <!-- 1. TOP HEADER BAR -->
-    <header class="bg-white border border-[#E5E9F0] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#F26513]/40">
+    <header class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#162A45]">
                 <svg class="w-4 h-4 text-[#FDBA74]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                 </svg>
             </div>
             <div class="min-w-0">
                 <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight truncate">Kontrol Status Siaga Resmi Desa</h1>
-                <p class="text-[10px] md:text-[11px] text-[#5A6B82] font-medium leading-tight truncate">Penetapan siaga resmi, status akses jalan, dan rekap dampak banjir 193 desa Kabupaten Sambas</p>
+                <p class="text-[11px] text-[#5A6B82] font-medium leading-snug mt-0.5 truncate">Penetapan siaga resmi, status akses jalan, dan rekap dampak banjir 193 desa Kabupaten Sambas</p>
             </div>
         </div>
 
@@ -32,9 +32,9 @@
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
         <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-[#5A6B82]">Total Wilayah</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-[#5A6B82]">Total Wilayah</p>
                 <p class="text-xl font-black text-[#162A45] mt-0.5 font-mono-num">{{ number_format($villages->count(), 0, ',', '.') }} <span class="text-xs font-bold text-[#5A6B82]">Desa</span></p>
-                <p class="text-[10.5px] text-[#5A6B82] mt-0.5">{{ $districts->count() }} kecamatan terpantau</p>
+                <p class="text-[11px] text-[#5A6B82] mt-0.5">{{ $districts->count() }} kecamatan terpantau</p>
             </div>
             <div class="w-8 h-8 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] text-[#162A45] flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -45,11 +45,11 @@
 
         <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-[#5A6B82]">Status Siaga Aktif</p>
-                <p class="text-xl font-black text-[#EA580C] mt-0.5 font-mono-num">{{ $statusCounts['attention'] ?? 0 }} <span class="text-xs font-bold text-[#5A6B82]">Desa</span></p>
-                <p class="text-[10.5px] text-[#5A6B82] mt-0.5">Awas {{ $statusCounts['awas'] ?? 0 }} · Siaga {{ $statusCounts['siaga'] ?? 0 }} · Waspada {{ $statusCounts['waspada'] ?? 0 }}</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-[#5A6B82]">Status Siaga Aktif</p>
+                <p class="text-xl font-black text-[#C2410C] mt-0.5 font-mono-num">{{ $statusCounts['attention'] ?? 0 }} <span class="text-xs font-bold text-[#5A6B82]">Desa</span></p>
+                <p class="text-[11px] text-[#5A6B82] mt-0.5">Awas {{ $statusCounts['awas'] ?? 0 }} · Siaga {{ $statusCounts['siaga'] ?? 0 }} · Waspada {{ $statusCounts['waspada'] ?? 0 }}</p>
             </div>
-            <div class="w-8 h-8 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#EA580C] flex items-center justify-center shrink-0">
+            <div class="w-8 h-8 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#C2410C] flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                 </svg>
@@ -58,9 +58,9 @@
 
         <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-[#5A6B82]">Akses Terkendala</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-[#5A6B82]">Akses Terkendala</p>
                 <p class="text-xl font-black text-[#162A45] mt-0.5 font-mono-num">{{ $foWajibPerahu + $foTerbatas }} <span class="text-xs font-bold text-[#5A6B82]">Desa</span></p>
-                <p class="text-[10.5px] text-[#5A6B82] mt-0.5">Terbatas {{ $foTerbatas }} · Wajib Perahu {{ $foWajibPerahu }}</p>
+                <p class="text-[11px] text-[#5A6B82] mt-0.5">Terbatas {{ $foTerbatas }} · Wajib Perahu {{ $foWajibPerahu }}</p>
             </div>
             <div class="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -71,9 +71,9 @@
 
         <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-[#5A6B82]">Dampak Aktif</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-[#5A6B82]">Dampak Aktif</p>
                 <p class="text-xl font-black text-[#162A45] mt-0.5 font-mono-num">{{ number_format((int) $foImpact['houses'], 0, ',', '.') }} <span class="text-xs font-bold text-[#5A6B82]">Rmh</span></p>
-                <p class="text-[10.5px] text-[#5A6B82] mt-0.5">{{ number_format((int) $foImpact['kk'], 0, ',', '.') }} KK · {{ number_format((int) $foImpact['people'], 0, ',', '.') }} Jiwa</p>
+                <p class="text-[11px] text-[#5A6B82] mt-0.5">{{ number_format((int) $foImpact['kk'], 0, ',', '.') }} KK · {{ number_format((int) $foImpact['people'], 0, ',', '.') }} Jiwa</p>
             </div>
             <div class="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -180,7 +180,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left text-[11px] xl:text-xs border-collapse">
                 <thead>
-                    <tr class="bg-[#F8F9FB] border-y border-[#E5E9F0] text-[10.5px] uppercase tracking-wider font-bold text-[#5A6B82]">
+                    <tr class="bg-[#F8F9FB] border-y border-[#E5E9F0] text-[11px] uppercase tracking-wider font-bold text-[#5A6B82]">
                         <th class="pl-4 pr-2.5 py-2.5 font-bold whitespace-nowrap">Desa &amp; Kecamatan</th>
                         <th class="px-2.5 py-2.5 font-bold whitespace-nowrap" title="Kerawanan Model ML Spasial + Riwayat Banjir (2017–Sekarang)">ML &amp; Riwayat</th>
                         <th class="px-2.5 py-2.5 font-bold whitespace-nowrap text-center">Status</th>
@@ -219,16 +219,16 @@
                             data-village-search="{{ strtolower('desa ' . $village->name . ' kec ' . ($village->district?->name ?? '')) }}">
                             <td class="pl-4 pr-2.5 py-2.5 text-left">
                                 <div class="font-extrabold text-[#162A45] leading-snug">{{ $village->name }}</div>
-                                <div class="text-[10.5px] text-[#5A6B82] font-medium leading-tight mt-0.5">Kec. {{ $village->district?->name }}</div>
+                                <div class="text-[11px] text-[#5A6B82] font-medium leading-tight mt-0.5">Kec. {{ $village->district?->name }}</div>
                                 @if(($village->road_access_status ?? 'lancar') !== 'lancar' || $village->totalVulnerableCount() > 0)
                                     <div class="flex flex-wrap items-center gap-1 mt-1">
                                         @if(($village->road_access_status ?? 'lancar') === 'wajib_perahu')
-                                            <span class="px-1.5 py-0.5 rounded bg-red-50 border border-red-200 text-red-700 text-[9px] font-extrabold">Wajib Perahu</span>
+                                            <span class="px-1.5 py-0.5 rounded bg-red-50 border border-red-200 text-red-700 text-[11px] font-extrabold">Wajib Perahu</span>
                                         @elseif(($village->road_access_status ?? 'lancar') === 'terbatas')
-                                            <span class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[9px] font-extrabold">Akses Terbatas</span>
+                                            <span class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-extrabold">Akses Terbatas</span>
                                         @endif
                                         @if($village->totalVulnerableCount() > 0)
-                                            <span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 text-[9px] font-bold">{{ $village->totalVulnerableCount() }} rentan</span>
+                                            <span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-bold">{{ $village->totalVulnerableCount() }} rentan</span>
                                         @endif
                                     </div>
                                 @endif
@@ -250,13 +250,13 @@
                                     @endif
                                 </div>
                                 @if($vHistCount > 0 && $vHistLatest)
-                                    <div class="text-[10px] text-slate-500 font-medium mt-0.5">
+                                    <div class="text-[11px] text-slate-500 font-medium mt-0.5">
                                         Terakhir {{ $vHistLatest }}@if(!empty($vHist['has_live_reports'])) · <span class="text-emerald-700 font-bold">+Live</span>@endif
                                     </div>
                                 @endif
                             </td>
                             <td class="px-2.5 py-2.5 whitespace-nowrap text-center">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[10px] font-extrabold uppercase tracking-wide {{ $vAlertPillClass }}">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-extrabold uppercase tracking-wide {{ $vAlertPillClass }}">
                                     {{ $village->official_alert_status }}
                                 </span>
                             </td>
@@ -288,7 +288,7 @@
                                 <div class="inline-flex items-center justify-start gap-1.5">
                                     <button type="button"
                                             onclick="openBpbdImpactModalById({{ $village->id }})"
-                                            class="h-8 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap {{ $village->hasReportedFloodImpact() ? 'bg-[#FFF3E8] border-[#FDBA74]/80 text-[#C2410C] hover:bg-[#F26513] hover:text-white' : 'bg-[#F8F9FB] border-[#DCE3EC] text-[#162A45] hover:border-[#F26513] hover:bg-[#FFF7F2] hover:text-[#EA580C]' }}"
+                                            class="h-8 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap {{ $village->hasReportedFloodImpact() ? 'bg-[#FFF3E8] border-[#FDBA74]/80 text-[#C2410C] hover:bg-[#C2410C] hover:text-white' : 'bg-[#F8F9FB] border-[#DCE3EC] text-[#162A45] hover:border-[#F26513] hover:bg-[#FFF7F2] hover:text-[#C2410C]' }}"
                                             aria-label="Edit rekap dampak Desa {{ $village->name }}">
                                         @if($village->hasReportedFloodImpact())
                                             <span>{{ (int) $village->affected_houses_count }} Rmh · {{ (int) $village->affected_kk_count }} KK</span>
@@ -389,7 +389,7 @@
         <div class="flex items-start justify-between gap-3 pb-3 border-b border-[#F5F7FA]">
             <div>
                 <h3 class="text-sm font-extrabold text-[#162A45]">Rekap Dampak Banjir Wilayah (Non-PII)</h3>
-                <p id="bpbd-impact-village-label" class="text-xs font-bold text-[#EA580C]"></p>
+                <p id="bpbd-impact-village-label" class="text-xs font-bold text-[#C2410C]"></p>
             </div>
             <button type="button" onclick="closeBpbdImpactModal()" aria-label="Tutup modal dampak"
                     class="w-8 h-8 rounded-xl bg-[#F5F7FA] hover:bg-[#E5E9F0] text-[#162A45] font-bold flex items-center justify-center cursor-pointer shrink-0">
@@ -465,7 +465,7 @@
                 Batal
             </button>
             <button type="submit"
-                    class="px-4 py-2 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-extrabold shadow-xs cursor-pointer transition-colors">
+                    class="px-4 py-2 rounded-xl bg-[#162A45] hover:bg-[#C2410C] text-white text-xs font-extrabold shadow-xs cursor-pointer transition-colors">
                 Simpan Rekap Dampak
             </button>
         </div>
@@ -508,12 +508,12 @@
         if (v.road_access !== 'lancar' || v.vulnerable_count > 0) {
             let parts = [];
             if (v.road_access === 'wajib_perahu') {
-                parts.push('<span class="px-1.5 py-0.5 rounded bg-red-50 border border-red-200 text-red-700 text-[9px] font-extrabold">Wajib Perahu</span>');
+                parts.push('<span class="px-1.5 py-0.5 rounded bg-red-50 border border-red-200 text-red-700 text-[11px] font-extrabold">Wajib Perahu</span>');
             } else if (v.road_access === 'terbatas') {
-                parts.push('<span class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[9px] font-extrabold">Akses Terbatas</span>');
+                parts.push('<span class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-extrabold">Akses Terbatas</span>');
             }
             if (v.vulnerable_count > 0) {
-                parts.push(`<span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 text-[9px] font-bold">${Number(v.vulnerable_count)} rentan</span>`);
+                parts.push(`<span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-bold">${Number(v.vulnerable_count)} rentan</span>`);
             }
             accessChips = `<div class="flex flex-wrap items-center gap-1 mt-1">${parts.join('')}</div>`;
         }
@@ -523,7 +523,7 @@
             : `<span title="Belum tercatat pada Arsip BPBD 2017–2025 maupun laporan terverifikasi JageSambas" class="font-medium text-slate-500">Belum tercatat</span>`;
 
         const histLatestHtml = (v.hist_count > 0 && v.hist_latest)
-            ? `<div class="text-[10px] text-slate-500 font-medium mt-0.5">Terakhir ${escBpbdHtml(v.hist_latest)}${v.has_live_reports ? ' · <span class="text-emerald-700 font-bold">+Live</span>' : ''}</div>`
+            ? `<div class="text-[11px] text-slate-500 font-medium mt-0.5">Terakhir ${escBpbdHtml(v.hist_latest)}${v.has_live_reports ? ' · <span class="text-emerald-700 font-bold">+Live</span>' : ''}</div>`
             : '';
 
         const alertOptions = Object.entries(bpbdAlertStatuses).map(([k, lbl]) =>
@@ -535,8 +535,8 @@
         ).join('');
 
         const impactBtnCls = v.has_impact
-            ? 'bg-[#FFF3E8] border-[#FDBA74]/80 text-[#C2410C] hover:bg-[#F26513] hover:text-white'
-            : 'bg-[#F8F9FB] border-[#DCE3EC] text-[#162A45] hover:border-[#F26513] hover:bg-[#FFF7F2] hover:text-[#EA580C]';
+            ? 'bg-[#FFF3E8] border-[#FDBA74]/80 text-[#C2410C] hover:bg-[#C2410C] hover:text-white'
+            : 'bg-[#F8F9FB] border-[#DCE3EC] text-[#162A45] hover:border-[#F26513] hover:bg-[#FFF7F2] hover:text-[#C2410C]';
 
         const impactBtnInner = v.has_impact
             ? `<span>${Number(v.houses)} Rmh · ${Number(v.kk)} KK</span><svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>`
@@ -553,7 +553,7 @@
                 data-village-search="${escBpbdHtml(v.search)}">
                 <td class="pl-4 pr-2.5 py-2.5 text-left">
                     <div class="font-extrabold text-[#162A45] leading-snug">${escBpbdHtml(v.name)}</div>
-                    <div class="text-[10.5px] text-[#5A6B82] font-medium leading-tight mt-0.5">Kec. ${escBpbdHtml(v.district_name)}</div>
+                    <div class="text-[11px] text-[#5A6B82] font-medium leading-tight mt-0.5">Kec. ${escBpbdHtml(v.district_name)}</div>
                     ${accessChips}
                 </td>
                 <td class="px-2.5 py-2.5 whitespace-nowrap">
@@ -565,7 +565,7 @@
                     ${histLatestHtml}
                 </td>
                 <td class="px-2.5 py-2.5 whitespace-nowrap text-center">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[10px] font-extrabold uppercase tracking-wide ${alertPillCls}">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-extrabold uppercase tracking-wide ${alertPillCls}">
                         ${escBpbdHtml(v.alert_status)}
                     </span>
                 </td>
@@ -745,7 +745,7 @@
         saveBtn.classList.remove(
             'bg-white', 'border-[#DCE3EC]', 'text-[#94A3B8]', 'cursor-not-allowed',
             'bg-[#162A45]', 'hover:bg-[#1E3A5F]', 'border-[#162A45]',
-            'bg-[#F26513]', 'hover:bg-[#D9530A]', 'border-[#F26513]',
+            'bg-[#C2410C]', 'hover:bg-[#9A3412]', 'border-[#C2410C]',
             'text-white', 'cursor-pointer', 'shadow-xs'
         );
 
@@ -756,7 +756,7 @@
         }
 
         if (isEscalation) {
-            saveBtn.classList.add('bg-[#F26513]', 'hover:bg-[#D9530A]', 'border-[#F26513]', 'text-white', 'cursor-pointer', 'shadow-xs');
+            saveBtn.classList.add('bg-[#C2410C]', 'hover:bg-[#9A3412]', 'border-[#C2410C]', 'text-white', 'cursor-pointer', 'shadow-xs');
             saveBtn.title = 'Simpan perubahan (memerlukan konfirmasi kenaikan status Siaga/Awas)';
         } else {
             saveBtn.classList.add('bg-[#162A45]', 'hover:bg-[#1E3A5F]', 'border-[#162A45]', 'text-white', 'cursor-pointer', 'shadow-xs');

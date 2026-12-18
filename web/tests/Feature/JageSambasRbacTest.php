@@ -148,6 +148,7 @@ class JageSambasRbacTest extends TestCase
         ]);
 
         $this->get('/')->assertOk();
+        $this->get('/peta')->assertOk();
         $this->get('/posko-evakuasi')->assertOk();
         $this->get('/panduan-siaga')->assertOk();
 
@@ -261,7 +262,7 @@ class JageSambasRbacTest extends TestCase
             ->assertJsonPath('village_name', 'Sebayan');
 
         $sebayanId = $created['61.01.01.2011']->id;
-        $html = $this->get("/?village_id={$sebayanId}&from_gps=1&gps_lat=1.380454&gps_lng=109.319453")
+        $html = $this->get("/peta?village_id={$sebayanId}&from_gps=1&gps_lat=1.380454&gps_lng=109.319453")
             ->assertOk()
             ->getContent();
 
@@ -996,7 +997,7 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('Posko Resmi Tebas Kuala', $poskoPage);
         $this->assertStringNotContainsString('0812-5678-9011', $poskoPage);
 
-        $publicMapPage = $this->get('/')->assertOk()->getContent();
+        $publicMapPage = $this->get('/peta')->assertOk()->getContent();
         $this->assertStringContainsString('toggleEvacSimulation', $publicMapPage);
 
         // 4. Verifikasi foto laporan di /laporan-saya & /desa/verifikasi memakai /foto-laporan/, bukan storage/reports/
@@ -1059,7 +1060,7 @@ class JageSambasRbacTest extends TestCase
         Cache::flush();
 
         // 1. Peta publik & API memuat riwayat banjir BPBD dan catatan titik buta hulu
-        $mapHtml = $this->get('/?village_id=' . $sabung->id)->assertOk()->getContent();
+        $mapHtml = $this->get('/peta?village_id=' . $sabung->id)->assertOk()->getContent();
         $this->assertStringContainsString('5 Tahun Terdampak', $mapHtml);
         $this->assertStringContainsString('Langganan Banjir', $mapHtml);
         $this->assertStringContainsString('Catatan Wilayah Hulu/Perbukitan', $mapHtml);
@@ -1219,7 +1220,7 @@ class JageSambasRbacTest extends TestCase
         Cache::flush();
 
         // 1. Peta publik: maxzoom basemap, poligon klik desa, sungai, Google Maps backup, & Stamet Singkawang
-        $publicHtml = $this->get('/')->assertOk()->getContent();
+        $publicHtml = $this->get('/peta')->assertOk()->getContent();
         $this->assertStringContainsString('maxzoom: 19', $publicHtml);
         $this->assertStringContainsString('maxZoom: 20', $publicHtml);
         $this->assertStringNotContainsString('tile.opentopomap.org', $publicHtml);
@@ -1268,8 +1269,8 @@ class JageSambasRbacTest extends TestCase
     {
         Cache::flush();
 
-        // 1. Buka '/' tanpa village_id -> kotak pencarian awal kosong (allowEmpty=1), sidebar tampilkan Ringkasan Kab. Sambas (bukan hardcode Tebas Kuala), render titik 193 desa & autoLocateOnLoad
-        $initialHtml = $this->get('/')->assertOk()->getContent();
+        // 1. Buka '/peta' tanpa village_id -> kotak pencarian awal kosong (allowEmpty=1), sidebar tampilkan Ringkasan Kab. Sambas (bukan hardcode Tebas Kuala), render titik 193 desa & autoLocateOnLoad
+        $initialHtml = $this->get('/peta')->assertOk()->getContent();
         $this->assertStringContainsString('data-vs-allowempty="1"', $initialHtml);
         $this->assertMatchesRegularExpression('/id="public-map-village_search"\s+value=""/', $initialHtml);
         $this->assertMatchesRegularExpression('/<h2\b[^>]*>\s*Kabupaten Sambas\s*<\/h2>/', $initialHtml);
@@ -1278,16 +1279,16 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('toggleVillagePointsLayer', $initialHtml);
         $this->assertStringContainsString('autoLocateOnLoad', $initialHtml);
 
-        // 2. Buka '/' dari hasil auto-GPS (?village_id=...&from_gps=1&...) -> sidebar tampilkan "Lokasi Anda Saat Ini", kotak pencarian tetap kosong
-        $gpsHtml = $this->get('/?village_id=' . $this->pemangkatKota->id . '&from_gps=1&gps_lat=1.17&gps_lng=108.97')
+        // 2. Buka '/peta' dari hasil auto-GPS (?village_id=...&from_gps=1&...) -> sidebar tampilkan "Lokasi Anda Saat Ini", kotak pencarian tetap kosong
+        $gpsHtml = $this->get('/peta?village_id=' . $this->pemangkatKota->id . '&from_gps=1&gps_lat=1.17&gps_lng=108.97')
             ->assertOk()
             ->getContent();
         $this->assertStringContainsString('Lokasi Anda Saat Ini', $gpsHtml);
         $this->assertStringContainsString('Desa Pemangkat Kota', $gpsHtml);
         $this->assertMatchesRegularExpression('/id="public-map-village_search"\s+value=""/', $gpsHtml);
 
-        // 3. Buka '/' dari pencarian manual (?village_id=...) -> kotak pencarian terisi nama desa yang dicari
-        $manualHtml = $this->get('/?village_id=' . $this->pemangkatKota->id)->assertOk()->getContent();
+        // 3. Buka '/peta' dari pencarian manual (?village_id=...) -> kotak pencarian terisi nama desa yang dicari
+        $manualHtml = $this->get('/peta?village_id=' . $this->pemangkatKota->id)->assertOk()->getContent();
         $this->assertMatchesRegularExpression('/id="public-map-village_search"\s+value="Desa Pemangkat Kota, Kec\. Pemangkat"/', $manualHtml);
 
         // 4. Peta Admin BPBD & Operator Desa memuat titik desa Sambas
@@ -1314,8 +1315,8 @@ class JageSambasRbacTest extends TestCase
         ]);
         $this->assertGreaterThanOrEqual(2, count($mapDataRes->json('districts') ?? []));
 
-        // 2. Peta Publik (/): punya raster, 193 titik desa, toggle banjir/posko, dropdown Layer Analisis, bebas Medan/Kecamatan & isStyleLoaded()
-        $publicHtml = $this->get('/')->assertOk()->getContent();
+        // 2. Peta Publik (/peta): punya raster, 193 titik desa, toggle banjir/posko, dropdown Layer Analisis, bebas Medan/Kecamatan & isStyleLoaded()
+        $publicHtml = $this->get('/peta')->assertOk()->getContent();
         $this->assertStringContainsString('kerawanan_raster_sambas.png', $publicHtml);
         $this->assertStringContainsString('village-points-circle', $publicHtml);
         $this->assertStringContainsString('toggleFloodMarkers', $publicHtml);
@@ -1430,7 +1431,7 @@ class JageSambasRbacTest extends TestCase
         $this->assertEqualsWithDelta(1.222093, (float) ($tebasApiDist['latitude'] ?? 0), 0.0001);
 
         // Peta multi-desa utama menyertakan highlight poligon batas desa terpilih, dan peta posko menyertakan outline batas desa
-        $this->assertStringContainsString('batas-desa-selected-line', $this->get('/')->assertOk()->getContent());
+        $this->assertStringContainsString('batas-desa-selected-line', $this->get('/peta')->assertOk()->getContent());
         $this->assertStringContainsString('bpbd-batas-desa-selected-line', $this->actingAs($this->adminBpbd)->get('/bpbd/peta')->assertOk()->getContent());
         $this->assertStringContainsString('desa-batas-desa-selected-line', $this->actingAs($this->operatorTebas)->get('/desa/dashboard')->assertOk()->getContent());
         $this->assertStringContainsString('posko-batas-desa-outline', $this->get('/posko-evakuasi')->assertOk()->getContent());
@@ -1493,7 +1494,7 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('BIG PMKT Pemangkat', $normalHighTideAlert['reason']);
 
         Cache::flush();
-        $coastalHtml = $this->get('/?village_id=' . $this->pemangkatKota->id)->assertOk()->getContent();
+        $coastalHtml = $this->get('/peta?village_id=' . $this->pemangkatKota->id)->assertOk()->getContent();
         $this->assertStringContainsString('Ina-Tide BIG', $coastalHtml);
         $this->assertStringContainsString('PMKT', $coastalHtml);
 
@@ -1565,7 +1566,7 @@ class JageSambasRbacTest extends TestCase
         config(['services.jagesambas.allow_simulated_climatology' => true]);
 
         $dashboardHtml = $this->actingAs($this->adminBpbd)->get('/bpbd/dashboard')->assertOk()->getContent();
-        $this->assertStringContainsString('2C. Analitik Curah Hujan', $dashboardHtml);
+        $this->assertStringContainsString('Analitik Curah Hujan', $dashboardHtml);
         $this->assertStringContainsString('DATA RESMI BMKG', $dashboardHtml);
         $this->assertStringContainsString('RESMI', $dashboardHtml);
         $this->assertStringContainsString('RESMI BLENDING', $dashboardHtml);
@@ -1584,7 +1585,7 @@ class JageSambasRbacTest extends TestCase
 
         // Peta publik warga TIDAK boleh menampilkan modul simulasi pengembangan
         auth()->logout();
-        $publicHtml = $this->get('/')->assertOk()->getContent();
+        $publicHtml = $this->get('/peta')->assertOk()->getContent();
         $this->assertStringNotContainsString('DATA SIMULASI PENGEMBANGAN', $publicHtml);
 
         // Pada direktori terisolasi yang hanya berisi file simulasi, verifikasi toggle allow_simulated_climatology
@@ -1673,7 +1674,7 @@ class JageSambasRbacTest extends TestCase
         $mapData->assertJsonPath('bwsk_pda.enabled', false);
         $mapData->assertJsonCount(0, 'bwsk_pda.stations');
 
-        $publicHtml = $this->get('/')->assertOk()->getContent();
+        $publicHtml = $this->get('/peta')->assertOk()->getContent();
         $this->assertStringNotContainsString('btn-toggle-pda', $publicHtml);
 
         $bpbdPetaHtml = $this->actingAs($this->adminBpbd)->get('/bpbd/peta')->assertOk()->getContent();
@@ -1749,7 +1750,7 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('jageSetRiverLayersVisibility', $helperJs);
 
         $pages = [
-            'public' => $this->get('/')->assertOk()->getContent(),
+            'public' => $this->get('/peta')->assertOk()->getContent(),
             'posko' => $this->get('/posko-evakuasi')->assertOk()->getContent(),
             'lapor' => $this->actingAs($this->warga)->get('/lapor')->assertOk()->getContent(),
             'desa' => $this->actingAs($this->operatorTebas)->get('/desa/dashboard')->assertOk()->getContent(),
@@ -1925,13 +1926,13 @@ class JageSambasRbacTest extends TestCase
         $this->assertStringContainsString('Belum tercatat', $dashHtml);
 
         // 3. Kartu detail Peta Publik menampilkan sumber hybrid & status "Belum tercatat" secara akurat
-        $tebasMapHtml = $this->get('/?village_id=' . $this->tebasKuala->id)->assertOk()->getContent();
+        $tebasMapHtml = $this->get('/peta?village_id=' . $this->tebasKuala->id)->assertOk()->getContent();
         $this->assertStringContainsString('Riwayat Banjir (2017–Sekarang)', $tebasMapHtml);
         $this->assertStringContainsString('Arsip BPBD 2017–2025 + Kejadian Terverifikasi JageSambas', $tebasMapHtml);
         $this->assertStringContainsString('Terakhir 2026', $tebasMapHtml);
         $this->assertStringContainsString('3 Tahun Terdampak', $tebasMapHtml);
 
-        $pemangkatMapHtml = $this->get('/?village_id=' . $this->pemangkatKota->id)->assertOk()->getContent();
+        $pemangkatMapHtml = $this->get('/peta?village_id=' . $this->pemangkatKota->id)->assertOk()->getContent();
         $this->assertStringContainsString('Belum tercatat', $pemangkatMapHtml);
     }
 }

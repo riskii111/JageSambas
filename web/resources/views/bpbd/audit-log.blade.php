@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Audit Log — Admin BPBD')
+@section('title', 'Audit Log | Admin BPBD')
 
 @section('content')
 <div class="space-y-5 w-full">
@@ -8,8 +8,8 @@
     <!-- 1. TOP HEADER BAR: KONSISTEN DENGAN IDENTITAS VISUAL JAGESAMBAS -->
     <header class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-[#162A45] text-white flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#1D3557]/40">
-                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-9 h-9 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#162A45]">
+                <svg class="w-4 h-4 text-[#FDBA74]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
             </div>
@@ -39,12 +39,12 @@
                             @include('components.user-avatar', [
                                 'userId' => $log->user_id,
                                 'name' => $log->user?->name ?? 'Sistem',
-                                'sizeClass' => 'w-7 h-7 rounded-lg text-[10px] shrink-0',
+                                'sizeClass' => 'w-7 h-7 rounded-lg text-[11px] shrink-0',
                                 'bgClass' => $log->user_id ? 'bg-[#162A45] text-[#FDBA74] border border-[#F26513]/40' : 'bg-[#F5F7FA] text-[#5A6B82] border border-[#E5E9F0]',
                             ])
                             <span class="font-bold text-xs text-[#162A45] truncate">{{ $log->user?->name ?? 'Sistem' }}</span>
                         </div>
-                        <span class="text-[10.5px] text-[#5A6B82] shrink-0">{{ $log->created_at?->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</span>
+                        <span class="text-[11px] text-[#5A6B82] shrink-0">{{ $log->created_at?->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-[#F8F9FB] border border-[#E5E9F0] text-[11px] font-mono font-bold text-[#1D3557]">{{ $log->action }}</span>
@@ -76,7 +76,7 @@
                                     @include('components.user-avatar', [
                                         'userId' => $log->user_id,
                                         'name' => $log->user?->name ?? 'Sistem',
-                                        'sizeClass' => 'w-6 h-6 rounded-lg text-[9px]',
+                                        'sizeClass' => 'w-6 h-6 rounded-lg text-[11px]',
                                         'bgClass' => $log->user_id ? 'bg-[#162A45] text-[#FDBA74] border border-[#F26513]/40' : 'bg-[#F5F7FA] text-[#5A6B82] border border-[#E5E9F0]',
                                     ])
                                     <span>{{ $log->user?->name ?? 'Sistem' }}</span>

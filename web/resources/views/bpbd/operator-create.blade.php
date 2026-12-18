@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Petugas & Kode Undangan — Admin BPBD')
+@section('title', 'Tambah Petugas & Kode Undangan | Admin BPBD')
 
 @section('content')
 @php
@@ -56,7 +56,7 @@
                         <h2 class="text-sm font-extrabold text-[#162A45]">Tambah Akun Petugas Resmi</h2>
                         <p class="text-[11px] text-[#5A6B82] mt-0.5">Akun yang dibuat admin langsung aktif dan terverifikasi tanpa OTP</p>
                     </div>
-                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold shrink-0">
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold shrink-0">
                         Aktif Langsung
                     </span>
                 </div>
@@ -66,7 +66,7 @@
 
                     <!-- Pilih Peran (Interactive 2-Card Switcher) -->
                     <div>
-                        <label class="block text-[11px] font-bold text-[#162A45] mb-1.5">Peran Akun Petugas <span class="text-[#F26513]">*</span></label>
+                        <label class="block text-[11px] font-bold text-[#162A45] mb-1.5">Peran Akun Petugas <span class="text-[#C2410C]">*</span></label>
                         <input type="hidden" id="create-op-role" name="role" value="{{ $selectedRole }}">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <button type="button" data-create-role="{{ \App\Models\User::ROLE_OPERATOR_DESA }}" onclick="selectCreateOpRole({{ json_encode(\App\Models\User::ROLE_OPERATOR_DESA) }})"
@@ -76,7 +76,7 @@
                                 </span>
                                 <div class="min-w-0">
                                     <p class="text-xs font-extrabold leading-tight">Operator Desa</p>
-                                    <p class="text-[10.5px] opacity-80 mt-0.5 leading-snug">Verifikasi laporan &amp; posko di 1 desa tugas</p>
+                                    <p class="text-[11px] opacity-80 mt-0.5 leading-snug">Verifikasi laporan &amp; posko di 1 desa tugas</p>
                                 </div>
                             </button>
 
@@ -87,7 +87,7 @@
                                 </span>
                                 <div class="min-w-0">
                                     <p class="text-xs font-extrabold leading-tight">Admin BPBD Kabupaten</p>
-                                    <p class="text-[10.5px] opacity-80 mt-0.5 leading-snug">Akses penuh Pusdalops lintas 19 kecamatan</p>
+                                    <p class="text-[11px] opacity-80 mt-0.5 leading-snug">Akses penuh Pusdalops lintas 19 kecamatan</p>
                                 </div>
                             </button>
                         </div>
@@ -97,12 +97,12 @@
                     <div class="rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0] p-3.5 space-y-3">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label for="create-op-name" class="block text-[11px] font-bold text-[#162A45] mb-1">Nama Lengkap Petugas <span class="text-[#F26513]">*</span></label>
+                                <label for="create-op-name" class="block text-[11px] font-bold text-[#162A45] mb-1">Nama Lengkap Petugas <span class="text-[#C2410C]">*</span></label>
                                 <input type="text" id="create-op-name" name="name" value="{{ old('name') }}" required placeholder="Contoh: Hendra Saputra"
                                        class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-3 text-xs font-medium text-[#162A45] placeholder:text-[#5A6B82]/70 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
                             </div>
                             <div>
-                                <label for="create-op-email" class="block text-[11px] font-bold text-[#162A45] mb-1">Email Resmi / Login <span class="text-[#F26513]">*</span></label>
+                                <label for="create-op-email" class="block text-[11px] font-bold text-[#162A45] mb-1">Email Resmi / Login <span class="text-[#C2410C]">*</span></label>
                                 <input type="email" id="create-op-email" name="email" value="{{ old('email') }}" required placeholder="operator.tebas@jagesambas.id"
                                        class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-3 text-xs font-medium text-[#162A45] placeholder:text-[#5A6B82]/70 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
                             </div>
@@ -123,7 +123,7 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div id="create-op-village-wrapper">
-                                <label for="bpbd-op-village_search" class="block text-[11px] font-bold text-[#162A45] mb-1">Desa Wilayah Tugas (Kab. Sambas) <span class="text-[#F26513]">*</span></label>
+                                <label for="bpbd-op-village_search" class="block text-[11px] font-bold text-[#162A45] mb-1">Desa Wilayah Tugas (Kab. Sambas) <span class="text-[#C2410C]">*</span></label>
                                 @include('components.village-search', [
                                     'id' => 'bpbd-op-village',
                                     'name' => 'village_id',
@@ -137,7 +137,7 @@
                                 ])
                             </div>
                             <div id="create-op-password-col">
-                                <label for="create-op-password" class="block text-[11px] font-bold text-[#162A45] mb-1">Kata Sandi Awal <span class="text-[#F26513]">*</span></label>
+                                <label for="create-op-password" class="block text-[11px] font-bold text-[#162A45] mb-1">Kata Sandi Awal <span class="text-[#C2410C]">*</span></label>
                                 <div class="relative">
                                     <input type="password" id="create-op-password" name="password" required minlength="8" placeholder="Minimal 8 karakter"
                                            class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white pl-3 pr-9 text-xs text-[#162A45] placeholder:text-[#5A6B82]/70 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
@@ -154,30 +154,30 @@
                     <!-- Ringkasan Alur Akun Baru -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div class="rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0] px-3 py-2.5 flex items-start gap-2.5">
-                            <span class="w-6 h-6 rounded-lg bg-[#162A45] text-[#FDBA74] text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <span class="w-6 h-6 rounded-lg bg-[#162A45] text-[#FDBA74] text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">1</span>
                             <div class="min-w-0">
                                 <p class="text-[11px] font-extrabold text-[#162A45]">ID Petugas Otomatis</p>
-                                <p class="text-[10px] text-[#5A6B82] leading-snug mt-0.5">Jika dikosongkan, sistem menerbitkan format <code class="font-mono font-bold text-[#162A45]">OPD-...</code> / <code class="font-mono font-bold text-[#162A45]">PUSDALOPS-...</code></p>
+                                <p class="text-[11px] text-[#5A6B82] leading-snug mt-0.5">Jika dikosongkan, sistem menerbitkan format <code class="font-mono font-bold text-[#162A45]">OPD-...</code> / <code class="font-mono font-bold text-[#162A45]">PUSDALOPS-...</code></p>
                             </div>
                         </div>
                         <div class="rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0] px-3 py-2.5 flex items-start gap-2.5">
-                            <span class="w-6 h-6 rounded-lg bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70 text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <span class="w-6 h-6 rounded-lg bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/70 text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
                             <div class="min-w-0">
                                 <p class="text-[11px] font-extrabold text-[#162A45]">Kendali Akses Penuh</p>
-                                <p class="text-[10px] text-[#5A6B82] leading-snug mt-0.5">Sandi awal, desa tugas, &amp; status aktif dapat diubah kapan saja di Daftar Petugas.</p>
+                                <p class="text-[11px] text-[#5A6B82] leading-snug mt-0.5">Sandi awal, desa tugas, &amp; status aktif dapat diubah kapan saja di Daftar Petugas.</p>
                             </div>
                         </div>
                     </div>
 
                     <div class="mt-auto pt-3 border-t border-[#E5E9F0]/80 flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-[10.5px] text-[#5A6B82]">Semua kolom bertanda <span class="text-[#F26513] font-bold">*</span> wajib diisi.</span>
+                        <span class="text-[11px] text-[#5A6B82]">Semua kolom bertanda <span class="text-[#C2410C] font-bold">*</span> wajib diisi.</span>
                         <div class="flex flex-col-reverse sm:flex-row sm:items-center gap-2 w-full sm:w-auto sm:ml-auto">
                             <a href="{{ route('bpbd.operator') }}"
                                class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-xs font-bold text-[#162A45] transition-colors">
                                 Batal
                             </a>
                             <button type="submit"
-                                    class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer">
+                                    class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
                                 <span>Buat Akun Petugas</span>
                             </button>
@@ -191,7 +191,7 @@
         <div class="lg:col-span-5 flex">
             <div class="bg-white border border-[#E5E9F0] rounded-3xl p-5 shadow-xs flex flex-col gap-3.5 w-full">
                 <div class="flex items-start gap-2.5 pb-3 border-b border-[#E5E9F0]/80">
-                    <span class="w-8 h-8 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#EA580C] flex items-center justify-center shrink-0">
+                    <span class="w-8 h-8 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#C2410C] flex items-center justify-center shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
                     </span>
                     <div>
@@ -211,9 +211,9 @@
                             <div class="flex items-start justify-between gap-2">
                                 <div>
                                     <span class="text-xs font-extrabold text-[#162A45] block">{{ $block['title'] }}</span>
-                                    <span class="text-[10.5px] text-[#5A6B82]">{{ $block['desc'] }}</span>
+                                    <span class="text-[11px] text-[#5A6B82]">{{ $block['desc'] }}</span>
                                 </div>
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-wider shrink-0 border {{ $isCodeActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200' }}">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider shrink-0 border {{ $isCodeActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200' }}">
                                     <span class="w-1.5 h-1.5 rounded-full {{ $isCodeActive ? 'bg-emerald-500' : 'bg-red-500' }}"></span>
                                     <span>{{ $isCodeActive ? 'Aktif' : 'Nonaktif' }}</span>
                                 </span>
@@ -238,7 +238,7 @@
                                     </button>
                                 </div>
                                 @if($isCodeActive)
-                                    <button type="button" onclick="copyRegCode('{{ $block['inputId'] }}', this)" class="h-9 px-3 rounded-xl bg-white border border-[#DCE3EC] hover:border-[#FDBA74] hover:text-[#EA580C] text-[#162A45] text-[11px] font-bold transition-colors cursor-pointer shrink-0">
+                                    <button type="button" onclick="copyRegCode('{{ $block['inputId'] }}', this)" class="h-9 px-3 rounded-xl bg-white border border-[#DCE3EC] hover:border-[#FDBA74] hover:text-[#C2410C] text-[#162A45] text-[11px] font-bold transition-colors cursor-pointer shrink-0">
                                         Salin
                                     </button>
                                 @endif
@@ -248,7 +248,7 @@
                                 <button type="submit" name="action" value="save" class="px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer">
                                     Simpan
                                 </button>
-                                <button type="submit" name="action" value="rotate" formnovalidate class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-[#DCE3EC] hover:border-[#FDBA74] hover:text-[#EA580C] text-[#162A45] text-[11px] font-bold transition-colors cursor-pointer">
+                                <button type="submit" name="action" value="rotate" formnovalidate class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-[#DCE3EC] hover:border-[#FDBA74] hover:text-[#C2410C] text-[#162A45] text-[11px] font-bold transition-colors cursor-pointer">
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                                     <span>Acak Otomatis</span>
                                 </button>
@@ -262,8 +262,8 @@
                     @endforeach
                 </div>
 
-                <div class="mt-auto rounded-2xl bg-[#FFF7F2] border border-[#FED7AA]/70 px-3.5 py-2.5 text-[10.5px] text-[#5A6B82] leading-relaxed">
-                    <strong class="text-[#EA580C]">Info Keamanan:</strong> Perubahan langsung berlaku seketika dan menimpa kode di <code class="font-mono font-bold text-[#162A45]">.env</code>. Kode lama otomatis tidak bisa dipakai lagi setelah diganti atau dinonaktifkan.
+                <div class="mt-auto rounded-2xl bg-[#FFF7F2] border border-[#FED7AA]/70 px-3.5 py-2.5 text-[11px] text-[#5A6B82] leading-relaxed">
+                    <strong class="text-[#C2410C]">Info Keamanan:</strong> Perubahan langsung berlaku seketika dan menimpa kode di <code class="font-mono font-bold text-[#162A45]">.env</code>. Kode lama otomatis tidak bisa dipakai lagi setelah diganti atau dinonaktifkan.
                 </div>
             </div>
         </div>
@@ -294,7 +294,7 @@ function selectCreateOpRole(roleVal) {
                 (active
                     ? (isBpbd
                         ? 'bg-white/10 text-[#FDBA74] border-[#FDBA74]/30'
-                        : 'bg-[#F26513] text-white border-[#F26513]')
+                        : 'bg-[#C2410C] text-white border-[#C2410C]')
                     : 'bg-white text-[#5A6B82] border-[#E5E9F0]');
         }
     });

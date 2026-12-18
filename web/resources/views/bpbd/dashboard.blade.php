@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Kabupaten — Admin BPBD')
+@section('title', 'Dashboard Kabupaten | Admin BPBD')
 
 @push('head')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -35,7 +35,7 @@
                 <p class="text-[11px] text-[#5A6B82] mt-0.5">Seluruh kecamatan &amp; desa</p>
                 @if(($kpis['pending_reports'] ?? 0) > 0)
                     <a href="{{ route('bpbd.laporan', ['status' => \App\Models\FloodReport::STATUS_MENUNGGU]) }}"
-                       class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-bold hover:bg-[#FFE6CE] transition-colors">
+                       class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/70 text-[11px] font-bold hover:bg-[#FFE6CE] transition-colors">
                         {{ $kpis['pending_reports'] }} Menunggu Verifikasi &rarr;
                     </a>
                 @endif
@@ -61,10 +61,10 @@
         <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-start justify-between gap-2">
             <div class="min-w-0">
                 <p class="text-[11px] uppercase font-bold text-[#5A6B82] tracking-wider">Desa Siaga / Waspada</p>
-                <p class="text-2xl font-black text-[#EA580C] font-mono-num mt-0.5">{{ $kpis['alert_villages'] }} <span class="text-xs font-bold text-[#5A6B82]">Desa</span></p>
+                <p class="text-2xl font-black text-[#C2410C] font-mono-num mt-0.5">{{ $kpis['alert_villages'] }} <span class="text-xs font-bold text-[#5A6B82]">Desa</span></p>
                 <p class="text-[11px] text-[#5A6B82] mt-0.5">Perlu perhatian Pusdalops</p>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/60 text-[#EA580C] flex items-center justify-center shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/60 text-[#C2410C] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                 </svg>
@@ -133,7 +133,7 @@
         <div class="bg-white border border-[#E5E9F0] rounded-2xl p-4 shadow-2xs flex flex-col gap-3 h-full">
             <div class="space-y-1.5">
                 <h2 class="text-[13px] font-extrabold text-[#162A45] leading-snug truncate" title="Kelompok Rentan Terdata (Prioritas Evakuasi)">Kelompok Rentan Terdata (Prioritas Evakuasi)</h2>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/60 whitespace-nowrap">
                     {{ number_format((int) $foVuln['grand_total'], 0, ',', '.') }} Jiwa · {{ $foVuln['villages_reported'] }} Desa
                 </span>
             </div>
@@ -172,7 +172,7 @@
                         {{ $foImpact['villages_reported'] }} Desa Terdata
                     </span>
                     @if(($foImpact['posko_occupancy'] ?? 0) > 0)
-                        <a href="{{ route('bpbd.posko') }}" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70 hover:bg-[#FFE6CE] whitespace-nowrap">
+                        <a href="{{ route('bpbd.posko') }}" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/70 hover:bg-[#FFE6CE] whitespace-nowrap">
                             Di Posko: {{ number_format((int) $foImpact['posko_occupancy'], 0, ',', '.') }} Jiwa
                         </a>
                     @endif
@@ -188,15 +188,15 @@
                     <strong class="text-sm font-black text-[#162A45] font-mono-num">{{ number_format((int) $foImpact['kk'], 0, ',', '.') }}</strong>
                 </div>
                 <div class="rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/55 py-2 px-2">
-                    <span class="text-[11px] font-bold text-[#EA580C] block">Jiwa</span>
+                    <span class="text-[11px] font-bold text-[#C2410C] block">Jiwa</span>
                     <strong class="text-sm font-black text-[#162A45] font-mono-num">{{ number_format((int) $foImpact['people'], 0, ',', '.') }}</strong>
                 </div>
             </div>
             <div class="mt-auto pt-2.5 border-t border-[#F1F5F9] min-h-[30px] flex items-center justify-between gap-2">
-                <a href="{{ route('bpbd.rekap.excel') }}" class="text-[11px] font-extrabold text-emerald-700 hover:underline whitespace-nowrap" title="Unduh ringkasan dampak &amp; desa ke Excel">Unduh Excel (.xlsx)</a>
+                <a href="{{ route('bpbd.rekap.excel') }}" class="inline-flex items-center min-h-[36px] sm:min-h-0 text-[11px] font-extrabold text-emerald-700 hover:underline whitespace-nowrap" title="Unduh ringkasan dampak &amp; desa ke Excel">Unduh Excel (.xlsx)</a>
                 <div class="flex items-center gap-2.5 shrink-0">
-                    <a href="{{ route('bpbd.laporan') }}" class="text-[11px] font-extrabold text-[#162A45] hover:text-[#EA580C] hover:underline whitespace-nowrap">Rekap Tanggal →</a>
-                    <a href="{{ route('bpbd.kontrol-desa') }}" class="text-[11px] font-extrabold text-[#EA580C] hover:underline whitespace-nowrap">Edit per Desa →</a>
+                    <a href="{{ route('bpbd.laporan') }}" class="inline-flex items-center min-h-[36px] sm:min-h-0 text-[11px] font-extrabold text-[#162A45] hover:text-[#C2410C] hover:underline whitespace-nowrap">Rekap Tanggal →</a>
+                    <a href="{{ route('bpbd.kontrol-desa') }}" class="inline-flex items-center min-h-[36px] sm:min-h-0 text-[11px] font-extrabold text-[#C2410C] hover:underline whitespace-nowrap">Edit per Desa →</a>
                 </div>
             </div>
         </div>
@@ -298,7 +298,7 @@
                     </div>
                     <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#5A6B82] shrink-0">
                         <span class="group-open:hidden">Buka Rincian</span>
-                        <span class="hidden group-open:inline text-[#EA580C]">Tutup Rincian</span>
+                        <span class="hidden group-open:inline text-[#C2410C]">Tutup Rincian</span>
                         <svg class="w-4 h-4 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                         </svg>
@@ -401,7 +401,7 @@
                 </div>
                 <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#5A6B82] shrink-0">
                     <span class="group-open:hidden">Buka Grafik &amp; Rekap</span>
-                    <span class="hidden group-open:inline text-[#EA580C]">Tutup Analitik</span>
+                    <span class="hidden group-open:inline text-[#C2410C]">Tutup Analitik</span>
                     <svg class="w-4 h-4 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                     </svg>
@@ -422,7 +422,7 @@
                     </div>
                     <div class="p-3 rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0]">
                         <p class="text-[11px] font-bold text-[#5A6B82]">Total Mengungsi (2017–2025)</p>
-                        <p class="text-lg font-black text-[#F26513] mt-0.5">{{ number_format((int) ($histSummary['total_evacuees'] ?? 965), 0, ',', '.') }} Jiwa</p>
+                        <p class="text-lg font-black text-[#C2410C] mt-0.5">{{ number_format((int) ($histSummary['total_evacuees'] ?? 965), 0, ',', '.') }} Jiwa</p>
                         <p class="text-[11px] text-[#5A6B82]">Terbanyak di 2017 (267) &amp; 2025 (234)</p>
                     </div>
                     <div class="p-3 rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0]">
@@ -483,11 +483,11 @@
                             <p class="text-xs font-extrabold text-[#162A45]">Grafik Tahunan Banjir (2017–2025)</p>
                             <div class="inline-flex rounded-xl border border-[#E5E9F0] bg-white p-0.5 text-[11px] font-bold">
                                 <button type="button" id="btn-hist-houses" onclick="renderFloodHistoryChart('houses')"
-                                        class="px-2.5 py-1 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
+                                        class="min-h-[38px] sm:min-h-[30px] px-2.5 py-1 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
                                     Rumah Terendam
                                 </button>
                                 <button type="button" id="btn-hist-events" onclick="renderFloodHistoryChart('events')"
-                                        class="px-2.5 py-1 rounded-lg text-[#162A45] hover:bg-[#F5F7FA] cursor-pointer transition-colors">
+                                        class="min-h-[38px] sm:min-h-[30px] px-2.5 py-1 rounded-lg text-[#162A45] hover:bg-[#F5F7FA] cursor-pointer transition-colors">
                                     Jumlah Kejadian
                                 </button>
                             </div>
@@ -522,7 +522,7 @@
                                             <span class="font-normal text-[#5A6B82]">({{ $tv['district_name'] }})</span>
                                         </p>
                                         @if($mlCls === 'rendah')
-                                            <p class="text-[11px] text-amber-700 font-semibold">Titik buta hulu ML Rendah — diperkuat data BPBD</p>
+                                            <p class="text-[11px] text-amber-700 font-semibold">Titik buta hulu ML Rendah, diperkuat data BPBD</p>
                                         @endif
                                     </div>
                                     <div class="flex items-center gap-1.5 shrink-0">
@@ -557,7 +557,7 @@
                 <div class="min-w-0 space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
                         <h2 class="text-sm font-extrabold text-[#162A45]">
-                            2C. Analitik Curah Hujan &amp; Kalibrasi Ambang ({{ !empty($palohData) && !empty($staklimData) ? 'BMKG Paloh & Staklim Kalbar' : (!empty($palohData) ? 'BMKG Paloh' : 'BMKG Staklim Kalbar') }})
+                            Analitik Curah Hujan &amp; Kalibrasi Ambang ({{ !empty($palohData) && !empty($staklimData) ? 'BMKG Paloh & Staklim Kalbar' : (!empty($palohData) ? 'BMKG Paloh' : 'BMKG Staklim Kalbar') }})
                         </h2>
                         @if($hasAnyOfficial && $anySim)
                             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300 uppercase tracking-wide">
@@ -584,7 +584,7 @@
                 </div>
                 <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#5A6B82] shrink-0">
                     <span class="group-open:hidden">Buka Grafik Klimatologi</span>
-                    <span class="hidden group-open:inline text-[#EA580C]">Tutup Grafik</span>
+                    <span class="hidden group-open:inline text-[#C2410C]">Tutup Grafik</span>
                     <svg class="w-4 h-4 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                     </svg>
@@ -598,7 +598,7 @@
                 </p>
             @elseif($anySim)
                 <p class="text-[11px] text-[#162A45] bg-[#FFF3E8] border border-[#FDBA74]/45 rounded-xl px-3 py-2">
-                    <strong>Data simulasi terstruktur</strong> (bukan pengamatan lapangan) — sistem otomatis beralih ke data resmi saat <code>bmkg_paloh_official.json</code> / <code>bmkg_staklim_official.json</code> tersedia.
+                    <strong>Data simulasi terstruktur</strong> (bukan pengamatan lapangan); sistem otomatis beralih ke data resmi saat <code>bmkg_paloh_official.json</code> / <code>bmkg_staklim_official.json</code> tersedia.
                 </p>
             @endif
 
@@ -635,7 +635,7 @@
                             </div>
                             <div class="pl-3">
                                 <p class="text-[11px] font-semibold text-[#5A6B82]">Ambang 3-Jam</p>
-                                <p class="text-base font-black text-[#EA580C] font-mono-num tracking-tight mt-0.5">&ge;{{ number_format((float) ($pSum['recommended_3h_heavy_mm'] ?? 15), 1, ',', '.') }} mm</p>
+                                <p class="text-base font-black text-[#C2410C] font-mono-num tracking-tight mt-0.5">&ge;{{ number_format((float) ($pSum['recommended_3h_heavy_mm'] ?? 15), 1, ',', '.') }} mm</p>
                                 <p class="text-[11px] text-[#5A6B82]">
                                     @if(isset($pSum['wet_3h_p75_mm'], $pSum['wet_3h_p90_mm']))
                                         P75 {{ number_format((float) $pSum['wet_3h_p75_mm'], 1, ',', '.') }} · P90 {{ number_format((float) $pSum['wet_3h_p90_mm'], 1, ',', '.') }} mm
@@ -653,11 +653,11 @@
                             </div>
                             <div class="inline-flex rounded-lg border border-[#DCE3EC] bg-[#F8F9FB] p-0.5 text-[11px] font-bold">
                                 <button type="button" id="btn-paloh-rx1" onclick="renderPalohChart('rx1day')"
-                                        class="px-2.5 py-1 rounded-md bg-[#162A45] text-white cursor-pointer transition-colors">
+                                        class="min-h-[38px] sm:min-h-[30px] px-2.5 py-1 rounded-md bg-[#162A45] text-white cursor-pointer transition-colors">
                                     Rx1day (mm)
                                 </button>
                                 <button type="button" id="btn-paloh-d50" onclick="renderPalohChart('days50')"
-                                        class="px-2.5 py-1 rounded-md text-[#162A45] hover:bg-white cursor-pointer transition-colors">
+                                        class="min-h-[38px] sm:min-h-[30px] px-2.5 py-1 rounded-md text-[#162A45] hover:bg-white cursor-pointer transition-colors">
                                     Hari &ge;50 mm
                                 </button>
                             </div>
@@ -719,7 +719,7 @@
                                     <button type="button"
                                             data-staklim-station="{{ $st['key'] }}"
                                             onclick="renderStaklimChart('{{ $st['key'] }}')"
-                                            class="staklim-tab-btn px-2.5 py-1 rounded-lg border border-[#DCE3EC] cursor-pointer transition-colors {{ $loop->first ? 'bg-[#162A45] text-white border-[#162A45]' : 'bg-white text-[#162A45] hover:bg-[#F5F7FA]' }}">
+                                            class="staklim-tab-btn min-h-[38px] sm:min-h-[30px] px-2.5 py-1 rounded-lg border border-[#DCE3EC] cursor-pointer transition-colors {{ $loop->first ? 'bg-[#162A45] text-white border-[#162A45]' : 'bg-white text-[#162A45] hover:bg-[#F5F7FA]' }}">
                                         {{ str_replace('Pos Hujan ', '', $st['name']) }} ({{ $st['zone_label'] }})
                                     </button>
                                 @endforeach
@@ -728,7 +728,7 @@
                                 <select id="staklim-year-select"
                                         aria-label="Pilih periode tahun Staklim Kalbar"
                                         onchange="renderStaklimChart(activeStaklimStation, this.value)"
-                                        class="h-7 rounded-lg border border-[#DCE3EC] bg-white px-2.5 text-[11px] font-bold text-[#162A45] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none cursor-pointer">
+                                        class="h-9 sm:h-8 rounded-lg border border-[#DCE3EC] bg-white px-2.5 text-[11px] font-bold text-[#162A45] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none cursor-pointer">
                                     <option value="avg">Rata-rata 2021-2025</option>
                                     @foreach(['2025', '2024', '2023', '2022', '2021'] as $yrOpt)
                                         <option value="{{ $yrOpt }}">Tahun {{ $yrOpt }}</option>
