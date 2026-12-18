@@ -215,11 +215,13 @@
                                     <td class="py-2 px-2 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_kk_count, 0, ',', '.') }}</td>
                                     <td class="py-2 px-2 text-center whitespace-nowrap font-mono-num font-black text-[#C2410C]">{{ number_format($imp->affected_people_count, 0, ',', '.') }}</td>
                                     <td class="py-2 px-2 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->evacuees_count, 0, ',', '.') }}</td>
-                                    <td @if($impVulnParts !== []) title="{{ implode(' · ', $impVulnParts) }}" @endif class="py-2 px-2 text-[10.5px] font-semibold text-[#5A6B82] leading-snug">
+                                    <td @if($impVulnParts !== []) title="{{ implode(' · ', $impVulnParts) }}" @endif class="py-2 px-2.5 text-center text-[10.5px] font-semibold text-[#5A6B82] leading-relaxed">
                                         @if($impVulnParts !== [])
-                                            @foreach(array_chunk($impVulnParts, 2) as $vulnPair)
-                                                <span class="block whitespace-nowrap">{{ implode(' · ', $vulnPair) }}</span>
-                                            @endforeach
+                                            <div class="space-y-0.5">
+                                                @foreach(array_chunk($impVulnParts, 2) as $vulnPair)
+                                                    <span class="block whitespace-nowrap">{{ implode(' · ', $vulnPair) }}</span>
+                                                @endforeach
+                                            </div>
                                         @else
                                             -
                                         @endif
