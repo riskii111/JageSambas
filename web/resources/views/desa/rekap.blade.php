@@ -444,7 +444,7 @@
                 <table class="w-full text-left text-xs border-collapse print-table">
                     <thead>
                         <tr class="bg-[#F8F9FB] text-[#475569] border-b border-[#E5E9F0] text-[10.5px] uppercase font-bold">
-                            <th class="native-sticky-col bg-[#F8F9FB] py-2 px-2.5 whitespace-nowrap">Tanggal</th>
+                            <th class="bg-[#F8F9FB] py-2 px-2.5 whitespace-nowrap">Tanggal</th>
                             <th class="py-2 px-2.5 text-center">Status</th>
                             <th class="py-2 px-2.5 text-center whitespace-nowrap">Rumah</th>
                             <th class="py-2 px-2.5 text-center whitespace-nowrap">KK</th>
@@ -472,7 +472,7 @@
                                 if ((int) ($village->vulnerable_disabled_count ?? 0) > 0) $impVulnParts[] = 'Disabilitas ' . (int) $village->vulnerable_disabled_count;
                             @endphp
                             <tr class="hover:bg-[#F9FAFB]">
-                                <td class="native-sticky-col bg-white py-2 px-2.5 whitespace-nowrap">
+                                <td class="py-2 px-2.5 whitespace-nowrap">
                                     <span class="block font-bold text-[#162A45]">{{ $imp->impact_date?->translatedFormat('d M Y') }}</span>
                                     @if($impUpdatedWib)
                                         <span @if($impActorFull) title="Diperbarui oleh {{ $impActorFull }}" @endif class="block text-[10px] font-medium text-[#5A6B82]">{{ $impUpdatedWib }} WIB{{ $impActorLabel ? ' · ' . $impActorLabel : '' }}</span>
@@ -489,7 +489,15 @@
                                 <td class="py-2 px-2.5 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_kk_count, 0, ',', '.') }}</td>
                                 <td class="py-2 px-2.5 text-center whitespace-nowrap font-mono-num font-black text-[#EA580C]">{{ number_format($imp->affected_people_count, 0, ',', '.') }}</td>
                                 <td class="py-2 px-2.5 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->evacuees_count, 0, ',', '.') }}</td>
-                                <td class="py-2 px-2.5 text-[11px] font-semibold text-[#5A6B82] leading-snug min-w-[140px] max-w-[205px]">{{ $impVulnParts !== [] ? implode(' · ', $impVulnParts) : '-' }}</td>
+                                <td @if($impVulnParts !== []) title="{{ implode(' · ', $impVulnParts) }}" @endif class="py-2 px-2.5 text-[11px] font-semibold text-[#5A6B82] leading-snug">
+                                    @if($impVulnParts !== [])
+                                        @foreach(array_chunk($impVulnParts, 2) as $vulnPair)
+                                            <span class="block whitespace-nowrap">{{ implode(' · ', $vulnPair) }}</span>
+                                        @endforeach
+                                    @else
+                                        -
+                                    @endif
+                                </td>
                                 <td class="py-2 px-2.5 text-slate-600">{{ $imp->notes ?: '-' }}</td>
                                 <td class="no-print py-2 px-2.5 text-center whitespace-nowrap">
                                     @if($imp->status === \App\Models\VillageFloodImpact::STATUS_AKTIF)
