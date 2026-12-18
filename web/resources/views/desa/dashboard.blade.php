@@ -171,7 +171,7 @@
                         data-jage-dropdown-trigger
                         aria-expanded="false"
                         onclick="jageToggleDropdown('desa-analysis-menu', this)"
-                        class="w-full sm:w-auto justify-center px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-200/70 text-[#162A45] font-bold transition-colors cursor-pointer inline-flex items-center gap-1">
+                        class="w-full sm:w-auto justify-center whitespace-nowrap px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-200/70 text-[#162A45] font-bold transition-colors cursor-pointer inline-flex items-center gap-1">
                     <span id="desa-analysis-label">Layer Analisis</span>
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
@@ -1032,14 +1032,25 @@
             const btn = document.getElementById('btn-desa-analysis-menu');
             const lbl = document.getElementById('desa-analysis-label');
             if (!btn || !lbl) return;
-            const thematicLabels = { raster: 'Raster ML', krb: 'KRB BPBD', history: 'Riwayat' };
+            const thematicLabels = { raster: 'Raster ML', krb: 'KRB BPBD', history: 'Riwayat Banjir' };
             const activeTheme = thematicLabels[desaActiveThematic] || null;
-            const supportCount = (desaRiverVisible ? 1 : 0) + (desaDasVisible ? 1 : 0);
-            const parts = [];
-            if (activeTheme) parts.push(activeTheme);
-            if (supportCount > 0) parts.push(`+${supportCount}`);
-            const hasAny = parts.length > 0;
-            lbl.textContent = hasAny ? `Layer Analisis · ${parts.join(' ')}` : 'Layer Analisis';
+            const supportLabels = [];
+            if (desaRiverVisible) supportLabels.push('Sungai');
+            if (desaDasVisible) supportLabels.push('Layer DAS');
+            const supportCount = supportLabels.length;
+            let text = 'Layer Analisis';
+            if (activeTheme && supportCount > 0) {
+                const shortTheme = desaActiveThematic === 'history' ? 'Riwayat' : activeTheme;
+                text = `${shortTheme} +${supportCount}`;
+            } else if (activeTheme) {
+                text = activeTheme;
+            } else if (supportCount === 1) {
+                text = supportLabels[0];
+            } else if (supportCount === 2) {
+                text = 'Sungai · DAS';
+            }
+            const hasAny = Boolean(activeTheme || supportCount > 0);
+            lbl.textContent = text;
             btn.classList.remove('bg-[#F9FAFB]', 'border-[#E2E8F0]');
             btn.classList.toggle('bg-[#F26513]', hasAny);
             btn.classList.toggle('hover:bg-[#EA580C]', hasAny);

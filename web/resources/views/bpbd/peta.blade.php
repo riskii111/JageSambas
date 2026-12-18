@@ -118,7 +118,7 @@
                                     data-jage-dropdown-trigger
                                     aria-expanded="false"
                                     onclick="jageToggleDropdown('bpbd-analysis-menu', this)"
-                                    class="w-full sm:w-auto justify-center px-2.5 py-1.5 sm:py-1 rounded-xl font-bold border border-[#E5E9F0] bg-[#F8F9FB] text-[#162A45] hover:bg-[#F5F7FA] transition-colors cursor-pointer inline-flex items-center gap-1">
+                                    class="w-full sm:w-auto justify-center whitespace-nowrap px-2.5 py-1.5 sm:py-1 rounded-xl font-bold border border-[#E5E9F0] bg-[#F8F9FB] text-[#162A45] hover:bg-[#F5F7FA] transition-colors cursor-pointer inline-flex items-center gap-1">
                                 <span id="bpbd-analysis-label">Layer Analisis</span>
                                 <span>▾</span>
                             </button>
@@ -475,14 +475,25 @@
             const btn = document.getElementById('btn-bpbd-analysis-menu');
             const lbl = document.getElementById('bpbd-analysis-label');
             if (!btn || !lbl) return;
-            const thematicLabels = { raster: 'Raster ML', krb: 'KRB BPBD', history: 'Riwayat' };
+            const thematicLabels = { raster: 'Raster ML', krb: 'KRB BPBD', history: 'Riwayat Banjir' };
             const activeTheme = thematicLabels[bpbdActiveThematic] || null;
-            const supportCount = (bpbdRiverVisible ? 1 : 0) + (bpbdDasVisible ? 1 : 0);
-            const parts = [];
-            if (activeTheme) parts.push(activeTheme);
-            if (supportCount > 0) parts.push(`+${supportCount}`);
-            const hasAny = parts.length > 0;
-            lbl.textContent = hasAny ? `Layer Analisis · ${parts.join(' ')}` : 'Layer Analisis';
+            const supportLabels = [];
+            if (bpbdRiverVisible) supportLabels.push('Sungai');
+            if (bpbdDasVisible) supportLabels.push('Layer DAS');
+            const supportCount = supportLabels.length;
+            let text = 'Layer Analisis';
+            if (activeTheme && supportCount > 0) {
+                const shortTheme = bpbdActiveThematic === 'history' ? 'Riwayat' : activeTheme;
+                text = `${shortTheme} +${supportCount}`;
+            } else if (activeTheme) {
+                text = activeTheme;
+            } else if (supportCount === 1) {
+                text = supportLabels[0];
+            } else if (supportCount === 2) {
+                text = 'Sungai · DAS';
+            }
+            const hasAny = Boolean(activeTheme || supportCount > 0);
+            lbl.textContent = text;
             btn.classList.toggle('bg-[#1D3557]', hasAny);
             btn.classList.toggle('text-white', hasAny);
             btn.classList.toggle('border-[#1D3557]', hasAny);

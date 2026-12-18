@@ -257,7 +257,7 @@
                             data-jage-dropdown-trigger
                             aria-expanded="false"
                             onclick="jageToggleDropdown('public-analysis-menu', this)"
-                            class="w-full sm:w-auto justify-center px-2.5 py-1.5 sm:py-1 rounded-xl text-xs font-bold border border-[#DCE3EC] bg-[#F8F9FB] text-[#162A45] hover:bg-[#FFF3E8] transition-colors cursor-pointer inline-flex items-center gap-1">
+                            class="w-full sm:w-auto justify-center whitespace-nowrap px-2.5 py-1.5 sm:py-1 rounded-xl text-xs font-bold border border-[#DCE3EC] bg-[#F8F9FB] text-[#162A45] hover:bg-[#FFF3E8] transition-colors cursor-pointer inline-flex items-center gap-1">
                         <span id="public-analysis-label">Layer Analisis</span>
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
@@ -1760,14 +1760,25 @@ document.addEventListener('DOMContentLoaded', async () => {
         const btn = document.getElementById('btn-public-analysis-menu');
         const lbl = document.getElementById('public-analysis-label');
         if (!btn || !lbl) return;
-        const thematicLabels = { raster: 'Raster ML', krb: 'KRB BPBD', history: 'Riwayat' };
+        const thematicLabels = { raster: 'Raster ML', krb: 'KRB BPBD', history: 'Riwayat Banjir' };
         const activeTheme = thematicLabels[window.activeThematicMode] || null;
-        const supportCount = (window.riverLayerVisible ? 1 : 0) + (window.dasLayerVisible ? 1 : 0);
-        const parts = [];
-        if (activeTheme) parts.push(activeTheme);
-        if (supportCount > 0) parts.push(`+${supportCount}`);
-        const hasAny = parts.length > 0;
-        lbl.textContent = hasAny ? `Layer Analisis · ${parts.join(' ')}` : 'Layer Analisis';
+        const supportLabels = [];
+        if (window.riverLayerVisible) supportLabels.push('Sungai');
+        if (window.dasLayerVisible) supportLabels.push('Layer DAS');
+        const supportCount = supportLabels.length;
+        let text = 'Layer Analisis';
+        if (activeTheme && supportCount > 0) {
+            const shortTheme = window.activeThematicMode === 'history' ? 'Riwayat' : activeTheme;
+            text = `${shortTheme} +${supportCount}`;
+        } else if (activeTheme) {
+            text = activeTheme;
+        } else if (supportCount === 1) {
+            text = supportLabels[0];
+        } else if (supportCount === 2) {
+            text = 'Sungai · DAS';
+        }
+        const hasAny = Boolean(activeTheme || supportCount > 0);
+        lbl.textContent = text;
         btn.classList.toggle('bg-[#162A45]', hasAny);
         btn.classList.toggle('text-white', hasAny);
         btn.classList.toggle('border-[#162A45]', hasAny);
