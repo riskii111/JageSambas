@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Peta Sebaran Kabupaten — Admin BPBD Sambas')
+@section('title', 'Peta Sebaran Kabupaten | Admin BPBD Sambas')
 
 @push('head')
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
@@ -25,8 +25,8 @@
     <!-- 1. TOP HEADER BAR: KONSISTEN DENGAN IDENTITAS VISUAL JAGESAMBAS -->
     <header class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-[#162A45] text-white flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#1D3557]/40">
-                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-9 h-9 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#162A45]">
+                <svg class="w-4 h-4 text-[#FDBA74]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                 </svg>
             </div>
@@ -43,9 +43,9 @@
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
         <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-center justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider">Cakupan Wilayah</p>
+                <p class="text-[11px] uppercase font-bold text-[#5A6B82] tracking-wider">Cakupan Wilayah</p>
                 <p class="text-2xl font-black text-[#162A45] font-mono-num mt-0.5">{{ $districts->count() }} <span class="text-xs font-bold text-[#5A6B82]">Kec.</span></p>
-                <p class="text-[10.5px] text-[#5A6B82] mt-0.5 truncate">Kabupaten Sambas, Kalbar</p>
+                <p class="text-[11px] text-[#5A6B82] mt-0.5 truncate">Kabupaten Sambas, Kalbar</p>
             </div>
             <div class="w-9 h-9 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] text-[#162A45] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
@@ -55,9 +55,9 @@
         </div>
         <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-center justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider">Laporan Terverifikasi</p>
+                <p class="text-[11px] uppercase font-bold text-[#5A6B82] tracking-wider">Laporan Terverifikasi</p>
                 <p class="text-2xl font-black text-emerald-700 font-mono-num mt-0.5">{{ $verifiedReports }} <span class="text-xs font-bold text-[#5A6B82]">Lap.</span></p>
-                <p class="text-[10.5px] text-[#5A6B82] mt-0.5 truncate">Dari total {{ $totalReports }} laporan warga</p>
+                <p class="text-[11px] text-[#5A6B82] mt-0.5 truncate">Dari total {{ $totalReports }} laporan warga</p>
             </div>
             <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -67,11 +67,11 @@
         </div>
         <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-center justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider">Titik Posko Evakuasi</p>
-                <p class="text-2xl font-black text-[#EA580C] font-mono-num mt-0.5">{{ $totalPosts }} <span class="text-xs font-bold text-[#5A6B82]">Posko</span></p>
-                <p class="text-[10.5px] text-[#5A6B82] mt-0.5 truncate">Tersebar di wilayah siaga</p>
+                <p class="text-[11px] uppercase font-bold text-[#5A6B82] tracking-wider">Titik Posko Evakuasi</p>
+                <p class="text-2xl font-black text-[#C2410C] font-mono-num mt-0.5">{{ $totalPosts }} <span class="text-xs font-bold text-[#5A6B82]">Posko</span></p>
+                <p class="text-[11px] text-[#5A6B82] mt-0.5 truncate">Tersebar di wilayah siaga</p>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/60 text-[#EA580C] flex items-center justify-center shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/60 text-[#C2410C] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
@@ -79,9 +79,9 @@
         </div>
         <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-center justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[10px] uppercase font-bold text-[#5A6B82] tracking-wider">Model Spasial Aktif</p>
+                <p class="text-[11px] uppercase font-bold text-[#5A6B82] tracking-wider">Model Spasial Aktif</p>
                 <p class="text-base font-black text-[#162A45] mt-1 truncate">{{ $publishedModel?->version ?? 'RF-v1.2 (Random Forest)' }}</p>
-                <p class="text-[10.5px] text-[#5A6B82] mt-0.5 truncate">Klasifikasi kerawanan desa</p>
+                <p class="text-[11px] text-[#5A6B82] mt-0.5 truncate">Klasifikasi kerawanan desa</p>
             </div>
             <div class="w-9 h-9 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -149,7 +149,7 @@
                              data-jage-dropdown-menu
                              class="hidden absolute right-0 sm:right-auto sm:left-0 mt-1.5 w-60 rounded-2xl bg-white border border-[#E5E9F0] shadow-xl p-2.5 z-30 space-y-2">
                             <div class="space-y-1">
-                                <p class="text-[10px] font-bold uppercase tracking-wider text-[#5A6B82] px-1">Overlay Tematik</p>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-[#5A6B82] px-1">Overlay Tematik</p>
                                 <div class="grid grid-cols-1 gap-1">
                                     <button type="button" data-bpbd-thematic="raster" onclick="setBpbdThematicLayer('raster')"
                                             class="bpbd-thematic-btn w-full text-left px-2.5 py-1.5 rounded-lg text-[#162A45] hover:bg-[#F5F7FA] cursor-pointer transition-colors">
@@ -167,7 +167,7 @@
                                 </div>
                             </div>
                             <div class="border-t border-[#F5F7FA] pt-2 space-y-1">
-                                <p class="text-[10px] font-bold uppercase tracking-wider text-[#5A6B82] px-1">Layer Pendukung</p>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-[#5A6B82] px-1">Layer Pendukung</p>
                                 <div class="flex flex-wrap gap-1.5 pt-0.5">
                                     <button type="button" id="btn-bpbd-river" onclick="toggleBpbdRiver()"
                                             class="px-2.5 py-1 rounded-xl font-bold border border-[#E5E9F0] bg-[#F8F9FB] text-[#162A45] hover:bg-[#F5F7FA] transition-colors cursor-pointer">
@@ -224,7 +224,7 @@
                     <span id="bpbd-gps-banner-text" class="flex-1 leading-snug font-semibold"></span>
                     <button type="button" id="btn-bpbd-gps-watch" onclick="bpbdGpsToggleWatch()"
                             title="Ikuti pergerakan posisi GPS secara otomatis saat bergerak di lapangan"
-                            class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800 text-[10px] font-bold shrink-0 cursor-pointer transition-colors inline-flex items-center gap-1">
+                            class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800 text-[11px] font-bold shrink-0 cursor-pointer transition-colors inline-flex items-center gap-1">
                         <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
                         </svg>
@@ -269,10 +269,10 @@
                         <span>Layer kerawanan nonaktif</span>
                     </span>
                 </div>
-                <p id="bpbd-legend-note" class="text-[10px] text-[#5A6B82]">
+                <p id="bpbd-legend-note" class="text-[11px] text-[#5A6B82]">
                     Aktifkan Raster ML, KRB BPBD, atau Riwayat Banjir lewat menu Layer Analisis ▾. Klik titik atau poligon desa untuk memeriksa detail.
                 </p>
-                <p class="text-[10px] font-medium text-[#5A6B82] border-t border-[#E5E9F0]/50 pt-1">
+                <p class="text-[11px] font-medium text-[#5A6B82] border-t border-[#E5E9F0]/50 pt-1">
                     @if(!empty($publishedModel))
                         Model ML Aktif: {{ $publishedModel->version }} (AUC {{ $publishedModel->metrics_json['auc_roc'] ?? '0.814' }})
                     @else
@@ -318,9 +318,9 @@
                                 class="w-full text-left p-3 rounded-2xl border border-[#E5E9F0]/80 bg-[#F8F9FB] hover:border-[#FDBA74]/60 hover:bg-white transition-all space-y-1 cursor-pointer">
                             <div class="flex items-center justify-between">
                                 <h4 class="text-xs font-extrabold text-[#162A45]">Kec. {{ $district->name }}</h4>
-                                <span class="text-[10px] font-bold text-[#1D3557]">{{ $district->villages->count() }} Desa</span>
+                                <span class="text-[11px] font-bold text-[#1D3557]">{{ $district->villages->count() }} Desa</span>
                             </div>
-                            <p class="text-[10px] text-[#5A6B82]">Desa: {{ $district->villages->pluck('name')->take(3)->implode(', ') }}...</p>
+                            <p class="text-[11px] text-[#5A6B82]">Desa: {{ $district->villages->pluck('name')->take(3)->implode(', ') }}...</p>
                         </button>
                     @endforeach
                 </div>
@@ -375,7 +375,7 @@
             .setLngLat([village.lng, village.lat])
             .setHTML(`
                 <p class="font-extrabold text-xs text-[#162A45]">Desa ${village.name}</p>
-                <p class="text-[10px] text-[#5A6B82]">Pusat Desa · Kec. ${village.district || '-'} · Kab. Sambas</p>
+                <p class="text-[11px] text-[#5A6B82]">Pusat Desa · Kec. ${village.district || '-'} · Kab. Sambas</p>
             `)
             .addTo(bpbdMapInstance);
     }

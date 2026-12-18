@@ -334,7 +334,7 @@ class AuthHardeningTest extends TestCase
 
         Http::fake(['*' => Http::response([], 503)]);
         $this->actingAs($warga)
-            ->get('/')
+            ->get('/peta')
             ->assertOk()
             ->assertViewHas('selectedVillage', fn ($v) => $v && $v->id === $this->pemangkatKota->id)
             ->assertViewHas('isUserDomisili', true)
@@ -343,7 +343,7 @@ class AuthHardeningTest extends TestCase
             ->assertSee('Deteksi Lokasi Saya (GPS)');
 
         $this->actingAs($warga)
-            ->get('/?reset=1')
+            ->get('/peta?reset=1')
             ->assertOk()
             ->assertViewHas('selectedVillage', null)
             ->assertViewHas('isUserDomisili', false)

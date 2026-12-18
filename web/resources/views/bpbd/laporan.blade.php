@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Semua Laporan Banjir — Admin BPBD')
+@section('title', 'Semua Laporan Banjir | Admin BPBD')
 
 @section('content')
 <div class="space-y-5 w-full">
@@ -29,7 +29,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h2 class="text-sm font-extrabold text-[#162A45]">Daftar Pengawasan Laporan Masuk</h2>
-                        <span class="px-2 py-0.5 rounded-full bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 text-[10.5px] font-extrabold">
+                        <span class="px-2 py-0.5 rounded-full bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/60 text-[11px] font-extrabold">
                             {{ $reports->total() }} Laporan
                         </span>
                     </div>
@@ -115,19 +115,19 @@
                     <span class="text-[10.5px] font-semibold text-[#5A6B82]">{{ $periodLabel ?? 'Seluruh Periode' }}</span>
                 </div>
                 <div class="w-full sm:w-auto grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center gap-1.5">
-                    <span class="hidden sm:inline text-[10.5px] uppercase tracking-wider text-[#5A6B82] mr-1">Periode Rekap &amp; Laporan:</span>
+                    <span class="hidden sm:inline text-[11px] uppercase tracking-wider text-[#5A6B82] mr-1">Periode Rekap &amp; Laporan:</span>
                     @foreach($periodPresets as $pKey => $pLbl)
                         @php
                             $isPActive = $curPeriod === $pKey;
                             $pUrl = route('bpbd.laporan', $pKey === 'all' ? $periodQueryBase : array_merge($periodQueryBase, ['period' => $pKey]));
                         @endphp
                         <a href="{{ $pUrl }}"
-                           class="px-2.5 py-1.5 sm:py-1 rounded-lg border text-center whitespace-nowrap transition-colors {{ $pKey === 'all' ? 'col-span-2 sm:col-span-1' : '' }} {{ $isPActive ? 'bg-[#F26513] text-white border-[#F26513] shadow-2xs' : 'bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]' }}">
+                           class="px-2.5 py-1.5 sm:py-1 rounded-lg border text-center whitespace-nowrap transition-colors {{ $pKey === 'all' ? 'col-span-2 sm:col-span-1' : '' }} {{ $isPActive ? 'bg-[#C2410C] text-white border-[#C2410C] shadow-2xs' : 'bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]' }}">
                             {{ $pLbl }}
                         </a>
                     @endforeach
                 </div>
-                <span class="hidden sm:inline text-[10.5px] font-semibold text-[#5A6B82]">{{ $periodLabel ?? 'Seluruh Periode' }}</span>
+                <span class="hidden sm:inline text-[11px] font-semibold text-[#5A6B82]">{{ $periodLabel ?? 'Seluruh Periode' }}</span>
             </div>
         </div>
 
@@ -136,12 +136,12 @@
             <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-2">
                 <div>
                     <h3 class="text-xs font-extrabold text-[#162A45]">Rekap Dampak Banjir Wilayah Per Tanggal ({{ $periodLabel ?? 'Seluruh Periode' }})</h3>
-                    <p class="text-[10.5px] text-[#5A6B82]">Riwayat harian rumah, KK, jiwa terdampak &amp; pengungsi tingkat desa (otomatis masuk Sheet 1 Ekspor Excel)</p>
+                    <p class="text-[11px] text-[#5A6B82]">Riwayat harian rumah, KK, jiwa terdampak &amp; pengungsi tingkat desa (otomatis masuk Sheet 1 Ekspor Excel)</p>
                 </div>
                 <div class="w-full sm:w-auto grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 text-[10.5px] font-bold">
                     <span class="px-2 py-1 sm:py-0.5 rounded-lg bg-white border border-[#E5E9F0] text-[#162A45] text-center">{{ number_format((int) ($impactTotals['houses'] ?? 0), 0, ',', '.') }} Rumah</span>
                     <span class="px-2 py-1 sm:py-0.5 rounded-lg bg-white border border-[#E5E9F0] text-[#162A45] text-center">{{ number_format((int) ($impactTotals['kk'] ?? 0), 0, ',', '.') }} KK</span>
-                    <span class="px-2 py-1 sm:py-0.5 rounded-lg bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#EA580C] text-center">{{ number_format((int) ($impactTotals['people'] ?? 0), 0, ',', '.') }} Jiwa</span>
+                    <span class="px-2 py-1 sm:py-0.5 rounded-lg bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#C2410C] text-center">{{ number_format((int) ($impactTotals['people'] ?? 0), 0, ',', '.') }} Jiwa</span>
                     <span class="px-2 py-1 sm:py-0.5 rounded-lg bg-white border border-[#E5E9F0] text-[#162A45] text-center">{{ number_format((int) ($impactTotals['evacuees'] ?? 0), 0, ',', '.') }} Pengungsi</span>
                 </div>
             </div>
@@ -169,7 +169,7 @@
                 <div class="native-table-scroll max-h-52 overflow-y-auto rounded-xl border border-[#E5E9F0] bg-white">
                     <table class="w-full text-left text-[11px] border-collapse">
                         <thead class="sticky top-0 z-10">
-                            <tr class="bg-[#F5F7FA] text-[#5A6B82] border-b border-[#E5E9F0] text-[10px] uppercase tracking-wider">
+                            <tr class="bg-[#F5F7FA] text-[#5A6B82] border-b border-[#E5E9F0] text-[11px] uppercase tracking-wider">
                                 <th class="native-sticky-col bg-[#F5F7FA] py-2 px-3 font-extrabold whitespace-nowrap">Tanggal</th>
                                 <th class="py-2 px-3 font-extrabold">Desa / Kec.</th>
                                 <th class="py-2 px-3 font-extrabold text-right">Rumah</th>
@@ -207,14 +207,14 @@
                                     <td class="py-2 px-3 font-bold text-[#162A45]">Desa {{ $imp->village?->name }} <span class="font-normal text-[#5A6B82]">· Kec. {{ $imp->village?->district?->name }}</span></td>
                                     <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_houses_count, 0, ',', '.') }}</td>
                                     <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_kk_count, 0, ',', '.') }}</td>
-                                    <td class="py-2 px-3 text-right font-mono-num font-black text-[#EA580C]">{{ number_format($imp->affected_people_count, 0, ',', '.') }}</td>
+                                    <td class="py-2 px-3 text-right font-mono-num font-black text-[#C2410C]">{{ number_format($imp->affected_people_count, 0, ',', '.') }}</td>
                                     <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->evacuees_count, 0, ',', '.') }}</td>
                                     <td class="py-2 px-3 text-[10.5px] font-semibold text-[#5A6B82] whitespace-nowrap">{{ $impVulnParts !== [] ? implode(' · ', $impVulnParts) : '-' }}</td>
                                     <td class="py-2 px-3 text-center whitespace-nowrap">
                                         @if($imp->status === \App\Models\VillageFloodImpact::STATUS_SELESAI)
-                                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Selesai / Surut</span>
+                                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">Selesai / Surut</span>
                                         @else
-                                            <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold">Aktif</span>
+                                            <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-bold">Aktif</span>
                                         @endif
                                     </td>
                                     <td class="py-2 px-3 text-center whitespace-nowrap">
@@ -222,12 +222,12 @@
                                             <form method="POST" action="{{ route('bpbd.dampak-banjir.resolve', $imp) }}" class="inline">
                                                 @csrf
                                                 @method('PATCH')
-                                                <button type="submit" class="px-2 py-0.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white text-[10px] font-bold transition-colors cursor-pointer">
+                                                <button type="submit" class="px-2 py-0.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white text-[11px] font-bold transition-colors cursor-pointer">
                                                     Tandai Surut
                                                 </button>
                                             </form>
                                         @else
-                                            <span class="text-[10px] text-[#5A6B82]">Arsip</span>
+                                            <span class="text-[11px] text-[#5A6B82]">Arsip</span>
                                         @endif
                                     </td>
                                 </tr>
@@ -256,32 +256,32 @@
                                     <span class="inline-block px-2 py-0.5 rounded-lg bg-[#F5F7FA] border border-[#E5E9F0] font-mono text-[11px] font-extrabold text-[#162A45]">
                                         {{ $r->report_code }}
                                     </span>
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[10.5px] text-[#162A45]">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[11px] text-[#162A45]">
                                         {{ $r->waterLevelLabel() }}
                                     </span>
                                     @if($r->verified_depth_cm !== null)
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-[10px] font-bold font-mono-num">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-bold font-mono-num">
                                             {{ $r->verifiedDepthLabel() }}
                                         </span>
                                     @endif
                                 </div>
-                                <p class="text-[10.5px] text-[#5A6B82] font-medium">
+                                <p class="text-[11px] text-[#5A6B82] font-medium">
                                     {{ $r->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
                                 </p>
                             </div>
                             <div class="shrink-0">
                                 @if($r->status === 'terverifikasi')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200">Terverifikasi</span>
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200">Terverifikasi</span>
                                 @elseif($r->status === 'selesai')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-slate-100 text-slate-600 border border-slate-200">Selesai</span>
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-slate-100 text-slate-600 border border-slate-200">Selesai</span>
                                 @elseif($r->status === 'sedang_ditinjau')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-sky-50 text-sky-700 border border-sky-200">Sedang Ditinjau</span>
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-sky-50 text-sky-700 border border-sky-200">Sedang Ditinjau</span>
                                 @elseif($r->status === 'memerlukan_perbaikan')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/80">Perlu Perbaikan</span>
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/80">Perlu Perbaikan</span>
                                 @elseif($r->status === 'ditolak')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-red-50 text-red-700 border border-red-200">Ditolak</span>
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-red-50 text-red-700 border border-red-200">Ditolak</span>
                                 @else
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-amber-50 text-amber-800 border border-amber-200">Menunggu</span>
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-amber-50 text-amber-800 border border-amber-200">Menunggu</span>
                                 @endif
                             </div>
                         </div>
@@ -291,15 +291,15 @@
                                 @include('components.user-avatar', [
                                     'userId' => $r->user_id,
                                     'name' => $r->reporter?->name ?? 'Anonim',
-                                    'sizeClass' => 'w-7 h-7 rounded-lg text-[10px] shrink-0',
-                                    'bgClass' => 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70',
+                                    'sizeClass' => 'w-7 h-7 rounded-lg text-[11px] shrink-0',
+                                    'bgClass' => 'bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/70',
                                 ])
                                 <div class="min-w-0">
                                     <p class="font-bold text-xs text-[#162A45] truncate">{{ $r->reporter?->name ?? 'Anonim' }}</p>
-                                    <p class="text-[10.5px] text-[#5A6B82] truncate">Desa {{ $r->village?->name }} · Kec. {{ $r->village?->district?->name }}</p>
+                                    <p class="text-[11px] text-[#5A6B82] truncate">Desa {{ $r->village?->name }} · Kec. {{ $r->village?->district?->name }}</p>
                                 </div>
                             </div>
-                            <span class="text-[10px] text-[#5A6B82] font-mono shrink-0">{{ $r->latitude }}, {{ $r->longitude }}</span>
+                            <span class="text-[11px] text-[#5A6B82] font-mono shrink-0">{{ $r->latitude }}, {{ $r->longitude }}</span>
                         </div>
 
                         <p class="text-xs text-slate-600 leading-relaxed">{{ $r->description }}</p>
@@ -319,7 +319,7 @@
                                 <div class="flex items-center gap-1.5">
                                     <button type="button"
                                             onclick="openPhotoLightbox({{ json_encode($bpbdPhotoItemsMobile) }}, 0)"
-                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFF3E8] hover:bg-[#F26513] text-[#EA580C] hover:text-white border border-[#FDBA74]/60 text-[11px] font-bold transition cursor-pointer">
+                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFF3E8] hover:bg-[#C2410C] text-[#C2410C] hover:text-white border border-[#FDBA74]/60 text-[11px] font-bold transition cursor-pointer">
                                         <span>{{ $bpbdPhotoCountMobile > 1 ? "Galeri ({$bpbdPhotoCountMobile})" : 'Lihat Foto' }}</span>
                                     </button>
                                     <a href="{{ $bpbdPhotoItemsMobile[0]['download_url'] }}"
@@ -353,7 +353,7 @@
                             <div class="flex items-center gap-2">
                                 <input type="text" name="verifier_note" value="{{ $r->verifier_note }}" placeholder="Catatan BPBD..."
                                        class="flex-1 min-w-0 h-9 rounded-xl border border-[#DCE3EC] bg-white px-3 text-xs text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none transition">
-                                <button type="submit" class="h-9 px-4 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-extrabold transition-colors cursor-pointer shrink-0">
+                                <button type="submit" class="h-9 px-4 rounded-xl bg-[#162A45] hover:bg-[#C2410C] text-white text-xs font-extrabold transition-colors cursor-pointer shrink-0">
                                     Simpan
                                 </button>
                             </div>
@@ -370,7 +370,7 @@
             <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
-                        <tr class="bg-[#F5F7FA] text-[#5A6B82] border-b border-[#E5E9F0] text-[10.5px] uppercase tracking-wider">
+                        <tr class="bg-[#F5F7FA] text-[#5A6B82] border-b border-[#E5E9F0] text-[11px] uppercase tracking-wider">
                             <th class="py-3 pl-4 pr-3 font-extrabold whitespace-nowrap">Kode &amp; Waktu</th>
                             <th class="py-3 px-3 font-extrabold whitespace-nowrap">Desa &amp; Kecamatan</th>
                             <th class="py-3 px-3 font-extrabold whitespace-nowrap">Tinggi Air</th>
@@ -386,13 +386,13 @@
                                     <span class="inline-block px-2 py-0.5 rounded-lg bg-[#F5F7FA] border border-[#E5E9F0] font-mono text-[11px] font-extrabold text-[#162A45]">
                                         {{ $r->report_code }}
                                     </span>
-                                    <p class="text-[10.5px] text-[#5A6B82] mt-1.5 font-medium">
+                                    <p class="text-[11px] text-[#5A6B82] mt-1.5 font-medium">
                                         {{ $r->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
                                     </p>
                                 </td>
                                 <td class="py-3.5 px-3 whitespace-nowrap">
                                     <p class="font-extrabold text-[#162A45]">Desa {{ $r->village?->name }}</p>
-                                    <p class="text-[10.5px] text-[#5A6B82] mt-0.5">Kec. {{ $r->village?->district?->name }}</p>
+                                    <p class="text-[11px] text-[#5A6B82] mt-0.5">Kec. {{ $r->village?->district?->name }}</p>
                                 </td>
                                 <td class="py-3.5 px-3 whitespace-nowrap">
                                     <div class="flex flex-col items-start gap-1">
@@ -400,7 +400,7 @@
                                             {{ $r->waterLevelLabel() }}
                                         </span>
                                         @if($r->verified_depth_cm !== null)
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-[10px] font-bold font-mono-num">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-bold font-mono-num">
                                                 Terukur: {{ $r->verifiedDepthLabel() }}
                                             </span>
                                         @endif
@@ -411,12 +411,12 @@
                                         @include('components.user-avatar', [
                                             'userId' => $r->user_id,
                                             'name' => $r->reporter?->name ?? 'Anonim',
-                                            'sizeClass' => 'w-7 h-7 rounded-lg text-[10px]',
-                                            'bgClass' => 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70',
+                                            'sizeClass' => 'w-7 h-7 rounded-lg text-[11px]',
+                                            'bgClass' => 'bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/70',
                                         ])
                                         <div class="min-w-0">
                                             <p class="font-bold text-[#162A45] leading-tight truncate">{{ $r->reporter?->name ?? 'Anonim' }}</p>
-                                            <span class="text-[10px] text-[#5A6B82] font-mono block leading-tight mt-0.5">{{ $r->latitude }}, {{ $r->longitude }}</span>
+                                            <span class="text-[11px] text-[#5A6B82] font-mono block leading-tight mt-0.5">{{ $r->latitude }}, {{ $r->longitude }}</span>
                                         </div>
                                     </div>
                                     <p class="text-[11px] text-slate-600 line-clamp-2 mt-1.5 leading-relaxed" title="{{ $r->description }}">{{ $r->description }}</p>
@@ -439,7 +439,7 @@
                                             <div class="flex items-center gap-1.5">
                                                 <button type="button"
                                                         onclick="openPhotoLightbox({{ json_encode($bpbdPhotoItems) }}, 0)"
-                                                        class="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg bg-[#FFF3E8] hover:bg-[#F26513] text-[#EA580C] hover:text-white border border-[#FDBA74]/60 text-[10.5px] font-bold transition cursor-pointer whitespace-nowrap">
+                                                        class="inline-flex items-center gap-1 h-10 sm:h-8 px-2.5 rounded-lg bg-[#FFF3E8] hover:bg-[#C2410C] text-[#C2410C] hover:text-white border border-[#FDBA74]/60 text-[11px] font-bold transition cursor-pointer whitespace-nowrap">
                                                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                                     </svg>
@@ -447,7 +447,7 @@
                                                 </button>
                                                 <a href="{{ $bpbdPhotoItems[0]['download_url'] }}"
                                                    download
-                                                   class="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-[#DCE3EC] bg-white hover:bg-[#162A45] text-[#162A45] hover:text-white text-[10.5px] font-bold transition whitespace-nowrap">
+                                                   class="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-[#DCE3EC] bg-white hover:bg-[#162A45] text-[#162A45] hover:text-white text-[11px] font-bold transition whitespace-nowrap">
                                                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
                                                     </svg>
@@ -459,17 +459,17 @@
                                 </td>
                                 <td class="py-3.5 px-3 whitespace-nowrap text-center">
                                     @if($r->status === 'terverifikasi')
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200">Terverifikasi</span>
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200">Terverifikasi</span>
                                     @elseif($r->status === 'selesai')
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-slate-100 text-slate-600 border border-slate-200">Selesai</span>
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-slate-100 text-slate-600 border border-slate-200">Selesai</span>
                                     @elseif($r->status === 'sedang_ditinjau')
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-sky-50 text-sky-700 border border-sky-200">Sedang Ditinjau</span>
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-sky-50 text-sky-700 border border-sky-200">Sedang Ditinjau</span>
                                     @elseif($r->status === 'memerlukan_perbaikan')
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/80">Perlu Perbaikan</span>
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/80">Perlu Perbaikan</span>
                                     @elseif($r->status === 'ditolak')
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-red-50 text-red-700 border border-red-200">Ditolak</span>
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-red-50 text-red-700 border border-red-200">Ditolak</span>
                                     @else
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-amber-50 text-amber-800 border border-amber-200">Menunggu</span>
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-amber-50 text-amber-800 border border-amber-200">Menunggu</span>
                                     @endif
                                 </td>
                                 <td class="py-3.5 pl-3 pr-4">
@@ -496,14 +496,14 @@
                                                        oninput="syncBpbdOverrideForm(this)"
                                                        placeholder="Tinggi"
                                                        title="Estimasi kedalaman air terukur (cm)"
-                                                       class="w-full h-7 rounded-lg border border-[#DCE3EC] bg-white pl-2 pr-7 text-[10.5px] font-mono-num text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] outline-none transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
-                                                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#5A6B82]">cm</span>
+                                                       class="w-full h-7 rounded-lg border border-[#DCE3EC] bg-white pl-2 pr-7 text-[11px] font-mono-num text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] outline-none transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                                                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#5A6B82]">cm</span>
                                             </div>
                                             <select name="depth_reference"
                                                     data-initial="{{ $r->depth_reference ?? '' }}"
                                                     onchange="syncBpbdOverrideForm(this)"
                                                     title="Patokan ukur kedalaman lapangan"
-                                                    class="col-span-7 h-7 rounded-lg border border-[#DCE3EC] bg-white px-2 text-[10.5px] text-[#162A45] focus:border-[#F26513] outline-none transition">
+                                                    class="col-span-7 h-7 rounded-lg border border-[#DCE3EC] bg-white px-2 text-[11px] text-[#162A45] focus:border-[#F26513] outline-none transition">
                                                 <option value="">Patokan ukur...</option>
                                                 @foreach(($depthReferences ?? \App\Models\FloodReport::depthReferences()) as $dRefKey => $dRefLabel)
                                                     <option value="{{ $dRefKey }}" @selected($r->depth_reference === $dRefKey)>{{ $dRefLabel }}</option>

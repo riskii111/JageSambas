@@ -92,4 +92,50 @@ class PaketThreeFrontendTest extends TestCase
         $this->assertStringContainsString('fetchJsonWithTimeout(', $mapView);
         $this->assertStringContainsString("'#F26513'", $mapView);
     }
+
+    public function test_landing_page_renders_and_links_to_public_map_and_auth_routes(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertViewHas('landingStats', function (array $stats): bool {
+                return array_key_exists('districts_count', $stats)
+                    && array_key_exists('villages_count', $stats)
+                    && array_key_exists('active_posts_count', $stats)
+                    && array_key_exists('active_posts_capacity', $stats)
+                    && array_key_exists('verified_reports_count', $stats)
+                    && array_key_exists('alert_counts', $stats)
+                    && array_key_exists('elevated_villages_count', $stats);
+            })
+            ->assertSee('JageSambas')
+            ->assertSee('Kecamatan Tercakup')
+            ->assertSee('Desa Terpantau')
+            ->assertSee('Posko Evakuasi Aktif')
+            ->assertSee('Laporan Terverifikasi')
+            ->assertSee('Peta Kerawanan Banjir')
+            ->assertSee('Info Posko & Evakuasi')
+            ->assertSee('Panduan Siaga Banjir')
+            ->assertSee('Alur Koordinasi Penanganan Banjir')
+            ->assertSee(route('public.map'), false)
+            ->assertSee(route('posko.index'), false)
+            ->assertSee(route('panduan.index'), false)
+            ->assertSee(route('login'), false)
+            ->assertSee(route('register'), false)
+            ->assertSee('0821-4930-0028')
+            ->assertDontSee('sambas-motif-strip', false)
+            ->assertDontSee('Pantauan Wilayah')
+            ->assertDontSee('Peran Pengguna')
+            ->assertDontSee('Butuh Bantuan Darurat Banjir Sekarang?')
+            ->assertDontSee('cdn.tailwindcss.com', false);
+
+        $user = User::factory()->create([
+            'role' => User::ROLE_WARGA,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->get('/')
+            ->assertOk()
+            ->assertSee('Buka Dashboard')
+            ->assertSee(route('dashboard'), false);
+    }
 }

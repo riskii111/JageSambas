@@ -15,7 +15,8 @@ use App\Http\Controllers\VillageOperatorController;
 use Illuminate\Support\Facades\Route;
 
 // 1. Role Publik (Tanpa Login)
-Route::get('/', [PublicMapController::class, 'index'])->name('public.map');
+Route::get('/', [PublicMapController::class, 'landing'])->name('public.landing');
+Route::get('/peta', [PublicMapController::class, 'index'])->name('public.map');
 Route::get('/api/public/map-data', [PublicMapController::class, 'mapData'])
     ->middleware('throttle:public-api')
     ->name('public.map-data');

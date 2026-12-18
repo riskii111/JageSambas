@@ -1,15 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Analisis AI & Publikasi Model — Admin BPBD')
+@section('title', 'Analisis AI & Publikasi Model | Admin BPBD')
 
 @section('content')
 <div class="space-y-5 w-full">
 
     <!-- 1. TOP HEADER BAR: KONSISTEN DENGAN IDENTITAS VISUAL JAGESAMBAS -->
-    <header class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+    <header class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-[#162A45] text-white flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#1D3557]/40">
-                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-9 h-9 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#162A45]">
+                <svg class="w-4 h-4 text-[#FDBA74]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                 </svg>
             </div>
@@ -125,7 +125,7 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
                             <h2 class="text-base md:text-lg font-extrabold text-[#162A45]">{{ $model->version }} · {{ $model->algorithm }}</h2>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-wide border {{ $model->status === 'published' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-300' }}">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wide border {{ $model->status === 'published' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-300' }}">
                                 {{ $model->status === 'published' ? 'Published' : $model->status }}
                             </span>
                         </div>
@@ -147,7 +147,7 @@
                     <div class="lg:col-span-7 p-4 rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0] flex flex-col gap-3 text-xs">
                         <div class="flex items-center justify-between gap-2">
                             <p class="font-extrabold text-[#162A45]">Ringkasan Metrik Evaluasi</p>
-                            <span class="text-[10.5px] font-semibold text-[#5A6B82]">Validasi Spasial Anti-Leakage</span>
+                            <span class="text-[11px] font-semibold text-[#5A6B82]">Validasi Spasial Anti-Leakage</span>
                         </div>
 
                         @if(!empty($headlineMetrics))
@@ -160,7 +160,7 @@
                                         $hvStd = $hvParts[1] ?? null;
                                     @endphp
                                     <div class="rounded-xl bg-white border border-[#E5E9F0] px-3 py-2.5 text-center shadow-2xs">
-                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-[#5A6B82]">{{ $metricLabelMap[$hk] ?? strtoupper($hk) }}</span>
+                                        <span class="block text-[11px] font-bold uppercase tracking-wider text-[#5A6B82]">{{ $metricLabelMap[$hk] ?? strtoupper($hk) }}</span>
                                         <div class="mt-1 flex items-baseline justify-center gap-1 font-mono-num">
                                             <span class="text-base font-black text-[#162A45]">{{ $hvMain }}</span>
                                             @if($hvStd !== null && $hvStd !== '')
@@ -197,7 +197,7 @@
                     <div class="lg:col-span-5 p-4 rounded-2xl bg-[#F8F9FB] border border-[#E5E9F0] flex flex-col gap-3 text-xs">
                         <div class="flex items-center justify-between gap-2">
                             <p class="font-extrabold text-[#162A45]">Faktor Penyebab Kerawanan</p>
-                            <span class="text-[10.5px] font-semibold text-[#5A6B82]">Feature Importance</span>
+                            <span class="text-[11px] font-semibold text-[#5A6B82]">Feature Importance</span>
                         </div>
 
                         @if(!empty($sortedFeatures))
@@ -211,12 +211,12 @@
                                     <div class="space-y-1">
                                         <div class="flex items-center justify-between gap-2">
                                             <span class="inline-flex items-center gap-1.5 min-w-0">
-                                                <span class="w-4 h-4 rounded-md text-[9.5px] font-extrabold flex items-center justify-center shrink-0 {{ $isDominant ? 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70' : 'bg-white text-[#5A6B82] border border-[#E5E9F0]' }}">
+                                                <span class="w-4 h-4 rounded-md text-[11px] font-extrabold flex items-center justify-center shrink-0 {{ $isDominant ? 'bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/70' : 'bg-white text-[#5A6B82] border border-[#E5E9F0]' }}">
                                                     {{ $loop->iteration }}
                                                 </span>
                                                 <span class="font-bold text-[#162A45] truncate">{{ $feature }}</span>
                                             </span>
-                                            <span class="font-extrabold font-mono-num shrink-0 {{ $isDominant ? 'text-[#EA580C]' : 'text-[#162A45]' }}">
+                                            <span class="font-extrabold font-mono-num shrink-0 {{ $isDominant ? 'text-[#C2410C]' : 'text-[#162A45]' }}">
                                                 {{ number_format($pct, 1) }}%
                                             </span>
                                         </div>
@@ -262,10 +262,10 @@
                         <h2 class="text-base md:text-lg font-extrabold text-[#162A45]">
                             Model 2: {{ $lmInfo['version'] ?? 'LSTM-v1.0-GloFAS-BMKG' }} · Prediksi Banjir Kiriman 3 Hari
                         </h2>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-sky-50 text-sky-800 border border-sky-200 whitespace-nowrap">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-sky-50 text-sky-800 border border-sky-200 whitespace-nowrap">
                             Prediksi H+1 s/d H+3
                         </span>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap"
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap"
                               title="{{ $lmArch['inference_runtime'] ?? 'Pure-PHP Native' }}">
                             Native PHP
                         </span>
@@ -327,7 +327,7 @@
                                     @foreach($hRows as $hKey => $mRow)
                                         <tr>
                                             <td class="native-sticky-col bg-[#F8F9FB] py-1.5 pr-2 font-bold text-[#162A45] whitespace-nowrap">{{ $lmStationNames[$stKey] ?? $stKey }}</td>
-                                            <td class="py-1.5 px-2 font-mono font-bold text-[#F26513]">{{ strtoupper(str_replace('t', 'H', (string) $hKey)) }}</td>
+                                            <td class="py-1.5 px-2 font-mono font-bold text-[#C2410C]">{{ strtoupper(str_replace('t', 'H', (string) $hKey)) }}</td>
                                             <td class="py-1.5 px-2 font-mono font-extrabold text-[#162A45]">
                                                 {{ number_format((float) ($mRow['nse'] ?? 0), 3, ',', '.') }}
                                                 <span class="text-[#64748B] font-normal">({{ number_format((float) ($mRow['persistence_nse'] ?? 0), 3, ',', '.') }})</span>
@@ -340,7 +340,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <p class="mt-auto pt-2 border-t border-[#E5E9F0]/80 text-[10.5px] text-[#5A6B82]">
+                    <p class="mt-auto pt-2 border-t border-[#E5E9F0]/80 text-[11px] text-[#5A6B82]">
                         NSE &amp; R&sup2; mendekati <strong>1,0</strong> = prediksi makin akurat · angka dalam kurung = pembanding pola harian.
                     </p>
                 </div>
@@ -349,7 +349,7 @@
                 <div class="lg:col-span-5 bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl p-4 flex flex-col gap-2.5">
                     <div>
                         <p class="font-extrabold text-[#162A45]">Uji Hindcast Gelombang Banjir BPBD 2024–2025</p>
-                        <p class="text-[10.5px] text-[#5A6B82] mt-0.5">Simulasi mundur banjir nyata — cek seberapa awal peringatan muncul.</p>
+                        <p class="text-[11px] text-[#5A6B82] mt-0.5">Simulasi mundur banjir nyata untuk mengecek seberapa awal peringatan muncul.</p>
                     </div>
                     <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
                         @foreach($lmWaves as $wh)
@@ -360,7 +360,7 @@
                             <div class="bg-white border border-[#E5E9F0] rounded-xl px-3 py-2 space-y-1 text-[11px]">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="font-extrabold text-[#162A45]">{{ $wh['title'] ?? $wh['wave_id'] }}</span>
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-800 border border-red-200 shrink-0">
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-800 border border-red-200 shrink-0">
                                         {{ $pkStatus }} · {{ number_format((float) ($wh['peak_predicted_risk_pct'] ?? 0), 0) }}%
                                     </span>
                                 </div>
@@ -368,7 +368,7 @@
                                     Eskalasi BPBD: <strong>{{ $wh['escalation_date'] ?? '-' }}</strong> ({{ $wh['bpbd_villages_count'] ?? 0 }} desa)
                                     @if(!empty($wh['bpbd_max_depth_cm'])) · Genangan maks <strong>{{ number_format((float) $wh['bpbd_max_depth_cm'], 0) }} cm</strong> @endif
                                 </p>
-                                <p class="text-[10.5px] text-emerald-800 font-semibold">
+                                <p class="text-[11px] text-emerald-800 font-semibold">
                                     Sinyal Siaga LSTM: {{ $wh['first_siaga_date'] ?? '-' }}
                                     @if($leadSiaga !== null)
                                         ({{ $leadSiaga >= 0 ? "+{$leadSiaga} hari sebelum eskalasi" : "{$leadSiaga} hari" }})
@@ -475,7 +475,7 @@
                         @endphp
                         <button type="button"
                                 onclick="openPhotoLightbox({{ json_encode($previewMapLightbox) }}, 0)"
-                                class="h-7 px-2.5 rounded-lg bg-white/15 hover:bg-[#F26513] text-white text-[11px] font-bold transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1 whitespace-nowrap"
+                                class="h-9 sm:h-8 px-2.5 rounded-lg bg-white/15 hover:bg-[#C2410C] text-white text-[11px] font-bold transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1 whitespace-nowrap"
                                 title="Buka pratinjau peta resolusi penuh">
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/>
@@ -501,7 +501,7 @@
                             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#E85B5B] border border-black/10"></span> Tinggi</span>
                             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#162A45] ring-1 ring-white"></span> 79 Titik Banjir</span>
                         </div>
-                        <p class="text-[10.5px] text-[#64748B]">Klik peta atau tombol <strong>Perbesar</strong> untuk melihat versi resolusi penuh beserta catatan metodologi.</p>
+                        <p class="text-[11px] text-[#64748B]">Klik peta atau tombol <strong>Perbesar</strong> untuk melihat versi resolusi penuh beserta catatan metodologi.</p>
                     </div>
                 </div>
 
@@ -543,9 +543,9 @@
                                             <td class="px-3 py-2 uppercase text-[#475569] whitespace-nowrap">{{ $kv->krb_risiko_kelas ?? '-' }}</td>
                                             <td class="px-3 py-2 whitespace-nowrap">
                                                 @if($kvHist > 0)
-                                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $kvHist >= 5 ? 'bg-red-100 text-red-800' : 'bg-[#F5F7FA] text-[#162A45]' }}">{{ $kvHist }} thn</span>
+                                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold {{ $kvHist >= 5 ? 'bg-red-100 text-red-800' : 'bg-[#F5F7FA] text-[#162A45]' }}">{{ $kvHist }} thn</span>
                                                 @else
-                                                    <span class="text-[#5A6B82]">—</span>
+                                                    <span class="text-[#5A6B82]">-</span>
                                                 @endif
                                             </td>
                                         </tr>

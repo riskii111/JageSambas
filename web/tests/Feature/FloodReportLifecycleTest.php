@@ -151,7 +151,7 @@ class FloodReportLifecycleTest extends TestCase
         $directSiaga = Village::evaluateAlertMatrix($this->tebasKuala, null, 1, null, 'selutut');
         $this->assertSame('siaga', $directSiaga['ampd_level']);
 
-        $htmlResponse = $this->get('/?village_id=' . $this->tebasKuala->id)->assertOk();
+        $htmlResponse = $this->get('/peta?village_id=' . $this->tebasKuala->id)->assertOk();
         $htmlResponse->assertViewHas('verifiedReportsCount', 2);
         $htmlSystemAlert = $htmlResponse->viewData('systemAlert');
         $this->assertSame('awas', $htmlSystemAlert['ampd_level']);

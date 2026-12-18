@@ -560,7 +560,7 @@
         <div class="w-full px-3 sm:px-4 lg:px-6 h-16 flex items-center justify-between gap-2 lg:gap-4 min-w-0">
             
             <!-- Sisi Kiri: Logo JageSambas + Subjudul -->
-            <a href="{{ route('public.map') }}" class="flex items-center gap-3 shrink-0 group outline-none">
+            <a href="{{ route('public.landing') }}" class="flex items-center gap-3 shrink-0 group outline-none">
                 <div class="w-10 h-10 rounded-xl bg-[#FFF3E8] p-1.5 flex items-center justify-center border border-[#FDBA74]/60 shadow-2xs transition-transform duration-200 group-hover:scale-105">
                     <img src="{{ asset('images/logo.png') }}" alt="Logo JageSambas" class="w-full h-full object-contain">
                 </div>

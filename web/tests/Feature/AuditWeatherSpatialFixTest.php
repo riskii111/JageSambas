@@ -174,7 +174,7 @@ class AuditWeatherSpatialFixTest extends TestCase
             $this->assertSame('Hujan Ringan', $byVillage[$pastOnlyVillage->id]['weather_condition'] ?? null);
 
             // Konsistensi 3 endpoint publik: index HTML, /api/public/map-data, dan /api/v1/status-banjir
-            $htmlRes = $this->get('/?village_id=' . $this->tebasKuala->id)->assertOk();
+            $htmlRes = $this->get('/peta?village_id=' . $this->tebasKuala->id)->assertOk();
             $htmlWeatherMeta = $htmlRes->viewData('weatherMeta');
             $htmlAlert = $htmlRes->viewData('systemAlert');
 
