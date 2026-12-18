@@ -53,44 +53,37 @@
 
             <!-- KARTU ASISTEN SIAGA BPBD (AI GROUNDED DOKUMEN RESMI) -->
             <div class="bg-white border border-[#E5E9F0] rounded-3xl p-4 shadow-sm space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#EA580C] flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <h3 class="text-sm font-extrabold text-[#162A45]">Asisten Siaga BPBD (AI Berbasis Dokumen Resmi)</h3>
-                            <p class="text-[11px] text-[#5A6B82] font-medium">Tanya langsung seputar KRB 2024–2028, Renkon 2026–2028, SOP BNPB, 14 posko resmi, &amp; status desa aktif.</p>
-                        </div>
+                <div class="flex items-start gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#EA580C] flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                        </svg>
                     </div>
-                    <button type="button"
-                            onclick="openBpbdAssistant()"
-                            class="px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer shrink-0">
-                        Tanya Asisten AI
-                    </button>
+                    <div class="min-w-0">
+                        <h3 class="text-sm font-extrabold text-[#162A45] leading-snug">Asisten Siaga BPBD (AI Berbasis Dokumen Resmi)</h3>
+                        <p class="text-[11px] text-[#5A6B82] font-medium leading-snug mt-0.5">Ketuk topik cepat di bawah atau tombol asisten mengambang untuk bertanya seputar KRB, Renkon, SOP BNPB, &amp; posko.</p>
+                    </div>
                 </div>
 
-                <div class="flex flex-wrap gap-1.5">
+                <div class="grid grid-cols-2 gap-1.5 sm:gap-2">
                     <button type="button"
                             onclick="openBpbdAssistant('Apa ambang curah hujan Waspada, Siaga, dan Awas menurut Renkon BPBD Sambas?')"
-                            class="px-2.5 py-1.5 rounded-xl bg-[#F5F7FA] hover:bg-[#FFF3E8] border border-[#DCE3EC] hover:border-[#FDBA74]/70 text-[11px] font-bold text-[#162A45] hover:text-[#EA580C] transition-colors cursor-pointer">
+                            class="w-full text-center whitespace-nowrap truncate px-2.5 py-2 rounded-xl bg-[#F5F7FA] hover:bg-[#FFF3E8] border border-[#DCE3EC] hover:border-[#FDBA74]/70 text-[11px] font-bold text-[#162A45] hover:text-[#EA580C] transition-colors cursor-pointer">
                         Ambang Hujan Renkon
                     </button>
                     <button type="button"
                             onclick="openBpbdAssistant('Jelaskan mekanisme Banjir Kiriman Hulu-Hilir DAS Sambas')"
-                            class="px-2.5 py-1.5 rounded-xl bg-[#F5F7FA] hover:bg-[#FFF3E8] border border-[#DCE3EC] hover:border-[#FDBA74]/70 text-[11px] font-bold text-[#162A45] hover:text-[#EA580C] transition-colors cursor-pointer">
+                            class="w-full text-center whitespace-nowrap truncate px-2.5 py-2 rounded-xl bg-[#F5F7FA] hover:bg-[#FFF3E8] border border-[#DCE3EC] hover:border-[#FDBA74]/70 text-[11px] font-bold text-[#162A45] hover:text-[#EA580C] transition-colors cursor-pointer">
                         Banjir Kiriman DAS
                     </button>
                     <button type="button"
                             onclick="openBpbdAssistant('Bagaimana aturan Para-Para & prioritas evakuasi disabilitas di Sambas?')"
-                            class="px-2.5 py-1.5 rounded-xl bg-[#F5F7FA] hover:bg-[#FFF3E8] border border-[#DCE3EC] hover:border-[#FDBA74]/70 text-[11px] font-bold text-[#162A45] hover:text-[#EA580C] transition-colors cursor-pointer">
+                            class="w-full text-center whitespace-nowrap truncate px-2.5 py-2 rounded-xl bg-[#F5F7FA] hover:bg-[#FFF3E8] border border-[#DCE3EC] hover:border-[#FDBA74]/70 text-[11px] font-bold text-[#162A45] hover:text-[#EA580C] transition-colors cursor-pointer">
                         Para-Para &amp; Disabilitas
                     </button>
                     <button type="button"
                             onclick="openBpbdAssistant('Sebutkan daftar posko resmi BPBD di Tebas & Sejangkung dan kontak Pusdalops')"
-                            class="px-2.5 py-1.5 rounded-xl bg-[#F5F7FA] hover:bg-[#FFF3E8] border border-[#DCE3EC] hover:border-[#FDBA74]/70 text-[11px] font-bold text-[#162A45] hover:text-[#EA580C] transition-colors cursor-pointer">
+                            class="w-full text-center whitespace-nowrap truncate px-2.5 py-2 rounded-xl bg-[#F5F7FA] hover:bg-[#FFF3E8] border border-[#DCE3EC] hover:border-[#FDBA74]/70 text-[11px] font-bold text-[#162A45] hover:text-[#EA580C] transition-colors cursor-pointer">
                         14 Posko &amp; Pusdalops
                     </button>
                 </div>
@@ -98,15 +91,18 @@
 
             <!-- FASE 1: SEBELUM BANJIR (PRABENCANA / KESIAPSIAGAAN) -->
             <div class="bg-white border border-[#E5E9F0] rounded-3xl p-4 md:p-5 shadow-2xs space-y-3.5">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-black text-xs shrink-0">1</span>
-                        <div>
-                            <h3 class="text-sm font-extrabold text-[#162A45]">Fase Sebelum Banjir (Kesiapsiagaan)</h3>
-                            <p class="text-[11px] text-[#5A6B82] font-medium">Langkah antisipasi saat curah hujan tinggi &amp; potensi sungai meluap</p>
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-black text-[11px] shrink-0">1</span>
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">Tahap 1</span>
                         </div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-[10.5px] font-bold shrink-0">Prabencana</span>
                     </div>
-                    <span class="px-2.5 py-1 rounded-xl bg-amber-100 border border-amber-300 text-amber-800 text-[11px] font-bold shrink-0">Prabencana</span>
+                    <div>
+                        <h3 class="text-[13px] sm:text-sm font-extrabold text-[#162A45] leading-snug">Fase Sebelum Banjir (Kesiapsiagaan)</h3>
+                        <p class="text-[11px] text-[#5A6B82] font-medium mt-0.5">Langkah antisipasi saat curah hujan tinggi &amp; potensi sungai meluap</p>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs">
@@ -151,15 +147,18 @@
 
             <!-- FASE 2: SAAT BANJIR (TANGGAP DARURAT) -->
             <div class="bg-white border border-[#E5E9F0] rounded-3xl p-4 md:p-5 shadow-2xs space-y-3.5">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-7 h-7 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center font-black text-xs shrink-0">2</span>
-                        <div>
-                            <h3 class="text-sm font-extrabold text-[#162A45]">Fase Saat Banjir (Tanggap Darurat)</h3>
-                            <p class="text-[11px] text-[#5A6B82] font-medium">Tindakan darurat penyelamatan jiwa saat air mulai masuk rumah</p>
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-800 flex items-center justify-center font-black text-[11px] shrink-0">2</span>
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-800">Tahap 2</span>
                         </div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-rose-100 border border-rose-300 text-rose-800 text-[10.5px] font-bold shrink-0">Darurat</span>
                     </div>
-                    <span class="px-2.5 py-1 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 text-[11px] font-bold shrink-0">Darurat</span>
+                    <div>
+                        <h3 class="text-[13px] sm:text-sm font-extrabold text-[#162A45] leading-snug">Fase Saat Banjir (Tanggap Darurat)</h3>
+                        <p class="text-[11px] text-[#5A6B82] font-medium mt-0.5">Tindakan darurat penyelamatan jiwa saat air mulai masuk rumah</p>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs">
@@ -204,15 +203,18 @@
 
             <!-- FASE 3: SETELAH BANJIR (PEMULIHAN & SANITASI) -->
             <div class="bg-white border border-[#E5E9F0] rounded-3xl p-4 md:p-5 shadow-2xs space-y-3.5">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-xs shrink-0">3</span>
-                        <div>
-                            <h3 class="text-sm font-extrabold text-[#162A45]">Fase Setelah Banjir (Pemulihan &amp; Sanitasi)</h3>
-                            <p class="text-[11px] text-[#5A6B82] font-medium">Kembali secara aman, pembersihan higienis, dan pengecekan utilitas</p>
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-[11px] shrink-0">3</span>
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">Tahap 3</span>
                         </div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[10.5px] font-bold shrink-0">Pemulihan</span>
                     </div>
-                    <span class="px-2.5 py-1 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] font-bold shrink-0">Pemulihan</span>
+                    <div>
+                        <h3 class="text-[13px] sm:text-sm font-extrabold text-[#162A45] leading-snug">Fase Setelah Banjir (Pemulihan &amp; Sanitasi)</h3>
+                        <p class="text-[11px] text-[#5A6B82] font-medium mt-0.5">Kembali secara aman, pembersihan higienis, dan pengecekan utilitas</p>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs">

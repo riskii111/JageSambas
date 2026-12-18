@@ -249,13 +249,13 @@
                                 <a href="https://www.google.com/maps/dir/?api=1&destination={{ $posko['latitude'] }},{{ $posko['longitude'] }}&travelmode=driving&dir_action=navigate"
                                    target="_blank"
                                    rel="noopener noreferrer"
-                                   class="w-full sm:w-auto px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[11.5px] font-bold transition-all flex items-center justify-center gap-1 whitespace-nowrap">
+                                   class="w-full sm:w-auto px-2 sm:px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-bold transition-all flex items-center justify-center gap-1 whitespace-nowrap">
                                     <span>Rute Google Maps ↗</span>
                                 </a>
                                 <a href="https://www.google.com/maps/search/?api=1&query={{ number_format((float) $posko['latitude'], 6, '.', '') }},{{ number_format((float) $posko['longitude'], 6, '.', '') }}"
                                    target="_blank"
                                    rel="noopener noreferrer"
-                                   class="w-full sm:w-auto px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-[11.5px] font-bold transition-all flex items-center justify-center gap-1 whitespace-nowrap">
+                                   class="w-full sm:w-auto px-2 sm:px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-[11px] font-bold transition-all flex items-center justify-center gap-1 whitespace-nowrap">
                                     <span>Lokasi &amp; 360° ↗</span>
                                 </a>
                             </div>
@@ -438,25 +438,30 @@
                 </div>
 
                 <!-- Legenda Ringkas Kerawanan Banjir & Posko -->
-                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[#162A45]">
-                    <span class="flex items-center gap-1">
-                        <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> Posko ({{ count($poskoList) }})
-                    </span>
-                    <span class="flex items-center gap-1.5 text-[#5A6B82]">
-                        <span>Kerawanan:</span>
-                        <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
-                        <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>
-                        <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500/80"></span> Rendah</span>
-                    </span>
+                <div class="bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl p-2.5 space-y-2">
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#162A45]">
+                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0"></span>
+                            <span>Posko ({{ count($poskoList) }})</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] text-[#5A6B82] whitespace-nowrap">
+                            <span>Kerawanan:</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500/80"></span> Rendah</span>
+                        </span>
+                    </div>
+                    <div class="border-t border-[#E5E9F0] pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[10.5px] sm:text-[11px] font-medium text-[#5A6B82] leading-snug">
+                        <span>
+                            @if(!empty($publishedModel))
+                                Model ML Aktif: {{ $publishedModel->version }} (AUC {{ str_replace('+/-', '±', (string) ($publishedModel->metrics_json['auc_roc'] ?? '0.814')) }})
+                            @else
+                                Model ML Aktif: RF-v2.0-FABDEM120m
+                            @endif
+                        </span>
+                        <span>Batas Desa: BIG Skala 1:10.000 (Edisi 2026)</span>
+                    </div>
                 </div>
-                <p class="text-[11px] font-medium text-[#5A6B82] border-t border-[#E5E9F0] pt-1">
-                    @if(!empty($publishedModel))
-                        Model ML Aktif: {{ $publishedModel->version }} (AUC {{ str_replace('+/-', '±', (string) ($publishedModel->metrics_json['auc_roc'] ?? '0.814')) }})
-                    @else
-                        Model ML Aktif: RF-v2.0-FABDEM120m
-                    @endif
-                    &middot; Batas Desa: BIG Skala 1:10.000 (Edisi 2026)
-                </p>
 
                 <!-- Info Bar Posko yang Dipilih di Peta -->
                 <div id="selected-posko-bar" class="p-2.5 rounded-xl bg-[#F5F7FA] border border-[#DCE3EC] text-xs text-[#162A45] flex items-center justify-between">

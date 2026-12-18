@@ -400,7 +400,7 @@
                    href="https://www.google.com/maps/dir/?api=1&destination=1.363290,109.325049&travelmode=driving&dir_action=navigate"
                    target="_blank"
                    rel="noopener noreferrer"
-                   class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors inline-flex items-center gap-1">
+                   class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors inline-flex items-center gap-1 whitespace-nowrap">
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                     </svg>
@@ -410,7 +410,7 @@
                    href="https://www.google.com/maps/search/?api=1&query=1.363290,109.325049"
                    target="_blank"
                    rel="noopener noreferrer"
-                   class="px-2.5 py-1 rounded-lg bg-[#0F766E] hover:bg-[#0D9488] text-white text-[11px] font-bold transition-colors inline-flex items-center gap-1">
+                   class="px-2.5 py-1 rounded-lg bg-[#0F766E] hover:bg-[#0D9488] text-white text-[11px] font-bold transition-colors inline-flex items-center gap-1 whitespace-nowrap">
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -421,43 +421,45 @@
         </div>
 
         <!-- Legenda & Keterangan Peta (Di Bawah Peta, Bebas Halangan Popup) -->
-        <div id="map-legend" class="w-full bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl px-3 py-2.5 space-y-1.5 text-[11px] sm:text-xs font-semibold text-[#162A45]">
-            <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
-                <span class="flex items-center gap-1.5" title="Penanda desa yang pernah terdampak banjir (Rekap BPBD 2017–Sekarang)">
+        <div id="map-legend" class="w-full bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl p-3 space-y-2 text-[11px] font-semibold text-[#162A45]">
+            <div class="flex flex-wrap items-center gap-1.5">
+                <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap" title="Penanda desa yang pernah terdampak banjir (Rekap BPBD 2017–Sekarang)">
                     <span>Pin Desa Banjir (<span id="legend-village-count">124</span>):</span>
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 border border-white ring-1 ring-red-700/40 inline-block"></span>&ge;5th</span>
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-600 border border-white ring-1 ring-orange-700/40 inline-block"></span>3–4th</span>
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-yellow-500 border border-white ring-1 ring-yellow-700/40 inline-block"></span>1–2th</span>
                 </span>
-                <span class="flex items-center gap-1.5">
-                    <span class="w-3 h-3 rounded-full bg-purple-600 ring-2 ring-purple-300 shadow-sm shrink-0"></span>
+                <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                    <span class="w-2.5 h-2.5 rounded-full bg-purple-600 ring-2 ring-purple-300 shadow-sm shrink-0"></span>
                     <span>Banjir Terverifikasi (<span id="legend-flood-count">0</span>)</span>
                 </span>
-                <span class="flex items-center gap-1.5">
-                    <span class="w-3 h-3 rounded-full bg-sky-600 shadow-sm shrink-0"></span>
+                <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-600 shadow-sm shrink-0"></span>
                     <span>Posko (<span id="legend-posko-count">0</span>)</span>
                 </span>
                 @if(!empty($bwskHydrology['enabled']) && !empty($bwskHydrology['stations']))
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-full bg-teal-600 border border-white shadow-sm shrink-0"></span>
+                    <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                        <span class="w-2.5 h-2.5 rounded-full bg-teal-600 border border-white shadow-sm shrink-0"></span>
                         <span>Pos Duga Air ({{ count($bwskHydrology['stations']) }})</span>
                     </span>
                 @endif
-                <span id="legend-scale-items" class="flex flex-wrap items-center gap-2.5">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-white border border-[#E5E9F0] text-[10.5px] font-semibold text-[#5A6B82]">Layer kerawanan nonaktif</span>
+                <span id="legend-scale-items" class="inline-flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] text-[10.5px] font-semibold text-[#5A6B82]">Layer kerawanan nonaktif</span>
                 </span>
             </div>
-            <p id="legend-note" class="text-[11px] font-normal text-[#5A6B82] leading-relaxed">
+            <p id="legend-note" class="text-[11px] font-normal text-[#5A6B82] leading-snug">
                 Aktifkan Raster ML, KRB BPBD, atau Riwayat Banjir melalui menu Layer Analisis. Klik titik atau wilayah desa untuk detail.
             </p>
-            <p class="text-[11px] font-medium text-[#5A6B82] leading-relaxed border-t border-[#E5E9F0] pt-1.5">
-                @if(!empty($publishedModel))
-                    Model ML Aktif: {{ $publishedModel->version }} (AUC {{ str_replace('+/-', '±', (string) ($publishedModel->metrics_json['auc_roc'] ?? '0.814')) }})
-                @else
-                    Model ML Aktif: RF-v2.0-FABDEM120m
-                @endif
-                &middot; Batas Desa: BIG Skala 1:10.000 (Edisi 2026)
-            </p>
+            <div class="border-t border-[#E5E9F0] pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[10.5px] sm:text-[11px] font-medium text-[#5A6B82] leading-snug">
+                <span>
+                    @if(!empty($publishedModel))
+                        Model ML Aktif: {{ $publishedModel->version }} (AUC {{ str_replace('+/-', '±', (string) ($publishedModel->metrics_json['auc_roc'] ?? '0.814')) }})
+                    @else
+                        Model ML Aktif: RF-v2.0-FABDEM120m
+                    @endif
+                </span>
+                <span>Batas Desa: BIG Skala 1:10.000 (Edisi 2026)</span>
+            </div>
         </div>
         </div>
 

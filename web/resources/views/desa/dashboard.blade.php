@@ -265,49 +265,51 @@
         </div>
 
         <!-- Legenda Multi-Layer -->
-        <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3.5 py-2.5 space-y-2 text-[11px] font-semibold text-[#162A45]">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-200/70">
+        <div class="bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl p-3 space-y-2 text-[11px] font-semibold text-[#162A45]">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#E5E9F0]">
                 <span class="inline-flex items-center gap-2 text-xs font-bold text-[#162A45]">
                     <span class="w-2.5 h-2.5 rounded-full bg-[#F26513] shrink-0"></span>
                     <span>Fokus Wilayah: Desa {{ $village->name }} (Kec. {{ $village->district?->name ?? 'Sambas' }})</span>
                 </span>
-                <span id="desa-legend-note" class="text-[11px] font-normal text-slate-500">
+                <span id="desa-legend-note" class="text-[11px] font-normal text-[#5A6B82]">
                     Banjir terverifikasi &amp; antrean difokuskan khusus wilayah Desa {{ $village->name }}.
                 </span>
             </div>
-            <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
-                <span class="flex items-center gap-1.5" title="Penanda desa terdampak banjir BPBD 2017–2025">
+            <div class="flex flex-wrap items-center gap-1.5">
+                <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap" title="Penanda desa terdampak banjir BPBD 2017–2025">
                     <span>Pin Desa Banjir (<span id="desa-legend-flood-villages">124</span>):</span>
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
                 </span>
-                <span class="flex items-center gap-1.5">
+                <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
                     <span class="w-2.5 h-2.5 rounded-full bg-purple-600 ring-2 ring-purple-300 shrink-0"></span>
                     <span>Banjir Terverifikasi (<span id="desa-legend-flood-count">0</span>)</span>
                 </span>
-                <span class="flex items-center gap-1.5">
+                <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
                     <span class="w-2.5 h-2.5 rounded-full bg-amber-500 border border-white shadow-2xs shrink-0"></span>
                     <span>Antrean Verifikasi Desa</span>
                 </span>
-                <span class="flex items-center gap-1.5">
+                <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
                     <span class="w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0"></span>
                     <span>Posko (<span id="desa-legend-posko-count">0</span>)</span>
                 </span>
-                <span id="desa-legend-scale" class="flex items-center gap-2 text-slate-500">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-white border border-[#E5E9F0] text-[10.5px] font-semibold text-[#5A6B82]">Layer kerawanan nonaktif</span>
+                <span id="desa-legend-scale" class="inline-flex flex-wrap items-center gap-2 text-[#5A6B82]">
+                    <span class="inline-flex items-center px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] text-[10.5px] font-semibold text-[#5A6B82]">Layer kerawanan nonaktif</span>
                 </span>
             </div>
-            <div class="border-t border-[#E2E8F0] pt-1.5 mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-slate-500 leading-relaxed">
-                <span>Aktifkan Raster ML, KRB BPBD, atau Riwayat Banjir melalui menu Layer Analisis.</span>
+            <p class="text-[11px] font-normal text-[#5A6B82] leading-snug">
+                Aktifkan Raster ML, KRB BPBD, atau Riwayat Banjir melalui menu Layer Analisis.
+            </p>
+            <div class="border-t border-[#E5E9F0] pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[10.5px] sm:text-[11px] font-medium text-[#5A6B82] leading-snug">
                 <span>
                     @if(!empty($publishedModel))
                         Model ML Aktif: {{ $publishedModel->version }} (AUC {{ str_replace('+/-', '±', (string) ($publishedModel->metrics_json['auc_roc'] ?? '0.814')) }})
                     @else
                         Model ML Aktif: RF-v2.0-FABDEM120m
                     @endif
-                    &middot; Batas Desa: BIG Skala 1:10.000 (Edisi 2026)
                 </span>
+                <span>Batas Desa: BIG Skala 1:10.000 (Edisi 2026)</span>
             </div>
         </div>
         </div>

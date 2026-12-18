@@ -431,59 +431,63 @@
                        href="https://www.google.com/maps/search/?api=1&query={{ old('latitude', $defaultLatStr) }},{{ old('longitude', $defaultLngStr) }}"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="w-full text-center px-2.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors">
+                       class="w-full inline-flex items-center justify-center whitespace-nowrap px-2 sm:px-3 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[10.5px] sm:text-[11px] font-bold transition-colors leading-none">
                         Cek Lokasi &amp; 360° ↗
                     </a>
                     <a id="lapor-gmaps-link"
                        href="https://www.google.com/maps/dir/?api=1&destination={{ old('latitude', $defaultLatStr) }},{{ old('longitude', $defaultLngStr) }}&travelmode=driving"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="w-full text-center px-2.5 py-2 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-bold transition-colors">
+                       class="w-full inline-flex items-center justify-center whitespace-nowrap px-2 sm:px-3 py-2 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[10.5px] sm:text-[11px] font-bold transition-colors leading-none">
                         Rute Google Maps ↗
                     </a>
                 </div>
 
                 <!-- Legenda Ringkas -->
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-semibold text-[#162A45]">
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-red-600 shrink-0"></span>
-                        <span>Pin Laporan Anda</span>
-                    </span>
-                    <span class="flex items-center gap-1.5" title="Penanda desa terdampak banjir BPBD 2017–2025">
-                        <span>Pin Banjir (<span id="lapor-legend-flood-villages">124</span>):</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
-                    </span>
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-purple-600 shrink-0"></span>
-                        <span>Banjir (<span id="lapor-legend-flood-count">0</span>)</span>
-                    </span>
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0"></span>
-                        <span>Posko (<span id="lapor-legend-posko-count">0</span>)</span>
-                    </span>
-                    <span class="flex items-center gap-1.5 text-[#5A6B82]">
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500/80"></span> Rendah</span>
-                    </span>
-                </div>
+                <div class="bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl p-3 space-y-2">
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#162A45]">
+                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                            <span class="w-2.5 h-2.5 rounded-full bg-red-600 shrink-0"></span>
+                            <span>Pin Laporan Anda</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap" title="Penanda desa terdampak banjir BPBD 2017–2025">
+                            <span>Pin Banjir (<span id="lapor-legend-flood-villages">124</span>):</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                            <span class="w-2.5 h-2.5 rounded-full bg-purple-600 shrink-0"></span>
+                            <span>Banjir (<span id="lapor-legend-flood-count">0</span>)</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0"></span>
+                            <span>Posko (<span id="lapor-legend-posko-count">0</span>)</span>
+                        </span>
+                        <span class="inline-flex items-center gap-2 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] text-[#5A6B82] whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500/80"></span> Rendah</span>
+                        </span>
+                    </div>
 
-                <p class="text-[11px] text-[#5A6B82] leading-relaxed flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 shrink-0 text-[#FDBA74]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <span>Geser pin merah atau klik pada peta untuk mengatur koordinat lokasi secara presisi.</span>
-                </p>
-                <p class="text-[11px] font-medium text-[#5A6B82] border-t border-[#5A6B82]/15 pt-1.5">
-                    @if(!empty($publishedModel))
-                        Model ML Aktif: {{ $publishedModel->version }} (AUC {{ str_replace('+/-', '±', (string) ($publishedModel->metrics_json['auc_roc'] ?? '0.814')) }})
-                    @else
-                        Model ML Aktif: RF-v2.0-FABDEM120m
-                    @endif
-                    &middot; Batas Desa: BIG Skala 1:10.000 (Edisi 2026)
-                </p>
+                    <p class="text-[11px] text-[#5A6B82] leading-snug flex items-start gap-1.5">
+                        <svg class="w-3.5 h-3.5 shrink-0 text-[#FDBA74] mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>Geser pin merah atau klik pada peta untuk mengatur koordinat lokasi secara presisi.</span>
+                    </p>
+                    <div class="border-t border-[#E5E9F0] pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[10.5px] sm:text-[11px] font-medium text-[#5A6B82] leading-snug">
+                        <span>
+                            @if(!empty($publishedModel))
+                                Model ML Aktif: {{ $publishedModel->version }} (AUC {{ str_replace('+/-', '±', (string) ($publishedModel->metrics_json['auc_roc'] ?? '0.814')) }})
+                            @else
+                                Model ML Aktif: RF-v2.0-FABDEM120m
+                            @endif
+                        </span>
+                        <span>Batas Desa: BIG Skala 1:10.000 (Edisi 2026)</span>
+                    </div>
+                </div>
             </div>
 
             <!-- Kartu 2: Alur Verifikasi & Panduan Singkat Foto -->
