@@ -231,9 +231,9 @@
                 Slot prakiraan 3-jaman terdekat waktu sekarang (<a href="https://stamet-singkawang.bmkg.go.id/#prakiraan-cuaca" target="_blank" rel="noopener noreferrer" class="font-bold text-[#1E3A5F] hover:underline">BMKG Stamet Singkawang ↗</a>).
             </p>
         </div>
-        <form method="POST" action="{{ route('bpbd.bmkg.sync') }}" class="shrink-0">
+        <form method="POST" action="{{ route('bpbd.bmkg.sync') }}" class="w-full lg:w-auto shrink-0">
             @csrf
-            <button type="submit" class="h-9 px-3.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-all shadow-xs cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap">
+            <button type="submit" class="w-full sm:w-auto h-9 px-3.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-all shadow-xs cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
@@ -255,30 +255,32 @@
             $topDepthVillages = array_slice($bpbdDepthSummary['top_deepest_villages'] ?? [], 0, 5);
         @endphp
         <!-- 2D. PRAKIRAAN BANJIR KIRIMAN 3 HARI (MODEL LSTM + COPERNICUS GLOFAS V4) -->
-        <div class="bg-white border border-[#E5E9F0] rounded-3xl p-5 shadow-xs space-y-4">
+        <div class="bg-white border border-[#E5E9F0] rounded-3xl p-4 sm:p-5 shadow-xs space-y-4">
             <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 pb-3.5 border-b border-[#EEF2F6]">
-                <div class="flex-1 min-w-0 space-y-1">
-                    <div class="flex flex-wrap items-center gap-2">
+                <div class="flex-1 min-w-0 space-y-1.5">
+                    <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1.5 sm:gap-2">
                         <h2 class="text-sm font-extrabold text-[#162A45]">Prakiraan Banjir Kiriman 3 Hari (Model LSTM t+1..t+3)</h2>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border whitespace-nowrap {{ $lfIsLive ? 'bg-sky-50 text-sky-800 border-sky-200' : 'bg-amber-50 text-amber-900 border-amber-200' }}">
-                            {{ $lfIsLive ? 'Live Copernicus GloFAS v4' : 'Baseline Arsip 2025' }}
-                        </span>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase border whitespace-nowrap {{ $lfBadge }}">
-                            {{ strtoupper($lfCode) }} · Indeks {{ number_format((float) ($lstmForecast['overall_risk_pct'] ?? 0), 1, ',', '.') }}%
-                        </span>
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
+                            <span class="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold border text-center truncate {{ $lfIsLive ? 'bg-sky-50 text-sky-800 border-sky-200' : 'bg-amber-50 text-amber-900 border-amber-200' }}">
+                                {{ $lfIsLive ? 'Live Copernicus GloFAS v4' : 'Baseline Arsip 2025' }}
+                            </span>
+                            <span class="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold uppercase border text-center truncate {{ $lfBadge }}">
+                                {{ strtoupper($lfCode) }} · Indeks {{ number_format((float) ($lstmForecast['overall_risk_pct'] ?? 0), 1, ',', '.') }}%
+                            </span>
+                        </div>
                     </div>
                     <p class="text-[11px] text-[#5A6B82] leading-relaxed">
                         Origin data: <strong class="text-[#162A45]">{{ $lstmForecast['origin_date'] ?? '-' }}</strong> · Sinkron: {{ $lstmForecast['fetched_at_wib'] ?? '-' }} · {{ $lstmForecast['headline_advisory'] ?? '' }}
                     </p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto shrink-0">
                     <a href="{{ route('bpbd.model-ai') }}"
-                       class="h-9 px-3 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-[#162A45] text-xs font-bold transition-colors inline-flex items-center whitespace-nowrap">
+                       class="w-full sm:w-auto h-9 px-2.5 sm:px-3 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-[#162A45] text-[11px] sm:text-xs font-bold transition-colors inline-flex items-center justify-center text-center whitespace-nowrap">
                         Detail Evaluasi &amp; Hindcast
                     </a>
-                    <form method="POST" action="{{ route('bpbd.lstm.sync') }}">
+                    <form method="POST" action="{{ route('bpbd.lstm.sync') }}" class="w-full sm:w-auto">
                         @csrf
-                        <button type="submit" class="h-9 px-3.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-all shadow-xs cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <button type="submit" class="w-full sm:w-auto h-9 px-3 sm:px-3.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] sm:text-xs font-bold transition-all shadow-xs cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                             </svg>
@@ -289,20 +291,20 @@
             </div>
 
             <details id="bpbd-lstm-details" class="group bg-white border border-[#E5E9F0] rounded-2xl shadow-2xs overflow-hidden">
-                <summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-[#F8F9FB] hover:bg-[#F1F5F9]/80 transition-colors select-none">
-                    <div class="flex flex-wrap items-center gap-2 min-w-0">
-                        <span class="text-xs font-extrabold text-[#162A45]">Rincian Prakiraan Multi-Hari (t+1..t+3) &amp; Stasiun DAS</span>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-[#5A6B82] border border-[#E5E9F0]">
+                <summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer px-3.5 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-[#F8F9FB] hover:bg-[#F1F5F9]/80 transition-colors select-none">
+                    <span class="text-xs font-extrabold text-[#162A45] leading-snug">Rincian Prakiraan Multi-Hari (t+1..t+3) &amp; Stasiun DAS</span>
+                    <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-[#5A6B82] border border-[#E5E9F0] whitespace-nowrap">
                             {{ count($lstmForecast['horizons'] ?? []) }} Hari · {{ count($lstmForecast['stations_current'] ?? []) }} Titik DAS
                         </span>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#5A6B82] whitespace-nowrap shrink-0">
+                            <span class="group-open:hidden">Buka Rincian</span>
+                            <span class="hidden group-open:inline text-[#EA580C]">Tutup Rincian</span>
+                            <svg class="w-4 h-4 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </span>
                     </div>
-                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#5A6B82] shrink-0">
-                        <span class="group-open:hidden">Buka Rincian</span>
-                        <span class="hidden group-open:inline text-[#EA580C]">Tutup Rincian</span>
-                        <svg class="w-4 h-4 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </span>
                 </summary>
 
                 <div class="p-4 border-t border-[#E5E9F0] space-y-4">

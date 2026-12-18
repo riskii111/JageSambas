@@ -180,14 +180,14 @@
             <!-- Blok Lokasi Ringkas: Input Koordinat GPS & Tombol Otomatis -->
             <div class="bg-[#F5F7FA]/70 border border-[#5A6B82]/25 rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-[#162A45] flex items-center gap-1.5">
-                        <svg class="w-4 h-4 text-[#5A6B82]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <span class="text-xs font-bold text-[#162A45] flex items-center gap-1.5 min-w-0">
+                        <svg class="w-4 h-4 text-[#5A6B82] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                         </svg>
-                        <span>Koordinat Titik Kejadian (GPS)</span>
+                        <span class="truncate">Koordinat (GPS)</span>
                     </span>
-                    <span class="text-[11px] text-[#5A6B82] font-semibold">Presisi Desimal 6 Angka</span>
+                    <span class="text-[10.5px] text-[#5A6B82] font-semibold bg-white border border-[#DCE3EC] px-2 py-0.5 rounded-md whitespace-nowrap shrink-0">Presisi 6 Desimal</span>
                 </div>
 
                 @php
@@ -211,19 +211,20 @@
                     Klik titik pada peta, geser pin merah, gunakan GPS otomatis, atau ketik/tempel koordinat manual (mis. dari Google Maps).
                 </p>
 
-                <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-1.5 sm:gap-2 pt-1">
                     <button type="button" 
                             onclick="ambilGps()" 
                             id="btn-gps" 
-                            class="px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer hover:scale-[1.01] active:scale-95">
-                        <svg class="w-3.5 h-3.5 text-[#FDBA74]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            class="w-full sm:w-auto px-2.5 sm:px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] sm:text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer hover:scale-[1.01] active:scale-95 whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5 text-[#FDBA74] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>
                         </svg>
-                        <span>Gunakan Lokasi Live</span>
+                        <span class="sm:hidden">Lokasi Live</span>
+                        <span class="hidden sm:inline">Gunakan Lokasi Live</span>
                     </button>
-                    <span id="lapor-live-gps-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#DCE3EC] text-[11px] font-bold text-[#5A6B82]">
-                        <span id="lapor-live-gps-dot" class="w-2 h-2 rounded-full bg-sky-500"></span>
-                        <span id="lapor-live-gps-text">Mendeteksi lokasi live...</span>
+                    <span id="lapor-live-gps-badge" class="w-full sm:w-auto min-w-0 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl sm:rounded-full bg-white border border-[#DCE3EC] text-[10.5px] sm:text-[11px] font-bold text-[#5A6B82]">
+                        <span id="lapor-live-gps-dot" class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
+                        <span id="lapor-live-gps-text" class="truncate">Mendeteksi lokasi live...</span>
                     </span>
                 </div>
                 <p id="gps-detect-status" class="hidden text-[11px] font-bold rounded-xl px-3 py-2 border"></p>
@@ -368,49 +369,49 @@
         <div id="desktop-map-slot" class="lg:col-span-5 flex flex-col gap-3.5">
             <!-- Kartu 1: Pratinjau Titik Koordinat (Tinggi Fleksibel Menyamai Kolom Form Kiri) -->
             <div id="card-pratinjau-map" class="lg:flex-1 bg-white border border-[#E5E9F0] rounded-3xl p-4 shadow-2xs flex flex-col gap-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <h3 class="text-xs font-extrabold text-[#162A45]">Pratinjau Titik Koordinat</h3>
-                            <p class="text-[11px] text-[#5A6B82]">Kerawanan ML, titik banjir &amp; posko terdekat</p>
-                        </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
                     </div>
-                    <div class="inline-flex rounded-xl border border-[#5A6B82]/25 bg-[#F5F7FA] p-0.5 text-[11px] font-bold">
-                        <button type="button" data-lapor-basemap="osm" onclick="setLaporBasemap('osm')"
-                                class="lapor-basemap-btn px-2 py-0.5 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
-                            Default
-                        </button>
-                        <button type="button" data-lapor-basemap="satelit" onclick="setLaporBasemap('satelit')"
-                                class="lapor-basemap-btn px-2 py-0.5 rounded-lg text-[#162A45] hover:bg-white cursor-pointer transition-colors">
-                            Satelit
-                        </button>
+                    <div class="min-w-0">
+                        <h3 class="text-xs font-extrabold text-[#162A45]">Pratinjau Titik Koordinat</h3>
+                        <p class="text-[11px] text-[#5A6B82] truncate">Kerawanan ML, titik banjir &amp; posko terdekat</p>
                     </div>
                 </div>
 
-                <!-- Kontrol Toggle Overlay Mini Map -->
-                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                <!-- Kontrol Toggle Basemap & Overlay Mini Map (Rapi 2-Baris Mobile, Inline Desktop) -->
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 text-[11px] font-bold w-full">
+                    <div class="grid grid-cols-2 sm:inline-flex rounded-xl border border-[#5A6B82]/25 bg-[#F5F7FA] p-0.5 text-[11px] font-bold w-full sm:w-auto">
+                        <button type="button" data-lapor-basemap="osm" onclick="setLaporBasemap('osm')"
+                                class="lapor-basemap-btn w-full sm:w-auto text-center px-2 py-1 sm:py-0.5 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
+                            Default
+                        </button>
+                        <button type="button" data-lapor-basemap="satelit" onclick="setLaporBasemap('satelit')"
+                                class="lapor-basemap-btn w-full sm:w-auto text-center px-2 py-1 sm:py-0.5 rounded-lg text-[#162A45] hover:bg-white cursor-pointer transition-colors">
+                            Satelit
+                        </button>
+                    </div>
                     <button type="button" id="btn-lapor-kerawanan" onclick="toggleLaporKerawanan()"
-                            class="px-2 py-1 rounded-lg border border-[#5A6B82]/30 bg-[#F5F7FA] text-[#162A45] transition-colors cursor-pointer">
+                            class="w-full sm:w-auto text-center px-2 py-1.5 sm:py-1 rounded-xl sm:rounded-lg border border-[#5A6B82]/30 bg-[#F5F7FA] text-[#162A45] transition-colors cursor-pointer truncate">
                         Kerawanan ML
                     </button>
-                    <button type="button" id="btn-lapor-villages" onclick="toggleLaporVillages()"
-                            class="px-2 py-1 rounded-lg border border-[#162A45]/30 bg-[#162A45] text-white transition-colors cursor-pointer">
-                        Desa Banjir
-                    </button>
-                    <button type="button" id="btn-lapor-floods" onclick="toggleLaporFloods()"
-                            class="px-2 py-1 rounded-lg border border-purple-700/30 bg-purple-600 text-white transition-colors cursor-pointer">
-                        Banjir
-                    </button>
-                    <button type="button" id="btn-lapor-posko" onclick="toggleLaporPosko()"
-                            class="px-2 py-1 rounded-lg border border-sky-700/30 bg-sky-600 text-white transition-colors cursor-pointer">
-                        Posko
-                    </button>
+                    <div class="col-span-2 grid grid-cols-3 gap-1.5 sm:contents">
+                        <button type="button" id="btn-lapor-villages" onclick="toggleLaporVillages()"
+                                class="w-full sm:w-auto text-center px-2 py-1.5 sm:py-1 rounded-xl sm:rounded-lg border border-[#162A45]/30 bg-[#162A45] text-white transition-colors cursor-pointer truncate">
+                            Desa Banjir
+                        </button>
+                        <button type="button" id="btn-lapor-floods" onclick="toggleLaporFloods()"
+                                class="w-full sm:w-auto text-center px-2 py-1.5 sm:py-1 rounded-xl sm:rounded-lg border border-purple-700/30 bg-purple-600 text-white transition-colors cursor-pointer truncate">
+                            Banjir
+                        </button>
+                        <button type="button" id="btn-lapor-posko" onclick="toggleLaporPosko()"
+                                class="w-full sm:w-auto text-center px-2 py-1.5 sm:py-1 rounded-xl sm:rounded-lg border border-sky-700/30 bg-sky-600 text-white transition-colors cursor-pointer truncate">
+                            Posko
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Kotak Peta (Tinggi Responsif Berbasis dvh agar Proporsional di Mobile & Desktop) -->
@@ -747,18 +748,19 @@ function setLiveGpsBadge(mode, text) {
     const label = document.getElementById('lapor-live-gps-text');
     if (!badge || !dot || !label) return;
     label.textContent = text;
+    const baseBadge = 'w-full sm:w-auto min-w-0 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl sm:rounded-full border text-[10.5px] sm:text-[11px] font-bold ';
     if (mode === 'live') {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        badge.className = baseBadge + 'bg-emerald-50 border-emerald-200 text-emerald-800';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
     } else if (mode === 'manual') {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFF3E8] border border-[#FDBA74]/70 text-[11px] font-bold text-[#C2410C]';
-        dot.className = 'w-2 h-2 rounded-full bg-[#F26513]';
+        badge.className = baseBadge + 'bg-[#FFF3E8] border-[#FDBA74]/70 text-[#C2410C]';
+        dot.className = 'w-2 h-2 rounded-full bg-[#F26513] shrink-0';
     } else if (mode === 'loading') {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-[11px] font-bold text-sky-800';
-        dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-pulse';
+        badge.className = baseBadge + 'bg-sky-50 border-sky-200 text-sky-800';
+        dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-pulse shrink-0';
     } else {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#DCE3EC] text-[11px] font-bold text-[#5A6B82]';
-        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        badge.className = baseBadge + 'bg-white border-[#DCE3EC] text-[#5A6B82]';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
     }
 }
 

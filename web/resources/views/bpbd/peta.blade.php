@@ -97,9 +97,14 @@
         <div class="lg:col-span-8 min-w-0 bg-white border border-[#E5E9F0] rounded-3xl p-4 shadow-xs space-y-3">
             <div class="space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#1D3557] animate-ping shrink-0"></span>
-                        <h2 class="text-sm font-extrabold text-[#162A45] truncate">Peta Spasial Kabupaten Sambas</h2>
+                    <div class="flex items-center justify-between gap-2 w-full sm:w-auto min-w-0">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#1D3557] animate-ping shrink-0"></span>
+                            <h2 class="text-sm font-extrabold text-[#162A45] truncate">Peta Spasial Kabupaten Sambas</h2>
+                        </div>
+                        <a href="{{ route('public.map') }}" target="_blank" class="sm:hidden text-[11px] text-[#1D3557] hover:text-[#162A45] font-bold hover:underline whitespace-nowrap shrink-0">
+                            Versi Publik ↗
+                        </a>
                     </div>
                     <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
                         <button type="button"
@@ -114,7 +119,7 @@
                                 class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-xl bg-[#FFF3E8] hover:bg-[#FDBA74]/40 text-[#9A3412] border border-[#FDBA74]/60 text-[11px] font-bold transition-colors cursor-pointer">
                             <span>↺ Seluruh Sambas</span>
                         </button>
-                        <a href="{{ route('public.map') }}" target="_blank" class="col-span-2 sm:col-span-1 text-center sm:text-left py-0.5 sm:py-0 text-[11px] text-[#1D3557] hover:text-[#162A45] font-bold hover:underline shrink-0 sm:ml-1">
+                        <a href="{{ route('public.map') }}" target="_blank" class="hidden sm:inline text-[11px] text-[#1D3557] hover:text-[#162A45] font-bold hover:underline shrink-0 ml-1">
                             Buka Versi Publik &rarr;
                         </a>
                     </div>

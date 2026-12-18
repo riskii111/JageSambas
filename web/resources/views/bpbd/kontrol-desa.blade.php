@@ -331,15 +331,15 @@
             </table>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F5F7FA] text-xs">
-            <span id="bpbd-village-pagination-info" class="text-[#5A6B82] font-medium"></span>
-            <div class="flex items-center gap-1.5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-2.5 border-t border-[#F5F7FA] text-xs">
+            <span id="bpbd-village-pagination-info" class="text-[#5A6B82] font-medium text-center sm:text-left"></span>
+            <div class="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-1.5 w-full sm:w-auto">
                 <button type="button" id="bpbd-village-prev" onclick="changeBpbdVillagePage(-1)"
-                        class="px-3 py-1 rounded-xl border border-[#E5E9F0] bg-white hover:bg-[#F5F7FA] text-[#162A45] font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                        class="w-full sm:w-auto text-center px-3 py-1.5 sm:py-1 rounded-xl border border-[#E5E9F0] bg-white hover:bg-[#F5F7FA] text-[#162A45] font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F26513]/40 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
                     Sebelumnya
                 </button>
                 <button type="button" id="bpbd-village-next" onclick="changeBpbdVillagePage(1)"
-                        class="px-3 py-1 rounded-xl border border-[#E5E9F0] bg-white hover:bg-[#F5F7FA] text-[#162A45] font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                        class="w-full sm:w-auto text-center px-3 py-1.5 sm:py-1 rounded-xl border border-[#E5E9F0] bg-white hover:bg-[#F5F7FA] text-[#162A45] font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F26513]/40 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
                     Berikutnya
                 </button>
             </div>

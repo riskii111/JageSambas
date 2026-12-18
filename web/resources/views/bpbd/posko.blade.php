@@ -202,16 +202,16 @@
                 </div>
             </div>
 
-            <!-- Filter Cepat Per Kecamatan -->
+            <!-- Filter Cepat Per Kecamatan (Swipeable Mobile, Wrap Desktop) -->
             @if($districtCounts->count() > 1)
-                <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#E5E9F0]/80 text-[11px] font-bold">
+                <div class="flex items-center gap-1.5 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none] sm:flex-wrap sm:overflow-visible pt-2 border-t border-[#E5E9F0]/80 text-[11px] font-bold">
                     <button type="button" data-district-chip="" onclick="selectBpbdPoskoDistrict('')"
-                            class="bpbd-district-chip px-3 py-1 rounded-lg border transition-colors cursor-pointer bg-[#162A45] text-white border-[#162A45] shadow-2xs">
+                            class="bpbd-district-chip whitespace-nowrap shrink-0 px-3 py-1 rounded-lg border transition-colors cursor-pointer bg-[#162A45] text-white border-[#162A45] shadow-2xs">
                         Semua Kecamatan ({{ $totalPosts }})
                     </button>
                     @foreach($districtCounts as $distName => $distCount)
                         <button type="button" data-district-chip="{{ strtolower($distName) }}" onclick="selectBpbdPoskoDistrict({{ json_encode(strtolower($distName)) }})"
-                                class="bpbd-district-chip px-3 py-1 rounded-lg border transition-colors cursor-pointer bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]">
+                                class="bpbd-district-chip whitespace-nowrap shrink-0 px-3 py-1 rounded-lg border transition-colors cursor-pointer bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]">
                             {{ $distName }} <span class="opacity-70">({{ $distCount }})</span>
                         </button>
                     @endforeach
@@ -249,43 +249,49 @@
                      data-search="{{ $searchText }}"
                      data-status="{{ $post->status }}"
                      data-district="{{ strtolower($distName) }}">
-                    <div class="space-y-3">
-                        <div class="flex items-start justify-between gap-2.5">
-                            <div class="min-w-0 space-y-1">
+                    <div class="space-y-2.5">
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between gap-2">
                                 @if($post->post_category)
-                                    <span class="inline-block px-2 py-0.5 rounded-md bg-[#F5F7FA] border border-[#E5E9F0] text-[11px] font-bold text-[#5A6B82]">
+                                    <span class="inline-block px-2 py-0.5 rounded-md bg-[#F5F7FA] border border-[#E5E9F0] text-[10.5px] sm:text-[11px] font-bold text-[#5A6B82] whitespace-nowrap">
                                         {{ $post->post_category }}
                                     </span>
+                                @else
+                                    <span class="inline-block px-2 py-0.5 rounded-md bg-[#F5F7FA] border border-[#E5E9F0] text-[10.5px] sm:text-[11px] font-bold text-[#5A6B82] whitespace-nowrap">
+                                        Posko Evakuasi
+                                    </span>
                                 @endif
-                                <h3 class="font-extrabold text-[14px] text-[#162A45] leading-snug">{{ $post->name }}</h3>
-                                <p class="text-xs text-[#5A6B82] flex items-center gap-1 flex-wrap">
-                                    <svg class="w-3.5 h-3.5 text-[#F26513] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                    </svg>
-                                    <span class="font-semibold text-[#162A45]">Desa {{ $post->village?->name }}</span>
-                                    <span>· Kec. {{ $distName }}</span>
-                                </p>
-                                @if($post->address)
-                                    <p class="text-[11px] text-[#5A6B82] line-clamp-1">{{ $post->address }}</p>
-                                @endif
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] sm:text-[11px] font-extrabold uppercase tracking-wider shrink-0 border {{ $statusBadgeCls }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $statusDotCls }}"></span>
+                                    <span>{{ $post->status }}</span>
+                                </span>
                             </div>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider shrink-0 border {{ $statusBadgeCls }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $statusDotCls }}"></span>
-                                <span>{{ $post->status }}</span>
-                            </span>
+                            <h3 class="font-extrabold text-[14px] text-[#162A45] leading-snug">{{ $post->name }}</h3>
+                            @if($post->address)
+                                <p class="text-[11px] text-[#5A6B82] line-clamp-1">{{ $post->address }}</p>
+                            @endif
                         </div>
 
-                        <!-- Metadata GPS & Kontak -->
-                        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F8F9FB] border border-[#E5E9F0] font-mono text-[#5A6B82]">
-                                {{ number_format((float) $post->latitude, 5) }}, {{ number_format((float) $post->longitude, 5) }}
+                        <!-- Lokasi Desa + Metadata GPS & Kontak (Ringkas Minimalis Sebaris) -->
+                        <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 text-[11px] text-[#5A6B82]">
+                            <span class="inline-flex items-center gap-1 min-w-0">
+                                <svg class="w-3.5 h-3.5 text-[#F26513] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <span class="font-semibold text-[#162A45] truncate">Desa {{ $post->village?->name }}</span>
+                                <span class="shrink-0">· Kec. {{ $distName }}</span>
                             </span>
-                            @if($post->phone)
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F8F9FB] border border-[#E5E9F0] font-semibold text-[#162A45]">
-                                    <svg class="w-3 h-3 text-[#5A6B82]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                                    {{ $post->phone }}
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-[#F8F9FB] border border-[#E5E9F0] font-mono text-[10.5px] text-[#5A6B82] whitespace-nowrap">
+                                    {{ number_format((float) $post->latitude, 5) }}, {{ number_format((float) $post->longitude, 5) }}
                                 </span>
-                            @endif
+                                @if($post->phone)
+                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#F8F9FB] border border-[#E5E9F0] font-semibold text-[10.5px] text-[#162A45] whitespace-nowrap">
+                                        <svg class="w-3 h-3 text-[#5A6B82] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                                        <span>{{ $post->phone }}</span>
+                                    </span>
+                                @endif
+                            </div>
                         </div>
 
                         <!-- Box Kapasitas -->
@@ -304,9 +310,9 @@
                         </div>
 
                         @if(count($facilities) > 0)
-                            <div class="flex flex-wrap gap-1.5">
+                            <div class="flex flex-wrap items-center gap-1.5">
                                 @foreach($facilities as $fac)
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#FFF7F2] border border-[#FED7AA]/70 text-[11px] font-bold text-[#EA580C]">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#FFF7F2] border border-[#FED7AA]/70 text-[10px] sm:text-[11px] font-bold text-[#EA580C] whitespace-nowrap">
                                         <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                         </svg>
@@ -317,15 +323,15 @@
                         @endif
                     </div>
 
-                    <div class="pt-3 border-t border-[#E5E9F0]/80 flex flex-wrap items-center justify-between gap-2">
+                    <div class="pt-3 border-t border-[#E5E9F0]/80 flex items-center justify-between gap-1.5 flex-wrap">
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <button type="button" onclick="openBpbdPoskoModal('edit', {{ $post->id }})"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-bold transition-all cursor-pointer shadow-2xs">
-                                <svg class="w-3.5 h-3.5 text-[#FDBA74]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                    class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] sm:text-xs font-bold transition-all cursor-pointer shadow-2xs whitespace-nowrap">
+                                <svg class="w-3.5 h-3.5 text-[#FDBA74] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                 <span>Edit &amp; Peta Posko</span>
                             </button>
                             <a href="https://www.google.com/maps?q={{ $post->latitude }},{{ $post->longitude }}" target="_blank" rel="noopener noreferrer"
-                               class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#FFF3E8] border border-[#DCE3EC] hover:border-[#FDBA74] text-xs font-bold text-[#162A45] hover:text-[#EA580C] transition-all">
+                               class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#FFF3E8] border border-[#DCE3EC] hover:border-[#FDBA74] text-[11px] sm:text-xs font-bold text-[#162A45] hover:text-[#EA580C] transition-all whitespace-nowrap">
                                 <span>Maps</span>
                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
@@ -338,8 +344,8 @@
                               onsubmit="return confirmDeleteBpbdPosko(event, this)">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-red-50/80 hover:bg-red-600 border border-red-200 hover:border-red-600 text-red-700 hover:text-white text-xs font-bold transition-all cursor-pointer">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-red-50/80 hover:bg-red-600 border border-red-200 hover:border-red-600 text-red-700 hover:text-white text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                 <span>Hapus</span>
                             </button>
                         </form>
@@ -691,7 +697,7 @@
         bpbdSelectedDistrict = distKey || '';
         document.querySelectorAll('.bpbd-district-chip').forEach(btn => {
             const active = (btn.dataset.districtChip || '') === bpbdSelectedDistrict;
-            btn.className = 'bpbd-district-chip px-3 py-1 rounded-lg border transition-colors cursor-pointer ' +
+            btn.className = 'bpbd-district-chip whitespace-nowrap shrink-0 px-3 py-1 rounded-lg border transition-colors cursor-pointer ' +
                 (active
                     ? 'bg-[#162A45] text-white border-[#162A45] shadow-2xs'
                     : 'bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]');
@@ -714,7 +720,7 @@
         bpbdSelectedDistrict = '';
         document.querySelectorAll('.bpbd-district-chip').forEach(btn => {
             const active = (btn.dataset.districtChip || '') === '';
-            btn.className = 'bpbd-district-chip px-3 py-1 rounded-lg border transition-colors cursor-pointer ' +
+            btn.className = 'bpbd-district-chip whitespace-nowrap shrink-0 px-3 py-1 rounded-lg border transition-colors cursor-pointer ' +
                 (active
                     ? 'bg-[#162A45] text-white border-[#162A45] shadow-2xs'
                     : 'bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]');
