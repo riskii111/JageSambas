@@ -29,8 +29,8 @@
 <div class="space-y-4 w-full">
 
     <!-- 1. HEADER PUSAT NOTIFIKASI (60% PUTIH · NAVY #162A45 · ORANYE #F26513) -->
-    <header class="bg-white border border-[#E5E9F0] rounded-3xl p-3 md:py-2.5 md:px-4 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+    <header class="bg-white border border-[#E5E9F0] rounded-2xl p-3 md:py-2.5 md:px-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0 w-full sm:w-auto sm:flex-1">
             <a href="{{ $backUrl }}"
                title="{{ $backTitle }}"
                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#F8F9FB] hover:bg-[#FFF3E8] text-[#162A45] hover:text-[#EA580C] border border-[#E5E9F0] hover:border-[#FDBA74]/70 text-xs font-bold transition-colors shrink-0">
@@ -52,12 +52,12 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-2 ml-auto shrink-0">
+        <div class="flex items-center justify-end gap-2 w-full sm:w-auto shrink-0">
             @if($unreadCount > 0)
-                <form method="POST" action="{{ route('notifications.read-all') }}">
+                <form method="POST" action="{{ route('notifications.read-all') }}" class="w-full sm:w-auto">
                     @csrf
-                    <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer">
-                        <svg class="w-3.5 h-3.5 text-[#FDBA74]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5 text-[#FDBA74] shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                         <span>Tandai Semua Dibaca ({{ $unreadCount }})</span>
                     </button>
                 </form>
@@ -72,10 +72,10 @@
         <div class="{{ $hasComposer ? 'lg:col-span-7' : 'w-full' }} bg-white border border-[#E5E9F0] rounded-3xl p-4 sm:p-5 shadow-xs space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E9F0]/80">
                 <div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <h2 class="text-sm font-extrabold text-[#162A45]">Kotak Masuk Pemberitahuan</h2>
                         @if($unreadCount > 0)
-                            <span class="px-2.5 py-0.5 rounded-full bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-extrabold">
+                            <span class="px-2.5 py-0.5 rounded-full bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-extrabold whitespace-nowrap shrink-0">
                                 {{ $unreadCount }} Belum Dibaca
                             </span>
                         @endif
@@ -135,8 +135,8 @@
                             default => ['Info BPBD', 'bg-[#F5F7FA] text-[#162A45] border-[#DCE3EC]', 'border-l-[#162A45]'],
                         };
                     @endphp
-                    <div class="p-3.5 rounded-2xl border border-l-4 {{ $accentStripe }} transition-all flex flex-wrap sm:flex-nowrap items-start justify-between gap-3 {{ $isUnread ? 'bg-[#FFFBF7] border-[#FDBA74]/70 shadow-2xs' : 'bg-[#F8F9FB] border-[#E5E9F0] hover:bg-white' }}">
-                        <div class="space-y-1.5 flex-1 min-w-0">
+                    <div class="p-3.5 rounded-2xl border border-l-4 {{ $accentStripe }} transition-all flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 {{ $isUnread ? 'bg-[#FFFBF7] border-[#FDBA74]/70 shadow-2xs' : 'bg-[#F8F9FB] border-[#E5E9F0] hover:bg-white' }}">
+                        <div class="space-y-1.5 w-full sm:flex-1 min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 @if($isUnread)
                                     <span class="w-2 h-2 rounded-full bg-[#F26513] shrink-0"></span>
@@ -170,7 +170,7 @@
                             </div>
                         </div>
 
-                        <div class="flex sm:flex-col items-center sm:items-end gap-1.5 shrink-0">
+                        <div class="flex flex-wrap sm:flex-col items-center sm:items-end gap-2 w-full sm:w-auto pt-2.5 border-t border-[#E5E9F0]/80 sm:pt-0 sm:border-t-0 shrink-0">
                             @if(! empty($data['url']))
                                 <a href="{{ route('notifications.open', $notification->id) }}"
                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-[11px] font-bold transition-colors">

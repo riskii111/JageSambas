@@ -524,12 +524,12 @@
 
     <!-- 5. TABEL HIMPUNAN LAPORAN WARGA -->
     <div class="bg-white border border-[#E2E8F0] rounded-3xl p-5 md:p-6 shadow-xs space-y-4 print-table-card">
-        <div class="no-print flex items-center justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
-            <div>
-                <h2 class="text-sm md:text-base font-black text-[#162A45]">Tabel Himpunan Laporan Kejadian Banjir</h2>
-                <p class="text-xs text-slate-500">Menampilkan seluruh arsip data laporan warga Desa {{ $village->name }}</p>
+        <div class="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
+            <div class="min-w-0">
+                <h2 class="text-sm md:text-base font-black text-[#162A45] leading-snug">Tabel Himpunan Laporan Kejadian Banjir</h2>
+                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Menampilkan seluruh arsip data laporan warga Desa {{ $village->name }}</p>
             </div>
-            <span class="px-3 py-1 rounded-full bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 text-xs font-bold shrink-0">
+            <span class="self-start sm:self-auto px-3 py-1 rounded-full bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 text-xs font-bold whitespace-nowrap shrink-0">
                 {{ $reports->total() }} Data Ditemukan
             </span>
         </div>

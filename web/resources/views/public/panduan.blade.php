@@ -266,19 +266,19 @@
 
             <!-- KARTU 1: CHECKLIST TAS SIAGA BENCANA (3 TAB WAJIB + 1 TAB KHUSUS OPSIONAL) -->
             <div class="bg-white border border-[#E5E9F0] rounded-3xl p-4 md:p-5 shadow-sm space-y-3">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <div class="w-7 h-7 rounded-lg bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#EA580C] flex items-center justify-center shrink-0">
+                <div class="flex items-start justify-between gap-2.5">
+                    <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                        <div class="w-8 h-8 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#EA580C] flex items-center justify-center shrink-0 mt-0.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
                         </div>
-                        <div>
-                            <h3 class="text-sm font-extrabold text-[#162A45]">Tas Siaga Bencana (Standar BNPB)</h3>
-                            <p class="text-[11px] text-[#5A6B82] font-semibold">3 golongan wajib + 1 khusus opsional · tersimpan otomatis</p>
+                        <div class="min-w-0">
+                            <h3 class="text-sm font-extrabold text-[#162A45] leading-snug">Tas Siaga Bencana (Standar BNPB)</h3>
+                            <p class="text-[11px] text-[#5A6B82] font-medium leading-snug mt-0.5">3 golongan wajib + 1 khusus opsional · tersimpan otomatis</p>
                         </div>
                     </div>
-                    <button type="button" 
-                            onclick="resetChecklist()" 
-                            class="text-[11px] font-bold text-[#5A6B82] hover:text-red-600 transition-colors cursor-pointer">
+                    <button type="button"
+                            onclick="resetChecklist()"
+                            class="shrink-0 inline-flex items-center px-2.5 py-1 rounded-lg border border-[#E5E9F0] bg-[#F8F9FB] hover:bg-red-50 hover:border-red-200 text-[11px] font-bold text-[#5A6B82] hover:text-red-600 transition-colors cursor-pointer whitespace-nowrap">
                         Reset
                     </button>
                 </div>

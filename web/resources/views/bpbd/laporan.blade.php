@@ -27,9 +27,9 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h2 class="text-sm font-extrabold text-[#162A45]">Daftar Pengawasan Laporan Masuk</h2>
-                        <span class="px-2 py-0.5 rounded-full bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/60 text-[11px] font-extrabold">
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <h2 class="text-sm font-extrabold text-[#162A45] leading-snug">Daftar Pengawasan Laporan Masuk</h2>
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/60 text-[11px] font-extrabold whitespace-nowrap shrink-0">
                             {{ $reports->total() }} Laporan
                         </span>
                     </div>
