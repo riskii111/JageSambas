@@ -235,7 +235,7 @@
             </div>
 
             <!-- Keterangan & Legenda Peta (Di Bawah Peta) -->
-            <div class="bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl p-3 space-y-2 text-[11px]">
+            <div class="bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl p-2.5 sm:p-3 space-y-2 text-[11px]">
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#E5E9F0]">
                     <span class="inline-flex items-center gap-1.5 font-bold text-[#162A45] text-xs">
                         <svg class="w-3.5 h-3.5 text-[#1D3557] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -245,28 +245,30 @@
                     </span>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 text-[#162A45] font-semibold">
-                    <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap" title="Penanda desa terdampak banjir BPBD 2017–2025">
+                    <span class="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-start gap-x-2 gap-y-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E9F0]" title="Penanda desa terdampak banjir BPBD 2017–2025">
                         <span>Pin Desa Banjir (<span id="bpbd-legend-flood-villages">124</span>):</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
+                        <span class="inline-flex items-center gap-2">
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
+                        </span>
                     </span>
-                    <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                    <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
                         <span class="w-2.5 h-2.5 rounded-full bg-purple-600 ring-2 ring-purple-300 inline-block shrink-0"></span>
                         <span>Banjir Terverifikasi ({{ $verifiedReports }})</span>
                     </span>
-                    <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                    <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
                         <span class="w-2.5 h-2.5 rounded-full bg-sky-600 inline-block shrink-0"></span>
                         <span>Posko ({{ $posts->count() }})</span>
                     </span>
                     @if(!empty($bwskHydrology['enabled']) && !empty($bwskHydrology['stations']))
-                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                        <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
                             <span class="w-2.5 h-2.5 rounded-full bg-teal-600 inline-block shrink-0"></span>
                             <span>Pos Duga Air ({{ count($bwskHydrology['stations']) }})</span>
                         </span>
                     @endif
-                    <span id="bpbd-legend-scale" class="inline-flex flex-wrap items-center gap-2 text-[#5A6B82]">
-                        <span class="inline-flex items-center px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] text-[10.5px] font-semibold text-[#5A6B82]">Layer kerawanan nonaktif</span>
+                    <span id="bpbd-legend-scale" class="flex-auto sm:flex-initial inline-flex flex-wrap items-center justify-center sm:justify-start gap-1.5 text-[#5A6B82]">
+                        <span class="w-full sm:w-auto inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] text-[10.5px] font-semibold text-[#5A6B82]">Layer kerawanan nonaktif</span>
                     </span>
                 </div>
                 <p id="bpbd-legend-note" class="text-[11px] font-normal text-[#5A6B82] leading-snug">

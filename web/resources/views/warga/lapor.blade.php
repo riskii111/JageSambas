@@ -431,40 +431,44 @@
                        href="https://www.google.com/maps/search/?api=1&query={{ old('latitude', $defaultLatStr) }},{{ old('longitude', $defaultLngStr) }}"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="w-full inline-flex items-center justify-center whitespace-nowrap px-2 sm:px-3 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[10.5px] sm:text-[11px] font-bold transition-colors leading-none">
-                        Cek Lokasi &amp; 360° ↗
+                       class="w-full inline-flex items-center justify-center whitespace-nowrap px-2 sm:px-3 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors leading-none">
+                        <span class="sm:hidden">Lokasi &amp; 360° ↗</span>
+                        <span class="hidden sm:inline">Cek Lokasi &amp; 360° ↗</span>
                     </a>
                     <a id="lapor-gmaps-link"
                        href="https://www.google.com/maps/dir/?api=1&destination={{ old('latitude', $defaultLatStr) }},{{ old('longitude', $defaultLngStr) }}&travelmode=driving"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="w-full inline-flex items-center justify-center whitespace-nowrap px-2 sm:px-3 py-2 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[10.5px] sm:text-[11px] font-bold transition-colors leading-none">
-                        Rute Google Maps ↗
+                       class="w-full inline-flex items-center justify-center whitespace-nowrap px-2 sm:px-3 py-2 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-bold transition-colors leading-none">
+                        <span class="sm:hidden">Rute Maps ↗</span>
+                        <span class="hidden sm:inline">Rute Google Maps ↗</span>
                     </a>
                 </div>
 
                 <!-- Legenda Ringkas -->
-                <div class="bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl p-3 space-y-2">
+                <div class="bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl p-2.5 sm:p-3 space-y-2">
                     <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#162A45]">
-                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                        <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
                             <span class="w-2.5 h-2.5 rounded-full bg-red-600 shrink-0"></span>
                             <span>Pin Laporan Anda</span>
                         </span>
-                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap" title="Penanda desa terdampak banjir BPBD 2017–2025">
+                        <span class="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-start gap-x-2 gap-y-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E9F0]" title="Penanda desa terdampak banjir BPBD 2017–2025">
                             <span>Pin Banjir (<span id="lapor-legend-flood-villages">124</span>):</span>
-                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
-                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
-                            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
+                            <span class="inline-flex items-center gap-2">
+                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
+                            </span>
                         </span>
-                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                        <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
                             <span class="w-2.5 h-2.5 rounded-full bg-purple-600 shrink-0"></span>
                             <span>Banjir (<span id="lapor-legend-flood-count">0</span>)</span>
                         </span>
-                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                        <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
                             <span class="w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0"></span>
                             <span>Posko (<span id="lapor-legend-posko-count">0</span>)</span>
                         </span>
-                        <span class="inline-flex items-center gap-2 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] text-[#5A6B82] whitespace-nowrap">
+                        <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-2 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] text-[#5A6B82] whitespace-nowrap">
                             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
                             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>
                             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500/80"></span> Rendah</span>

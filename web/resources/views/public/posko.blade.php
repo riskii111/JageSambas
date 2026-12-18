@@ -440,11 +440,11 @@
                 <!-- Legenda Ringkas Kerawanan Banjir & Posko -->
                 <div class="bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl p-2.5 space-y-2">
                     <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#162A45]">
-                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                        <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
                             <span class="w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0"></span>
                             <span>Posko ({{ count($poskoList) }})</span>
                         </span>
-                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-[#E5E9F0] text-[#5A6B82] whitespace-nowrap">
+                        <span class="flex-auto sm:flex-initial inline-flex flex-wrap items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] text-[#5A6B82]">
                             <span>Kerawanan:</span>
                             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
                             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>

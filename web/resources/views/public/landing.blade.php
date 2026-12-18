@@ -107,16 +107,16 @@
 
             <!-- Navigasi Desktop -->
             <nav aria-label="Navigasi utama" class="hidden lg:flex items-center gap-1 text-xs font-bold whitespace-nowrap">
-                <a href="{{ route('public.map') }}" class="px-3.5 py-2.5 rounded-xl text-[#334155] hover:bg-[#F5F7FA] hover:text-[#162A45] transition-colors">
+                <a href="{{ route('public.map') }}" class="lg:px-2.5 xl:px-3.5 py-2.5 rounded-xl text-[#334155] hover:bg-[#F5F7FA] hover:text-[#162A45] transition-colors">
                     Peta Kerawanan
                 </a>
-                <a href="{{ route('posko.index') }}" class="px-3.5 py-2.5 rounded-xl text-[#334155] hover:bg-[#F5F7FA] hover:text-[#162A45] transition-colors">
+                <a href="{{ route('posko.index') }}" class="lg:px-2.5 xl:px-3.5 py-2.5 rounded-xl text-[#334155] hover:bg-[#F5F7FA] hover:text-[#162A45] transition-colors">
                     Posko &amp; Evakuasi
                 </a>
-                <a href="{{ route('panduan.index') }}" class="px-3.5 py-2.5 rounded-xl text-[#334155] hover:bg-[#F5F7FA] hover:text-[#162A45] transition-colors">
+                <a href="{{ route('panduan.index') }}" class="lg:px-2.5 xl:px-3.5 py-2.5 rounded-xl text-[#334155] hover:bg-[#F5F7FA] hover:text-[#162A45] transition-colors">
                     Panduan Siaga
                 </a>
-                <a href="#kontak-darurat" class="px-3.5 py-2.5 rounded-xl text-[#334155] hover:bg-[#F5F7FA] hover:text-[#162A45] transition-colors">
+                <a href="#kontak-darurat" class="lg:px-2.5 xl:px-3.5 py-2.5 rounded-xl text-[#334155] hover:bg-[#F5F7FA] hover:text-[#162A45] transition-colors">
                     Kontak Darurat
                 </a>
             </nav>
@@ -295,8 +295,8 @@
                 </div>
 
                 <!-- Strip 4 Angka Live Cakupan Sistem -->
-                <div class="mt-8 sm:mt-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <div class="landing-card bg-[#F8FAFC] hover:bg-white border border-[#DCE3EC] border-t-2 border-t-[#162A45] rounded-2xl p-3.5 sm:p-5 flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3.5 transition-colors">
+                <div class="mt-8 sm:mt-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 items-stretch">
+                    <div class="landing-card h-full bg-[#F8FAFC] hover:bg-white border border-[#DCE3EC] border-t-2 border-t-[#162A45] rounded-2xl p-3.5 sm:p-5 flex flex-col xl:flex-row items-start gap-2.5 sm:gap-3.5 transition-colors">
                         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3V7z"/>
@@ -310,7 +310,7 @@
                         </div>
                     </div>
 
-                    <div class="landing-card bg-[#F8FAFC] hover:bg-white border border-[#DCE3EC] border-t-2 border-t-[#C2410C] rounded-2xl p-3.5 sm:p-5 flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3.5 transition-colors">
+                    <div class="landing-card h-full bg-[#F8FAFC] hover:bg-white border border-[#DCE3EC] border-t-2 border-t-[#C2410C] rounded-2xl p-3.5 sm:p-5 flex flex-col xl:flex-row items-start gap-2.5 sm:gap-3.5 transition-colors">
                         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FFF3E8] border border-[#FDBA74] text-[#9A3412] flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/>
@@ -324,7 +324,7 @@
                         </div>
                     </div>
 
-                    <div class="landing-card bg-[#F8FAFC] hover:bg-white border border-[#DCE3EC] border-t-2 border-t-[#162A45] rounded-2xl p-3.5 sm:p-5 flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3.5 transition-colors">
+                    <div class="landing-card h-full bg-[#F8FAFC] hover:bg-white border border-[#DCE3EC] border-t-2 border-t-[#162A45] rounded-2xl p-3.5 sm:p-5 flex flex-col xl:flex-row items-start gap-2.5 sm:gap-3.5 transition-colors">
                         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-[#DCE3EC] text-[#162A45] flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
@@ -337,7 +337,7 @@
                         </div>
                     </div>
 
-                    <div class="landing-card bg-[#F8FAFC] hover:bg-white border border-[#DCE3EC] border-t-2 border-t-[#C2410C] rounded-2xl p-3.5 sm:p-5 flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3.5 transition-colors">
+                    <div class="landing-card h-full bg-[#F8FAFC] hover:bg-white border border-[#DCE3EC] border-t-2 border-t-[#C2410C] rounded-2xl p-3.5 sm:p-5 flex flex-col xl:flex-row items-start gap-2.5 sm:gap-3.5 transition-colors">
                         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FFF3E8] border border-[#FDBA74] text-[#9A3412] flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -515,8 +515,8 @@
                     </p>
                 </div>
 
-                <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
-                    <article class="relative bg-white/[0.06] hover:bg-white/[0.09] border border-white/15 hover:border-[#FDBA74]/50 rounded-2xl p-5 flex flex-col gap-3 transition-colors">
+                <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 items-stretch">
+                    <article class="relative h-full bg-white/[0.06] hover:bg-white/[0.09] border border-white/15 hover:border-[#FDBA74]/50 rounded-2xl p-5 flex flex-col gap-3 transition-colors">
                         <div class="flex items-center justify-between gap-2">
                             <div class="w-10 h-10 rounded-xl bg-[#FDBA74]/15 border border-[#FDBA74]/40 text-[#FDBA74] flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -539,7 +539,7 @@
                         </div>
                     </article>
 
-                    <article class="relative bg-white/[0.06] hover:bg-white/[0.09] border border-white/15 hover:border-[#FDBA74]/50 rounded-2xl p-5 flex flex-col gap-3 transition-colors">
+                    <article class="relative h-full bg-white/[0.06] hover:bg-white/[0.09] border border-white/15 hover:border-[#FDBA74]/50 rounded-2xl p-5 flex flex-col gap-3 transition-colors">
                         <div class="flex items-center justify-between gap-2">
                             <div class="w-10 h-10 rounded-xl bg-[#FDBA74]/15 border border-[#FDBA74]/40 text-[#FDBA74] flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -561,7 +561,7 @@
                         </div>
                     </article>
 
-                    <article class="relative bg-white/[0.06] hover:bg-white/[0.09] border border-white/15 hover:border-[#FDBA74]/50 rounded-2xl p-5 flex flex-col gap-3 transition-colors">
+                    <article class="relative h-full bg-white/[0.06] hover:bg-white/[0.09] border border-white/15 hover:border-[#FDBA74]/50 rounded-2xl p-5 flex flex-col gap-3 transition-colors">
                         <div class="flex items-center justify-between gap-2">
                             <div class="w-10 h-10 rounded-xl bg-[#FDBA74]/15 border border-[#FDBA74]/40 text-[#FDBA74] flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -583,7 +583,7 @@
                         </div>
                     </article>
 
-                    <article class="relative bg-white/[0.06] hover:bg-white/[0.09] border border-white/15 hover:border-[#FDBA74]/50 rounded-2xl p-5 flex flex-col gap-3 transition-colors">
+                    <article class="relative h-full bg-white/[0.06] hover:bg-white/[0.09] border border-white/15 hover:border-[#FDBA74]/50 rounded-2xl p-5 flex flex-col gap-3 transition-colors">
                         <div class="flex items-center justify-between gap-2">
                             <div class="w-10 h-10 rounded-xl bg-[#FDBA74]/15 border border-[#FDBA74]/40 text-[#FDBA74] flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
