@@ -165,19 +165,19 @@
                 </div>
             </div>
 
-            <!-- Filter Cepat Peran (1 Baris Proporsional Mobile & Inline Desktop) -->
+            <!-- Filter Cepat Peran (Rapi Full Teks di Mobile & Inline Desktop) -->
             <input type="hidden" id="bpbd-op-role-filter" value="">
-            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)_minmax(0,0.96fr)] sm:flex sm:flex-wrap items-center gap-1 sm:gap-1.5 pt-2 border-t border-[#E5E9F0]/80 text-[10.5px] sm:text-[11px] font-bold w-full">
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#E5E9F0]/80 text-[11px] font-bold w-full">
                 <button type="button" data-op-role-chip="" onclick="selectBpbdOpRole('')"
-                        class="bpbd-op-role-chip w-full sm:w-auto text-center px-1.5 sm:px-3 py-1.5 sm:py-1 rounded-lg border transition-colors cursor-pointer whitespace-nowrap truncate bg-[#162A45] text-white border-[#162A45] shadow-2xs">
+                        class="bpbd-op-role-chip flex-auto sm:flex-none text-center px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg border transition-colors cursor-pointer whitespace-nowrap bg-[#162A45] text-white border-[#162A45] shadow-2xs">
                     Semua Peran ({{ $totalOps }})
                 </button>
                 <button type="button" data-op-role-chip="{{ \App\Models\User::ROLE_OPERATOR_DESA }}" onclick="selectBpbdOpRole({{ json_encode(\App\Models\User::ROLE_OPERATOR_DESA) }})"
-                        class="bpbd-op-role-chip w-full sm:w-auto text-center px-1.5 sm:px-3 py-1.5 sm:py-1 rounded-lg border transition-colors cursor-pointer whitespace-nowrap truncate bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]">
+                        class="bpbd-op-role-chip flex-auto sm:flex-none text-center px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg border transition-colors cursor-pointer whitespace-nowrap bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]">
                     Operator Desa <span class="opacity-70">({{ $operatorDesaCount }})</span>
                 </button>
                 <button type="button" data-op-role-chip="{{ \App\Models\User::ROLE_ADMIN_BPBD }}" onclick="selectBpbdOpRole({{ json_encode(\App\Models\User::ROLE_ADMIN_BPBD) }})"
-                        class="bpbd-op-role-chip w-full sm:w-auto text-center px-1.5 sm:px-3 py-1.5 sm:py-1 rounded-lg border transition-colors cursor-pointer whitespace-nowrap truncate bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]">
+                        class="bpbd-op-role-chip flex-auto sm:flex-none text-center px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg border transition-colors cursor-pointer whitespace-nowrap bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]">
                     Admin BPBD <span class="opacity-70">({{ $adminBpbdCount }})</span>
                 </button>
             </div>
@@ -457,7 +457,7 @@ function selectBpbdOpRole(roleVal) {
 
     document.querySelectorAll('.bpbd-op-role-chip').forEach(btn => {
         const active = (btn.dataset.opRoleChip || '') === (roleVal || '');
-        btn.className = 'bpbd-op-role-chip w-full sm:w-auto text-center px-1.5 sm:px-3 py-1.5 sm:py-1 rounded-lg border transition-colors cursor-pointer whitespace-nowrap truncate ' +
+        btn.className = 'bpbd-op-role-chip flex-auto sm:flex-none text-center px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg border transition-colors cursor-pointer whitespace-nowrap ' +
             (active
                 ? 'bg-[#162A45] text-white border-[#162A45] shadow-2xs'
                 : 'bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]');

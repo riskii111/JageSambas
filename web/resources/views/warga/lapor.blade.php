@@ -222,9 +222,9 @@
                         <span class="sm:hidden">Lokasi Live</span>
                         <span class="hidden sm:inline">Gunakan Lokasi Live</span>
                     </button>
-                    <span id="lapor-live-gps-badge" class="w-full sm:w-auto min-w-0 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl sm:rounded-full bg-white border border-[#DCE3EC] text-[10.5px] sm:text-[11px] font-bold text-[#5A6B82]">
+                    <span id="lapor-live-gps-badge" class="w-full sm:w-auto min-w-0 self-center inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl sm:rounded-full bg-white border border-[#DCE3EC] text-[10.5px] sm:text-[11px] font-bold text-[#5A6B82] whitespace-nowrap">
                         <span id="lapor-live-gps-dot" class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
-                        <span id="lapor-live-gps-text" class="truncate">Mendeteksi lokasi live...</span>
+                        <span id="lapor-live-gps-text" class="truncate">Mendeteksi GPS...</span>
                     </span>
                 </div>
                 <p id="gps-detect-status" class="hidden text-[11px] font-bold rounded-xl px-3 py-2 border"></p>
@@ -759,7 +759,7 @@ function setLiveGpsBadge(mode, text) {
     const label = document.getElementById('lapor-live-gps-text');
     if (!badge || !dot || !label) return;
     label.textContent = text;
-    const baseBadge = 'w-full sm:w-auto min-w-0 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl sm:rounded-full border text-[10.5px] sm:text-[11px] font-bold ';
+    const baseBadge = 'w-full sm:w-auto min-w-0 self-center inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl sm:rounded-full border text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap ';
     if (mode === 'live') {
         badge.className = baseBadge + 'bg-emerald-50 border-emerald-200 text-emerald-800';
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
@@ -926,7 +926,7 @@ function startLaporLiveLocation() {
     if (laporManualLocationLocked) {
         setLiveGpsBadge('manual', 'Lokasi Pilihan Manual');
     } else {
-        setLiveGpsBadge('loading', 'Mendeteksi lokasi live...');
+        setLiveGpsBadge('loading', 'Mendeteksi GPS...');
     }
 
     if (laporLiveWatchId !== null) {

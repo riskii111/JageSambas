@@ -6,22 +6,22 @@
 <div class="space-y-5 w-full">
 
     <!-- 1. TOP HEADER BAR: KONSISTEN DENGAN IDENTITAS VISUAL JAGESAMBAS -->
-    <header class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
+    <header class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="flex items-center gap-3 min-w-0 w-full sm:w-auto sm:flex-1">
             <div class="w-9 h-9 rounded-xl bg-[#162A45] text-[#FDBA74] flex items-center justify-center font-extrabold shadow-inner shrink-0 border border-[#162A45]">
                 <svg class="w-4 h-4 text-[#FDBA74]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                 </svg>
             </div>
             <div class="min-w-0">
-                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight truncate">Analisis AI &amp; Publikasi Layer Kerawanan</h1>
-                <p class="text-[11px] text-[#5A6B82] font-medium leading-snug mt-0.5 truncate">Admin BPBD memeriksa metrik model hasil pipeline teknis sebelum menyetujui publikasi ke Peta Publik</p>
+                <h1 class="text-sm md:text-base font-extrabold text-[#162A45] tracking-tight leading-tight sm:truncate">Analisis AI &amp; Publikasi Layer Kerawanan</h1>
+                <p class="text-[11px] text-[#5A6B82] font-medium leading-snug mt-0.5 sm:truncate">Admin BPBD memeriksa metrik model hasil pipeline teknis sebelum menyetujui publikasi ke Peta Publik</p>
             </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center justify-end gap-2 w-full sm:w-auto shrink-0">
             <a href="{{ route('bpbd.dashboard') }}"
-               class="h-10 px-3.5 rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] hover:bg-[#162A45] text-[#162A45] hover:text-white text-xs font-bold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
+               class="w-full sm:w-auto justify-center h-9 sm:h-10 px-3.5 rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] hover:bg-[#162A45] text-[#162A45] hover:text-white text-xs font-bold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
