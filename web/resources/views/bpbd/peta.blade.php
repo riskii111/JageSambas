@@ -96,28 +96,12 @@
         <!-- KOLOM KIRI (lg:col-span-8): PETA KABUPATEN -->
         <div class="lg:col-span-8 min-w-0 bg-white border border-[#E5E9F0] rounded-3xl p-4 shadow-xs space-y-3">
             <div class="space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#1D3557] animate-ping shrink-0"></span>
-                        <h2 class="text-sm font-extrabold text-[#162A45] truncate">Peta Spasial Kabupaten Sambas</h2>
-                    </div>
-                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
-                        <button type="button"
-                                onclick="bpbdGpsLocate()"
-                                title="Deteksi &amp; tampilkan lokasi GPS live Anda"
-                                class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer">
-                            <span>📍 Lokasi Saya</span>
-                        </button>
-                        <button type="button"
-                                onclick="resetBpbdMapOverview()"
-                                title="Kembali ke tampilan seluruh Kabupaten Sambas"
-                                class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-xl bg-[#FFF3E8] hover:bg-[#FDBA74]/40 text-[#9A3412] border border-[#FDBA74]/60 text-[11px] font-bold transition-colors cursor-pointer">
-                            <span>↺ Seluruh Sambas</span>
-                        </button>
-                    </div>
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#1D3557] animate-ping shrink-0"></span>
+                    <h2 class="text-sm font-extrabold text-[#162A45] truncate">Peta Spasial Kabupaten Sambas</h2>
                 </div>
                 <div class="w-full grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-between gap-1.5 text-[11px]">
-                    <div class="col-span-2 grid grid-cols-2 sm:flex sm:items-center gap-1.5">
+                    <div class="col-span-2 grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-1.5">
                         <div class="grid grid-cols-2 sm:inline-flex rounded-xl border border-[#E5E9F0] bg-[#F8F9FB] p-0.5 font-bold w-full sm:w-auto">
                             <button type="button" data-bpbd-basemap="osm" onclick="setBpbdBasemap('osm')"
                                     class="bpbd-basemap-btn w-full sm:w-auto text-center px-2 py-1 sm:py-0.5 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
@@ -180,19 +164,33 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="col-span-2 grid grid-cols-3 gap-1.5 sm:contents">
+                            <button type="button" id="btn-bpbd-villages" onclick="toggleBpbdVillages()"
+                                    class="w-full sm:w-auto text-center px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl font-bold border border-[#162A45]/30 bg-[#162A45] text-white hover:bg-[#1D3557] transition-colors cursor-pointer truncate">
+                                Desa Banjir
+                            </button>
+                            <button type="button" id="btn-bpbd-floods" onclick="toggleBpbdFloods()"
+                                    class="w-full sm:w-auto text-center px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl font-bold border border-purple-700/30 bg-purple-600 text-white hover:bg-purple-700 transition-colors cursor-pointer truncate">
+                                Banjir
+                            </button>
+                            <button type="button" id="btn-bpbd-posko" onclick="toggleBpbdPosko()"
+                                    class="w-full sm:w-auto text-center px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl font-bold border border-sky-700/30 bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer truncate">
+                                Posko
+                            </button>
+                        </div>
                     </div>
-                    <div class="col-span-2 grid grid-cols-3 gap-1.5 sm:flex sm:items-center">
-                        <button type="button" id="btn-bpbd-villages" onclick="toggleBpbdVillages()"
-                                class="w-full sm:w-auto text-center px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl font-bold border border-[#162A45]/30 bg-[#162A45] text-white hover:bg-[#1D3557] transition-colors cursor-pointer truncate">
-                            Desa Banjir
+                    <div class="col-span-2 grid grid-cols-2 sm:flex sm:items-center gap-1.5 w-full sm:w-auto">
+                        <button type="button"
+                                onclick="bpbdGpsLocate()"
+                                title="Deteksi &amp; tampilkan lokasi GPS live Anda"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap">
+                            <span>📍 Lokasi Saya</span>
                         </button>
-                        <button type="button" id="btn-bpbd-floods" onclick="toggleBpbdFloods()"
-                                class="w-full sm:w-auto text-center px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl font-bold border border-purple-700/30 bg-purple-600 text-white hover:bg-purple-700 transition-colors cursor-pointer truncate">
-                            Banjir
-                        </button>
-                        <button type="button" id="btn-bpbd-posko" onclick="toggleBpbdPosko()"
-                                class="w-full sm:w-auto text-center px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-xl font-bold border border-sky-700/30 bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer truncate">
-                            Posko
+                        <button type="button"
+                                onclick="resetBpbdMapOverview()"
+                                title="Kembali ke tampilan seluruh Kabupaten Sambas"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-xl bg-[#FFF3E8] hover:bg-[#FDBA74]/40 text-[#9A3412] border border-[#FDBA74]/60 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap">
+                            <span>↺ Seluruh Sambas</span>
                         </button>
                     </div>
                 </div>

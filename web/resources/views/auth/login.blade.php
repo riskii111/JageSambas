@@ -186,11 +186,8 @@
                             autocorrect="off"
                             enterkeyhint="next"
                             placeholder="Contoh: PUSDALOPS-6101-001"
-                            class="w-full h-[42px] rounded-xl border border-[#DCE3EC] text-sm font-mono-num uppercase px-3.5 bg-white text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition"
+                            class="w-full rounded-xl border border-[#DCE3EC] bg-white text-sm px-3.5 py-2.5 text-[#162A45] placeholder:text-slate-400 placeholder:normal-case uppercase hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition"
                         >
-                        <p class="mt-1.5 text-[10.5px] leading-snug text-[#5A6B82]">
-                            Format: <span class="font-mono-num font-semibold text-[#162A45]">PUSDALOPS-6101-XXX</span> (BPBD) &middot; <span class="font-mono-num font-semibold text-[#162A45]">OPD-61.01.XX.XXXX</span> (Operator)
-                        </p>
                     </div>
 
                     <div>
