@@ -310,7 +310,7 @@
                     </div>
 
                     <!-- Kanan: Kolom Status & Aksi Terjangkar Garis Pemisah Halus, Tepat di Tengah Vertikal Card -->
-                    <div class="flex items-center justify-between gap-3 shrink-0 pl-[70px] lg:pl-5 lg:w-[300px] lg:border-l lg:border-[#E5E9F0]">
+                    <div class="flex items-center justify-between gap-3 shrink-0 pl-0 pt-2.5 border-t border-[#E5E9F0]/80 lg:pt-0 lg:border-t-0 lg:pl-5 lg:w-[300px] lg:border-l lg:border-[#E5E9F0]">
                         <span class="inline-flex items-center justify-start gap-2 text-xs font-bold whitespace-nowrap {{ $statusTextClass }}">
                             <span class="w-2 h-2 rounded-full shrink-0 {{ $statusDotClass }}"></span>
                             <span>{{ $statusLabels[$report->status] ?? $report->status }}</span>

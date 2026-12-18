@@ -376,7 +376,7 @@
                             <th class="py-3 px-3 font-extrabold whitespace-nowrap">Tinggi Air</th>
                             <th class="py-3 px-3 font-extrabold">Pelapor &amp; Ringkasan</th>
                             <th class="py-3 px-3 font-extrabold whitespace-nowrap text-center">Status</th>
-                            <th class="py-3 pl-3 pr-4 font-extrabold whitespace-nowrap w-[268px]">Verifikasi / Override BPBD</th>
+                            <th class="py-3 pl-3 pr-4 font-extrabold whitespace-nowrap w-[228px]">Verifikasi / Override BPBD</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#E5E9F0]/80 bg-white">
@@ -406,7 +406,7 @@
                                         @endif
                                     </div>
                                 </td>
-                                <td class="py-3.5 px-3 min-w-[230px] max-w-[340px]">
+                                <td class="py-3.5 px-3 min-w-[180px] max-w-[300px]">
                                     <div class="flex items-center gap-2">
                                         @include('components.user-avatar', [
                                             'userId' => $r->user_id,

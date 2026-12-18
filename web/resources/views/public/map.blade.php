@@ -265,7 +265,7 @@
                     </button>
                     <div id="public-analysis-menu"
                          data-jage-dropdown-menu
-                         class="hidden absolute right-0 mt-1.5 w-60 rounded-2xl bg-white border border-[#DCE3EC] shadow-xl p-2.5 z-30 space-y-2">
+                         class="hidden absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-60 max-w-[calc(100vw-2rem)] rounded-2xl bg-white border border-[#DCE3EC] shadow-xl p-2.5 z-30 space-y-2">
                         <div class="space-y-1">
                             <p class="text-[11px] font-bold uppercase tracking-wider text-[#5A6B82] px-1">Overlay Tematik</p>
                             <div class="grid grid-cols-1 gap-1">

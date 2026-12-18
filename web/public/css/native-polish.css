@@ -24,7 +24,16 @@ html {
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
     overscroll-behavior-y: none;
-    scrollbar-gutter: stable;
+}
+
+main {
+    overflow-x: clip;
+}
+
+@media (min-width: 1024px) and (pointer: fine) {
+    html {
+        scrollbar-gutter: stable;
+    }
 }
 
 body {
@@ -500,10 +509,6 @@ table th {
 
 /* 9. Compact Mobile Viewport Polish (360px - 420px) */
 @media (max-width: 420px) {
-    html {
-        scrollbar-gutter: auto;
-    }
-
     .maplibregl-popup-content {
         max-width: min(290px, calc(100vw - 24px)) !important;
     }
@@ -515,9 +520,5 @@ table th {
 
     header h1 {
         line-height: 1.25;
-    }
-
-    main {
-        overflow-x: clip;
     }
 }
