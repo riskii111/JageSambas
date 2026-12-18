@@ -440,7 +440,7 @@
 
         @if(($impactRecords ?? collect())->isNotEmpty())
             <p class="md:hidden no-print text-[11px] text-[#5A6B82]">Geser tabel dampak ke samping untuk melihat semua kolom &rarr;</p>
-            <div class="native-table-scroll rounded-xl border border-[#E5E9F0]">
+            <div class="native-table-scroll print-table-wrap rounded-xl border border-[#E5E9F0]">
                 <table class="w-full text-left text-xs border-collapse print-table">
                     <thead>
                         <tr class="bg-[#F8F9FB] text-[#475569] border-b border-[#E5E9F0] text-[10.5px] uppercase font-bold">
@@ -450,6 +450,7 @@
                             <th class="py-2 px-3 text-right">KK</th>
                             <th class="py-2 px-3 text-right">Jiwa</th>
                             <th class="py-2 px-3 text-right">Pengungsi</th>
+                            <th class="py-2 px-3 whitespace-nowrap">Kelompok Rentan</th>
                             <th class="py-2 px-3">Catatan</th>
                             <th class="no-print py-2 px-3 text-center">Aksi</th>
                         </tr>
@@ -461,6 +462,11 @@
                                 $impActorLabel = $imp->recorder
                                     ? ($imp->recorder->role === \App\Models\User::ROLE_ADMIN_BPBD ? 'Admin BPBD' : 'Operator Desa')
                                     : null;
+                                $impVulnParts = [];
+                                if ((int) ($village->vulnerable_elderly_count ?? 0) > 0) $impVulnParts[] = 'Lansia ' . (int) $village->vulnerable_elderly_count;
+                                if ((int) ($village->vulnerable_toddlers_count ?? 0) > 0) $impVulnParts[] = 'Balita ' . (int) $village->vulnerable_toddlers_count;
+                                if ((int) ($village->vulnerable_pregnant_count ?? 0) > 0) $impVulnParts[] = 'Bumil ' . (int) $village->vulnerable_pregnant_count;
+                                if ((int) ($village->vulnerable_disabled_count ?? 0) > 0) $impVulnParts[] = 'Disabilitas ' . (int) $village->vulnerable_disabled_count;
                             @endphp
                             <tr class="hover:bg-[#F9FAFB]">
                                 <td class="native-sticky-col bg-white py-2 px-3 whitespace-nowrap">
@@ -480,6 +486,7 @@
                                 <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_kk_count, 0, ',', '.') }}</td>
                                 <td class="py-2 px-3 text-right font-mono-num font-black text-[#EA580C]">{{ number_format($imp->affected_people_count, 0, ',', '.') }}</td>
                                 <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->evacuees_count, 0, ',', '.') }}</td>
+                                <td class="py-2 px-3 text-[11px] font-semibold text-[#5A6B82] whitespace-nowrap">{{ $impVulnParts !== [] ? implode(' · ', $impVulnParts) : '-' }}</td>
                                 <td class="py-2 px-3 text-slate-600">{{ $imp->notes ?: '-' }}</td>
                                 <td class="no-print py-2 px-3 text-center whitespace-nowrap">
                                     @if($imp->status === \App\Models\VillageFloodImpact::STATUS_AKTIF)

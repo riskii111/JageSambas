@@ -117,40 +117,40 @@
     <!-- 3. PANEL DAFTAR LAPORAN TERPADU (TOOLBAR FILTER + PENCARIAN + DAFTAR BERSIH) -->
     <section class="bg-white border border-[#E5E9F0] rounded-3xl shadow-2xs overflow-hidden">
         <!-- Toolbar Atas: Tab Status (Kiri) + Cari & Tombol Lapor (Kanan) -->
-        <div class="px-4 sm:px-5 py-3.5 border-b border-[#E5E9F0] bg-[#F8F9FB]/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full lg:w-auto text-xs font-bold">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-[#E5E9F0] bg-[#F8F9FB]/70 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+            <div class="grid grid-cols-2 sm:flex sm:items-center sm:overflow-x-auto no-scrollbar gap-1 w-full xl:w-auto text-[11.5px] font-bold min-w-0">
                 <button type="button" onclick="filterStatus('all')" id="tab-all"
-                        class="tab-btn w-full sm:w-auto text-center px-3 py-1.5 rounded-xl border border-[#162A45] transition-all whitespace-nowrap bg-[#162A45] text-white shadow-2xs cursor-pointer">
+                        class="tab-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-xl border border-[#162A45] transition-all whitespace-nowrap bg-[#162A45] text-white shadow-2xs cursor-pointer">
                     Semua ({{ $totalReports }})
                 </button>
                 <button type="button" onclick="filterStatus('terverifikasi')" id="tab-terverifikasi"
-                        class="tab-btn w-full sm:w-auto text-center px-3 py-1.5 rounded-xl border border-[#E5E9F0] sm:border-transparent bg-white sm:bg-transparent transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer">
+                        class="tab-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-xl border border-[#E5E9F0] sm:border-transparent bg-white sm:bg-transparent transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer">
                     Terverifikasi ({{ $terverifikasiCount }})
                 </button>
                 <button type="button" onclick="filterStatus('sedang_ditinjau')" id="tab-sedang_ditinjau"
-                        class="tab-btn w-full sm:w-auto text-center px-3 py-1.5 rounded-xl border border-[#E5E9F0] sm:border-transparent bg-white sm:bg-transparent transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer">
+                        class="tab-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-xl border border-[#E5E9F0] sm:border-transparent bg-white sm:bg-transparent transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer">
                     Ditinjau ({{ $ditinjauCount }})
                 </button>
                 <button type="button" onclick="filterStatus('menunggu_verifikasi')" id="tab-menunggu_verifikasi"
-                        class="tab-btn w-full sm:w-auto text-center px-3 py-1.5 rounded-xl border border-[#E5E9F0] sm:border-transparent bg-white sm:bg-transparent transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer">
+                        class="tab-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-xl border border-[#E5E9F0] sm:border-transparent bg-white sm:bg-transparent transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer">
                     Menunggu ({{ $menungguCount }})
                 </button>
                 @if($perbaikanCount > 0)
                     <button type="button" onclick="filterStatus('memerlukan_perbaikan')" id="tab-memerlukan_perbaikan"
-                            class="tab-btn w-full sm:w-auto text-center px-3 py-1.5 rounded-xl border border-[#FDBA74]/70 sm:border-transparent bg-[#FFF3E8] sm:bg-transparent transition-all whitespace-nowrap text-[#EA580C] hover:bg-[#FFF3E8] cursor-pointer">
+                            class="tab-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-xl border border-[#FDBA74]/70 sm:border-transparent bg-[#FFF3E8] sm:bg-transparent transition-all whitespace-nowrap text-[#EA580C] hover:bg-[#FFF3E8] cursor-pointer">
                         Perlu Perbaikan ({{ $perbaikanCount }})
                     </button>
                 @endif
                 @if($selesaiCount > 0)
                     <button type="button" onclick="filterStatus('selesai')" id="tab-selesai"
-                            class="tab-btn w-full sm:w-auto text-center px-3 py-1.5 rounded-xl border border-[#E5E9F0] sm:border-transparent bg-white sm:bg-transparent transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer">
+                            class="tab-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-xl border border-[#E5E9F0] sm:border-transparent bg-white sm:bg-transparent transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer">
                         Selesai ({{ $selesaiCount }})
                     </button>
                 @endif
             </div>
 
-            <div class="flex items-center gap-2 w-full lg:w-auto">
-                <div class="relative flex-1 lg:w-60">
+            <div class="flex items-center gap-2 w-full xl:w-auto shrink-0">
+                <div class="relative flex-1 xl:w-56">
                     <svg class="w-3.5 h-3.5 text-[#5A6B82] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
                     </svg>

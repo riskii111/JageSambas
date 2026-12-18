@@ -272,15 +272,15 @@
     <!-- PANEL TERPADU: TOOLBAR FILTER + PENCARIAN + DAFTAR LAPORAN -->
     <div class="bg-white border border-[#E5E9F0] rounded-3xl shadow-2xs overflow-hidden">
         <!-- Bar Filter Status & Pencarian Cepat -->
-        <div class="px-4 md:px-5 py-3 bg-[#F8F9FB]/70 border-b border-[#E5E9F0] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible text-xs font-bold [&>*]:shrink-0">
+        <div class="px-4 md:px-5 py-3 bg-[#F8F9FB]/70 border-b border-[#E5E9F0] flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar text-[11.5px] font-bold [&>*]:shrink-0 min-w-0">
                 @foreach($filterTabs as $tab)
                     @php
                         $isActive = $tab['key'] === null ? !$activeStatus : $activeStatus === $tab['key'];
                         $href = $tab['key'] ? route('desa.verifikasi', ['status' => $tab['key']]) : route('desa.verifikasi');
                     @endphp
                     <a href="{{ $href }}"
-                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border transition-all {{ $isActive ? $tab['active'] : 'border-transparent text-[#5A6B82] hover:bg-white hover:text-[#162A45]' }}">
+                       class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border transition-all {{ $isActive ? $tab['active'] : 'border-transparent text-[#5A6B82] hover:bg-white hover:text-[#162A45]' }}">
                         <span>{{ $tab['label'] }}</span>
                         <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono-num {{ $isActive ? 'bg-white/20 text-white' : 'bg-[#EEF2F6] text-[#162A45]' }}">
                             {{ $tab['count'] }}
@@ -289,7 +289,7 @@
                 @endforeach
             </div>
 
-            <div class="relative w-full lg:w-64 shrink-0">
+            <div class="relative w-full xl:w-56 shrink-0">
                 <svg class="w-3.5 h-3.5 text-[#5A6B82] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
                 </svg>
