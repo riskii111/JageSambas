@@ -184,13 +184,13 @@
         </div>
 
         <!-- GRID KARTU PETUGAS -->
-        <div id="bpbd-op-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <div id="bpbd-op-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
             @forelse($operators as $op)
                 @php
                     $opSearchText = strtolower(trim($op->name . ' ' . $op->email . ' ' . ($op->officer_id ?? '') . ' ' . ($op->village?->name ?? '') . ' ' . ($op->village?->district?->name ?? '')));
                     $isAdminRole = $op->isAdminBpbd();
                 @endphp
-                <div class="bpbd-op-card p-4 rounded-2xl border border-[#E5E9F0] bg-white hover:border-[#FDBA74] hover:shadow-md transition-all space-y-3 shadow-2xs"
+                <div class="bpbd-op-card h-full flex flex-col gap-3 p-4 rounded-2xl border border-[#E5E9F0] bg-white hover:border-[#FDBA74] hover:shadow-md transition-all shadow-2xs"
                      data-search="{{ $opSearchText }}"
                      data-role="{{ $op->role }}"
                      data-active="{{ $op->is_active ? '1' : '0' }}">
@@ -205,9 +205,9 @@
                                     : 'bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/70',
                             ])
                             <div class="min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <h3 class="font-extrabold text-sm text-[#162A45] truncate">{{ $op->name }}</h3>
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-bold tracking-wide leading-tight {{ $isAdminRole ? 'bg-[#FFF3E8] text-[#C2410C] border-[#FDBA74]/70' : 'bg-[#F1F5F9] text-[#5A6B82] border-[#CBD5E1]' }}">
+                                <div class="flex items-center gap-1.5 flex-nowrap min-w-0">
+                                    <h3 title="{{ $op->name }}" class="font-extrabold text-sm text-[#162A45] truncate min-w-0">{{ $op->name }}</h3>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-bold tracking-wide leading-tight shrink-0 whitespace-nowrap {{ $isAdminRole ? 'bg-[#FFF3E8] text-[#C2410C] border-[#FDBA74]/70' : 'bg-[#F1F5F9] text-[#5A6B82] border-[#CBD5E1]' }}">
                                         {{ $op->roleLabel() }}
                                     </span>
                                 </div>
@@ -238,7 +238,7 @@
                     </div>
 
                     <!-- Aksi Kartu -->
-                    <div class="pt-2 border-t border-[#E5E9F0]/80 flex flex-wrap items-center justify-between gap-2">
+                    <div class="mt-auto pt-2 border-t border-[#E5E9F0]/80 flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <button type="button" onclick="toggleOpCardPanel({{ $op->id }}, 'edit')"
                                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer">
