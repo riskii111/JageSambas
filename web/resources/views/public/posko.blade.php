@@ -226,7 +226,7 @@
                             <span class="text-[11px] font-bold text-[#5A6B82] shrink-0">Fasilitas:</span>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 @foreach($posko['facilities'] as $fac)
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-[10.5px] sm:text-[11px] font-bold">
+                                    <span class="grow sm:grow-0 inline-flex items-center justify-center sm:justify-start gap-1 px-2 py-0.5 rounded-lg bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap">
                                         <svg class="w-3 h-3 text-[#EA580C] shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                         <span>{{ $fac }}</span>
                                     </span>
@@ -451,7 +451,7 @@
                 </div>
                 <p class="text-[11px] font-medium text-[#5A6B82] border-t border-[#E5E9F0] pt-1">
                     @if(!empty($publishedModel))
-                        Model ML Aktif: {{ $publishedModel->version }} (AUC {{ $publishedModel->metrics_json['auc_roc'] ?? '0.814' }})
+                        Model ML Aktif: {{ $publishedModel->version }} (AUC {{ str_replace('+/-', '±', (string) ($publishedModel->metrics_json['auc_roc'] ?? '0.814')) }})
                     @else
                         Model ML Aktif: RF-v2.0-FABDEM120m
                     @endif

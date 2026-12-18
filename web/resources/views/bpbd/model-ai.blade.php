@@ -463,7 +463,7 @@
                         <div class="min-w-0">
                             <p class="text-xs font-extrabold leading-snug">Peta Pratinjau FABDEM 30m + Curah Hujan BPBD</p>
                             <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">
-                                {{ $publishedModel?->version ?? 'RF-v2.0-FABDEM120m' }} · AUC {{ $publishedModel->metrics_json['auc_roc'] ?? '0,814' }} · 98,7% titik di Tinggi/Sedang
+                                {{ $publishedModel?->version ?? 'RF-v2.0-FABDEM120m' }} · AUC {{ str_replace('+/-', '±', (string) ($publishedModel->metrics_json['auc_roc'] ?? '0,814')) }} · 98,7% titik di Tinggi/Sedang
                             </p>
                         </div>
                         @php

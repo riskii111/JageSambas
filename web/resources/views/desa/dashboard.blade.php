@@ -277,32 +277,32 @@
             </div>
             <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
                 <span class="flex items-center gap-1.5" title="Penanda desa terdampak banjir BPBD 2017–2025">
-                    Pin Desa Banjir (<span id="desa-legend-flood-villages">124</span>):
-                    <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
-                    <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
-                    <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
+                    <span>Pin Desa Banjir (<span id="desa-legend-flood-villages">124</span>):</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
                 </span>
                 <span class="flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-purple-600 ring-2 ring-purple-300"></span>
-                    Banjir Terverifikasi (<span id="desa-legend-flood-count">0</span>)
+                    <span class="w-2.5 h-2.5 rounded-full bg-purple-600 ring-2 ring-purple-300 shrink-0"></span>
+                    <span>Banjir Terverifikasi (<span id="desa-legend-flood-count">0</span>)</span>
                 </span>
                 <span class="flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 border border-white shadow-2xs"></span>
-                    Antrean Verifikasi Desa
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 border border-white shadow-2xs shrink-0"></span>
+                    <span>Antrean Verifikasi Desa</span>
                 </span>
                 <span class="flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
-                    Posko (<span id="desa-legend-posko-count">0</span>)
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0"></span>
+                    <span>Posko (<span id="desa-legend-posko-count">0</span>)</span>
                 </span>
                 <span id="desa-legend-scale" class="flex items-center gap-2 text-slate-500">
-                    <span>Layer kerawanan nonaktif</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-white border border-[#E5E9F0] text-[10.5px] font-semibold text-[#5A6B82]">Layer kerawanan nonaktif</span>
                 </span>
             </div>
-            <div class="border-t border-[#E2E8F0] pt-1.5 mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-slate-500">
-                <span>Aktifkan Raster ML, KRB BPBD, atau Riwayat Banjir lewat menu Layer Analisis.</span>
+            <div class="border-t border-[#E2E8F0] pt-1.5 mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-slate-500 leading-relaxed">
+                <span>Aktifkan Raster ML, KRB BPBD, atau Riwayat Banjir melalui menu Layer Analisis.</span>
                 <span>
                     @if(!empty($publishedModel))
-                        Model ML Aktif: {{ $publishedModel->version }} (AUC {{ $publishedModel->metrics_json['auc_roc'] ?? '0.814' }})
+                        Model ML Aktif: {{ $publishedModel->version }} (AUC {{ str_replace('+/-', '±', (string) ($publishedModel->metrics_json['auc_roc'] ?? '0.814')) }})
                     @else
                         Model ML Aktif: RF-v2.0-FABDEM120m
                     @endif
@@ -1124,8 +1124,8 @@
                     `;
                     noteEl.textContent = 'Kelas Indeks Bahaya KRB Kab. Sambas 2024–2028 per poligon desa.';
                 } else if (nextMode === 'none') {
-                    scaleEl.innerHTML = '<span>Layer kerawanan nonaktif</span>';
-                    noteEl.textContent = 'Aktifkan Raster ML, KRB BPBD, atau Riwayat Banjir lewat menu Layer Analisis.';
+                    scaleEl.innerHTML = '<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-white border border-[#E5E9F0] text-[10.5px] font-semibold text-[#5A6B82]">Layer kerawanan nonaktif</span>';
+                    noteEl.textContent = 'Aktifkan Raster ML, KRB BPBD, atau Riwayat Banjir melalui menu Layer Analisis.';
                 } else {
                     scaleEl.innerHTML = `
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>

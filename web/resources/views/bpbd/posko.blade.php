@@ -267,31 +267,32 @@
                                 </span>
                             </div>
                             <h3 class="font-extrabold text-[14px] text-[#162A45] leading-snug">{{ $post->name }}</h3>
-                            @if($post->address)
-                                <p class="text-[11px] text-[#5A6B82] line-clamp-1">{{ $post->address }}</p>
-                            @endif
                         </div>
 
-                        <!-- Lokasi Desa + Metadata GPS & Kontak (Ringkas Minimalis Sebaris) -->
-                        <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 text-[11px] text-[#5A6B82]">
-                            <span class="inline-flex items-center gap-1 min-w-0">
-                                <svg class="w-3.5 h-3.5 text-[#C2410C] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                </svg>
-                                <span class="font-semibold text-[#162A45] truncate">Desa {{ $post->village?->name }}</span>
-                                <span class="shrink-0">· Kec. {{ $distName }}</span>
-                            </span>
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-[#F8F9FB] border border-[#E5E9F0] font-mono text-[10.5px] text-[#5A6B82] whitespace-nowrap">
+                        <!-- Lokasi Desa Sejajar 1 Baris Dengan Koordinat + Alamat/Kontak -->
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between gap-2 flex-nowrap text-[11px] text-[#5A6B82]">
+                                <span class="inline-flex items-center gap-1 min-w-0 flex-1">
+                                    <svg class="w-3.5 h-3.5 text-[#C2410C] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    </svg>
+                                    <span class="truncate"><span class="font-semibold text-[#162A45]">Desa {{ $post->village?->name }}</span> <span>· Kec. {{ $distName }}</span></span>
+                                </span>
+                                <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-[#F8F9FB] border border-[#E5E9F0] font-mono text-[10px] sm:text-[10.5px] text-[#5A6B82] whitespace-nowrap shrink-0">
                                     {{ number_format((float) $post->latitude, 5) }}, {{ number_format((float) $post->longitude, 5) }}
                                 </span>
-                                @if($post->phone)
-                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#F8F9FB] border border-[#E5E9F0] font-semibold text-[10.5px] text-[#162A45] whitespace-nowrap">
-                                        <svg class="w-3 h-3 text-[#5A6B82] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                                        <span>{{ $post->phone }}</span>
-                                    </span>
-                                @endif
                             </div>
+                            @if($post->address || $post->phone)
+                                <div class="flex items-center justify-between gap-2 text-[11px] text-[#5A6B82]">
+                                    <span class="truncate flex-1 min-w-0">{{ $post->address ?: 'Posko Evakuasi Terdaftar' }}</span>
+                                    @if($post->phone)
+                                        <span class="inline-flex items-center gap-1 font-semibold text-[#162A45] whitespace-nowrap shrink-0">
+                                            <svg class="w-3 h-3 text-[#5A6B82] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                                            <span>{{ $post->phone }}</span>
+                                        </span>
+                                    @endif
+                                </div>
+                            @endif
                         </div>
 
                         <!-- Box Kapasitas -->
@@ -312,7 +313,7 @@
                         @if(count($facilities) > 0)
                             <div class="flex flex-wrap items-center gap-1.5">
                                 @foreach($facilities as $fac)
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#FFF7F2] border border-[#FED7AA]/70 text-[10px] sm:text-[11px] font-bold text-[#C2410C] whitespace-nowrap">
+                                    <span class="grow sm:grow-0 inline-flex items-center justify-center sm:justify-start gap-1 px-2 py-0.5 rounded-lg bg-[#FFF7F2] border border-[#FED7AA]/70 text-[10px] sm:text-[11px] font-bold text-[#C2410C] whitespace-nowrap">
                                         <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                         </svg>

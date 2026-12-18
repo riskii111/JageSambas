@@ -250,38 +250,38 @@
                         $bpbdPhotoCountMobile = count($bpbdPhotoItemsMobile);
                     @endphp
                     <div class="p-4 space-y-3">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="space-y-1 min-w-0">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="inline-block px-2 py-0.5 rounded-lg bg-[#F5F7FA] border border-[#E5E9F0] font-mono text-[11px] font-extrabold text-[#162A45]">
-                                        {{ $r->report_code }}
-                                    </span>
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[11px] text-[#162A45]">
-                                        {{ $r->waterLevelLabel() }}
-                                    </span>
-                                    @if($r->verified_depth_cm !== null)
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-bold font-mono-num">
-                                            {{ $r->verifiedDepthLabel() }}
-                                        </span>
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between gap-1.5">
+                                <span class="px-2 py-0.5 rounded-lg bg-[#F5F7FA] border border-[#E5E9F0] font-mono text-[10.5px] font-extrabold text-[#162A45] whitespace-nowrap shrink-0">
+                                    {{ $r->report_code }}
+                                </span>
+                                <span class="text-[10.5px] text-[#5A6B82] font-medium truncate text-center flex-1 min-w-0">
+                                    {{ $r->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }}
+                                </span>
+                                <div class="shrink-0">
+                                    @if($r->status === 'terverifikasi')
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide whitespace-nowrap bg-emerald-50 text-emerald-700 border border-emerald-200">Terverifikasi</span>
+                                    @elseif($r->status === 'selesai')
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide whitespace-nowrap bg-slate-100 text-slate-600 border border-slate-200">Selesai</span>
+                                    @elseif($r->status === 'sedang_ditinjau')
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide whitespace-nowrap bg-sky-50 text-sky-700 border border-sky-200">Sedang Ditinjau</span>
+                                    @elseif($r->status === 'memerlukan_perbaikan')
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide whitespace-nowrap bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/80">Perlu Perbaikan</span>
+                                    @elseif($r->status === 'ditolak')
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide whitespace-nowrap bg-red-50 text-red-700 border border-red-200">Ditolak</span>
+                                    @else
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide whitespace-nowrap bg-amber-50 text-amber-800 border border-amber-200">Menunggu</span>
                                     @endif
                                 </div>
-                                <p class="text-[11px] text-[#5A6B82] font-medium">
-                                    {{ $r->created_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
-                                </p>
                             </div>
-                            <div class="shrink-0">
-                                @if($r->status === 'terverifikasi')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200">Terverifikasi</span>
-                                @elseif($r->status === 'selesai')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-slate-100 text-slate-600 border border-slate-200">Selesai</span>
-                                @elseif($r->status === 'sedang_ditinjau')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-sky-50 text-sky-700 border border-sky-200">Sedang Ditinjau</span>
-                                @elseif($r->status === 'memerlukan_perbaikan')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/80">Perlu Perbaikan</span>
-                                @elseif($r->status === 'ditolak')
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-red-50 text-red-700 border border-red-200">Ditolak</span>
-                                @else
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-amber-50 text-amber-800 border border-amber-200">Menunggu</span>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[10.5px] text-[#162A45]">
+                                    {{ $r->waterLevelLabel() }}
+                                </span>
+                                @if($r->verified_depth_cm !== null)
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-[10.5px] font-bold font-mono-num">
+                                        {{ $r->verifiedDepthLabel() }}
+                                    </span>
                                 @endif
                             </div>
                         </div>

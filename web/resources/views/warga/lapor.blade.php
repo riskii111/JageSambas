@@ -444,26 +444,29 @@
                 </div>
 
                 <!-- Legenda Ringkas -->
-                <div class="flex flex-wrap items-center gap-2.5 text-[11px] font-semibold text-[#162A45]">
-                    <span class="flex items-center gap-1">
-                        <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> Pin Laporan Anda
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-semibold text-[#162A45]">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-600 shrink-0"></span>
+                        <span>Pin Laporan Anda</span>
                     </span>
-                    <span class="flex items-center gap-1" title="Penanda desa terdampak banjir BPBD 2017–2025">
-                        Pin Banjir (<span id="lapor-legend-flood-villages">124</span>):
-                        <span class="inline-flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
-                        <span class="inline-flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
-                        <span class="inline-flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
+                    <span class="flex items-center gap-1.5" title="Penanda desa terdampak banjir BPBD 2017–2025">
+                        <span>Pin Banjir (<span id="lapor-legend-flood-villages">124</span>):</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-600 inline-block"></span>3–4th</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
                     </span>
-                    <span class="flex items-center gap-1">
-                        <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span> Banjir (<span id="lapor-legend-flood-count">0</span>)
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-purple-600 shrink-0"></span>
+                        <span>Banjir (<span id="lapor-legend-flood-count">0</span>)</span>
                     </span>
-                    <span class="flex items-center gap-1">
-                        <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> Posko (<span id="lapor-legend-posko-count">0</span>)
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0"></span>
+                        <span>Posko (<span id="lapor-legend-posko-count">0</span>)</span>
                     </span>
                     <span class="flex items-center gap-1.5 text-[#5A6B82]">
-                        <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
-                        <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>
-                        <span class="inline-flex items-center gap-0.5"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500/80"></span> Rendah</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500/80"></span> Rendah</span>
                     </span>
                 </div>
 
@@ -475,7 +478,7 @@
                 </p>
                 <p class="text-[11px] font-medium text-[#5A6B82] border-t border-[#5A6B82]/15 pt-1.5">
                     @if(!empty($publishedModel))
-                        Model ML Aktif: {{ $publishedModel->version }} (AUC {{ $publishedModel->metrics_json['auc_roc'] ?? '0.814' }})
+                        Model ML Aktif: {{ $publishedModel->version }} (AUC {{ str_replace('+/-', '±', (string) ($publishedModel->metrics_json['auc_roc'] ?? '0.814')) }})
                     @else
                         Model ML Aktif: RF-v2.0-FABDEM120m
                     @endif
