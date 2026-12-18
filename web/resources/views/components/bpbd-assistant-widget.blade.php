@@ -209,11 +209,11 @@
             <!-- Pilihan Pertanyaan Cepat Adaptif per Role -->
             <div id="bpbd-assistant-quick-chips" class="space-y-1.5">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pertanyaan Cepat</p>
-                <div class="flex flex-wrap gap-1.5">
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5">
                     @foreach($assistantQuickChips as $chip)
                         <button type="button"
                                 onclick="openBpbdAssistant(@js($chip['q']))"
-                                class="text-left px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-semibold shadow-2xs transition-colors cursor-pointer">
+                                class="w-full sm:w-auto text-left px-3 py-2 sm:py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-semibold leading-snug shadow-2xs transition-colors cursor-pointer">
                             {{ $chip['label'] }}
                         </button>
                     @endforeach
@@ -231,7 +231,7 @@
                           autocomplete="off"
                           enterkeyhint="send"
                           placeholder="Tanya soal banjir atau posko di Sambas..."
-                          class="flex-1 min-w-0 min-h-[38px] bg-transparent text-base sm:text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none py-1.5 resize-none leading-snug max-h-[96px] overflow-y-auto"></textarea>
+                          class="flex-1 min-w-0 min-h-[36px] bg-transparent text-xs font-medium text-slate-800 placeholder:text-slate-400 !outline-none py-1.5 resize-none leading-snug max-h-[96px] overflow-y-auto"></textarea>
                 <button type="submit"
                         id="bpbd-assistant-submit"
                         aria-label="Kirim pertanyaan"

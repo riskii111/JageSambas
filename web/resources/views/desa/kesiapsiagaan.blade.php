@@ -250,14 +250,20 @@
                         </select>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-end gap-2.5">
-                    <div class="flex-1 min-w-[220px]">
-                        <label for="impact-notes" class="block text-[10.5px] font-bold text-slate-700 mb-1">Catatan Dampak Kejadian <span class="font-normal text-slate-400">(Opsional)</span></label>
-                        <input type="text" id="impact-notes" name="impact_notes" maxlength="400"
-                               value="{{ old('impact_notes', $desaImpactNotes) }}"
-                               placeholder="Contoh: Genangan di Dusun Hilir &amp; Pasar Tebas, 20 warga mengungsi ke balai"
-                               class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-3 text-xs text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] outline-none">
-                    </div>
+                <div>
+                    <label for="impact-notes" class="block text-[10.5px] font-bold text-slate-700 mb-1">Catatan Dampak Kejadian <span class="font-normal text-slate-400">(Opsional)</span></label>
+                    <input type="text" id="impact-notes" name="impact_notes" maxlength="400"
+                           value="{{ old('impact_notes', $desaImpactNotes) }}"
+                           placeholder="Contoh: Genangan di Dusun Hilir &amp; Pasar Tebas, 20 warga mengungsi ke balai"
+                           class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-3 text-xs text-[#162A45] placeholder:text-slate-400 focus:border-[#F26513] outline-none">
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
+                <p class="text-[11px] text-[#5A6B82]">
+                    Menyimpan pembaruan <strong class="text-[#162A45]">Akses Jalan</strong>, <strong class="text-[#162A45]">Kelompok Rentan</strong>, dan <strong class="text-[#162A45]">Dampak Banjir Desa</strong> sekaligus (terhubung ke Admin BPBD).
+                </p>
+                <div class="flex flex-wrap items-center gap-2 ml-auto w-full sm:w-auto justify-end">
                     @if($activeImpact)
                         <button type="submit" form="desa-resolve-impact-form"
                                 class="w-full sm:w-auto h-9 px-3.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white text-xs font-extrabold transition-colors cursor-pointer shrink-0">
@@ -265,7 +271,7 @@
                         </button>
                     @endif
                     <button type="submit"
-                            class="w-full sm:w-auto h-9 px-4 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-extrabold transition-colors cursor-pointer shrink-0">
+                            class="w-full sm:w-auto h-9 px-5 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-extrabold transition-colors cursor-pointer shrink-0">
                         Simpan Kesiapsiagaan Desa
                     </button>
                 </div>
@@ -309,8 +315,19 @@
                     </thead>
                     <tbody class="divide-y divide-[#F1F5F9]">
                         @foreach($recentImpacts as $imp)
+                            @php
+                                $impUpdatedWib = $imp->updated_at?->copy()->timezone('Asia/Jakarta')->format('H:i');
+                                $impActorLabel = $imp->recorder
+                                    ? ($imp->recorder->role === \App\Models\User::ROLE_ADMIN_BPBD ? 'Admin BPBD' : 'Operator Desa')
+                                    : null;
+                            @endphp
                             <tr class="hover:bg-[#F8F9FB]">
-                                <td class="py-2.5 px-3 font-bold text-[#162A45] whitespace-nowrap">{{ $imp->impact_date?->translatedFormat('d M Y') }}</td>
+                                <td class="py-2.5 px-3 whitespace-nowrap">
+                                    <span class="block font-bold text-[#162A45]">{{ $imp->impact_date?->translatedFormat('d M Y') }}</span>
+                                    @if($impUpdatedWib)
+                                        <span class="block text-[10px] font-medium text-[#5A6B82]">{{ $impUpdatedWib }} WIB{{ $impActorLabel ? ' · ' . $impActorLabel : '' }}</span>
+                                    @endif
+                                </td>
                                 <td class="py-2.5 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_houses_count, 0, ',', '.') }}</td>
                                 <td class="py-2.5 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_kk_count, 0, ',', '.') }}</td>
                                 <td class="py-2.5 px-3 text-right font-mono-num font-black text-[#EA580C]">{{ number_format($imp->affected_people_count, 0, ',', '.') }}</td>

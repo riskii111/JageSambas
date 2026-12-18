@@ -36,20 +36,20 @@
                     <p class="text-[11px] text-[#5A6B82] mt-0.5">Filter lintas kecamatan, pantau foto bukti, atau lakukan override status resmi BPBD</p>
                 </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="w-full sm:w-auto grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
                 @if(request('q') || request('district_id') || request('village_id') || request('status') || request('period') || request('start_date') || request('end_date'))
-                    <a href="{{ route('bpbd.laporan') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-xs font-bold text-[#162A45] transition-all">
+                    <a href="{{ route('bpbd.laporan') }}" class="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-xs font-bold text-[#162A45] transition-all whitespace-nowrap">
                         <span>↺ Reset Filter</span>
                     </a>
                 @endif
-                <a href="{{ route('bpbd.rekap.csv', request()->query()) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-extrabold transition-all shadow-xs">
-                    <svg class="w-3.5 h-3.5 text-[#FDBA74]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <a href="{{ route('bpbd.rekap.csv', request()->query()) }}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-extrabold transition-all shadow-xs whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 text-[#FDBA74] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
                     </svg>
                     <span>Ekspor CSV</span>
                 </a>
-                <a href="{{ route('bpbd.rekap.excel', request()->query()) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition-all shadow-xs">
-                    <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <a href="{{ route('bpbd.rekap.excel', request()->query()) }}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition-all shadow-xs whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
                     <span>Ekspor Excel (.xlsx)</span>
@@ -109,36 +109,59 @@
                 $periodQueryBase = request()->except('period', 'start_date', 'end_date', 'page');
                 $curPeriod = $activePeriod ?? 'all';
             @endphp
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E5E9F0]/80 text-[11px] font-bold">
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-[10.5px] uppercase tracking-wider text-[#5A6B82] mr-1">Periode Rekap &amp; Laporan:</span>
+            <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2 pt-2 border-t border-[#E5E9F0]/80 text-[11px] font-bold">
+                <div class="flex sm:hidden items-center justify-between gap-2">
+                    <span class="text-[10.5px] uppercase tracking-wider text-[#5A6B82]">Periode Rekap</span>
+                    <span class="text-[10.5px] font-semibold text-[#5A6B82]">{{ $periodLabel ?? 'Seluruh Periode' }}</span>
+                </div>
+                <div class="w-full sm:w-auto grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center gap-1.5">
+                    <span class="hidden sm:inline text-[10.5px] uppercase tracking-wider text-[#5A6B82] mr-1">Periode Rekap &amp; Laporan:</span>
                     @foreach($periodPresets as $pKey => $pLbl)
                         @php
                             $isPActive = $curPeriod === $pKey;
                             $pUrl = route('bpbd.laporan', $pKey === 'all' ? $periodQueryBase : array_merge($periodQueryBase, ['period' => $pKey]));
                         @endphp
                         <a href="{{ $pUrl }}"
-                           class="px-2.5 py-1 rounded-lg border transition-colors {{ $isPActive ? 'bg-[#F26513] text-white border-[#F26513] shadow-2xs' : 'bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]' }}">
+                           class="px-2.5 py-1.5 sm:py-1 rounded-lg border text-center whitespace-nowrap transition-colors {{ $pKey === 'all' ? 'col-span-2 sm:col-span-1' : '' }} {{ $isPActive ? 'bg-[#F26513] text-white border-[#F26513] shadow-2xs' : 'bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]' }}">
                             {{ $pLbl }}
                         </a>
                     @endforeach
                 </div>
-                <span class="text-[10.5px] font-semibold text-[#5A6B82]">{{ $periodLabel ?? 'Seluruh Periode' }}</span>
+                <span class="hidden sm:inline text-[10.5px] font-semibold text-[#5A6B82]">{{ $periodLabel ?? 'Seluruh Periode' }}</span>
             </div>
         </div>
 
         <!-- Rekap Dampak Wilayah Per Tanggal (Periode Terpilih) -->
         <div class="rounded-2xl border border-[#E5E9F0] bg-[#F8F9FB] p-3.5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-2">
                 <div>
                     <h3 class="text-xs font-extrabold text-[#162A45]">Rekap Dampak Banjir Wilayah Per Tanggal ({{ $periodLabel ?? 'Seluruh Periode' }})</h3>
                     <p class="text-[10.5px] text-[#5A6B82]">Riwayat harian rumah, KK, jiwa terdampak &amp; pengungsi tingkat desa (otomatis masuk Sheet 1 Ekspor Excel)</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold">
-                    <span class="px-2 py-0.5 rounded-lg bg-white border border-[#E5E9F0] text-[#162A45]">{{ number_format((int) ($impactTotals['houses'] ?? 0), 0, ',', '.') }} Rumah</span>
-                    <span class="px-2 py-0.5 rounded-lg bg-white border border-[#E5E9F0] text-[#162A45]">{{ number_format((int) ($impactTotals['kk'] ?? 0), 0, ',', '.') }} KK</span>
-                    <span class="px-2 py-0.5 rounded-lg bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#EA580C]">{{ number_format((int) ($impactTotals['people'] ?? 0), 0, ',', '.') }} Jiwa</span>
-                    <span class="px-2 py-0.5 rounded-lg bg-white border border-[#E5E9F0] text-[#162A45]">{{ number_format((int) ($impactTotals['evacuees'] ?? 0), 0, ',', '.') }} Pengungsi</span>
+                <div class="w-full sm:w-auto grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 text-[10.5px] font-bold">
+                    <span class="px-2 py-1 sm:py-0.5 rounded-lg bg-white border border-[#E5E9F0] text-[#162A45] text-center">{{ number_format((int) ($impactTotals['houses'] ?? 0), 0, ',', '.') }} Rumah</span>
+                    <span class="px-2 py-1 sm:py-0.5 rounded-lg bg-white border border-[#E5E9F0] text-[#162A45] text-center">{{ number_format((int) ($impactTotals['kk'] ?? 0), 0, ',', '.') }} KK</span>
+                    <span class="px-2 py-1 sm:py-0.5 rounded-lg bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#EA580C] text-center">{{ number_format((int) ($impactTotals['people'] ?? 0), 0, ',', '.') }} Jiwa</span>
+                    <span class="px-2 py-1 sm:py-0.5 rounded-lg bg-white border border-[#E5E9F0] text-[#162A45] text-center">{{ number_format((int) ($impactTotals['evacuees'] ?? 0), 0, ',', '.') }} Pengungsi</span>
+                </div>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-1.5 rounded-xl border border-[#E5E9F0] bg-white px-3 py-2.5 sm:py-2 text-[10.5px]">
+                <span class="font-extrabold text-[#162A45] sm:mr-1">
+                    Kelompok Rentan Wilayah ({{ number_format((int) ($vulnerableTotals['total'] ?? 0), 0, ',', '.') }} Jiwa):
+                </span>
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 w-full sm:w-auto">
+                    <span class="px-2 py-1 sm:py-0.5 rounded-lg bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[#162A45] text-center">
+                        Lansia: <span class="font-mono-num font-black">{{ number_format((int) ($vulnerableTotals['elderly'] ?? 0), 0, ',', '.') }}</span>
+                    </span>
+                    <span class="px-2 py-1 sm:py-0.5 rounded-lg bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[#162A45] text-center">
+                        Balita: <span class="font-mono-num font-black">{{ number_format((int) ($vulnerableTotals['toddlers'] ?? 0), 0, ',', '.') }}</span>
+                    </span>
+                    <span class="px-2 py-1 sm:py-0.5 rounded-lg bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[#162A45] text-center">
+                        Ibu Hamil: <span class="font-mono-num font-black">{{ number_format((int) ($vulnerableTotals['pregnant'] ?? 0), 0, ',', '.') }}</span>
+                    </span>
+                    <span class="px-2 py-1 sm:py-0.5 rounded-lg bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[#162A45] text-center">
+                        Disabilitas: <span class="font-mono-num font-black">{{ number_format((int) ($vulnerableTotals['disabled'] ?? 0), 0, ',', '.') }}</span>
+                    </span>
                 </div>
             </div>
             @if(($impactRecords ?? collect())->isNotEmpty())
@@ -153,19 +176,40 @@
                                 <th class="py-2 px-3 font-extrabold text-right">KK</th>
                                 <th class="py-2 px-3 font-extrabold text-right">Jiwa</th>
                                 <th class="py-2 px-3 font-extrabold text-right">Pengungsi</th>
+                                <th class="py-2 px-3 font-extrabold whitespace-nowrap">Kelompok Rentan</th>
                                 <th class="py-2 px-3 font-extrabold text-center">Status</th>
                                 <th class="py-2 px-3 font-extrabold text-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-[#F1F5F9]">
                             @foreach($impactRecords as $imp)
+                                @php
+                                    $impVillage = $imp->village;
+                                    $impVulnParts = [];
+                                    if ($impVillage) {
+                                        if ((int) $impVillage->vulnerable_elderly_count > 0) $impVulnParts[] = 'Lansia ' . (int) $impVillage->vulnerable_elderly_count;
+                                        if ((int) $impVillage->vulnerable_toddlers_count > 0) $impVulnParts[] = 'Balita ' . (int) $impVillage->vulnerable_toddlers_count;
+                                        if ((int) $impVillage->vulnerable_pregnant_count > 0) $impVulnParts[] = 'Bumil ' . (int) $impVillage->vulnerable_pregnant_count;
+                                        if ((int) $impVillage->vulnerable_disabled_count > 0) $impVulnParts[] = 'Disabilitas ' . (int) $impVillage->vulnerable_disabled_count;
+                                    }
+                                    $impUpdatedWib = $imp->updated_at?->copy()->timezone('Asia/Jakarta')->format('H:i');
+                                    $impActorLabel = $imp->recorder
+                                        ? ($imp->recorder->role === \App\Models\User::ROLE_ADMIN_BPBD ? 'Admin BPBD' : 'Operator Desa')
+                                        : null;
+                                @endphp
                                 <tr class="hover:bg-[#F8F9FB]">
-                                    <td class="native-sticky-col bg-white py-2 px-3 font-bold text-[#162A45] whitespace-nowrap">{{ $imp->impact_date?->translatedFormat('d M Y') }}</td>
+                                    <td class="native-sticky-col bg-white py-2 px-3 whitespace-nowrap">
+                                        <span class="block font-bold text-[#162A45]">{{ $imp->impact_date?->translatedFormat('d M Y') }}</span>
+                                        @if($impUpdatedWib)
+                                            <span class="block text-[9.5px] font-medium text-[#5A6B82]">{{ $impUpdatedWib }} WIB{{ $impActorLabel ? ' · ' . $impActorLabel : '' }}</span>
+                                        @endif
+                                    </td>
                                     <td class="py-2 px-3 font-bold text-[#162A45]">Desa {{ $imp->village?->name }} <span class="font-normal text-[#5A6B82]">· Kec. {{ $imp->village?->district?->name }}</span></td>
                                     <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_houses_count, 0, ',', '.') }}</td>
                                     <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_kk_count, 0, ',', '.') }}</td>
                                     <td class="py-2 px-3 text-right font-mono-num font-black text-[#EA580C]">{{ number_format($imp->affected_people_count, 0, ',', '.') }}</td>
                                     <td class="py-2 px-3 text-right font-mono-num font-bold text-[#162A45]">{{ number_format($imp->evacuees_count, 0, ',', '.') }}</td>
+                                    <td class="py-2 px-3 text-[10.5px] font-semibold text-[#5A6B82] whitespace-nowrap">{{ $impVulnParts !== [] ? implode(' · ', $impVulnParts) : '-' }}</td>
                                     <td class="py-2 px-3 text-center whitespace-nowrap">
                                         @if($imp->status === \App\Models\VillageFloodImpact::STATUS_SELESAI)
                                             <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Selesai / Surut</span>

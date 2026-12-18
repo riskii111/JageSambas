@@ -487,6 +487,10 @@ table th {
     outline: none;
 }
 
+#bpbd-assistant-input:focus-visible {
+    outline: none !important;
+}
+
 /* Standalone PWA tweaks */
 @media (display-mode: standalone) {
     header.sticky {

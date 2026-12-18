@@ -141,32 +141,32 @@
 
     <!-- BAR CATAT CEPAT DAMPAK DESA SAAT MENINJAU LAPORAN WARGA -->
     <div class="bg-white border border-[#E5E9F0] rounded-2xl p-3.5 shadow-2xs space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-2">
+            <div class="w-full sm:w-auto flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1.5 sm:gap-2 text-xs">
                 <span class="font-extrabold text-[#162A45]">Dampak Banjir Desa Aktif:</span>
                 @if($activeImpact)
-                    <span class="px-2.5 py-0.5 rounded-full bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#EA580C] font-extrabold font-mono-num">
+                    <span class="w-full sm:w-auto text-center px-2.5 py-1 sm:py-0.5 rounded-full bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#EA580C] font-extrabold font-mono-num">
                         {{ number_format($activeImpact->affected_houses_count, 0, ',', '.') }} Rmh · {{ number_format($activeImpact->affected_kk_count, 0, ',', '.') }} KK · {{ number_format($activeImpact->affected_people_count, 0, ',', '.') }} Jiwa
                         @if($activeImpact->evacuees_count > 0) · {{ number_format($activeImpact->evacuees_count, 0, ',', '.') }} Pengungsi @endif
                     </span>
                     <span class="text-[11px] text-[#5A6B82]">Tanggal {{ $activeImpact->impact_date?->translatedFormat('d M Y') }}</span>
                 @else
-                    <span class="px-2.5 py-0.5 rounded-full bg-[#F8F9FB] border border-[#E5E9F0] text-[#5A6B82] font-bold">Belum ada kejadian aktif tercatat</span>
+                    <span class="w-full sm:w-auto text-center px-2.5 py-1 sm:py-0.5 rounded-full bg-[#F8F9FB] border border-[#E5E9F0] text-[#5A6B82] font-bold">Belum ada kejadian aktif tercatat</span>
                 @endif
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="w-full sm:w-auto grid {{ $activeImpact ? 'grid-cols-2' : 'grid-cols-1' }} sm:flex sm:flex-wrap items-center gap-2">
                 @if($activeImpact)
-                    <form method="POST" action="{{ route('desa.dampak.resolve', $activeImpact) }}" class="inline">
+                    <form method="POST" action="{{ route('desa.dampak.resolve', $activeImpact) }}" class="w-full sm:w-auto">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" class="h-8 px-3 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white text-[11px] font-extrabold transition-colors cursor-pointer">
+                        <button type="submit" class="w-full sm:w-auto h-9 sm:h-8 px-3 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white text-[11px] font-extrabold inline-flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap">
                             Tandai Surut / Selesai
                         </button>
                     </form>
                 @endif
                 <button type="button"
                         onclick="document.getElementById('verifikasi-quick-impact-form')?.classList.toggle('hidden')"
-                        class="h-8 px-3 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-[11px] font-extrabold transition-colors cursor-pointer">
+                        class="w-full sm:w-auto h-9 sm:h-8 px-3 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-[11px] font-extrabold inline-flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap">
                     Catat / Perbarui Dampak
                 </button>
             </div>
@@ -770,7 +770,7 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <div class="flex items-center justify-between gap-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
                             <label for="drawer-verifier-note" class="block text-xs font-semibold text-slate-700">Catatan untuk Pelapor</label>
                             <span class="text-[11px] text-slate-500 font-medium">Tampil di riwayat warga · perubahan status otomatis kirim notifikasi</span>
                         </div>
@@ -844,14 +844,14 @@
                         <span class="text-xs font-extrabold text-[#162A45]">Template Cepat Lapangan</span>
                         <span class="text-[11px] text-slate-500">Klik untuk mengisi otomatis</span>
                     </div>
-                    <div class="flex flex-wrap gap-2">
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
                         @foreach([
                             ['Tim Menuju Lokasi', 'Tim relawan desa sedang menuju titik genangan untuk pengecekan dan bantuan awal.'],
                             ['Evakuasi ke Posko', 'Proses evakuasi warga terdampak menuju posko aman desa sedang berlangsung.'],
                             ['Logistik & Perahu Dikerahkan', 'Bantuan perahu lokal dan paket logistik darurat sedang dikerahkan ke lokasi.'],
-                        ] as [$tTitle, $tNote])
+                        ] as $tIdx => [$tTitle, $tNote])
                             <button type="button" onclick="fillDrawerActionTemplate({{ json_encode($tTitle) }}, {{ json_encode($tNote) }})"
-                                    class="px-3 py-1.5 rounded-lg bg-[#FFF7F2] border border-[#FDBA74] text-[#C2410C] hover:bg-[#FFE4CC] hover:border-[#F26513] hover:text-[#9A3412] text-xs font-bold transition-colors cursor-pointer">
+                                    class="{{ $tIdx === 2 ? 'col-span-2 sm:col-span-1' : '' }} inline-flex items-center justify-center text-center px-3 py-2 sm:py-1.5 rounded-lg bg-[#FFF7F2] border border-[#FDBA74] text-[#C2410C] hover:bg-[#FFE4CC] hover:border-[#F26513] hover:text-[#9A3412] text-[11.5px] sm:text-xs font-bold transition-colors cursor-pointer">
                                 {{ $tTitle }}
                             </button>
                         @endforeach

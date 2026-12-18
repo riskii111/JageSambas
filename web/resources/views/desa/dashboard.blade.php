@@ -818,18 +818,18 @@
                 <p class="text-[11px] text-slate-500 mt-0.5">Akses jalan, kelompok rentan &amp; dampak banjir kini dikelola di menu sidebar Kesiapsiagaan</p>
             </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2 text-[11px]">
-            <span class="px-2.5 py-1 rounded-full font-extrabold border {{ $desaRoadBadge }}">
+        <div class="w-full lg:w-auto grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-[11px]">
+            <span class="px-2.5 py-1 rounded-full font-extrabold border text-center {{ $desaRoadBadge }}">
                 {{ $village->roadAccessLabel() }}
             </span>
-            <span class="px-2.5 py-1 rounded-full font-bold bg-[#F8F9FB] text-[#162A45] border border-[#E5E9F0]">
+            <span class="px-2.5 py-1 rounded-full font-bold bg-[#F8F9FB] text-[#162A45] border border-[#E5E9F0] text-center">
                 Total Rentan: {{ number_format($desaVulnTotal, 0, ',', '.') }} Jiwa
             </span>
-            <span class="px-2.5 py-1 rounded-full font-bold bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60">
+            <span class="col-span-2 sm:col-span-1 px-2.5 py-1 rounded-full font-bold bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 text-center">
                 Dampak: {{ number_format($desaHouses, 0, ',', '.') }} Rmh · {{ number_format($desaKk, 0, ',', '.') }} KK · {{ number_format($desaPeople, 0, ',', '.') }} Jiwa
             </span>
             <a href="{{ route('desa.kesiapsiagaan') }}"
-               class="inline-flex items-center gap-1.5 h-8 px-3 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-extrabold transition-colors whitespace-nowrap">
+               class="col-span-2 sm:col-span-1 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 h-9 sm:h-8 px-3 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-extrabold transition-colors whitespace-nowrap">
                 <span>Kelola Kesiapsiagaan</span>
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>

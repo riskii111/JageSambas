@@ -92,6 +92,21 @@ class BpbdReportController extends Controller
             ->limit(100)
             ->get();
 
+        $vulnScope = Village::query()
+            ->when($request->filled('district_id'), fn ($q) => $q->where('district_id', $request->integer('district_id')))
+            ->when($request->filled('village_id'), fn ($q) => $q->where('id', $request->integer('village_id')));
+
+        $vulnerableTotals = [
+            'elderly' => (int) (clone $vulnScope)->sum('vulnerable_elderly_count'),
+            'toddlers' => (int) (clone $vulnScope)->sum('vulnerable_toddlers_count'),
+            'pregnant' => (int) (clone $vulnScope)->sum('vulnerable_pregnant_count'),
+            'disabled' => (int) (clone $vulnScope)->sum('vulnerable_disabled_count'),
+        ];
+        $vulnerableTotals['total'] = $vulnerableTotals['elderly']
+            + $vulnerableTotals['toddlers']
+            + $vulnerableTotals['pregnant']
+            + $vulnerableTotals['disabled'];
+
         return view('bpbd.laporan', [
             'districts' => $districts,
             'villages' => $villages,
@@ -105,6 +120,7 @@ class BpbdReportController extends Controller
             'endDate' => $endDate,
             'impactRecords' => $impactRecords,
             'impactTotals' => $impactTotals,
+            'vulnerableTotals' => $vulnerableTotals,
         ]);
     }
 
@@ -269,6 +285,10 @@ class BpbdReportController extends Controller
             'affected_kk_count',
             'affected_people_count',
             'evacuees_count',
+            'vulnerable_elderly_count',
+            'vulnerable_toddlers_count',
+            'vulnerable_pregnant_count',
+            'vulnerable_disabled_count',
         ]);
 
         $data = $request->validate([
@@ -277,6 +297,10 @@ class BpbdReportController extends Controller
             'affected_kk_count' => ['required', 'integer', 'min:0', 'max:500000'],
             'affected_people_count' => ['required', 'integer', 'min:0', 'max:500000'],
             'evacuees_count' => ['nullable', 'integer', 'min:0', 'max:500000'],
+            'vulnerable_elderly_count' => ['nullable', 'integer', 'min:0', 'max:50000'],
+            'vulnerable_toddlers_count' => ['nullable', 'integer', 'min:0', 'max:50000'],
+            'vulnerable_pregnant_count' => ['nullable', 'integer', 'min:0', 'max:50000'],
+            'vulnerable_disabled_count' => ['nullable', 'integer', 'min:0', 'max:50000'],
             'status' => ['nullable', 'in:' . VillageFloodImpact::STATUS_AKTIF . ',' . VillageFloodImpact::STATUS_SELESAI],
             'notes' => ['nullable', 'string', 'max:400'],
         ]);
@@ -305,6 +329,24 @@ class BpbdReportController extends Controller
             $data['notes'] ?? null,
         );
 
+        $vulnFields = [
+            'vulnerable_elderly_count',
+            'vulnerable_toddlers_count',
+            'vulnerable_pregnant_count',
+            'vulnerable_disabled_count',
+        ];
+        if ($request->hasAny($vulnFields)) {
+            $vulnPayload = ['vulnerable_updated_at' => now()];
+            foreach ($vulnFields as $vField) {
+                if ($request->has($vField)) {
+                    $vulnPayload[$vField] = (int) ($data[$vField] ?? 0);
+                }
+            }
+            $village->update($vulnPayload);
+        }
+
+        $village->refresh();
+
         AuditLog::record(
             $request->user()->id,
             'bpbd_update_flood_impact',
@@ -318,6 +360,10 @@ class BpbdReportController extends Controller
                 'affected_kk_count' => $record->affected_kk_count,
                 'affected_people_count' => $record->affected_people_count,
                 'evacuees_count' => $record->evacuees_count,
+                'vulnerable_elderly_count' => (int) ($village->vulnerable_elderly_count ?? 0),
+                'vulnerable_toddlers_count' => (int) ($village->vulnerable_toddlers_count ?? 0),
+                'vulnerable_pregnant_count' => (int) ($village->vulnerable_pregnant_count ?? 0),
+                'vulnerable_disabled_count' => (int) ($village->vulnerable_disabled_count ?? 0),
             ]
         );
 
