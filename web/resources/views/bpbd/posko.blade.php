@@ -206,12 +206,12 @@
             @if($districtCounts->count() > 1)
                 <div class="flex items-center gap-1.5 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none] sm:flex-wrap sm:overflow-visible pt-2 border-t border-[#E5E9F0]/80 text-[11px] font-bold">
                     <button type="button" data-district-chip="" onclick="selectBpbdPoskoDistrict('')"
-                            class="bpbd-district-chip whitespace-nowrap shrink-0 px-3 py-1 rounded-lg border transition-colors cursor-pointer bg-[#162A45] text-white border-[#162A45] shadow-2xs">
+                            class="bpbd-district-chip whitespace-nowrap shrink-0 sm:flex-auto text-center px-3 py-1 rounded-lg border transition-colors cursor-pointer bg-[#162A45] text-white border-[#162A45] shadow-2xs">
                         Semua Kecamatan ({{ $totalPosts }})
                     </button>
                     @foreach($districtCounts as $distName => $distCount)
                         <button type="button" data-district-chip="{{ strtolower($distName) }}" onclick="selectBpbdPoskoDistrict({{ json_encode(strtolower($distName)) }})"
-                                class="bpbd-district-chip whitespace-nowrap shrink-0 px-3 py-1 rounded-lg border transition-colors cursor-pointer bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]">
+                                class="bpbd-district-chip whitespace-nowrap shrink-0 sm:flex-auto text-center px-3 py-1 rounded-lg border transition-colors cursor-pointer bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]">
                             {{ $distName }} <span class="opacity-70">({{ $distCount }})</span>
                         </button>
                     @endforeach
@@ -698,7 +698,7 @@
         bpbdSelectedDistrict = distKey || '';
         document.querySelectorAll('.bpbd-district-chip').forEach(btn => {
             const active = (btn.dataset.districtChip || '') === bpbdSelectedDistrict;
-            btn.className = 'bpbd-district-chip whitespace-nowrap shrink-0 px-3 py-1 rounded-lg border transition-colors cursor-pointer ' +
+            btn.className = 'bpbd-district-chip whitespace-nowrap shrink-0 sm:flex-auto text-center px-3 py-1 rounded-lg border transition-colors cursor-pointer ' +
                 (active
                     ? 'bg-[#162A45] text-white border-[#162A45] shadow-2xs'
                     : 'bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]');
@@ -721,7 +721,7 @@
         bpbdSelectedDistrict = '';
         document.querySelectorAll('.bpbd-district-chip').forEach(btn => {
             const active = (btn.dataset.districtChip || '') === '';
-            btn.className = 'bpbd-district-chip whitespace-nowrap shrink-0 px-3 py-1 rounded-lg border transition-colors cursor-pointer ' +
+            btn.className = 'bpbd-district-chip whitespace-nowrap shrink-0 sm:flex-auto text-center px-3 py-1 rounded-lg border transition-colors cursor-pointer ' +
                 (active
                     ? 'bg-[#162A45] text-white border-[#162A45] shadow-2xs'
                     : 'bg-white text-[#5A6B82] border-[#E5E9F0] hover:text-[#162A45] hover:border-[#CBD5E1]');

@@ -125,12 +125,12 @@
                 <!-- Tombol Filter Cepat Kecamatan (Swipeable Horizontal Mobile, Wrap Desktop) -->
                 <div class="flex items-center gap-1.5 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none] pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0 text-xs font-bold select-none">
                     <button type="button" onclick="setKecamatanFilter('all')" id="kec-all"
-                            class="kec-btn shrink-0 px-3 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#162A45] text-white shadow-xs cursor-pointer">
+                            class="kec-btn shrink-0 sm:flex-auto text-center px-3 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#162A45] text-white shadow-xs cursor-pointer">
                         Semua Kecamatan ({{ count($poskoList) }})
                     </button>
                     @foreach($poskoDistricts as $distName)
                         <button type="button" onclick='setKecamatanFilter(@json($distName))' id="kec-{{ \Illuminate\Support\Str::slug($distName) }}"
-                                class="kec-btn shrink-0 px-3 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#F5F7FA] text-[#5A6B82] hover:bg-[#FFF3E8] hover:text-[#EA580C] cursor-pointer">
+                                class="kec-btn shrink-0 sm:flex-auto text-center px-3 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#F5F7FA] text-[#5A6B82] hover:bg-[#FFF3E8] hover:text-[#EA580C] cursor-pointer">
                             {{ $distName }}
                         </button>
                     @endforeach
@@ -1011,13 +1011,13 @@ function setKecamatanFilter(kec) {
 
     // Update style tab filter
     document.querySelectorAll('.kec-btn').forEach(btn => {
-        btn.className = 'kec-btn shrink-0 px-3 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#F5F7FA] text-[#5A6B82] hover:bg-[#FFF3E8] hover:text-[#EA580C] cursor-pointer';
+        btn.className = 'kec-btn shrink-0 sm:flex-auto text-center px-3 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#F5F7FA] text-[#5A6B82] hover:bg-[#FFF3E8] hover:text-[#EA580C] cursor-pointer';
     });
 
     const slug = kec === 'all' ? 'all' : kec.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const activeBtn = document.getElementById(`kec-${slug}`);
     if (activeBtn) {
-        activeBtn.className = 'kec-btn shrink-0 px-3 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#162A45] text-white shadow-xs cursor-pointer';
+        activeBtn.className = 'kec-btn shrink-0 sm:flex-auto text-center px-3 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#162A45] text-white shadow-xs cursor-pointer';
     }
 
     filterPosko();

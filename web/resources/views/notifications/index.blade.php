@@ -99,7 +99,7 @@
             </div>
 
             <!-- Filter Tabs -->
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 text-[11px] font-bold">
+            <div class="grid grid-cols-2 xl:flex xl:flex-nowrap items-center gap-1.5 text-[11px] font-bold">
                 @foreach($filterTabs as $tabKey => $tab)
                     @php
                         $isActive = ($activeFilter ?? 'all') === $tabKey;
@@ -108,7 +108,7 @@
                             : 'bg-[#162A45] text-white border-[#162A45] shadow-2xs';
                     @endphp
                     <a href="{{ route('notifications.index', $tabKey === 'all' ? [] : ['filter' => $tabKey]) }}"
-                       class="w-full sm:w-auto inline-flex items-center justify-between sm:justify-center gap-1.5 px-3 py-1.5 rounded-xl border transition-colors {{ $isActive ? $activeCls : 'bg-[#F8F9FB] text-[#5A6B82] border-[#E5E9F0] hover:bg-white hover:text-[#162A45]' }}">
+                       class="w-full xl:flex-1 inline-flex items-center justify-between gap-1.5 px-3 py-1.5 rounded-xl border whitespace-nowrap transition-colors {{ $isActive ? $activeCls : 'bg-[#F8F9FB] text-[#5A6B82] border-[#E5E9F0] hover:bg-white hover:text-[#162A45]' }}">
                         <span>{{ $tab['label'] }}</span>
                         <span class="px-1.5 py-0.5 rounded-md text-[11px] font-extrabold font-mono-num {{ $isActive ? 'bg-white/20 text-white' : 'bg-white text-[#5A6B82] border border-[#E5E9F0]' }}">{{ $tab['count'] }}</span>
                     </a>
