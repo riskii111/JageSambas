@@ -176,7 +176,7 @@
                                 <th class="py-2 px-3 font-extrabold text-center whitespace-nowrap">KK</th>
                                 <th class="py-2 px-3 font-extrabold text-center whitespace-nowrap">Jiwa</th>
                                 <th class="py-2 px-3 font-extrabold text-center whitespace-nowrap">Pengungsi</th>
-                                <th class="py-2 px-3 font-extrabold whitespace-nowrap">Kelompok Rentan</th>
+                                <th class="py-2 px-3 font-extrabold text-center whitespace-nowrap">Kelompok Rentan</th>
                                 <th class="py-2 px-3 font-extrabold text-center">Status</th>
                                 <th class="py-2 px-3 font-extrabold text-center">Aksi</th>
                             </tr>

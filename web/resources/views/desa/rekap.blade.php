@@ -450,7 +450,7 @@
                             <th class="py-2 px-3 text-center whitespace-nowrap">KK</th>
                             <th class="py-2 px-3 text-center whitespace-nowrap">Jiwa</th>
                             <th class="py-2 px-3 text-center whitespace-nowrap">Pengungsi</th>
-                            <th class="py-2 px-3 whitespace-nowrap">Kelompok Rentan</th>
+                            <th class="py-2 px-3 text-center whitespace-nowrap">Kelompok Rentan</th>
                             <th class="py-2 px-3">Catatan</th>
                             <th class="no-print py-2 px-3 text-center">Aksi</th>
                         </tr>
