@@ -1228,7 +1228,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                     </svg>
                 </div>
-                <span class="text-[11px] leading-tight font-extrabold text-white mt-0.5 tracking-tight whitespace-nowrap">+ Lapor</span>
+                <span class="text-[11px] leading-tight font-extrabold text-white mt-0.5 tracking-tight whitespace-nowrap">Lapor</span>
             </a>
 
             <!-- 4. Posko -->
@@ -1407,7 +1407,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                 </svg>
             </div>
-            <span class="text-[11px] leading-tight font-extrabold text-[#EA580C] mt-0.5 whitespace-nowrap">+ Lapor</span>
+            <span class="text-[11px] leading-tight font-extrabold text-[#EA580C] mt-0.5 whitespace-nowrap">Lapor</span>
         </button>
     </nav>
     @endauth

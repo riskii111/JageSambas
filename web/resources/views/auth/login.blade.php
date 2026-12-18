@@ -154,13 +154,13 @@
                 </div>
 
                 {{-- 2-Tab Role Switcher --}}
-                <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#F5F7FA] border border-[#E5E9F0] rounded-xl mb-3.5 text-xs font-semibold">
-                    <button type="button" id="tab-btn-warga" onclick="setLoginMode('warga')" class="py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer {{ $initialMode !== 'petugas' ? 'bg-[#162A45] text-white shadow-xs' : 'text-[#5A6B82] hover:text-[#162A45]' }}">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <div class="grid grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] sm:grid-cols-2 gap-1 p-1 bg-[#F5F7FA] border border-[#E5E9F0] rounded-xl mb-3.5 text-[11px] sm:text-xs font-semibold w-full">
+                    <button type="button" id="tab-btn-warga" onclick="setLoginMode('warga')" class="w-full py-2 sm:py-1.5 px-2 sm:px-3 rounded-lg transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap {{ $initialMode !== 'petugas' ? 'bg-[#162A45] text-white shadow-xs' : 'text-[#5A6B82] hover:text-[#162A45]' }}">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                         <span>Warga Pelapor</span>
                     </button>
-                    <button type="button" id="tab-btn-petugas" onclick="setLoginMode('petugas')" class="py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer {{ $initialMode === 'petugas' ? 'bg-[#162A45] text-white shadow-xs' : 'text-[#5A6B82] hover:text-[#162A45]' }}">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+                    <button type="button" id="tab-btn-petugas" onclick="setLoginMode('petugas')" class="w-full py-2 sm:py-1.5 px-2 sm:px-3 rounded-lg transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap {{ $initialMode === 'petugas' ? 'bg-[#162A45] text-white shadow-xs' : 'text-[#5A6B82] hover:text-[#162A45]' }}">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
                         <span>Petugas Desa / BPBD</span>
                     </button>
                 </div>
@@ -185,12 +185,19 @@
                             autocapitalize="characters"
                             autocorrect="off"
                             enterkeyhint="next"
-                            placeholder="PUSDALOPS-6101-001 / OPD-61.01.02.2001"
+                            placeholder="Contoh: PUSDALOPS-6101-001"
                             class="w-full h-[42px] rounded-xl border border-[#DCE3EC] text-sm font-mono-num uppercase px-3.5 bg-white text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition"
                         >
-                        <p class="text-[11px] text-[#5A6B82] mt-1 leading-snug">
-                            • Admin BPBD: <strong class="font-mono-num text-[#162A45]">PUSDALOPS-6101-XXX</strong> &nbsp;·&nbsp; Operator: <strong class="font-mono-num text-[#162A45]">OPD-61.01.XX.XXXX</strong>
-                        </p>
+                        <div class="mt-2 grid grid-cols-1 gap-1.5 text-[11px] text-[#5A6B82]">
+                            <div class="flex items-center justify-between gap-2 bg-white border border-[#E5E9F0] rounded-lg px-2.5 py-1">
+                                <span class="font-medium whitespace-nowrap">Admin BPBD</span>
+                                <strong class="font-mono-num text-[#162A45] whitespace-nowrap">PUSDALOPS-6101-XXX</strong>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 bg-white border border-[#E5E9F0] rounded-lg px-2.5 py-1">
+                                <span class="font-medium whitespace-nowrap">Operator Desa</span>
+                                <strong class="font-mono-num text-[#162A45] whitespace-nowrap">OPD-61.01.XX.XXXX</strong>
+                            </div>
+                        </div>
                     </div>
 
                     <div>
@@ -256,8 +263,8 @@
         if (isPetugas) {
             wrap.classList.remove('hidden');
             officerInput.required = true;
-            btnPetugas.className = 'py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 bg-[#162A45] text-white shadow-xs cursor-pointer';
-            btnWarga.className = 'py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 text-[#5A6B82] hover:text-[#162A45] cursor-pointer';
+            btnPetugas.className = 'w-full py-2 sm:py-1.5 px-2 sm:px-3 rounded-lg transition flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap bg-[#162A45] text-white shadow-xs cursor-pointer';
+            btnWarga.className = 'w-full py-2 sm:py-1.5 px-2 sm:px-3 rounded-lg transition flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap text-[#5A6B82] hover:text-[#162A45] cursor-pointer';
             emailLabel.textContent = 'Email Dinas / Nomor HP Petugas';
             submitBtn.textContent = 'Masuk sebagai Petugas Resmi';
             submitBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white font-bold text-sm shadow-sm transition cursor-pointer';
@@ -267,8 +274,8 @@
             wrap.classList.add('hidden');
             officerInput.required = false;
             officerInput.value = '';
-            btnWarga.className = 'py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 bg-[#162A45] text-white shadow-xs cursor-pointer';
-            btnPetugas.className = 'py-1.5 px-3 rounded-lg transition flex items-center justify-center gap-1.5 text-[#5A6B82] hover:text-[#162A45] cursor-pointer';
+            btnWarga.className = 'w-full py-2 sm:py-1.5 px-2 sm:px-3 rounded-lg transition flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap bg-[#162A45] text-white shadow-xs cursor-pointer';
+            btnPetugas.className = 'w-full py-2 sm:py-1.5 px-2 sm:px-3 rounded-lg transition flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap text-[#5A6B82] hover:text-[#162A45] cursor-pointer';
             emailLabel.textContent = 'Alamat Email atau Nomor HP Warga';
             submitBtn.textContent = 'Masuk';
             submitBtn.className = 'w-full py-2.5 px-4 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white font-bold text-sm shadow-sm transition cursor-pointer';
