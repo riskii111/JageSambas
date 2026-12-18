@@ -276,7 +276,7 @@
                 </span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-                <span class="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-start gap-x-1.5 sm:gap-x-2 gap-y-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E9F0] text-[10px] sm:text-[11px]" title="Penanda desa terdampak banjir BPBD 2017–2025">
+                <span class="w-full sm:w-auto sm:flex-auto flex flex-wrap items-center justify-between gap-x-1.5 sm:gap-x-2 gap-y-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E9F0] text-[10px] sm:text-[11px]" title="Penanda desa terdampak banjir BPBD 2017–2025">
                     <span>Pin Desa Banjir (<span id="desa-legend-flood-villages">124</span>):</span>
                     <span class="inline-flex items-center gap-1.5 sm:gap-2">
                         <span class="inline-flex items-center gap-0.5 sm:gap-1"><span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
@@ -284,20 +284,20 @@
                         <span class="inline-flex items-center gap-0.5 sm:gap-1"><span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
                     </span>
                 </span>
-                <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                <span class="flex-auto inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
                     <span class="w-2.5 h-2.5 rounded-full bg-purple-600 ring-2 ring-purple-300 shrink-0"></span>
                     <span>Banjir Terverifikasi (<span id="desa-legend-flood-count">0</span>)</span>
                 </span>
-                <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                <span class="flex-auto inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
                     <span class="w-2.5 h-2.5 rounded-full bg-amber-500 border border-white shadow-2xs shrink-0"></span>
                     <span>Antrean Verifikasi Desa</span>
                 </span>
-                <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                <span class="flex-auto inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
                     <span class="w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0"></span>
                     <span>Posko (<span id="desa-legend-posko-count">0</span>)</span>
                 </span>
-                <span id="desa-legend-scale" class="flex-auto sm:flex-initial inline-flex flex-wrap items-center justify-center sm:justify-start gap-1.5 text-[#5A6B82]">
-                    <span class="w-full sm:w-auto inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] text-[10.5px] font-semibold text-[#5A6B82]">Layer kerawanan nonaktif</span>
+                <span id="desa-legend-scale" class="flex-auto inline-flex flex-wrap items-center justify-center gap-1.5 text-[#5A6B82]">
+                    <span class="w-full inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] text-[10.5px] font-semibold text-[#5A6B82]">Layer kerawanan nonaktif</span>
                 </span>
             </div>
             <p class="text-[11px] font-normal text-[#5A6B82] leading-snug">

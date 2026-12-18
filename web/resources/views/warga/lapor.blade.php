@@ -382,33 +382,33 @@
                     </div>
                 </div>
 
-                <!-- Kontrol Toggle Basemap & Overlay Mini Map (Rapi 2-Baris Mobile, Inline Desktop) -->
-                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 text-[11px] font-bold w-full">
-                    <div class="grid grid-cols-2 sm:inline-flex rounded-xl border border-[#5A6B82]/25 bg-[#F5F7FA] p-0.5 text-[11px] font-bold w-full sm:w-auto">
+                <!-- Kontrol Toggle Basemap & Overlay Mini Map (Rapi 2-Baris Simetris Mobile & Desktop) -->
+                <div class="grid grid-cols-2 gap-1.5 text-[11px] font-bold w-full">
+                    <div class="grid grid-cols-2 rounded-xl border border-[#5A6B82]/25 bg-[#F5F7FA] p-0.5 text-[11px] font-bold w-full">
                         <button type="button" data-lapor-basemap="osm" onclick="setLaporBasemap('osm')"
-                                class="lapor-basemap-btn w-full sm:w-auto text-center px-2 py-1 sm:py-0.5 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
+                                class="lapor-basemap-btn w-full text-center px-2 py-1 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
                             Default
                         </button>
                         <button type="button" data-lapor-basemap="satelit" onclick="setLaporBasemap('satelit')"
-                                class="lapor-basemap-btn w-full sm:w-auto text-center px-2 py-1 sm:py-0.5 rounded-lg text-[#162A45] hover:bg-white cursor-pointer transition-colors">
+                                class="lapor-basemap-btn w-full text-center px-2 py-1 rounded-lg text-[#162A45] hover:bg-white cursor-pointer transition-colors">
                             Satelit
                         </button>
                     </div>
                     <button type="button" id="btn-lapor-kerawanan" onclick="toggleLaporKerawanan()"
-                            class="w-full sm:w-auto text-center px-2 py-1.5 sm:py-1 rounded-xl sm:rounded-lg border border-[#5A6B82]/30 bg-[#F5F7FA] text-[#162A45] transition-colors cursor-pointer truncate">
+                            class="w-full text-center px-2 py-1.5 rounded-xl border border-[#5A6B82]/30 bg-[#F5F7FA] text-[#162A45] transition-colors cursor-pointer truncate">
                         Kerawanan ML
                     </button>
-                    <div class="col-span-2 grid grid-cols-3 gap-1.5 sm:contents">
+                    <div class="col-span-2 grid grid-cols-3 gap-1.5">
                         <button type="button" id="btn-lapor-villages" onclick="toggleLaporVillages()"
-                                class="w-full sm:w-auto text-center px-2 py-1.5 sm:py-1 rounded-xl sm:rounded-lg border border-[#162A45]/30 bg-[#162A45] text-white transition-colors cursor-pointer truncate">
+                                class="w-full text-center px-2 py-1.5 rounded-xl border border-[#162A45]/30 bg-[#162A45] text-white transition-colors cursor-pointer truncate">
                             Desa Banjir
                         </button>
                         <button type="button" id="btn-lapor-floods" onclick="toggleLaporFloods()"
-                                class="w-full sm:w-auto text-center px-2 py-1.5 sm:py-1 rounded-xl sm:rounded-lg border border-purple-700/30 bg-purple-600 text-white transition-colors cursor-pointer truncate">
+                                class="w-full text-center px-2 py-1.5 rounded-xl border border-purple-700/30 bg-purple-600 text-white transition-colors cursor-pointer truncate">
                             Banjir
                         </button>
                         <button type="button" id="btn-lapor-posko" onclick="toggleLaporPosko()"
-                                class="w-full sm:w-auto text-center px-2 py-1.5 sm:py-1 rounded-xl sm:rounded-lg border border-sky-700/30 bg-sky-600 text-white transition-colors cursor-pointer truncate">
+                                class="w-full text-center px-2 py-1.5 rounded-xl border border-sky-700/30 bg-sky-600 text-white transition-colors cursor-pointer truncate">
                             Posko
                         </button>
                     </div>
@@ -448,11 +448,11 @@
                 <!-- Legenda Ringkas -->
                 <div class="bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl p-2.5 sm:p-3 space-y-2">
                     <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#162A45]">
-                        <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                        <span class="flex-auto inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
                             <span class="w-2.5 h-2.5 rounded-full bg-red-600 shrink-0"></span>
                             <span>Pin Laporan Anda</span>
                         </span>
-                        <span class="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-start gap-x-1 sm:gap-x-2 gap-y-1 px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E9F0] text-[9.5px] sm:text-[11px]" title="Penanda desa terdampak banjir BPBD 2017–2025">
+                        <span class="w-full sm:w-auto sm:flex-auto flex flex-wrap items-center justify-between gap-x-1 sm:gap-x-2 gap-y-1 px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E9F0] text-[9.5px] sm:text-[11px]" title="Penanda desa terdampak banjir BPBD 2017–2025">
                             <span>Pin Banjir (<span id="lapor-legend-flood-villages">124</span>):</span>
                             <span class="inline-flex items-center gap-1 sm:gap-2">
                                 <span class="inline-flex items-center gap-0.5 sm:gap-1"><span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span>&ge;5th</span>
@@ -460,15 +460,15 @@
                                 <span class="inline-flex items-center gap-0.5 sm:gap-1"><span class="w-2 h-2 rounded-full bg-yellow-500 inline-block"></span>1–2th</span>
                             </span>
                         </span>
-                        <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                        <span class="flex-auto inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
                             <span class="w-2.5 h-2.5 rounded-full bg-purple-600 shrink-0"></span>
                             <span>Banjir (<span id="lapor-legend-flood-count">0</span>)</span>
                         </span>
-                        <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                        <span class="flex-auto inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
                             <span class="w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0"></span>
                             <span>Posko (<span id="lapor-legend-posko-count">0</span>)</span>
                         </span>
-                        <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-2 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] text-[#5A6B82] whitespace-nowrap">
+                        <span class="flex-auto inline-flex items-center justify-center gap-2 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] text-[#5A6B82] whitespace-nowrap">
                             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
                             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>
                             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500/80"></span> Rendah</span>

@@ -184,18 +184,17 @@
 
                             <h3 class="text-sm font-extrabold text-[#162A45] leading-snug">{{ $posko['name'] }}</h3>
 
-                            <div class="text-xs text-[#5A6B82] flex flex-col sm:flex-row sm:items-center sm:flex-wrap gap-y-0.5 sm:gap-x-1.5 font-medium">
-                                <span class="inline-flex items-start sm:items-center gap-1 min-w-0">
-                                    <svg class="w-3.5 h-3.5 text-[#5A6B82] shrink-0 mt-0.5 sm:mt-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/></svg>
+                            <div class="text-xs text-[#5A6B82] space-y-0.5 font-medium">
+                                <p class="inline-flex items-start gap-1 min-w-0">
+                                    <svg class="w-3.5 h-3.5 text-[#5A6B82] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/></svg>
                                     <span>
                                         {{ $posko['address'] }}
                                         @if(! \Illuminate\Support\Str::contains(strtolower((string) $posko['address']), strtolower((string) $posko['village_name'])))
                                             <span class="text-[#162A45] font-semibold">· Desa {{ $posko['village_name'] }}, Kec. {{ $posko['district_name'] }}</span>
                                         @endif
                                     </span>
-                                </span>
-                                <span class="hidden sm:inline text-slate-300">•</span>
-                                <span class="text-[11px] sm:text-xs font-bold text-[#162A45]">Moda Akses: <span class="font-semibold text-[#5A6B82] sm:text-[#162A45]">{{ $posko['access_mode'] }}</span></span>
+                                </p>
+                                <p class="text-[11px] font-bold text-[#162A45]">Moda Akses: <span class="font-semibold text-[#5A6B82]">{{ $posko['access_mode'] }}</span></p>
                             </div>
                             @if(!empty($posko['source_note']))
                                 <p class="text-[11px] text-[#5A6B82]">{{ $posko['source_note'] }}</p>
@@ -236,32 +235,32 @@
 
                         <!-- Aksi Tombol: Lihat di Peta, Google Maps & Hubungi -->
                         <div class="pt-2.5 border-t border-[#E5E9F0] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                            <div class="grid grid-cols-2 sm:flex sm:items-center gap-1.5 sm:flex-wrap w-full sm:w-auto">
+                            <div class="grid grid-cols-2 sm:flex sm:items-center sm:flex-nowrap gap-1.5 w-full sm:w-auto">
                                 <button type="button" 
                                         onclick="focusPoskoMap({{ $posko['id'] }}, {{ $posko['latitude'] }}, {{ $posko['longitude'] }}, '{{ addslashes($posko['name']) }}')"
-                                        class="col-span-2 sm:col-span-1 w-full sm:w-auto px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11.5px] font-bold transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                                        class="col-span-2 sm:col-span-1 w-full sm:w-auto px-2.5 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
                                     <svg class="w-3.5 h-3.5 text-[#FDBA74] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                         <circle cx="12" cy="11" r="3"/>
                                     </svg>
-                                    <span>Lihat Lokasi di Peta</span>
+                                    <span>Lihat di Peta</span>
                                 </button>
                                 <a href="https://www.google.com/maps/dir/?api=1&destination={{ $posko['latitude'] }},{{ $posko['longitude'] }}&travelmode=driving&dir_action=navigate"
                                    target="_blank"
                                    rel="noopener noreferrer"
-                                   class="w-full sm:w-auto px-2 sm:px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-bold transition-all flex items-center justify-center gap-1 whitespace-nowrap">
-                                    <span>Rute Google Maps ↗</span>
+                                   class="w-full sm:w-auto px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-bold transition-all flex items-center justify-center gap-1 whitespace-nowrap">
+                                    <span>Rute Maps ↗</span>
                                 </a>
                                 <a href="https://www.google.com/maps/search/?api=1&query={{ number_format((float) $posko['latitude'], 6, '.', '') }},{{ number_format((float) $posko['longitude'], 6, '.', '') }}"
                                    target="_blank"
                                    rel="noopener noreferrer"
-                                   class="w-full sm:w-auto px-2 sm:px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-[11px] font-bold transition-all flex items-center justify-center gap-1 whitespace-nowrap">
+                                   class="w-full sm:w-auto px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-[11px] font-bold transition-all flex items-center justify-center gap-1 whitespace-nowrap">
                                     <span>Lokasi &amp; 360° ↗</span>
                                 </a>
                             </div>
 
                             <a href="tel:{{ preg_replace('/[^0-9]/', '', $posko['phone']) }}" 
-                               class="w-full sm:w-auto px-2.5 py-1.5 rounded-xl border border-[#DCE3EC] hover:bg-[#F5F7FA] text-[#162A45] text-[11.5px] font-bold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0">
+                               class="w-full sm:w-auto px-2.5 py-1.5 rounded-xl border border-[#DCE3EC] hover:bg-[#F5F7FA] text-[#162A45] text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0">
                                 <svg class="w-3.5 h-3.5 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
                                 </svg>
@@ -398,38 +397,38 @@
 
             <!-- Kartu 2: Peta Sebaran Titik Kumpul Aman -->
             <div id="posko-map-card" class="bg-white border border-[#E5E9F0] rounded-3xl p-4 shadow-sm space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#EA580C] flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
-                        </div>
-                        <div>
-                            <h3 class="text-xs font-extrabold text-[#162A45]">Peta Kerawanan Banjir &amp; Posko</h3>
-                            <p class="text-[11px] text-[#5A6B82]">Kerawanan banjir &amp; sebaran titik posko evakuasi</p>
-                        </div>
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/70 text-[#EA580C] flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
                     </div>
-                    <div class="inline-flex rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] p-0.5 text-[11px] font-bold">
-                        <button type="button" data-posko-basemap="osm" onclick="setPoskoBasemap('osm')"
-                                class="posko-basemap-btn px-2 py-0.5 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
-                            Default
-                        </button>
-                        <button type="button" data-posko-basemap="satelit" onclick="setPoskoBasemap('satelit')"
-                                class="posko-basemap-btn px-2 py-0.5 rounded-lg text-[#162A45] hover:bg-[#FFF3E8] cursor-pointer transition-colors">
-                            Satelit
-                        </button>
+                    <div class="min-w-0">
+                        <h3 class="text-xs font-extrabold text-[#162A45]">Peta Kerawanan Banjir &amp; Posko</h3>
+                        <p class="text-[11px] text-[#5A6B82]">Kerawanan banjir &amp; sebaran titik posko evakuasi</p>
                     </div>
                 </div>
 
-                <!-- Kontrol Toggle Layer (Khusus Kerawanan Banjir & Posko) -->
-                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                    <button type="button" id="btn-posko-kerawanan" onclick="togglePoskoKerawanan()"
-                            class="px-2.5 py-1 rounded-lg border border-[#DCE3EC] bg-[#F8F9FB] text-[#162A45] transition-colors cursor-pointer">
-                        Kerawanan Banjir
-                    </button>
-                    <button type="button" id="btn-posko-markers" onclick="togglePoskoMarkers()"
-                            class="px-2.5 py-1 rounded-lg border border-sky-700/30 bg-sky-600 text-white transition-colors cursor-pointer">
-                        Posko
-                    </button>
+                <!-- Kontrol Toggle Basemap & Layer (1 Baris Rapi di Mobile & Desktop) -->
+                <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-bold">
+                    <div class="inline-flex rounded-xl border border-[#DCE3EC] bg-[#F8F9FB] p-0.5 text-[11px] font-bold">
+                        <button type="button" data-posko-basemap="osm" onclick="setPoskoBasemap('osm')"
+                                class="posko-basemap-btn px-2.5 py-0.5 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
+                            Default
+                        </button>
+                        <button type="button" data-posko-basemap="satelit" onclick="setPoskoBasemap('satelit')"
+                                class="posko-basemap-btn px-2.5 py-0.5 rounded-lg text-[#162A45] hover:bg-[#FFF3E8] cursor-pointer transition-colors">
+                            Satelit
+                        </button>
+                    </div>
+                    <div class="inline-flex items-center gap-1.5">
+                        <button type="button" id="btn-posko-kerawanan" onclick="togglePoskoKerawanan()"
+                                class="px-2.5 py-1 rounded-lg border border-[#DCE3EC] bg-[#F8F9FB] text-[#162A45] transition-colors cursor-pointer whitespace-nowrap">
+                            Kerawanan Banjir
+                        </button>
+                        <button type="button" id="btn-posko-markers" onclick="togglePoskoMarkers()"
+                                class="px-2.5 py-1 rounded-lg border border-sky-700/30 bg-sky-600 text-white transition-colors cursor-pointer whitespace-nowrap">
+                            Posko
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Kontainer Mini Map (Tinggi Responsif Berbasis dvh) -->
@@ -440,11 +439,11 @@
                 <!-- Legenda Ringkas Kerawanan Banjir & Posko -->
                 <div class="bg-[#F8F9FB] border border-[#E5E9F0] rounded-2xl p-2.5 space-y-2">
                     <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#162A45]">
-                        <span class="flex-auto sm:flex-initial inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
+                        <span class="flex-auto inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] whitespace-nowrap">
                             <span class="w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0"></span>
                             <span>Posko ({{ count($poskoList) }})</span>
                         </span>
-                        <span class="flex-auto sm:flex-initial inline-flex flex-wrap items-center justify-center sm:justify-start gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] text-[#5A6B82]">
+                        <span class="flex-auto inline-flex flex-wrap items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E9F0] text-[#5A6B82]">
                             <span>Kerawanan:</span>
                             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-500/80"></span> Tinggi</span>
                             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400/85"></span> Sedang</span>
