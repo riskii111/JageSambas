@@ -124,14 +124,14 @@
                     <p class="text-[11px] text-slate-500 truncate">Kerawanan banjir, titik desa, laporan terverifikasi, posko evakuasi &amp; antrean desa</p>
                 </div>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 shrink-0 text-[11px]">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto shrink-0 text-[11px]">
                 <span class="hidden xl:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-50 text-slate-700 font-mono font-bold border border-slate-200">
                     {{ number_format((float)$village->latitude, 4) }}, {{ number_format((float)$village->longitude, 4) }}
                 </span>
                 <button type="button"
                         onclick="focusDesaTugas()"
                         title="Kembali fokus peta ke wilayah Desa {{ $village->name }}"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] hover:bg-[#FDBA74]/40 text-[#9A3412] font-bold transition-colors border border-[#FDBA74]/60 cursor-pointer">
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] hover:bg-[#FDBA74]/40 text-[#9A3412] font-bold transition-colors border border-[#FDBA74]/60 cursor-pointer">
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/>
                     </svg>
@@ -140,7 +140,7 @@
                 <button type="button"
                         onclick="desaGpsLocate()"
                         title="Deteksi &amp; tampilkan lokasi GPS live Anda"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white font-bold transition-colors cursor-pointer">
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white font-bold transition-colors cursor-pointer">
                     <svg class="w-3.5 h-3.5 text-[#FDBA74] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -151,27 +151,27 @@
         </div>
 
         <!-- Baris Kontrol Basemap, Layer & Analisis (Rapi Tanpa Bertumpuk) -->
-        <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
-            <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 font-bold">
+        <div class="grid grid-cols-2 sm:flex sm:items-center sm:flex-wrap gap-1.5 w-full text-[11px]">
+            <div class="grid grid-cols-2 sm:inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 font-bold w-full sm:w-auto">
                 <button type="button" data-desa-basemap="osm" onclick="setDesaBasemap('osm')"
-                        class="desa-basemap-btn px-2.5 py-1 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
+                        class="desa-basemap-btn w-full sm:w-auto text-center px-2.5 py-1 rounded-lg bg-[#162A45] text-white cursor-pointer transition-colors">
                     Default
                 </button>
                 <button type="button" data-desa-basemap="satelit" onclick="setDesaBasemap('satelit')"
-                        class="desa-basemap-btn px-2.5 py-1 rounded-lg text-[#162A45] hover:bg-slate-200/70 cursor-pointer transition-colors">
+                        class="desa-basemap-btn w-full sm:w-auto text-center px-2.5 py-1 rounded-lg text-[#162A45] hover:bg-slate-200/70 cursor-pointer transition-colors">
                     Satelit
                 </button>
             </div>
 
             <span class="hidden md:inline-block w-px h-5 bg-slate-200 mx-0.5"></span>
 
-            <div class="relative inline-block">
+            <div class="relative block sm:inline-block w-full sm:w-auto">
                 <button type="button"
                         id="btn-desa-analysis-menu"
                         data-jage-dropdown-trigger
                         aria-expanded="false"
                         onclick="jageToggleDropdown('desa-analysis-menu', this)"
-                        class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-200/70 text-[#162A45] font-bold transition-colors cursor-pointer inline-flex items-center gap-1">
+                        class="w-full sm:w-auto justify-center px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-200/70 text-[#162A45] font-bold transition-colors cursor-pointer inline-flex items-center gap-1">
                     <span id="desa-analysis-label">Layer Analisis</span>
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
@@ -179,7 +179,7 @@
                 </button>
                 <div id="desa-analysis-menu"
                      data-jage-dropdown-menu
-                     class="hidden absolute left-0 mt-1.5 w-60 rounded-2xl bg-white border border-slate-200 shadow-xl p-2.5 z-30 space-y-2">
+                     class="hidden absolute right-0 sm:right-auto sm:left-0 mt-1.5 w-60 rounded-2xl bg-white border border-slate-200 shadow-xl p-2.5 z-30 space-y-2">
                     <div class="space-y-1">
                         <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-1">Overlay Tematik</p>
                         <div class="grid grid-cols-1 gap-1">
@@ -214,18 +214,20 @@
                 </div>
             </div>
 
-            <button type="button" id="btn-desa-villages" onclick="toggleDesaVillages()"
-                    class="px-2.5 py-1.5 rounded-xl border border-[#162A45]/30 bg-[#162A45] hover:bg-[#F26513] text-white font-bold transition-colors cursor-pointer">
-                Desa Banjir
-            </button>
-            <button type="button" id="btn-desa-floods" onclick="toggleDesaFloods()"
-                    class="px-2.5 py-1.5 rounded-xl border border-purple-700/30 bg-purple-600 hover:bg-purple-700 text-white font-bold transition-colors cursor-pointer">
-                Banjir
-            </button>
-            <button type="button" id="btn-desa-posko" onclick="toggleDesaPosko()"
-                    class="px-2.5 py-1.5 rounded-xl border border-sky-700/30 bg-sky-600 hover:bg-sky-700 text-white font-bold transition-colors cursor-pointer">
-                Posko
-            </button>
+            <div class="col-span-2 grid grid-cols-3 gap-1.5 sm:contents">
+                <button type="button" id="btn-desa-villages" onclick="toggleDesaVillages()"
+                        class="w-full sm:w-auto text-center px-2 sm:px-2.5 py-1.5 rounded-xl border border-[#162A45]/30 bg-[#162A45] hover:bg-[#F26513] text-white font-bold transition-colors cursor-pointer truncate">
+                    Desa Banjir
+                </button>
+                <button type="button" id="btn-desa-floods" onclick="toggleDesaFloods()"
+                        class="w-full sm:w-auto text-center px-2 sm:px-2.5 py-1.5 rounded-xl border border-purple-700/30 bg-purple-600 hover:bg-purple-700 text-white font-bold transition-colors cursor-pointer truncate">
+                    Banjir
+                </button>
+                <button type="button" id="btn-desa-posko" onclick="toggleDesaPosko()"
+                        class="w-full sm:w-auto text-center px-2 sm:px-2.5 py-1.5 rounded-xl border border-sky-700/30 bg-sky-600 hover:bg-sky-700 text-white font-bold transition-colors cursor-pointer truncate">
+                    Posko
+                </button>
+            </div>
         </div>
 
         <!-- Kontainer Peta Responsif (3/4 Lebar Desktop) -->

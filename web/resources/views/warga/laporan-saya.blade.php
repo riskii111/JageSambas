@@ -118,32 +118,32 @@
     <section class="bg-white border border-[#E5E9F0] rounded-3xl shadow-2xs overflow-hidden">
         <!-- Toolbar Atas: Tab Status (Kiri) + Cari & Tombol Lapor (Kanan) -->
         <div class="px-4 sm:px-5 py-3.5 border-b border-[#E5E9F0] bg-[#F8F9FB]/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full lg:w-auto text-xs font-bold">
                 <button type="button" onclick="filterStatus('all')" id="tab-all"
-                        class="tab-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#162A45] text-white shadow-2xs cursor-pointer">
+                        class="tab-btn w-full sm:w-auto text-center px-3 py-1.5 rounded-xl border border-[#162A45] transition-all whitespace-nowrap bg-[#162A45] text-white shadow-2xs cursor-pointer">
                     Semua ({{ $totalReports }})
                 </button>
                 <button type="button" onclick="filterStatus('terverifikasi')" id="tab-terverifikasi"
-                        class="tab-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer">
+                        class="tab-btn w-full sm:w-auto text-center px-3 py-1.5 rounded-xl border border-[#E5E9F0] sm:border-transparent bg-white sm:bg-transparent transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer">
                     Terverifikasi ({{ $terverifikasiCount }})
                 </button>
                 <button type="button" onclick="filterStatus('sedang_ditinjau')" id="tab-sedang_ditinjau"
-                        class="tab-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer">
+                        class="tab-btn w-full sm:w-auto text-center px-3 py-1.5 rounded-xl border border-[#E5E9F0] sm:border-transparent bg-white sm:bg-transparent transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer">
                     Ditinjau ({{ $ditinjauCount }})
                 </button>
                 <button type="button" onclick="filterStatus('menunggu_verifikasi')" id="tab-menunggu_verifikasi"
-                        class="tab-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer">
+                        class="tab-btn w-full sm:w-auto text-center px-3 py-1.5 rounded-xl border border-[#E5E9F0] sm:border-transparent bg-white sm:bg-transparent transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer">
                     Menunggu ({{ $menungguCount }})
                 </button>
                 @if($perbaikanCount > 0)
                     <button type="button" onclick="filterStatus('memerlukan_perbaikan')" id="tab-memerlukan_perbaikan"
-                            class="tab-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#EA580C] hover:bg-[#FFF3E8] cursor-pointer">
+                            class="tab-btn w-full sm:w-auto text-center px-3 py-1.5 rounded-xl border border-[#FDBA74]/70 sm:border-transparent bg-[#FFF3E8] sm:bg-transparent transition-all whitespace-nowrap text-[#EA580C] hover:bg-[#FFF3E8] cursor-pointer">
                         Perlu Perbaikan ({{ $perbaikanCount }})
                     </button>
                 @endif
                 @if($selesaiCount > 0)
                     <button type="button" onclick="filterStatus('selesai')" id="tab-selesai"
-                            class="tab-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer">
+                            class="tab-btn w-full sm:w-auto text-center px-3 py-1.5 rounded-xl border border-[#E5E9F0] sm:border-transparent bg-white sm:bg-transparent transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer">
                         Selesai ({{ $selesaiCount }})
                     </button>
                 @endif
@@ -900,12 +900,12 @@ function filterStatus(status) {
     document.querySelectorAll('.tab-btn').forEach(btn => {
         const isPerbaikan = btn.id === 'tab-memerlukan_perbaikan';
         btn.className = isPerbaikan
-            ? 'tab-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#EA580C] hover:bg-[#FFF3E8] cursor-pointer'
-            : 'tab-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer';
+            ? 'tab-btn w-full sm:w-auto text-center px-3 py-1.5 rounded-xl border border-[#FDBA74]/70 sm:border-transparent bg-[#FFF3E8] sm:bg-transparent transition-all whitespace-nowrap text-[#EA580C] hover:bg-[#FFF3E8] cursor-pointer'
+            : 'tab-btn w-full sm:w-auto text-center px-3 py-1.5 rounded-xl border border-[#E5E9F0] sm:border-transparent bg-white sm:bg-transparent transition-all whitespace-nowrap text-[#5A6B82] hover:bg-white hover:text-[#162A45] cursor-pointer';
     });
     const activeTab = document.getElementById(`tab-${activeWargaStatus}`);
     if (activeTab) {
-        activeTab.className = 'tab-btn px-3 py-1.5 rounded-xl transition-all whitespace-nowrap bg-[#162A45] text-white shadow-2xs cursor-pointer';
+        activeTab.className = 'tab-btn w-full sm:w-auto text-center px-3 py-1.5 rounded-xl border border-[#162A45] transition-all whitespace-nowrap bg-[#162A45] text-white shadow-2xs cursor-pointer';
     }
 
     applyWargaReportFilters();

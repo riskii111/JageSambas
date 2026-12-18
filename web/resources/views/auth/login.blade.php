@@ -47,19 +47,19 @@
             {{-- Soft bottom-left circle accent --}}
             <div class="pointer-events-none absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-[#FDBA74]/20"></div>
 
-            <div class="relative z-10">
+            <div class="relative z-10 text-center lg:text-left">
                 <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#EA580C] bg-[#FFF3E8] border border-[#FDBA74]/70 px-2.5 py-0.5 rounded-full mb-2 shadow-2xs">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#F26513]"></span>
                     <span>BPBD Kabupaten Sambas · Kalbar</span>
                 </div>
 
-                <h1 class="text-lg lg:text-[21px] font-extrabold text-[#162A45] leading-snug tracking-tight max-w-md">
+                <h1 class="text-lg lg:text-[21px] font-extrabold text-[#162A45] leading-snug tracking-tight max-w-md mx-auto lg:mx-0">
                     Permudah pelaporan banjir antara
                     <span class="text-[#F26513]">Warga</span> dan
                     <span class="text-[#1D3557]">Petugas BPBD</span>
                     secara terverifikasi!
                 </h1>
-                <p class="text-[11.5px] text-[#5A6B82] mt-1.5 leading-relaxed max-w-md">
+                <p class="text-[11.5px] text-[#5A6B82] mt-1.5 leading-relaxed max-w-md mx-auto lg:mx-0">
                     Kirim bukti foto &amp; koordinat GPS langsung dari lapangan, diverifikasi berjenjang oleh Operator Desa dan Pusdalops BPBD.
                 </p>
 
