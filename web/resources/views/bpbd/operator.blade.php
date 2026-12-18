@@ -194,26 +194,26 @@
                      data-search="{{ $opSearchText }}"
                      data-role="{{ $op->role }}"
                      data-active="{{ $op->is_active ? '1' : '0' }}">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="flex items-start gap-3 min-w-0">
+                    <div class="flex items-start justify-between gap-2.5">
+                        <div class="flex items-start gap-3 flex-1 min-w-0">
                             @include('components.user-avatar', [
                                 'userId' => $op->id,
                                 'name' => $op->name,
-                                'sizeClass' => 'w-10 h-10 rounded-xl text-xs',
+                                'sizeClass' => 'w-10 h-10 rounded-xl text-xs shrink-0',
                                 'bgClass' => $isAdminRole
                                     ? 'bg-[#162A45] text-[#FDBA74] border border-[#F26513]/40'
                                     : 'bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/70',
                             ])
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-1.5 flex-nowrap min-w-0">
-                                    <h3 title="{{ $op->name }}" class="font-extrabold text-sm text-[#162A45] truncate min-w-0">{{ $op->name }}</h3>
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-bold tracking-wide leading-tight shrink-0 whitespace-nowrap {{ $isAdminRole ? 'bg-[#FFF3E8] text-[#C2410C] border-[#FDBA74]/70' : 'bg-[#F1F5F9] text-[#5A6B82] border-[#CBD5E1]' }}">
+                            <div class="flex-1 min-w-0">
+                                <h3 title="{{ $op->name }}" class="font-extrabold text-sm text-[#162A45] truncate leading-snug">{{ $op->name }}</h3>
+                                <div class="flex items-center gap-1.5 min-w-0 mt-1">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[10.5px] font-bold tracking-wide leading-tight shrink-0 whitespace-nowrap {{ $isAdminRole ? 'bg-[#FFF3E8] text-[#C2410C] border-[#FDBA74]/70' : 'bg-[#F1F5F9] text-[#5A6B82] border-[#CBD5E1]' }}">
                                         {{ $op->roleLabel() }}
                                     </span>
+                                    <p title="{{ $op->email }} · {{ $op->phone ?: 'Belum ada No. HP' }}" class="text-[11px] text-[#5A6B82] font-medium truncate min-w-0">
+                                        {{ $op->email }} · {{ $op->phone ?: 'Belum ada No. HP' }}
+                                    </p>
                                 </div>
-                                <p class="text-[11.5px] text-[#5A6B82] font-medium truncate mt-0.5">
-                                    {{ $op->email }} · {{ $op->phone ?: 'Belum ada No. HP' }}
-                                </p>
                             </div>
                         </div>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider shrink-0 border {{ $op->is_active ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200' }}">
