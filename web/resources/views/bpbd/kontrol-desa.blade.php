@@ -133,7 +133,7 @@
                 'compact' => true,
                 'allowEmpty' => true,
                 'theme' => 'bpbd',
-                'wrapperClass' => 'col-span-2 sm:col-span-1 flex-1 sm:min-w-[210px] sm:max-w-sm',
+                'wrapperClass' => 'col-span-2 sm:col-span-1 flex-1 sm:min-w-[210px]',
                 'inputClass' => 'h-9 !bg-white',
                 'onSelect' => 'filterBpbdDashboardVillages',
                 'placeholder' => 'Cari desa di Kab. Sambas...',

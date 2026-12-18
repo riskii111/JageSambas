@@ -203,14 +203,16 @@
     </div>
 
     <!-- 2A. PANEL SINKRONISASI BMKG & PANTAUAN STAMET SINGKAWANG -->
-    <div class="bg-[#F8F9FB] border border-[#E5E9F0] rounded-3xl p-4 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 text-xs">
-        <div class="flex-1 min-w-0 space-y-1.5">
-            <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-extrabold text-[#162A45] mr-1">Pantauan Cuaca BMKG (19 Kecamatan)</span>
+    <div class="bg-[#F8F9FB] border border-[#E5E9F0] rounded-3xl p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 text-xs">
+        <div class="flex-1 min-w-0 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-extrabold text-[#162A45]">Pantauan Cuaca BMKG (19 Kecamatan)</span>
                 <span class="inline-flex flex-wrap items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ ($bmkgStatus['stale_districts'] ?? 0) > 0 ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-emerald-50 text-emerald-800 border-emerald-200' }}">
                     {{ $bmkgStatus['districts_covered'] ?? 0 }}/19 Kec. Tersinkron
                     @if(!empty($bmkgStatus['latest_fetched_wib'])) · Update: {{ $bmkgStatus['latest_fetched_wib'] }} @endif
                 </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ ($kalbarNowcast['status'] ?? 'kondusif') === 'peringatan' ? 'bg-red-100 text-red-800 border-red-300' : 'bg-white text-[#162A45] border-[#E5E9F0]' }}">
                     Nowcast Kalbar (Stamet Singkawang): {{ ucfirst($kalbarNowcast['status'] ?? 'kondusif') }}
                 </span>
@@ -370,14 +372,14 @@
             </details>
 
             @if(!empty($topDepthVillages))
-                <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-1.5 pt-2.5 border-t border-[#EEF2F6] text-[11px] text-[#5A6B82]">
+                <div class="flex flex-col xl:flex-row xl:items-start xl:justify-between gap-2 xl:gap-4 pt-2.5 border-t border-[#EEF2F6] text-[11px] text-[#5A6B82] leading-relaxed">
                     <span class="min-w-0">
                         <strong class="text-[#162A45]">Referensi Genangan BPBD 2024–2025 ({{ $bpbdDepthSummary['summary']['villages_with_depth_readings'] ?? 51 }} desa berangka cm):</strong>
                         @foreach($topDepthVillages as $tdv)
                             {{ $tdv['name'] }} (<strong class="text-[#162A45]">{{ number_format((float) $tdv['max_depth_cm'], 0) }} cm</strong>)@if(!$loop->last), @endif
                         @endforeach
                     </span>
-                    <span class="text-[11px] text-[#5A6B82] shrink-0">Proksi GloFAS v4 · Pos Duga Air BWSK I siap plug-and-play</span>
+                    <span class="text-[11px] text-[#5A6B82] shrink-0 whitespace-nowrap">Proksi GloFAS v4 · Pos Duga Air BWSK I siap plug-and-play</span>
                 </div>
             @endif
         </div>
