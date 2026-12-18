@@ -28,19 +28,19 @@
     {
       "name": "Peta Kerawanan",
       "short_name": "Peta",
-      "url": "/",
+      "url": "/peta",
       "icons": [{ "src": "/images/logo.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Info Posko & Evakuasi",
       "short_name": "Posko",
-      "url": "/posko",
+      "url": "/posko-evakuasi",
       "icons": [{ "src": "/images/logo.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Panduan Siaga Banjir",
       "short_name": "Panduan",
-      "url": "/panduan",
+      "url": "/panduan-siaga",
       "icons": [{ "src": "/images/logo.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]

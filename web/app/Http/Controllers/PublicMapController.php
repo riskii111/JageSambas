@@ -35,6 +35,50 @@ class PublicMapController extends Controller
         $this->bpbdArchive ??= app(BpbdEventArchiveService::class);
     }
 
+    public function landing(): View
+    {
+        $districts = $this->mapCache->getDistrictsWithVillages();
+
+        $alertCounts = [
+            'normal' => 0,
+            'waspada' => 0,
+            'siaga' => 0,
+            'awas' => 0,
+        ];
+        foreach ($districts as $district) {
+            foreach ($district->villages as $village) {
+                $status = strtolower((string) ($village->official_alert_status ?: 'normal'));
+                if (! array_key_exists($status, $alertCounts)) {
+                    $status = 'normal';
+                }
+                $alertCounts[$status]++;
+            }
+        }
+
+        $totalVillages = array_sum($alertCounts);
+
+        $postAggregate = EvacuationPost::where('status', '!=', 'nonaktif')
+            ->selectRaw('COUNT(*) as total_posts, COALESCE(SUM(capacity), 0) as total_capacity')
+            ->first();
+
+        $verifiedReportsCount = FloodReport::whereIn('status', [
+            FloodReport::STATUS_TERVERIFIKASI,
+            FloodReport::STATUS_SELESAI,
+        ])->count();
+
+        $landingStats = [
+            'districts_count' => $districts->count(),
+            'villages_count' => $totalVillages,
+            'active_posts_count' => (int) ($postAggregate->total_posts ?? 0),
+            'active_posts_capacity' => (int) ($postAggregate->total_capacity ?? 0),
+            'verified_reports_count' => (int) $verifiedReportsCount,
+            'alert_counts' => $alertCounts,
+            'elevated_villages_count' => $alertCounts['waspada'] + $alertCounts['siaga'] + $alertCounts['awas'],
+        ];
+
+        return view('public.landing', compact('landingStats'));
+    }
+
     public function index(Request $request): View
     {
         $districts = $this->mapCache->getDistrictsWithVillages();

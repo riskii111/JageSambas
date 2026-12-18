@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Manajemen Akun Petugas — Admin BPBD')
+@section('title', 'Manajemen Akun Petugas | Admin BPBD')
 
 @section('content')
 @php
@@ -39,7 +39,7 @@
     <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
         <div class="bg-white border border-[#E5E9F0] rounded-2xl p-3.5 shadow-2xs flex items-start justify-between gap-2">
             <div>
-                <p class="text-[10.5px] font-bold uppercase tracking-wider text-[#5A6B82]">Total Petugas</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-[#5A6B82]">Total Petugas</p>
                 <p class="text-xl font-black text-[#162A45] mt-1 font-mono-num">{{ $totalOps }}</p>
                 <p class="text-[11px] text-[#5A6B82] mt-0.5">Terdaftar di Kab. Sambas</p>
             </div>
@@ -50,18 +50,18 @@
 
         <div class="bg-white border border-[#E5E9F0] rounded-2xl p-3.5 shadow-2xs flex items-start justify-between gap-2">
             <div>
-                <p class="text-[10.5px] font-bold uppercase tracking-wider text-[#5A6B82]">Operator Desa</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-[#5A6B82]">Operator Desa</p>
                 <p class="text-xl font-black text-[#162A45] mt-1 font-mono-num">{{ $operatorDesaCount }}</p>
                 <p class="text-[11px] text-[#5A6B82] mt-0.5">Mencakup {{ $coveredVillagesCount }} desa tugas</p>
             </div>
-            <span class="w-9 h-9 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/60 text-[#EA580C] flex items-center justify-center shrink-0">
+            <span class="w-9 h-9 rounded-xl bg-[#FFF3E8] border border-[#FDBA74]/60 text-[#C2410C] flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
             </span>
         </div>
 
         <div class="bg-white border border-[#E5E9F0] rounded-2xl p-3.5 shadow-2xs flex items-start justify-between gap-2">
             <div>
-                <p class="text-[10.5px] font-bold uppercase tracking-wider text-[#5A6B82]">Admin BPBD</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-[#5A6B82]">Admin BPBD</p>
                 <p class="text-xl font-black text-[#162A45] mt-1 font-mono-num">{{ $adminBpbdCount }}</p>
                 <p class="text-[11px] text-[#5A6B82] mt-0.5">Pusdalops Kab. Sambas</p>
             </div>
@@ -72,7 +72,7 @@
 
         <div class="bg-white border border-[#E5E9F0] rounded-2xl p-3.5 shadow-2xs flex items-start justify-between gap-2">
             <div>
-                <p class="text-[10.5px] font-bold uppercase tracking-wider text-[#5A6B82]">Status Akun</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-[#5A6B82]">Status Akun</p>
                 <p class="text-xl font-black text-emerald-700 mt-1 font-mono-num">{{ $activeOpsCount }} <span class="text-xs font-bold text-[#5A6B82]">Aktif</span></p>
                 <p class="text-[11px] text-[#5A6B82] mt-0.5">{{ $inactiveOpsCount }} akun nonaktif</p>
             </div>
@@ -88,7 +88,7 @@
             <div>
                 <div class="flex items-center gap-2 flex-wrap">
                     <h2 class="text-sm font-extrabold text-[#162A45]">Daftar Akun Petugas Terdaftar</h2>
-                    <span id="bpbd-op-visible-badge" class="px-2.5 py-0.5 rounded-full bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/60 text-[10.5px] font-extrabold">
+                    <span id="bpbd-op-visible-badge" class="px-2.5 py-0.5 rounded-full bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/60 text-[11px] font-extrabold">
                         {{ $totalOps }} Akun
                     </span>
                 </div>
@@ -100,7 +100,7 @@
                     <span>↺ Reset Filter</span>
                 </button>
                 <a href="{{ route('bpbd.operator.create') }}"
-                   class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white text-xs font-extrabold shadow-xs transition-all">
+                   class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-extrabold shadow-xs transition-all">
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                     <span>Tambah Petugas &amp; Kode Undangan</span>
                 </a>
@@ -134,7 +134,7 @@
                             <span id="bpbd-op-status-label" class="truncate">Semua Status</span>
                         </span>
                         <span class="flex items-center gap-1.5 shrink-0">
-                            <span id="bpbd-op-status-count" class="px-1.5 py-0.5 rounded-md bg-[#F5F7FA] text-[#5A6B82] text-[10px] font-extrabold font-mono-num">{{ $totalOps }}</span>
+                            <span id="bpbd-op-status-count" class="px-1.5 py-0.5 rounded-md bg-[#F5F7FA] text-[#5A6B82] text-[11px] font-extrabold font-mono-num">{{ $totalOps }}</span>
                             <svg id="bpbd-op-status-chevron" class="w-3.5 h-3.5 text-[#5A6B82] transition-transform duration-150" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                             </svg>
@@ -150,14 +150,14 @@
                                     data-count="{{ $opt['count'] }}"
                                     data-dot="{{ $opt['dot'] }}"
                                     onclick="selectBpbdOpStatus({{ json_encode($opt['value']) }})"
-                                    class="bpbd-op-status-opt w-full px-2.5 py-2 rounded-xl text-xs flex items-center justify-between gap-2 transition-all cursor-pointer border {{ $opt['value'] === '' ? 'bg-[#FFF3E8] text-[#EA580C] border-[#FDBA74]/80 font-extrabold' : 'bg-white text-[#162A45] border-transparent hover:bg-[#F5F7FA] font-semibold' }}">
+                                    class="bpbd-op-status-opt w-full px-2.5 py-2 rounded-xl text-xs flex items-center justify-between gap-2 transition-all cursor-pointer border {{ $opt['value'] === '' ? 'bg-[#FFF3E8] text-[#C2410C] border-[#FDBA74]/80 font-extrabold' : 'bg-white text-[#162A45] border-transparent hover:bg-[#F5F7FA] font-semibold' }}">
                                 <span class="flex items-center gap-2 min-w-0">
                                     <span class="w-2 h-2 rounded-full {{ $opt['dot'] }} shrink-0"></span>
                                     <span class="truncate">{{ $opt['label'] }}</span>
                                 </span>
                                 <span class="flex items-center gap-1.5 shrink-0">
-                                    <span class="bpbd-op-opt-count px-1.5 py-0.5 rounded-md text-[10px] font-extrabold font-mono-num {{ $opt['value'] === '' ? 'bg-[#F26513] text-white' : 'bg-[#F5F7FA] text-[#5A6B82]' }}">{{ $opt['count'] }}</span>
-                                    <span class="bpbd-op-opt-check text-[11px] font-black text-[#F26513] {{ $opt['value'] === '' ? '' : 'hidden' }}">✓</span>
+                                    <span class="bpbd-op-opt-count px-1.5 py-0.5 rounded-md text-[11px] font-extrabold font-mono-num {{ $opt['value'] === '' ? 'bg-[#C2410C] text-white' : 'bg-[#F5F7FA] text-[#5A6B82]' }}">{{ $opt['count'] }}</span>
+                                    <span class="bpbd-op-opt-check text-[11px] font-black text-[#C2410C] {{ $opt['value'] === '' ? '' : 'hidden' }}">✓</span>
                                 </span>
                             </button>
                         @endforeach
@@ -202,12 +202,12 @@
                                 'sizeClass' => 'w-10 h-10 rounded-xl text-xs',
                                 'bgClass' => $isAdminRole
                                     ? 'bg-[#162A45] text-[#FDBA74] border border-[#F26513]/40'
-                                    : 'bg-[#FFF3E8] text-[#EA580C] border border-[#FDBA74]/70',
+                                    : 'bg-[#FFF3E8] text-[#C2410C] border border-[#FDBA74]/70',
                             ])
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <h3 class="font-extrabold text-sm text-[#162A45] truncate">{{ $op->name }}</h3>
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-bold tracking-wide leading-tight {{ $isAdminRole ? 'bg-[#FFF3E8] text-[#EA580C] border-[#FDBA74]/70' : 'bg-[#F1F5F9] text-[#5A6B82] border-[#CBD5E1]' }}">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-bold tracking-wide leading-tight {{ $isAdminRole ? 'bg-[#FFF3E8] text-[#C2410C] border-[#FDBA74]/70' : 'bg-[#F1F5F9] text-[#5A6B82] border-[#CBD5E1]' }}">
                                         {{ $op->roleLabel() }}
                                     </span>
                                 </div>
@@ -216,7 +216,7 @@
                                 </p>
                             </div>
                         </div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider shrink-0 border {{ $op->is_active ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200' }}">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider shrink-0 border {{ $op->is_active ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200' }}">
                             <span class="w-1.5 h-1.5 rounded-full {{ $op->is_active ? 'bg-emerald-500' : 'bg-red-500' }}"></span>
                             <span>{{ $op->is_active ? 'Aktif' : 'Nonaktif' }}</span>
                         </span>
@@ -226,7 +226,7 @@
                     <div class="rounded-xl bg-[#F8F9FB] border border-[#E5E9F0]/90 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                         <div class="flex items-center gap-1.5">
                             <span class="text-[#5A6B82] font-semibold">ID Petugas:</span>
-                            <span class="px-2 py-0.5 rounded-md bg-white border border-[#E5E9F0] font-mono font-extrabold text-[#162A45] text-[10.5px]">{{ $op->officer_id ?? '-' }}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-white border border-[#E5E9F0] font-mono font-extrabold text-[#162A45] text-[11px]">{{ $op->officer_id ?? '-' }}</span>
                         </div>
                         <div class="text-[#162A45] font-bold">
                             @if($op->village)
@@ -246,7 +246,7 @@
                                 <span>Edit Data</span>
                             </button>
                             <button type="button" onclick="toggleOpCardPanel({{ $op->id }}, 'reset')"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFF3E8] border border-[#DCE3EC] hover:border-[#FDBA74] text-[#162A45] hover:text-[#EA580C] text-[11px] font-bold transition-colors cursor-pointer">
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFF3E8] border border-[#DCE3EC] hover:border-[#FDBA74] text-[#162A45] hover:text-[#C2410C] text-[11px] font-bold transition-colors cursor-pointer">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
                                 <span>Reset Sandi</span>
                             </button>
@@ -261,7 +261,7 @@
                                 </button>
                             </form>
                         @else
-                            <span class="px-2.5 py-1 rounded-lg bg-[#F5F7FA] border border-[#E5E9F0] text-[10px] text-[#5A6B82] font-bold">Akun Anda</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-[#F5F7FA] border border-[#E5E9F0] text-[11px] text-[#5A6B82] font-bold">Akun Anda</span>
                         @endif
                     </div>
 
@@ -275,30 +275,30 @@
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div>
-                                <label class="block text-[10.5px] font-bold text-[#162A45] mb-0.5">Nama Lengkap</label>
+                                <label class="block text-[11px] font-bold text-[#162A45] mb-0.5">Nama Lengkap</label>
                                 <input type="text" name="name" value="{{ $op->name }}" required class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs text-[#162A45] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none">
                             </div>
                             <div>
-                                <label class="block text-[10.5px] font-bold text-[#162A45] mb-0.5">Email Resmi</label>
+                                <label class="block text-[11px] font-bold text-[#162A45] mb-0.5">Email Resmi</label>
                                 <input type="email" name="email" value="{{ $op->email }}" required class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs text-[#162A45] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none">
                             </div>
                             <div>
-                                <label class="block text-[10.5px] font-bold text-[#162A45] mb-0.5">No. HP / WhatsApp</label>
+                                <label class="block text-[11px] font-bold text-[#162A45] mb-0.5">No. HP / WhatsApp</label>
                                 <input type="text" name="phone" value="{{ $op->phone }}" class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs text-[#162A45] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none">
                             </div>
                             <div>
-                                <label class="block text-[10.5px] font-bold text-[#162A45] mb-0.5">ID Petugas</label>
+                                <label class="block text-[11px] font-bold text-[#162A45] mb-0.5">ID Petugas</label>
                                 <input type="text" name="officer_id" value="{{ $op->officer_id }}" class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-mono text-[#162A45] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none">
                             </div>
                             <div>
-                                <label class="block text-[10.5px] font-bold text-[#162A45] mb-0.5">Peran</label>
+                                <label class="block text-[11px] font-bold text-[#162A45] mb-0.5">Peran</label>
                                 <select name="role" class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs font-semibold text-[#162A45] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none">
                                     <option value="operator_desa" @selected($op->role === 'operator_desa')>Operator Desa</option>
                                     <option value="admin_bpbd" @selected($op->role === 'admin_bpbd')>Admin BPBD</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[10.5px] font-bold text-[#162A45] mb-0.5">Desa Tugas (Operator Desa)</label>
+                                <label class="block text-[11px] font-bold text-[#162A45] mb-0.5">Desa Tugas (Operator Desa)</label>
                                 <select name="village_id" class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs text-[#162A45] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none">
                                     <option value="">-- Tidak terkait desa --</option>
                                     @foreach($villages as $v)
@@ -311,7 +311,7 @@
                             <button type="button" onclick="toggleOpCardPanel({{ $op->id }}, 'close')" class="px-3 py-1.5 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-xs font-bold text-[#162A45] cursor-pointer">
                                 Batal
                             </button>
-                            <button type="submit" class="px-4 py-1.5 rounded-xl bg-[#F26513] hover:bg-[#D9530A] text-white text-xs font-extrabold cursor-pointer">
+                            <button type="submit" class="px-4 py-1.5 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-extrabold cursor-pointer">
                                 Simpan Perubahan
                             </button>
                         </div>
@@ -322,16 +322,16 @@
                         @csrf
                         @method('PATCH')
                         <div class="flex items-center justify-between pb-1.5 border-b border-[#FED7AA]/70">
-                            <span class="text-[11px] font-extrabold text-[#EA580C]">Reset Kata Sandi Petugas</span>
-                            <button type="button" onclick="toggleOpCardPanel({{ $op->id }}, 'close')" class="text-xs font-bold text-[#EA580C] hover:text-[#162A45] cursor-pointer">&times;</button>
+                            <span class="text-[11px] font-extrabold text-[#C2410C]">Reset Kata Sandi Petugas</span>
+                            <button type="button" onclick="toggleOpCardPanel({{ $op->id }}, 'close')" class="text-xs font-bold text-[#C2410C] hover:text-[#162A45] cursor-pointer">&times;</button>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div>
-                                <label class="block text-[10.5px] font-bold text-[#162A45] mb-0.5">Kata Sandi Baru (min. 8 karakter)</label>
+                                <label class="block text-[11px] font-bold text-[#162A45] mb-0.5">Kata Sandi Baru (min. 8 karakter)</label>
                                 <input type="password" name="password" required minlength="8" placeholder="Minimal 8 karakter" class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs text-[#162A45] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none">
                             </div>
                             <div>
-                                <label class="block text-[10.5px] font-bold text-[#162A45] mb-0.5">Konfirmasi Kata Sandi</label>
+                                <label class="block text-[11px] font-bold text-[#162A45] mb-0.5">Konfirmasi Kata Sandi</label>
                                 <input type="password" name="password_confirmation" required minlength="8" placeholder="Ulangi kata sandi baru" class="w-full h-9 rounded-xl border border-[#DCE3EC] bg-white px-2.5 text-xs text-[#162A45] focus:border-[#F26513] focus:ring-2 focus:ring-[#F26513]/15 outline-none">
                             </div>
                         </div>
@@ -339,7 +339,7 @@
                             <button type="button" onclick="toggleOpCardPanel({{ $op->id }}, 'close')" class="px-3 py-1.5 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F5F7FA] text-xs font-bold text-[#162A45] cursor-pointer">
                                 Batal
                             </button>
-                            <button type="submit" class="px-4 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-extrabold transition-colors cursor-pointer">
+                            <button type="submit" class="px-4 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#C2410C] text-white text-xs font-extrabold transition-colors cursor-pointer">
                                 Reset Kata Sandi
                             </button>
                         </div>
@@ -356,7 +356,7 @@
             <p class="text-xs font-bold text-[#162A45]">Tidak ada akun petugas yang sesuai dengan filter aktif.</p>
             <p class="text-[11px] text-[#5A6B82]">Coba ubah kata kunci pencarian, peran, atau status akun.</p>
             <button type="button" onclick="resetBpbdOperatorFilters()"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#F26513] text-white text-xs font-bold transition-colors cursor-pointer">
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#C2410C] text-white text-xs font-bold transition-colors cursor-pointer">
                 Tampilkan Semua Petugas
             </button>
         </div>
@@ -422,13 +422,13 @@ function selectBpbdOpStatus(val) {
         opt.setAttribute('aria-selected', isSelected ? 'true' : 'false');
         opt.className = 'bpbd-op-status-opt w-full px-2.5 py-2 rounded-xl text-xs flex items-center justify-between gap-2 transition-all cursor-pointer border ' +
             (isSelected
-                ? 'bg-[#FFF3E8] text-[#EA580C] border-[#FDBA74]/80 font-extrabold'
+                ? 'bg-[#FFF3E8] text-[#C2410C] border-[#FDBA74]/80 font-extrabold'
                 : 'bg-white text-[#162A45] border-transparent hover:bg-[#F5F7FA] font-semibold');
 
         const countBadge = opt.querySelector('.bpbd-op-opt-count');
         if (countBadge) {
-            countBadge.className = 'bpbd-op-opt-count px-1.5 py-0.5 rounded-md text-[10px] font-extrabold font-mono-num ' +
-                (isSelected ? 'bg-[#F26513] text-white' : 'bg-[#F5F7FA] text-[#5A6B82]');
+            countBadge.className = 'bpbd-op-opt-count px-1.5 py-0.5 rounded-md text-[11px] font-extrabold font-mono-num ' +
+                (isSelected ? 'bg-[#C2410C] text-white' : 'bg-[#F5F7FA] text-[#5A6B82]');
         }
         const checkEl = opt.querySelector('.bpbd-op-opt-check');
         if (checkEl) checkEl.classList.toggle('hidden', !isSelected);
@@ -441,8 +441,8 @@ function selectBpbdOpStatus(val) {
             if (labelEl) labelEl.textContent = opt.dataset.label || 'Semua Status';
             if (countEl) {
                 countEl.textContent = opt.dataset.count || '0';
-                countEl.className = 'px-1.5 py-0.5 rounded-md text-[10px] font-extrabold font-mono-num ' +
-                    (val !== '' ? 'bg-[#FFF3E8] text-[#EA580C]' : 'bg-[#F5F7FA] text-[#5A6B82]');
+                countEl.className = 'px-1.5 py-0.5 rounded-md text-[11px] font-extrabold font-mono-num ' +
+                    (val !== '' ? 'bg-[#FFF3E8] text-[#C2410C]' : 'bg-[#F5F7FA] text-[#5A6B82]');
             }
         }
     });
