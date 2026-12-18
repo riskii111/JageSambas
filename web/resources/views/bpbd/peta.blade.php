@@ -101,7 +101,7 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-[#1D3557] animate-ping shrink-0"></span>
                         <h2 class="text-sm font-extrabold text-[#162A45] truncate">Peta Spasial Kabupaten Sambas</h2>
                     </div>
-                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
                         <button type="button"
                                 onclick="bpbdGpsLocate()"
                                 title="Deteksi &amp; tampilkan lokasi GPS live Anda"

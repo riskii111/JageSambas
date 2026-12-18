@@ -39,7 +39,7 @@
     <div class="relative z-10 w-full max-w-5xl bg-white rounded-2xl border border-[#E5E9F0] shadow-[0_18px_45px_-16px_rgba(22,42,69,0.12)] grid grid-cols-1 lg:grid-cols-12">
 
         {{-- Left Visual & Registration Flow Panel (Airy Off-White + Soft Warm Orange Tint) --}}
-        <div class="lg:col-span-5 relative bg-gradient-to-br from-[#F8F9FB] via-[#F5F7FA] to-[#FFF4EC] lg:border-r lg:border-[#E5E9F0] px-6 py-5 lg:px-7 lg:py-6 flex flex-col gap-3.5 overflow-hidden rounded-t-2xl lg:rounded-tr-none lg:rounded-l-2xl">
+        <div class="order-2 lg:order-1 lg:col-span-5 relative bg-gradient-to-br from-[#F8F9FB] via-[#F5F7FA] to-[#FFF4EC] lg:border-r lg:border-[#E5E9F0] px-6 py-5 lg:px-7 lg:py-6 flex flex-col gap-3.5 overflow-hidden rounded-b-2xl lg:rounded-br-none lg:rounded-l-2xl">
             {{-- Subtle Geospatial Topographic Contour Lines & Soft Ambient Circles --}}
             <svg class="pointer-events-none absolute inset-0 w-full h-full text-[#162A45]/[0.07]" viewBox="0 0 520 620" fill="none" preserveAspectRatio="xMidYMid slice">
                 <path d="M-40 160 C 90 120, 180 210, 310 170 C 410 140, 470 185, 560 150" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 5"/>
@@ -145,7 +145,7 @@
         </div>
 
         {{-- Right Clean White Form Panel --}}
-        <div class="lg:col-span-7 relative bg-white px-6 py-5 lg:px-8 lg:py-6 flex flex-col justify-center rounded-b-2xl lg:rounded-bl-none lg:rounded-r-2xl">
+        <div class="order-1 lg:order-2 lg:col-span-7 relative bg-white px-4 py-5 sm:px-6 lg:px-8 lg:py-6 flex flex-col justify-center rounded-t-2xl lg:rounded-tl-none lg:rounded-r-2xl">
             {{-- Subtle Top-Right Diagonal Hatch Lines --}}
             <div class="pointer-events-none absolute top-0 right-0 w-24 h-12 overflow-hidden rounded-tr-2xl">
                 <svg class="w-full h-full text-[#FDBA74]/50" viewBox="0 0 120 60" fill="none">
@@ -178,14 +178,14 @@
                 </div>
 
                 {{-- 3-Tab Role Switcher --}}
-                <div class="grid grid-cols-3 gap-1 p-1 bg-[#F5F7FA] border border-[#E5E9F0] rounded-xl mb-3.5 text-[11px] sm:text-xs font-semibold">
-                    <button type="button" id="reg-tab-warga" onclick="setRegisterRole('warga')" class="py-1.5 px-2 rounded-lg transition flex items-center justify-center gap-1 cursor-pointer {{ $activeRole === 'warga' ? 'bg-[#162A45] text-white shadow-xs' : 'text-[#5A6B82] hover:text-[#162A45]' }}">
+                <div class="flex items-center gap-1 p-1 bg-[#F5F7FA] border border-[#E5E9F0] rounded-xl mb-3.5 text-[10.5px] sm:text-xs font-semibold">
+                    <button type="button" id="reg-tab-warga" onclick="setRegisterRole('warga')" class="flex-1 py-1.5 px-1.5 sm:px-2 rounded-lg transition flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap {{ $activeRole === 'warga' ? 'bg-[#162A45] text-white shadow-xs' : 'text-[#5A6B82] hover:text-[#162A45]' }}">
                         <span>Warga</span>
                     </button>
-                    <button type="button" id="reg-tab-operator_desa" onclick="setRegisterRole('operator_desa')" class="py-1.5 px-2 rounded-lg transition flex items-center justify-center gap-1 cursor-pointer {{ $activeRole === 'operator_desa' ? 'bg-[#162A45] text-white shadow-xs' : 'text-[#5A6B82] hover:text-[#162A45]' }}">
+                    <button type="button" id="reg-tab-operator_desa" onclick="setRegisterRole('operator_desa')" class="flex-[1.45] sm:flex-1 py-1.5 px-1.5 sm:px-2 rounded-lg transition flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap {{ $activeRole === 'operator_desa' ? 'bg-[#162A45] text-white shadow-xs' : 'text-[#5A6B82] hover:text-[#162A45]' }}">
                         <span>Operator Desa</span>
                     </button>
-                    <button type="button" id="reg-tab-admin_bpbd" onclick="setRegisterRole('admin_bpbd')" class="py-1.5 px-2 rounded-lg transition flex items-center justify-center gap-1 cursor-pointer {{ $activeRole === 'admin_bpbd' ? 'bg-[#162A45] text-white shadow-xs' : 'text-[#5A6B82] hover:text-[#162A45]' }}">
+                    <button type="button" id="reg-tab-admin_bpbd" onclick="setRegisterRole('admin_bpbd')" class="flex-[1.2] sm:flex-1 py-1.5 px-1.5 sm:px-2 rounded-lg transition flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap {{ $activeRole === 'admin_bpbd' ? 'bg-[#162A45] text-white shadow-xs' : 'text-[#5A6B82] hover:text-[#162A45]' }}">
                         <span>Admin BPBD</span>
                     </button>
                 </div>
@@ -196,11 +196,11 @@
 
                     {{-- Invitation Code Field (Only visible on Operator Desa / Admin BPBD tabs) --}}
                     <div id="reg-code-wrap" class="{{ $isOfficerRole ? '' : 'hidden' }} bg-[#F8F9FB] border border-[#E5E9F0] rounded-xl p-3">
-                        <div class="flex items-center justify-between gap-2 mb-1">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
                             <label for="reg-code" class="block text-xs font-bold text-[#162A45]">
                                 Kode Undangan Resmi <span class="text-rose-500">*</span>
                             </label>
-                            <span id="reg-code-badge" class="text-[11px] font-bold uppercase tracking-wider text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded border border-[#FDBA74]/60">
+                            <span id="reg-code-badge" class="text-[11px] font-bold uppercase tracking-wider text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded border border-[#FDBA74]/60 whitespace-nowrap">
                                 {{ $isAdminRole ? 'Khusus Admin BPBD' : 'Khusus Operator Desa' }}
                             </span>
                         </div>

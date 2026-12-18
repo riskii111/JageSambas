@@ -28,9 +28,9 @@
 
     <!-- 2. STATISTIK KPI KABUPATEN (4 KARTU SERAGAM) -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
-        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-start justify-between gap-2">
+        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-3 sm:px-4 py-3.5 shadow-2xs flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] uppercase font-bold text-[#5A6B82] tracking-wider">Total Laporan Warga</p>
+                <p class="text-[10px] sm:text-[11px] uppercase font-bold text-[#5A6B82] tracking-wider leading-snug">Total Laporan Warga</p>
                 <p class="text-2xl font-black text-[#162A45] font-mono-num mt-0.5">{{ $kpis['total_reports'] }}</p>
                 <p class="text-[11px] text-[#5A6B82] mt-0.5">Seluruh kecamatan &amp; desa</p>
                 @if(($kpis['pending_reports'] ?? 0) > 0)
@@ -46,9 +46,9 @@
                 </svg>
             </div>
         </div>
-        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-start justify-between gap-2">
+        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-3 sm:px-4 py-3.5 shadow-2xs flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] uppercase font-bold text-[#5A6B82] tracking-wider">Laporan Terverifikasi</p>
+                <p class="text-[10px] sm:text-[11px] uppercase font-bold text-[#5A6B82] tracking-wider leading-snug">Laporan Terverifikasi</p>
                 <p class="text-2xl font-black text-emerald-700 font-mono-num mt-0.5">{{ $kpis['verified_reports'] }}</p>
                 <p class="text-[11px] text-[#5A6B82] mt-0.5">Tayang di peta publik</p>
             </div>
@@ -58,9 +58,9 @@
                 </svg>
             </div>
         </div>
-        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-start justify-between gap-2">
+        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-3 sm:px-4 py-3.5 shadow-2xs flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] uppercase font-bold text-[#5A6B82] tracking-wider">Desa Siaga / Waspada</p>
+                <p class="text-[10px] sm:text-[11px] uppercase font-bold text-[#5A6B82] tracking-wider leading-snug">Desa Siaga / Waspada</p>
                 <p class="text-2xl font-black text-[#EA580C] font-mono-num mt-0.5">{{ $kpis['alert_villages'] }} <span class="text-xs font-bold text-[#5A6B82]">Desa</span></p>
                 <p class="text-[11px] text-[#5A6B82] mt-0.5">Perlu perhatian Pusdalops</p>
             </div>
@@ -70,9 +70,9 @@
                 </svg>
             </div>
         </div>
-        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-4 py-3.5 shadow-2xs flex items-start justify-between gap-2">
+        <div class="bg-white border border-[#E5E9F0] rounded-2xl px-3 sm:px-4 py-3.5 shadow-2xs flex items-start justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[11px] uppercase font-bold text-[#5A6B82] tracking-wider">Operator Desa Aktif</p>
+                <p class="text-[10px] sm:text-[11px] uppercase font-bold text-[#5A6B82] tracking-wider leading-snug">Operator Desa Aktif</p>
                 <p class="text-2xl font-black text-[#162A45] font-mono-num mt-0.5">{{ $kpis['active_operators'] }} <span class="text-xs font-bold text-[#5A6B82]">Petugas</span></p>
                 <p class="text-[11px] text-[#5A6B82] mt-0.5">Siaga melakukan verifikasi</p>
             </div>
@@ -207,7 +207,7 @@
         <div class="flex-1 min-w-0 space-y-1.5">
             <div class="flex flex-wrap items-center gap-1.5">
                 <span class="font-extrabold text-[#162A45] mr-1">Pantauan Cuaca BMKG (19 Kecamatan)</span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ ($bmkgStatus['stale_districts'] ?? 0) > 0 ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-emerald-50 text-emerald-800 border-emerald-200' }}">
+                <span class="inline-flex flex-wrap items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ ($bmkgStatus['stale_districts'] ?? 0) > 0 ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-emerald-50 text-emerald-800 border-emerald-200' }}">
                     {{ $bmkgStatus['districts_covered'] ?? 0 }}/19 Kec. Tersinkron
                     @if(!empty($bmkgStatus['latest_fetched_wib'])) · Update: {{ $bmkgStatus['latest_fetched_wib'] }} @endif
                 </span>

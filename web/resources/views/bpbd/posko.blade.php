@@ -104,7 +104,7 @@
                     <p class="text-[11px] font-bold uppercase tracking-wider text-[#5A6B82]">Keterisian Total</p>
                     <p class="text-xl font-black text-[#162A45] mt-1 font-mono-num">{{ $overallPct }}%</p>
                 </div>
-                <span class="px-2 py-0.5 rounded-full bg-[#F5F7FA] border border-[#E5E9F0] text-[11px] font-extrabold text-[#162A45] font-mono-num">{{ number_format($totalOccupancy, 0, ',', '.') }} Jiwa</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#F5F7FA] border border-[#E5E9F0] text-[11px] font-extrabold text-[#162A45] font-mono-num whitespace-nowrap shrink-0">{{ number_format($totalOccupancy, 0, ',', '.') }} Jiwa</span>
             </div>
             <div class="w-full h-1.5 bg-[#E5E9F0] rounded-full overflow-hidden">
                 <div class="h-full rounded-full {{ $overallPct >= 85 ? 'bg-red-500' : ($overallPct >= 60 ? 'bg-amber-500' : 'bg-[#F26513]') }}" style="width: {{ $overallPct }}%"></div>
@@ -436,7 +436,7 @@
                     <div class="lg:col-span-6 bg-white border border-[#E5E9F0] rounded-2xl p-4 space-y-3 shadow-2xs">
                         <div class="flex items-center justify-between border-b border-[#F5F7FA] pb-2">
                             <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#162A45]">1. Identitas &amp; Kapasitas Posko</span>
-                            <span class="text-[11px] font-bold text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded-full">Wajib Diisi *</span>
+                            <span class="text-[11px] font-bold text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">Wajib Diisi *</span>
                         </div>
 
                         <div>

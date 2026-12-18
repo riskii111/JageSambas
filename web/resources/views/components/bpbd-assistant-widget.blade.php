@@ -231,7 +231,7 @@
                           autocomplete="off"
                           enterkeyhint="send"
                           placeholder="Tanya soal banjir atau posko di Sambas..."
-                          class="flex-1 min-w-0 bg-transparent text-base sm:text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none py-1.5 resize-none leading-snug max-h-[96px] overflow-y-auto"></textarea>
+                          class="flex-1 min-w-0 min-h-[38px] bg-transparent text-base sm:text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none py-1.5 resize-none leading-snug max-h-[96px] overflow-y-auto"></textarea>
                 <button type="submit"
                         id="bpbd-assistant-submit"
                         aria-label="Kirim pertanyaan"

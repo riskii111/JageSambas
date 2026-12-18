@@ -1124,7 +1124,7 @@
         
         @if(session('success') || session('info') || session('error'))
             <div id="jage-flash-toast-stack"
-                 class="no-print fixed top-4 right-4 z-[92] w-[calc(100vw-2rem)] max-w-md space-y-2.5 pointer-events-none"
+                 class="no-print fixed {{ auth()->check() ? 'top-[4.25rem] md:top-4' : 'top-[4.5rem]' }} right-3 md:right-4 z-[92] w-[calc(100vw-1.5rem)] max-w-md space-y-2.5 pointer-events-none"
                  role="status"
                  aria-live="polite">
                 @if(session('success'))
@@ -1222,7 +1222,7 @@
 
             <!-- 3. + Lapor (Tombol Tengah Menonjol Oranye #F26513) -->
             <a href="{{ route('warga.lapor') }}" 
-               class="-mt-5 flex flex-col items-center group relative z-10 px-1.5 shrink-0">
+               class="-mt-4 pb-0.5 flex flex-col items-center group relative z-10 px-1.5 shrink-0">
                 <div class="w-12 h-12 rounded-full bg-[#F26513] border-2 border-[#FDBA74] text-white shadow-xl flex items-center justify-center transition-all duration-200 group-hover:scale-105 group-hover:bg-[#D9530A] active:scale-95">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
@@ -1744,7 +1744,7 @@
 
     <!-- TOAST STACK REUSABLE GLOBAL (GUEST & AUTH) -->
     <div id="jage-toast-container"
-         class="no-print fixed top-4 right-4 z-[98] w-[calc(100vw-2rem)] max-w-md space-y-2.5 pointer-events-none"
+         class="no-print fixed {{ auth()->check() ? 'top-[4.25rem] md:top-4' : 'top-[4.5rem]' }} right-3 md:right-4 z-[98] w-[calc(100vw-1.5rem)] max-w-md space-y-2.5 pointer-events-none"
          role="status"
          aria-live="polite"></div>
 
@@ -2403,9 +2403,10 @@
         window.showJageToast = function(type, title, message, durationMs) {
             let stack = document.getElementById('jage-flash-toast-stack');
             if (!stack) {
+                const topPos = document.body.classList.contains('guest-mode') ? 'top-[4.5rem]' : 'top-[4.25rem] md:top-4';
                 stack = document.createElement('div');
                 stack.id = 'jage-flash-toast-stack';
-                stack.className = 'no-print fixed top-4 right-4 z-[92] w-[calc(100vw-2rem)] max-w-md space-y-2.5 pointer-events-none';
+                stack.className = `no-print fixed ${topPos} right-3 md:right-4 z-[92] w-[calc(100vw-1.5rem)] max-w-md space-y-2.5 pointer-events-none`;
                 stack.setAttribute('role', 'status');
                 stack.setAttribute('aria-live', 'polite');
                 document.body.appendChild(stack);
@@ -2424,9 +2425,10 @@
             };
             let container = document.getElementById('jage-toast-container');
             if (!container) {
+                const topPos = document.body.classList.contains('guest-mode') ? 'top-[4.5rem]' : 'top-[4.25rem] md:top-4';
                 container = document.createElement('div');
                 container.id = 'jage-toast-container';
-                container.className = 'no-print fixed top-4 right-4 z-[98] w-[calc(100vw-2rem)] max-w-md space-y-2.5 pointer-events-none';
+                container.className = `no-print fixed ${topPos} right-3 md:right-4 z-[98] w-[calc(100vw-1.5rem)] max-w-md space-y-2.5 pointer-events-none`;
                 container.setAttribute('role', 'status');
                 container.setAttribute('aria-live', 'polite');
                 document.body.appendChild(container);

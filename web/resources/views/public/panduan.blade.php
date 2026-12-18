@@ -296,7 +296,7 @@
                 </div>
 
                 <!-- Tab Golongan Ringkas (3 Wajib + 1 Khusus Opsional) -->
-                <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#F5F7FA] border border-[#DCE3EC] text-[11px] font-bold select-none">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-xl bg-[#F5F7FA] border border-[#DCE3EC] text-[11px] font-bold select-none">
                     <button type="button" onclick="setChecklistTab('wajib')" id="tab-cl-wajib"
                             class="cl-tab-btn py-1.5 px-1 rounded-lg transition-all text-center bg-[#162A45] text-white shadow-2xs cursor-pointer truncate">
                         Wajib <span id="cl-count-wajib" class="opacity-80">(0/4)</span>

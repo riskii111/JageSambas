@@ -384,7 +384,7 @@
 
 <!-- MODAL POP-UP TENGAH DETAIL LAPORAN WARGA -->
 <div id="warga-report-modal"
-     class="native-sheet-backdrop fixed inset-0 z-[70] hidden flex items-center justify-center p-3 sm:p-6"
+     class="native-sheet-backdrop fixed inset-0 z-[80] hidden flex items-center justify-center p-3 sm:p-6"
      role="dialog"
      aria-modal="true"
      aria-labelledby="detail-code">
@@ -396,7 +396,7 @@
 
     <!-- Panel Modal Tengah -->
     <div id="warga-modal-panel"
-         class="native-sheet-card native-sheet-card--flex relative z-10 w-full max-w-xl max-h-[90dvh] bg-white rounded-3xl shadow-[0_24px_70px_-15px_rgba(15,23,42,0.28)] border border-slate-200/75 flex flex-col overflow-hidden opacity-0 scale-95 translate-y-2 transition-all duration-200 ease-out">
+         class="native-sheet-card native-sheet-card--flex relative z-10 w-full max-w-xl max-h-[90dvh] bg-white rounded-3xl shadow-[0_24px_70px_-15px_rgba(15,23,42,0.28)] border border-slate-200/75 flex flex-col overflow-clip opacity-0 scale-95 translate-y-2 transition-all duration-200 ease-out">
         <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto mt-2.5 shrink-0"></div>
 
         <!-- Header Modal -->

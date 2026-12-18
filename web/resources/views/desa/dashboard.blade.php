@@ -1679,10 +1679,10 @@
                     },
                     x: {
                         ticks: {
-                            maxRotation: 0,
-                            minRotation: 0,
+                            maxRotation: window.innerWidth < 480 ? 28 : 0,
+                            minRotation: window.innerWidth < 480 ? 20 : 0,
                             autoSkip: false,
-                            font: { size: 11, weight: 'bold', family: "'Plus Jakarta Sans', sans-serif" },
+                            font: { size: window.innerWidth < 480 ? 9.5 : 11, weight: 'bold', family: "'Plus Jakarta Sans', sans-serif" },
                             color: '#162A45'
                         },
                         grid: { display: false }

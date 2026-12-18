@@ -498,7 +498,7 @@
          class="native-sheet-card native-sheet-card--flex relative z-10 w-full max-w-2xl max-h-[90dvh] bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col overflow-clip opacity-0 scale-95 translate-y-2 transition-all duration-200 ease-out">
         <div class="sm:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto mt-2.5 shrink-0"></div>
         <!-- Header Modal (Shared Across Tabs) -->
-        <div class="px-5 py-4 sm:px-6 border-b border-slate-200 bg-white flex items-start justify-between gap-3 shrink-0">
+        <div class="px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-200 bg-white flex items-start justify-between gap-3 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
                 <div id="drawer-avatar-box"
                      class="w-10 h-10 rounded-xl bg-[#162A45] text-white border border-slate-200 font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
@@ -531,16 +531,16 @@
 
         <!-- Bar Navigasi Tab Modal -->
         <div role="tablist" aria-label="Panel laporan warga"
-             class="px-5 sm:px-6 border-b border-slate-200 bg-[#F8F9FB] flex flex-wrap items-center justify-between gap-2 shrink-0">
-            <div class="flex items-center gap-1 -mb-px">
+             class="px-3 sm:px-6 border-b border-slate-200 bg-[#F8F9FB] flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="grid grid-cols-2 w-full sm:w-auto sm:flex items-center gap-1 -mb-px">
                 <button type="button"
                         id="drawer-tab-verify-btn"
                         role="tab"
                         aria-selected="true"
                         aria-controls="drawer-verify-form"
                         onclick="switchDrawerTab('verify')"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-extrabold border-b-2 border-[#162A45] text-[#162A45] bg-white rounded-t-lg transition-colors cursor-pointer">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2.5 text-[11.5px] sm:text-xs font-extrabold border-b-2 border-[#162A45] text-[#162A45] bg-white rounded-t-lg transition-colors cursor-pointer whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <span>Detail &amp; Verifikasi</span>
@@ -551,12 +551,12 @@
                         aria-selected="false"
                         aria-controls="drawer-action-notify-form"
                         onclick="switchDrawerTab('action')"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-600 hover:text-[#162A45] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:text-slate-600 rounded-t-lg transition-colors cursor-pointer">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2.5 text-[11.5px] sm:text-xs font-bold border-b-2 border-transparent text-slate-600 hover:text-[#162A45] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:text-slate-600 rounded-t-lg transition-colors cursor-pointer whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
                     </svg>
                     <span>Notifikasi Tindakan</span>
-                    <span id="drawer-tab-action-lock-badge" class="hidden px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-500 text-[9.5px] font-bold">
+                    <span id="drawer-tab-action-lock-badge" class="hidden px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-500 text-[9.5px] font-bold shrink-0">
                         Terkunci
                     </span>
                 </button>
@@ -572,7 +572,7 @@
             <input type="hidden" name="_report_id" id="drawer-hidden-report-id" value="">
 
             <!-- Isi Modal (Scrollable) -->
-            <div class="flex-1 min-h-0 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5 space-y-5">
+            <div class="flex-1 min-h-0 overflow-y-auto px-4 py-3.5 sm:px-6 sm:py-5 space-y-5">
 
                 <!-- 1. Bukti Foto & Laporan Pelapor -->
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
@@ -782,28 +782,26 @@
             </div>
 
             <!-- Footer Tab 1 -->
-            <div class="px-5 py-3.5 sm:px-6 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+            <div class="px-4 py-3 sm:px-6 sm:py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2 shrink-0">
                 <button type="button"
                         id="drawer-action-notify-btn"
                         onclick="switchDrawerTab('action')"
-                        class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#FDBA74] bg-[#FFF3E8] hover:bg-[#FFE4CC] hover:border-[#F26513] text-[#C2410C] hover:text-[#9A3412] text-xs font-bold transition-colors cursor-pointer">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                    <span id="drawer-action-notify-btn-label">Notifikasi Tindakan &rarr;</span>
+                        class="hidden inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-lg border border-[#FDBA74] bg-[#FFF3E8] hover:bg-[#FFE4CC] hover:border-[#F26513] text-[#C2410C] hover:text-[#9A3412] text-[11.5px] sm:text-xs font-bold transition-colors cursor-pointer whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                    <span id="drawer-action-notify-btn-label"><span class="hidden sm:inline">Notifikasi </span>Tindakan &rarr;</span>
                 </button>
-                <div class="flex items-center gap-2 ml-auto">
-                    <button type="button"
-                            onclick="closeReportDrawer()"
-                            class="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer">
-                        Tutup
-                    </button>
-                    <button type="submit"
-                            class="px-5 py-2 rounded-lg bg-[#162A45] hover:bg-[#1E3A5F] text-white text-xs font-extrabold transition-colors flex items-center justify-center gap-2 cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                        </svg>
-                        <span>Simpan Verifikasi</span>
-                    </button>
-                </div>
+                <button type="button"
+                        onclick="closeReportDrawer()"
+                        class="px-3 sm:px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11.5px] sm:text-xs font-bold text-slate-700 transition cursor-pointer whitespace-nowrap">
+                    Tutup
+                </button>
+                <button type="submit"
+                        class="px-3.5 sm:px-5 py-2 rounded-lg bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11.5px] sm:text-xs font-extrabold transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    <span>Simpan<span class="hidden sm:inline"> Verifikasi</span></span>
+                </button>
             </div>
         </form>
 
@@ -813,7 +811,7 @@
             <input type="hidden" name="_report_id" id="drawer-action-hidden-report-id" value="">
             <input type="hidden" name="_form_type" value="action_notify">
 
-            <div class="flex-1 min-h-0 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5 space-y-4">
+            <div class="flex-1 min-h-0 overflow-y-auto px-4 py-3.5 sm:px-6 sm:py-5 space-y-4">
                 @if ($errors->hasAny(['action_notify', 'action_title', 'action_note']))
                     <div id="drawer-action-notify-errors" class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-700 space-y-0.5">
                         @foreach (['action_notify', 'action_title', 'action_note'] as $errKey)
@@ -842,7 +840,7 @@
                 </div>
 
                 <div class="space-y-2">
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
                         <span class="text-xs font-extrabold text-[#162A45]">Template Cepat Lapangan</span>
                         <span class="text-[11px] text-slate-500">Klik untuk mengisi otomatis</span>
                     </div>
@@ -884,24 +882,22 @@
             </div>
 
             <!-- Footer Tab 2 -->
-            <div class="px-5 py-3.5 sm:px-6 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+            <div class="px-4 py-3 sm:px-6 sm:py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2 shrink-0">
                 <button type="button"
                         onclick="switchDrawerTab('verify')"
-                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer">
-                    <span>&larr; Kembali ke Detail</span>
+                        class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11.5px] sm:text-xs font-bold text-slate-700 transition cursor-pointer whitespace-nowrap">
+                    <span>&larr; <span class="hidden sm:inline">Kembali ke </span>Detail</span>
                 </button>
-                <div class="flex items-center gap-2 ml-auto">
-                    <button type="button"
-                            onclick="closeReportDrawer()"
-                            class="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer">
-                        Tutup
-                    </button>
-                    <button type="submit"
-                            class="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#F26513] hover:bg-[#D9530A] text-white text-xs font-extrabold transition-colors cursor-pointer">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                        <span>Kirim Notifikasi</span>
-                    </button>
-                </div>
+                <button type="button"
+                        onclick="closeReportDrawer()"
+                        class="px-3 sm:px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11.5px] sm:text-xs font-bold text-slate-700 transition cursor-pointer whitespace-nowrap">
+                    Tutup
+                </button>
+                <button type="submit"
+                        class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2 rounded-lg bg-[#F26513] hover:bg-[#D9530A] text-white text-[11.5px] sm:text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                    <span>Kirim<span class="hidden sm:inline"> Notifikasi</span></span>
+                </button>
             </div>
         </form>
     </div>
@@ -931,12 +927,12 @@
         verifyTabBtn.setAttribute('aria-selected', isAction ? 'false' : 'true');
         actionTabBtn.setAttribute('aria-selected', isAction ? 'true' : 'false');
 
-        verifyTabBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs border-b-2 rounded-t-lg transition-colors cursor-pointer '
+        verifyTabBtn.className = 'inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2.5 text-[11.5px] sm:text-xs border-b-2 rounded-t-lg transition-colors cursor-pointer whitespace-nowrap '
             + (isAction
                 ? 'border-transparent text-slate-600 hover:text-[#162A45] font-bold'
                 : 'border-[#162A45] text-[#162A45] bg-white font-extrabold');
 
-        actionTabBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs border-b-2 rounded-t-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:text-slate-600 '
+        actionTabBtn.className = 'inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2.5 text-[11.5px] sm:text-xs border-b-2 rounded-t-lg transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:text-slate-600 '
             + (isAction
                 ? 'border-[#F26513] text-[#EA580C] bg-white font-extrabold'
                 : 'border-transparent text-slate-600 hover:text-[#162A45] font-bold');

@@ -266,9 +266,9 @@
                 </div>
 
                 <!-- Filter Status -->
-                <div>
+                <div class="w-full sm:w-auto">
                     <label class="block text-[11px] font-bold text-[#162A45] mb-1">Status Laporan</label>
-                    <select name="status" class="block h-9 rounded-xl border border-[#DCE3EC] px-3 text-xs bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
+                    <select name="status" class="w-full sm:w-auto sm:min-w-[175px] h-9 rounded-xl border border-[#DCE3EC] px-3 text-xs bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
                         <option value="">Semua Status</option>
                         @foreach($statusLabels as $k => $lbl)
                             <option value="{{ $k }}" @selected($selectedStatus === $k)>{{ $lbl }}</option>
@@ -409,12 +409,27 @@
                     Pengungsi: <span class="font-mono-num font-black">{{ number_format((int) ($impactTotals['evacuees'] ?? 0), 0, ',', '.') }}</span>
                 </span>
                 <span class="px-2.5 py-1 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[#162A45]">
-                    Rentan: <span class="font-mono-num font-black">{{ number_format($village->totalVulnerableCount(), 0, ',', '.') }}</span> Jiwa
-                </span>
-                <span class="px-2.5 py-1 rounded-xl bg-[#F8F9FB] border border-[#E5E9F0] font-bold text-[#162A45]">
                     Akses: {{ $village->roadAccessLabel() }}
                 </span>
             </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#E5E9F0] bg-[#F8F9FB] px-3 py-2 text-[11px]">
+            <span class="font-extrabold text-[#162A45] mr-1">
+                Kelompok Rentan ({{ number_format($village->totalVulnerableCount(), 0, ',', '.') }} Jiwa):
+            </span>
+            <span class="px-2 py-0.5 rounded-lg bg-white border border-[#E5E9F0] font-bold text-[#162A45]">
+                Lansia: <span class="font-mono-num font-black">{{ number_format((int) ($village->vulnerable_elderly_count ?? 0), 0, ',', '.') }}</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-lg bg-white border border-[#E5E9F0] font-bold text-[#162A45]">
+                Balita: <span class="font-mono-num font-black">{{ number_format((int) ($village->vulnerable_toddlers_count ?? 0), 0, ',', '.') }}</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-lg bg-white border border-[#E5E9F0] font-bold text-[#162A45]">
+                Ibu Hamil: <span class="font-mono-num font-black">{{ number_format((int) ($village->vulnerable_pregnant_count ?? 0), 0, ',', '.') }}</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-lg bg-white border border-[#E5E9F0] font-bold text-[#162A45]">
+                Disabilitas: <span class="font-mono-num font-black">{{ number_format((int) ($village->vulnerable_disabled_count ?? 0), 0, ',', '.') }}</span>
+            </span>
         </div>
 
         @if(($impactRecords ?? collect())->isNotEmpty())
