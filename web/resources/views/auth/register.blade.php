@@ -116,24 +116,24 @@
                     {{ $activeRole === 'admin_bpbd' ? 'Alur Pendaftaran Admin BPBD' : ($activeRole === 'operator_desa' ? 'Alur Pendaftaran Operator Desa' : 'Alur Pendaftaran Akun Warga') }}
                 </p>
                 <div class="grid grid-cols-1 gap-1.5">
-                    <div class="px-3 py-1.5 rounded-xl bg-white border border-[#E5E9F0] flex items-center justify-between gap-2 shadow-2xs">
-                        <span id="reg-step-1-title" class="text-[#162A45] font-semibold">
+                    <div class="px-3 py-1.5 rounded-xl bg-white border border-[#E5E9F0] flex flex-wrap items-center justify-between gap-x-2 gap-y-1 shadow-2xs">
+                        <span id="reg-step-1-title" class="text-[#162A45] font-semibold min-w-0">
                             {{ $activeRole === 'admin_bpbd' ? '1. Isi Data & Kode BPBD' : ($activeRole === 'operator_desa' ? '1. Isi Data, Desa Tugas & Kode' : '1. Isi Data & Domisili Desa') }}
                         </span>
                         <span id="reg-step-1-badge" class="text-[11px] font-bold text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded-md shrink-0">
                             {{ $activeRole === 'admin_bpbd' ? 'Kode Pusdalops' : ($activeRole === 'operator_desa' ? 'Kode Undangan' : '19 Kec · 193 Desa') }}
                         </span>
                     </div>
-                    <div class="px-3 py-1.5 rounded-xl bg-white border border-[#E5E9F0] flex items-center justify-between gap-2 shadow-2xs">
-                        <span id="reg-step-2-title" class="text-[#162A45] font-semibold">
+                    <div class="px-3 py-1.5 rounded-xl bg-white border border-[#E5E9F0] flex flex-wrap items-center justify-between gap-x-2 gap-y-1 shadow-2xs">
+                        <span id="reg-step-2-title" class="text-[#162A45] font-semibold min-w-0">
                             {{ $isOfficerRole ? '2. Verifikasi OTP & Terbit ID' : '2. Verifikasi OTP 6 Digit' }}
                         </span>
                         <span id="reg-step-2-badge" class="text-[11px] font-bold text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded-md shrink-0">
                             {{ $isOfficerRole ? 'ID Petugas Otomatis' : 'Via Email Resmi' }}
                         </span>
                     </div>
-                    <div class="px-3 py-1.5 rounded-xl bg-white border border-[#E5E9F0] flex items-center justify-between gap-2 shadow-2xs">
-                        <span id="reg-step-3-title" class="text-[#162A45] font-semibold">
+                    <div class="px-3 py-1.5 rounded-xl bg-white border border-[#E5E9F0] flex flex-wrap items-center justify-between gap-x-2 gap-y-1 shadow-2xs">
+                        <span id="reg-step-3-title" class="text-[#162A45] font-semibold min-w-0">
                             {{ $activeRole === 'admin_bpbd' ? '3. Kelola Operasi & KRB Sambas' : ($activeRole === 'operator_desa' ? '3. Verifikasi Laporan Warga Desa' : '3. Akses Lapor & Pantau Banjir') }}
                         </span>
                         <span id="reg-step-3-badge" class="text-[11px] font-bold text-[#EA580C] bg-[#FFF3E8] px-2 py-0.5 rounded-md shrink-0">
@@ -196,11 +196,11 @@
 
                     {{-- Invitation Code Field (Only visible on Operator Desa / Admin BPBD tabs) --}}
                     <div id="reg-code-wrap" class="{{ $isOfficerRole ? '' : 'hidden' }} bg-[#F8F9FB] border border-[#E5E9F0] rounded-xl p-3">
-                        <div class="flex items-center justify-between gap-1.5 mb-1.5">
-                            <label for="reg-code" class="block text-[11.5px] sm:text-xs font-bold text-[#162A45] leading-tight shrink-0">
+                        <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1.5">
+                            <label for="reg-code" class="block text-[11.5px] sm:text-xs font-bold text-[#162A45] leading-tight">
                                 Kode Undangan Resmi <span class="text-rose-500">*</span>
                             </label>
-                            <span id="reg-code-badge" class="text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-wide sm:tracking-wider text-[#EA580C] bg-[#FFF3E8] px-1.5 sm:px-2 py-0.5 rounded border border-[#FDBA74]/60 whitespace-nowrap shrink-0">
+                            <span id="reg-code-badge" class="text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-normal sm:tracking-wider text-[#EA580C] bg-[#FFF3E8] px-1.5 sm:px-2 py-0.5 rounded border border-[#FDBA74]/60 max-w-full leading-tight">
                                 {{ $isAdminRole ? 'Khusus Admin BPBD' : 'Khusus Operator Desa' }}
                             </span>
                         </div>
@@ -211,7 +211,7 @@
                                 name="registration_code"
                                 {{ $isOfficerRole ? 'required' : '' }}
                                 autocomplete="off"
-                                placeholder="Masukkan kode undangan resmi"
+                                placeholder="Masukkan kode undangan"
                                 class="w-full h-[42px] rounded-xl border border-[#DCE3EC] text-sm font-mono-num pl-3.5 pr-10 bg-white text-[#162A45] placeholder:text-slate-400 hover:border-[#94A3B8] focus:border-[#F26513] focus:ring-4 focus:ring-[#F26513]/12 focus:outline-none transition"
                             >
                             <button type="button" onclick="togglePassword('reg-code', this)" aria-label="Lihat Kode Undangan" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-[#EA580C] transition cursor-pointer">
