@@ -254,18 +254,6 @@
                                 </a>
                             @endauth
                         </div>
-
-                        <div class="pt-4 border-t border-[#E5E9F0] flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-bold">
-                            <a href="{{ route('posko.index') }}" class="inline-flex items-center min-h-[44px] sm:min-h-[36px] text-[#162A45] hover:text-[#9A3412] underline underline-offset-4 decoration-[#DCE3EC] hover:decoration-[#C2410C]">
-                                Info Posko &amp; Evakuasi
-                            </a>
-                            <a href="{{ route('panduan.index') }}" class="inline-flex items-center min-h-[44px] sm:min-h-[36px] text-[#162A45] hover:text-[#9A3412] underline underline-offset-4 decoration-[#DCE3EC] hover:decoration-[#C2410C]">
-                                Panduan Siaga Banjir
-                            </a>
-                            <a href="#kontak-darurat" class="inline-flex items-center min-h-[44px] sm:min-h-[36px] text-[#9A3412] hover:text-[#162A45] underline underline-offset-4 decoration-[#FDBA74] hover:decoration-[#162A45]">
-                                Nomor Darurat Resmi
-                            </a>
-                        </div>
                     </div>
 
                     <!-- Visual Hero Berbasis Wilayah Sambas -->

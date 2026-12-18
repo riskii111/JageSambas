@@ -255,20 +255,20 @@
                 <div>
                     <label class="block text-[11px] font-bold text-[#162A45] mb-1">Tanggal Mulai</label>
                     <input type="date" name="start_date" value="{{ $startDate }}"
-                           class="w-full h-9 rounded-xl border border-[#DCE3EC] px-2.5 sm:px-3 text-xs bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
+                           class="w-full h-9 box-border py-0 rounded-xl border border-[#DCE3EC] px-2.5 sm:px-3 text-xs bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
                 </div>
 
                 <!-- Tanggal Akhir -->
                 <div>
                     <label class="block text-[11px] font-bold text-[#162A45] mb-1">Tanggal Akhir</label>
                     <input type="date" name="end_date" value="{{ $endDate }}"
-                           class="w-full h-9 rounded-xl border border-[#DCE3EC] px-2.5 sm:px-3 text-xs bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
+                           class="w-full h-9 box-border py-0 rounded-xl border border-[#DCE3EC] px-2.5 sm:px-3 text-xs bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
                 </div>
 
                 <!-- Filter Status -->
                 <div class="col-span-2 sm:col-span-1 sm:w-auto">
                     <label class="block text-[11px] font-bold text-[#162A45] mb-1">Status Laporan</label>
-                    <select name="status" class="w-full sm:w-auto sm:min-w-[175px] h-9 rounded-xl border border-[#DCE3EC] px-3 text-xs bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none">
+                    <select name="status" class="w-full sm:w-auto sm:min-w-[175px] h-9 box-border py-0 leading-normal rounded-xl border border-[#DCE3EC] px-3 text-xs font-medium bg-[#F8F9FB] focus:bg-white text-[#162A45] focus:ring-2 focus:ring-[#F26513]/15 focus:border-[#F26513] outline-none cursor-pointer">
                         <option value="">Semua Status</option>
                         @foreach($statusLabels as $k => $lbl)
                             <option value="{{ $k }}" @selected($selectedStatus === $k)>{{ $lbl }}</option>
