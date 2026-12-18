@@ -1570,7 +1570,7 @@ async function geolocateMe() {
                 const res = await fetch(`/api/spatial/detect-village?lat=${encodeURIComponent(latitude)}&lng=${encodeURIComponent(longitude)}`);
                 const info = await res.json();
                 if (res.ok && info.found) {
-                    const gpsUrl = `/?village_id=${info.village_id}&from_gps=1&gps_lat=${latitude.toFixed(6)}&gps_lng=${longitude.toFixed(6)}`;
+                    const gpsUrl = `{{ route('public.map') }}?village_id=${info.village_id}&from_gps=1&gps_lat=${latitude.toFixed(6)}&gps_lng=${longitude.toFixed(6)}`;
                     const richPopupHtml = `
                         <div style="font-size:12px;color:#162A45;line-height:1.45;">
                             <strong>Lokasi Anda Saat Ini</strong><br>
@@ -1636,7 +1636,7 @@ function autoLocateOnLoad() {
                 const res = await fetch(`/api/spatial/detect-village?lat=${encodeURIComponent(latitude)}&lng=${encodeURIComponent(longitude)}`);
                 const info = await res.json();
                 if (res.ok && info.found) {
-                    const gpsUrl = `/?village_id=${info.village_id}&from_gps=1&gps_lat=${latitude.toFixed(6)}&gps_lng=${longitude.toFixed(6)}`;
+                    const gpsUrl = `{{ route('public.map') }}?village_id=${info.village_id}&from_gps=1&gps_lat=${latitude.toFixed(6)}&gps_lng=${longitude.toFixed(6)}`;
                     const richPopupHtml = `
                         <div style="font-size:12px;color:#162A45;line-height:1.45;">
                             <strong>Lokasi Anda Saat Ini</strong><br>
@@ -2023,7 +2023,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     : '';
                 const gmPlaceClickUrl = window.jageGoogleMapsPlaceUrl(clickLat, clickLng);
                 const detailLink = vId
-                    ? `<a href="/?village_id=${vId}" class="jage-pop-btn jage-pop-btn--primary" style="grid-column:auto;">Buka Detail Desa →</a>`
+                    ? `<a href="{{ route('public.map') }}?village_id=${vId}" class="jage-pop-btn jage-pop-btn--primary" style="grid-column:auto;">Buka Detail Desa →</a>`
                     : '';
 
                 const weatherSlotId = 'pop-weather-poly-' + (vId || Date.now());
@@ -2281,7 +2281,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                             </div>
                         </div>
                         <div class="jage-pop-actions">
-                            <a href="/?village_id=${p.id}" class="jage-pop-btn jage-pop-btn--primary" style="grid-column:auto;">Detail Desa →</a>
+                            <a href="{{ route('public.map') }}?village_id=${p.id}" class="jage-pop-btn jage-pop-btn--primary" style="grid-column:auto;">Detail Desa →</a>
                             <button type="button" onclick="routeFromClickedPoint(${Number(coords[0])}, ${Number(coords[1])}, ${Number(p.id) || 'null'})" class="jage-pop-btn jage-pop-btn--gmaps">Rute Posko</button>
                             <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv" style="grid-column:1 / -1;">Google Maps &amp; 360° ↗</a>
                         </div>
@@ -2541,7 +2541,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         const info = await res.json();
                         if (res.ok && info.found) {
                             lastLiveVillageLabel = `Desa ${info.village_name}, Kec. ${info.district_name}`;
-                            detectedVillageUrl = `/?village_id=${info.village_id}&from_gps=1&gps_lat=${latitude.toFixed(6)}&gps_lng=${longitude.toFixed(6)}`;
+                            detectedVillageUrl = `{{ route('public.map') }}?village_id=${info.village_id}&from_gps=1&gps_lat=${latitude.toFixed(6)}&gps_lng=${longitude.toFixed(6)}`;
                         }
                     } catch (_) {}
                 }

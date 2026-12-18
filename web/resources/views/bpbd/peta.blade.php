@@ -743,7 +743,7 @@
                     const mlScore = p.susceptibility_score !== undefined && p.susceptibility_score !== null ? Number(p.susceptibility_score).toFixed(3) : '-';
                     const detailLink = vId
                         ? `<a href="{{ route('bpbd.laporan') }}?village_id=${vId}" class="jage-pop-btn" style="background:#162A45;color:#FFFFFF;">Laporan Desa &rarr;</a>
-                           <a href="/?village_id=${vId}" target="_blank" class="jage-pop-btn" style="background:#F5F7FA;color:#162A45;border-color:#E5E9F0;">Peta Publik ↗</a>`
+                           <a href="{{ route('public.map') }}?village_id=${vId}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn" style="background:#F5F7FA;color:#162A45;border-color:#E5E9F0;">Detail Desa ↗</a>`
                         : '';
                     new maplibregl.Popup({ offset: 14 })
                         .setLngLat(e.lngLat)
@@ -880,7 +880,7 @@
                                     </div>
                                     <div class="jage-pop-actions">
                                         <a href="{{ route('bpbd.laporan') }}?village_id=${p.id}" class="jage-pop-btn" style="background:#162A45;color:#FFFFFF;">Laporan Desa &rarr;</a>
-                                        <a href="/?village_id=${p.id}" target="_blank" class="jage-pop-btn" style="background:#F5F7FA;color:#162A45;border-color:#E5E9F0;">Peta Publik ↗</a>
+                                        <a href="{{ route('public.map') }}?village_id=${p.id}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn" style="background:#F5F7FA;color:#162A45;border-color:#E5E9F0;">Detail Desa ↗</a>
                                         <a href="${gmDirUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">🗺️ Rute Maps ↗</a>
                                         <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">📍 Google Maps &amp; 360° ↗</a>
                                     </div>

@@ -16,6 +16,7 @@ use App\Services\LstmFloodForecastService;
 use App\Services\MapCacheService;
 use App\Services\SpatialVillageService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
@@ -35,8 +36,12 @@ class PublicMapController extends Controller
         $this->bpbdArchive ??= app(BpbdEventArchiveService::class);
     }
 
-    public function landing(): View
+    public function landing(Request $request): View|RedirectResponse
     {
+        if ($request->filled('village_id') || $request->filled('district_id') || $request->filled('reset')) {
+            return redirect()->route('public.map', $request->query());
+        }
+
         $districts = $this->mapCache->getDistrictsWithVillages();
 
         $alertCounts = [

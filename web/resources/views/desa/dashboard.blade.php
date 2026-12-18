@@ -1346,7 +1346,7 @@
                     const histSrc = histCount > 0 && p.flood_history_source ? `<div style="font-size:11px;color:#64748B;">${escDesaPopup(p.flood_history_source)}</div>` : '';
                     const mlScore = p.susceptibility_score !== undefined && p.susceptibility_score !== null ? Number(p.susceptibility_score).toFixed(3) : '-';
                     const detailLink = vId
-                        ? `<a href="/?village_id=${vId}" target="_blank" class="jage-pop-btn jage-pop-btn--primary">Buka di Peta Publik ↗</a>`
+                        ? `<a href="{{ route('public.map') }}?village_id=${vId}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--primary">Detail Desa ↗</a>`
                         : '';
                     new maplibregl.Popup({ offset: 14 })
                         .setLngLat(e.lngLat)
@@ -1514,7 +1514,7 @@
                                         </div>
                                     </div>
                                     <div class="jage-pop-actions">
-                                        <a href="/?village_id=${p.id}" target="_blank" class="jage-pop-btn jage-pop-btn--primary">Peta Publik ↗</a>
+                                        <a href="{{ route('public.map') }}?village_id=${p.id}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--primary">Detail Desa ↗</a>
                                         <a href="${gmDirUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--gmaps">${desaRouteSvg}<span>Rute Maps ↗</span></a>
                                         <a href="${gmPlaceUrl}" target="_blank" rel="noopener noreferrer" class="jage-pop-btn jage-pop-btn--sv">${desaPinSvg}<span>Google Maps &amp; 360° ↗</span></a>
                                     </div>
