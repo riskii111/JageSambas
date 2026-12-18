@@ -317,15 +317,18 @@
                         @foreach($recentImpacts as $imp)
                             @php
                                 $impUpdatedWib = $imp->updated_at?->copy()->timezone('Asia/Jakarta')->format('H:i');
-                                $impActorLabel = $imp->recorder
+                                $impActorFull = $imp->recorder
                                     ? ($imp->recorder->role === \App\Models\User::ROLE_ADMIN_BPBD ? 'Admin BPBD' : 'Operator Desa')
+                                    : null;
+                                $impActorLabel = $imp->recorder
+                                    ? ($imp->recorder->role === \App\Models\User::ROLE_ADMIN_BPBD ? 'BPBD' : 'Op. Desa')
                                     : null;
                             @endphp
                             <tr class="hover:bg-[#F8F9FB]">
                                 <td class="py-2.5 px-3 whitespace-nowrap">
                                     <span class="block font-bold text-[#162A45]">{{ $imp->impact_date?->translatedFormat('d M Y') }}</span>
                                     @if($impUpdatedWib)
-                                        <span class="block text-[10px] font-medium text-[#5A6B82]">{{ $impUpdatedWib }} WIB{{ $impActorLabel ? ' · ' . $impActorLabel : '' }}</span>
+                                        <span @if($impActorFull) title="Diperbarui oleh {{ $impActorFull }}" @endif class="block text-[10px] font-medium text-[#5A6B82]">{{ $impUpdatedWib }} WIB{{ $impActorLabel ? ' · ' . $impActorLabel : '' }}</span>
                                     @endif
                                 </td>
                                 <td class="py-2.5 px-3 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_houses_count, 0, ',', '.') }}</td>

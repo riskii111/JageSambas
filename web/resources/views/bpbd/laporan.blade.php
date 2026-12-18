@@ -170,15 +170,15 @@
                     <table class="w-full text-left text-[11px] border-collapse">
                         <thead class="sticky top-0 z-10">
                             <tr class="bg-[#F5F7FA] text-[#5A6B82] border-b border-[#E5E9F0] text-[11px] uppercase tracking-wider">
-                                <th class="native-sticky-col bg-[#F5F7FA] py-2 px-3 font-extrabold whitespace-nowrap">Tanggal</th>
-                                <th class="py-2 px-3 font-extrabold whitespace-nowrap">Desa / Kec.</th>
-                                <th class="py-2 px-3 font-extrabold text-center whitespace-nowrap">Rumah</th>
-                                <th class="py-2 px-3 font-extrabold text-center whitespace-nowrap">KK</th>
-                                <th class="py-2 px-3 font-extrabold text-center whitespace-nowrap">Jiwa</th>
-                                <th class="py-2 px-3 font-extrabold text-center whitespace-nowrap">Pengungsi</th>
-                                <th class="py-2 px-3 font-extrabold text-center whitespace-nowrap">Kelompok Rentan</th>
-                                <th class="py-2 px-3 font-extrabold text-center">Status</th>
-                                <th class="py-2 px-3 font-extrabold text-center">Aksi</th>
+                                <th class="native-sticky-col bg-[#F5F7FA] py-2 px-2 font-extrabold whitespace-nowrap">Tanggal</th>
+                                <th class="py-2 px-2 font-extrabold whitespace-nowrap">Desa / Kec.</th>
+                                <th class="py-2 px-2 font-extrabold text-center whitespace-nowrap">Rumah</th>
+                                <th class="py-2 px-2 font-extrabold text-center whitespace-nowrap">KK</th>
+                                <th class="py-2 px-2 font-extrabold text-center whitespace-nowrap">Jiwa</th>
+                                <th class="py-2 px-2 font-extrabold text-center whitespace-nowrap">Pengungsi</th>
+                                <th class="py-2 px-2 font-extrabold text-center whitespace-nowrap">Kelompok Rentan</th>
+                                <th class="py-2 px-2 font-extrabold text-center">Status</th>
+                                <th class="py-2 px-2 font-extrabold text-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-[#F1F5F9]">
@@ -193,34 +193,37 @@
                                         if ((int) $impVillage->vulnerable_disabled_count > 0) $impVulnParts[] = 'Disabilitas ' . (int) $impVillage->vulnerable_disabled_count;
                                     }
                                     $impUpdatedWib = $imp->updated_at?->copy()->timezone('Asia/Jakarta')->format('H:i');
-                                    $impActorLabel = $imp->recorder
+                                    $impActorFull = $imp->recorder
                                         ? ($imp->recorder->role === \App\Models\User::ROLE_ADMIN_BPBD ? 'Admin BPBD' : 'Operator Desa')
+                                        : null;
+                                    $impActorLabel = $imp->recorder
+                                        ? ($imp->recorder->role === \App\Models\User::ROLE_ADMIN_BPBD ? 'BPBD' : 'Op. Desa')
                                         : null;
                                 @endphp
                                 <tr class="hover:bg-[#F8F9FB]">
-                                    <td class="native-sticky-col bg-white py-2 px-3 whitespace-nowrap">
+                                    <td class="native-sticky-col bg-white py-2 px-2 whitespace-nowrap">
                                         <span class="block font-bold text-[#162A45]">{{ $imp->impact_date?->translatedFormat('d M Y') }}</span>
                                         @if($impUpdatedWib)
-                                            <span class="block text-[9.5px] font-medium text-[#5A6B82]">{{ $impUpdatedWib }} WIB{{ $impActorLabel ? ' · ' . $impActorLabel : '' }}</span>
+                                            <span @if($impActorFull) title="Diperbarui oleh {{ $impActorFull }}" @endif class="block text-[9.5px] font-medium text-[#5A6B82]">{{ $impUpdatedWib }} WIB{{ $impActorLabel ? ' · ' . $impActorLabel : '' }}</span>
                                         @endif
                                     </td>
-                                    <td class="py-2 px-3 whitespace-nowrap">
+                                    <td class="py-2 px-2 whitespace-nowrap">
                                         <span class="block font-bold text-[#162A45]">Desa {{ $imp->village?->name }}</span>
                                         <span class="block text-[10px] font-medium text-[#5A6B82]">Kec. {{ $imp->village?->district?->name }}</span>
                                     </td>
-                                    <td class="py-2 px-3 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_houses_count, 0, ',', '.') }}</td>
-                                    <td class="py-2 px-3 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_kk_count, 0, ',', '.') }}</td>
-                                    <td class="py-2 px-3 text-center whitespace-nowrap font-mono-num font-black text-[#C2410C]">{{ number_format($imp->affected_people_count, 0, ',', '.') }}</td>
-                                    <td class="py-2 px-3 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->evacuees_count, 0, ',', '.') }}</td>
-                                    <td class="py-2 px-3 text-[10.5px] font-semibold text-[#5A6B82] whitespace-nowrap">{{ $impVulnParts !== [] ? implode(' · ', $impVulnParts) : '-' }}</td>
-                                    <td class="py-2 px-3 text-center whitespace-nowrap">
+                                    <td class="py-2 px-2 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_houses_count, 0, ',', '.') }}</td>
+                                    <td class="py-2 px-2 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->affected_kk_count, 0, ',', '.') }}</td>
+                                    <td class="py-2 px-2 text-center whitespace-nowrap font-mono-num font-black text-[#C2410C]">{{ number_format($imp->affected_people_count, 0, ',', '.') }}</td>
+                                    <td class="py-2 px-2 text-center whitespace-nowrap font-mono-num font-bold text-[#162A45]">{{ number_format($imp->evacuees_count, 0, ',', '.') }}</td>
+                                    <td class="py-2 px-2 text-[10.5px] font-semibold text-[#5A6B82] leading-snug min-w-[140px] max-w-[195px]">{{ $impVulnParts !== [] ? implode(' · ', $impVulnParts) : '-' }}</td>
+                                    <td class="py-2 px-2 text-center whitespace-nowrap">
                                         @if($imp->status === \App\Models\VillageFloodImpact::STATUS_SELESAI)
                                             <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">Selesai / Surut</span>
                                         @else
                                             <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-bold">Aktif</span>
                                         @endif
                                     </td>
-                                    <td class="py-2 px-3 text-center whitespace-nowrap">
+                                    <td class="py-2 px-2 text-center whitespace-nowrap">
                                         @if($imp->status === \App\Models\VillageFloodImpact::STATUS_AKTIF)
                                             <form method="POST" action="{{ route('bpbd.dampak-banjir.resolve', $imp) }}" class="inline">
                                                 @csrf
