@@ -215,9 +215,9 @@
                                 </div>
 
                                 @if(count($facilities) > 0)
-                                    <div class="flex flex-wrap gap-1.5 pt-0.5">
+                                    <div class="flex flex-wrap items-center gap-1.5 pt-1 w-full">
                                         @foreach($facilities as $fac)
-                                            <span class="grow sm:grow-0 inline-flex items-center justify-center sm:justify-start gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-[11px] font-semibold text-slate-700 whitespace-nowrap">
+                                            <span class="flex-auto inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg bg-[#F5F7FA] border border-[#DCE3EC] text-[10.5px] sm:text-[11px] font-bold text-[#162A45] whitespace-nowrap">
                                                 <svg class="w-3 h-3 text-[#162A45] shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                                 </svg>
@@ -332,7 +332,7 @@
                 <a href="{{ route('posko.index') }}"
                    target="_blank"
                    rel="noopener noreferrer"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#162A45] text-xs font-bold transition shrink-0">
+                   class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#162A45] text-xs font-bold transition shrink-0 whitespace-nowrap">
                     <span>Lihat Semua Posko Kab. Sambas</span>
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
@@ -370,9 +370,9 @@
                                 </p>
                             @endif
                             @if(count($dpFac) > 0)
-                                <div class="flex flex-wrap gap-1.5 pt-0.5">
+                                <div class="flex flex-wrap items-center gap-1.5 pt-1 w-full">
                                     @foreach($dpFac as $fac)
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-[11px] font-semibold text-slate-700">
+                                        <span class="flex-auto inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg bg-[#F5F7FA] border border-[#DCE3EC] text-[10.5px] sm:text-[11px] font-bold text-[#162A45] whitespace-nowrap">
                                             <svg class="w-3 h-3 text-[#162A45] shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                             </svg>
@@ -401,7 +401,7 @@
                             <a href="https://www.google.com/maps/dir/?api=1&destination={{ $dp->latitude }},{{ $dp->longitude }}&travelmode=driving"
                                target="_blank"
                                rel="noopener noreferrer"
-                               class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFF7F2] hover:bg-[#162A45] border border-[#FDBA74]/60 hover:border-[#162A45] text-[#EA580C] hover:text-white text-xs font-bold transition">
+                               class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFF7F2] hover:bg-[#162A45] border border-[#FDBA74]/60 hover:border-[#162A45] text-[#EA580C] hover:text-white text-xs font-bold transition whitespace-nowrap">
                                 <span>Rute Maps</span>
                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>

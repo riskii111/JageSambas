@@ -1208,7 +1208,7 @@
                                 <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 pt-0.5">
                                     <button type="button"
                                             onclick="drawEvacRouteTo({{ (float) $post->longitude }}, {{ (float) $post->latitude }}, '{{ addslashes($post->name) }}')"
-                                            class="col-span-2 sm:col-span-1 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer">
+                                            class="col-span-2 sm:col-span-1 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-6m6 0v6"/>
                                         </svg>
@@ -1217,13 +1217,13 @@
                                     <a href="https://www.google.com/maps/dir/?api=1&destination={{ number_format((float) $post->latitude, 6, '.', '') }},{{ number_format((float) $post->longitude, 6, '.', '') }}&travelmode=driving&dir_action=navigate"
                                        target="_blank"
                                        rel="noopener noreferrer"
-                                       class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-bold transition-colors">
+                                       class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-bold transition-colors whitespace-nowrap">
                                         <span>Rute Maps ↗</span>
                                     </a>
                                     <a href="https://www.google.com/maps/search/?api=1&query={{ number_format((float) $post->latitude, 6, '.', '') }},{{ number_format((float) $post->longitude, 6, '.', '') }}"
                                        target="_blank"
                                        rel="noopener noreferrer"
-                                       class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-[11px] font-bold transition-colors">
+                                       class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-[11px] font-bold transition-colors whitespace-nowrap">
                                         <span>Google Maps &amp; 360° ↗</span>
                                     </a>
                                 </div>
@@ -1266,7 +1266,7 @@
                                         <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 pt-0.5">
                                             <button type="button"
                                                     onclick="drawEvacRouteTo({{ (float) $nearPost->longitude }}, {{ (float) $nearPost->latitude }}, '{{ addslashes($nearPost->name) }}')"
-                                                    class="col-span-2 sm:col-span-1 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer">
+                                                    class="col-span-2 sm:col-span-1 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#162A45] hover:bg-[#1E3A5F] text-white text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap">
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-6m6 0v6"/>
                                                 </svg>
@@ -1275,13 +1275,13 @@
                                             <a href="https://www.google.com/maps/dir/?api=1&destination={{ number_format((float) $nearPost->latitude, 6, '.', '') }},{{ number_format((float) $nearPost->longitude, 6, '.', '') }}&travelmode=driving&dir_action=navigate"
                                                target="_blank"
                                                rel="noopener noreferrer"
-                                               class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-bold transition-colors">
+                                               class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FFF3E8] hover:bg-[#FFE6CE] text-[#EA580C] border border-[#FDBA74]/70 text-[11px] font-bold transition-colors whitespace-nowrap">
                                                 <span>Rute Maps ↗</span>
                                             </a>
                                             <a href="https://www.google.com/maps/search/?api=1&query={{ number_format((float) $nearPost->latitude, 6, '.', '') }},{{ number_format((float) $nearPost->longitude, 6, '.', '') }}"
                                                target="_blank"
                                                rel="noopener noreferrer"
-                                               class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-[11px] font-bold transition-colors">
+                                               class="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F5F7FA] text-[#162A45] border border-[#DCE3EC] text-[11px] font-bold transition-colors whitespace-nowrap">
                                                 <span>Google Maps &amp; 360° ↗</span>
                                             </a>
                                         </div>

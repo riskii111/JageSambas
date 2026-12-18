@@ -311,9 +311,9 @@
                         </div>
 
                         @if(count($facilities) > 0)
-                            <div class="flex flex-wrap items-center gap-1.5">
+                            <div class="flex flex-wrap items-center gap-1.5 w-full">
                                 @foreach($facilities as $fac)
-                                    <span class="grow sm:grow-0 inline-flex items-center justify-center sm:justify-start gap-1 px-2 py-0.5 rounded-lg bg-[#FFF7F2] border border-[#FED7AA]/70 text-[10px] sm:text-[11px] font-bold text-[#C2410C] whitespace-nowrap">
+                                    <span class="flex-auto inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF7F2] border border-[#FED7AA]/70 text-[10.5px] sm:text-[11px] font-bold text-[#C2410C] whitespace-nowrap">
                                         <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                         </svg>
